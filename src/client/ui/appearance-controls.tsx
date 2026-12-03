@@ -27,7 +27,7 @@ import {
 import { Button, Segmented, Switch, cx } from './primitives.tsx'
 
 const PRESET_LABELS: Record<string, string> = {
-  flow: '流动', rain: '数字雨', ocean: '海面', ripple: '涟漪', starfield: '星野', static: '静态',
+  flow: '流动', rain: '数字雨', ocean: '海面', whale: '鲸鱼', jelly: '水母', ripple: '涟漪', starfield: '星野', static: '静态',
   liquid: '液态墨', grain: '颗粒',
 }
 
@@ -46,6 +46,8 @@ const TIER_OPTIONS = [
 
 const INTERACTION_HINTS: Record<string, string> = {
   ocean: '海面只铺在会话中栏，需要打开一个会话；设置页会盖住它，关闭后可见。拖动会泛起涟漪，点击溅起水花，鱼群会被惊动后重新聚拢。',
+  whale: '一头鲸鱼会慢慢游过整页，隔一阵在头顶喷水，尾巴后面跟着气泡；鼠标靠近它会游快一点，点击会让它摆尾喷水。',
+  jelly: '一只水母会从页面下方缓缓升起，伞盖一开一合、触手随水飘动；鼠标靠近它会游得更快并收伞，点击会在落点亮起一小圈浮游微光。',
   flow: '拖动会搅动雾面，点击会推开一圈涟漪。',
   rain: '鼠标划过像一阵风，会把雨丝吹斜；点击向两侧拨开雨帘，随后慢慢合拢。',
   ripple: '点击会在落点漾开一圈新的涟漪，拖动会沿途留下小水纹。',

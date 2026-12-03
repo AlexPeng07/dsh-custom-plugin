@@ -27,11 +27,15 @@ import { BAYER4, CONTRAST, FLOW_LEVEL_FLOOR, GAMMA, hash2, OVERLAY_GLYPHS, quant
 import { createWakeField, injectWake, injectWakeRing, injectWakeTrail, stepWake, type BgWakeField } from './bg-wake.ts'
 import { attachBgPointer, createBgPointerState, resetBgPointerState, syncBgPointer, type BgPointerEventLike, type BgPointerState, type BgPointerTargetLike } from './bg-pointer.ts'
 import { createOceanPiece } from './bg-ocean.ts'
+import { createWhalePiece } from './bg-whale.ts'
+import { createJellyPiece } from './bg-jelly.ts'
 import { hexToRgb, inkFor, inkScaleFor } from './palette.ts'
 
 export { FLOW_LEVEL_FLOOR, quantizeLevel } from './bg-field.ts'
 export type { AsciiInput, AsciiPiece } from './bg-field.ts'
 export { createOceanPiece } from './bg-ocean.ts'
+export { createWhalePiece } from './bg-whale.ts'
+export { createJellyPiece } from './bg-jelly.ts'
 
 /** Upper bound for the backing-store scale. */
 export const DPR_CAP = 2
@@ -57,7 +61,7 @@ export const CHARSET: Record<AsciiCharset, string> = {
 }
 
 /** Every ASCII piece id. `static` is the zero-rAF tier. */
-export type AsciiPreset = 'flow' | 'rain' | 'ocean' | 'starfield' | 'ripple' | 'static'
+export type AsciiPreset = 'flow' | 'rain' | 'ocean' | 'whale' | 'jelly' | 'starfield' | 'ripple' | 'static'
 
 /** Inclusive numeric bounds a future settings panel may write. */
 export interface AsciiRange {
@@ -92,6 +96,12 @@ export interface AsciiPresetSpec {
    * emphasis buffer. `flow` and `ocean` opt in today; `static` deliberately
    * does not, so its one frame stays deterministic. */
   readonly interactive?: boolean
+  /** Picture presets keep the full marked ink inside the calm zone. The
+   * reading-column mask exists to thin a texture, but a preset whose subject
+   * is a drawn animal has no texture to thin: at the 0.65 emphasis floor the
+   * whale measured as a ghost behind the content surfaces (Desktop pass,
+   * 2026-12-03), which defeats the preset. Off for every texture preset. */
+  readonly emphasisFull?: boolean
   /** Shape-aware rendering: a cell on a contour swaps its ramp glyph for a
    * directional stroke of similar ink weight (the MIT `glyph-graphics` idea).
    * The `dots` pieces and `rain` keep their plain ramp. */
@@ -145,6 +155,27 @@ export const ASCII_PRESETS: Record<AsciiPreset, AsciiPresetSpec> = {
     // to do that.
     density: 1.5, speed: 0.8, fps: 24, charset: 'dots', dither: true, opacity: 0.45, fontPx: 11, inkScale: 1.2, interactive: true,
     ranges: { density: { min: 1.3, max: 1.7 }, speed: { min: 0, max: 1.6 }, fps: { min: 15, max: 33 }, fontPx: { min: 6, max: 16 }, opacity: { min: 0.1, max: 0.8 } },
+  },
+  whale: {
+    // A recognisable picture, not a texture: the mask is a solid silhouette, so
+    // its ink step is lifted well above the flow calibration (1.4) and the
+    // opacity to 0.68 — the first Desktop pass at 1.15/0.60 read as a ghost
+    // behind the content surfaces. `emphasisFull` keeps the animal's own ink
+    // inside the calm zone instead of the 0.65 emphasis floor: a thinning mask
+    // is right for a texture, wrong for the one preset whose subject is the
+    // drawing. `dither` is off on purpose: ordered dithering would speckle the
+    // rim that draws the animal.
+    density: 0.65, speed: 0.8, fps: 24, charset: 'blocks', dither: false, opacity: 0.68, fontPx: 12, inkScale: 1.4, interactive: true, emphasisFull: true,
+    ranges: { density: { min: 0.45, max: 0.85 }, speed: { min: 0, max: 1.6 }, fps: { min: 15, max: 33 }, fontPx: { min: 8, max: 16 }, opacity: { min: 0.36, max: 1.0 } },
+  },
+  jelly: {
+    // The second picture preset: a bell-and-tendrils animal drawn in the same
+    // character tier. Its rings are 5–9 with a translucent centre, and the
+    // tendrils carry their own overlay glyphs, so it needs the same ink lift
+    // and the same `emphasisFull` exemption the whale uses. The spark ring is
+    // the only pointer effect; plankton stays a masked texture.
+    density: 0.65, speed: 0.8, fps: 24, charset: 'blocks', dither: false, opacity: 0.66, fontPx: 12, inkScale: 1.35, interactive: true, emphasisFull: true,
+    ranges: { density: { min: 0.45, max: 0.85 }, speed: { min: 0, max: 1.6 }, fps: { min: 15, max: 33 }, fontPx: { min: 8, max: 16 }, opacity: { min: 0.32, max: 1.0 } },
   },
   starfield: {
     // Almost all cells stay blank; low fps is invisible on a 0.12-cell/s drift.
@@ -990,6 +1021,8 @@ export function createPresetPiece(preset: AsciiPreset, levels: number, dither: b
   switch (preset) {
     case 'rain': return createRainPiece(levels, dither)
     case 'ocean': return createOceanPiece(levels, dither)
+    case 'whale': return createWhalePiece(levels, dither)
+    case 'jelly': return createJellyPiece(levels, dither)
     case 'starfield': return createStarfieldPiece(levels, dither)
     case 'ripple': return createRipplePiece(levels, dither)
     case 'static': return createFlowPiece(levels, dither, false)
@@ -1571,6 +1604,7 @@ export function createAsciiBackdrop(options: AsciiBackdropOptions): AsciiBackdro
     const empty = baked.empty
     const lastLevel = CHARSET[spec().charset].length - 1
     const effectFloor = Math.round(lastLevel * EFFECT_FOCUS_FLOOR)
+    const pictureFull = spec().emphasisFull === true
     let emphasisCells = 0
     let overlayCells = 0
     let i = 0
@@ -1587,6 +1621,9 @@ export function createAsciiBackdrop(options: AsciiBackdropOptions): AsciiBackdro
         if (emphasis !== null && emphasis[i] === 1) {
           emphasisCells++
           if (caps !== null && lv < effectFloor) lv = effectFloor
+          // Picture presets keep their own ink: the mask thins textures, but a
+          // drawn animal faded to the emphasis floor stops being a drawing.
+          if (pictureFull) lv = raw
         }
         if (overlay !== null && overlay[i] !== 0) overlayCells++
         // Shape-aware tier: read the field's local gradient (raw, pre-mask

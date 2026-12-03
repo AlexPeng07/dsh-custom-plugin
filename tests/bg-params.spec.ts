@@ -53,7 +53,7 @@ describe('tier and preset fallbacks', () => {
 
   it('lists only the presets the tier can mount', () => {
     expect(tierPresets('none')).toEqual([])
-    expect(tierPresets('ascii')).toEqual(['flow', 'rain', 'ocean', 'starfield', 'ripple', 'static'])
+    expect(tierPresets('ascii')).toEqual(['flow', 'rain', 'ocean', 'whale', 'jelly', 'starfield', 'ripple', 'static'])
     expect(tierPresets('shader')).toEqual(['liquid', 'grain'])
   })
 

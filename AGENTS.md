@@ -234,8 +234,8 @@ daily token usage.
   then calls `unmountBgLayer` because slot unmount can run after the disposer.
   Config is `bgFx: 'none' | 'ascii' | 'shader'` (default `'none'`) plus
   `bgFxPreset` (default `'flow'`), one flat field shared by both tiers: the
-  ASCII tier owns `flow`/`rain`/`ocean`/`starfield`/`ripple`/`static`, the
-  shader tier owns `liquid`/`grain`. `normalizeCfg` narrows it one-way by the
+  ASCII tier owns `flow`/`rain`/`ocean`/`whale`/`jelly`/`starfield`/`ripple`/`static`,
+  the shader tier owns `liquid`/`grain`. `normalizeCfg` narrows it one-way by the
   current tier (`shader` → any id outside the shader list becomes `'liquid'`;
   `ascii`/`none` → any id outside the ASCII list becomes `'flow'`), and the
   Phase 1 boolean archive migrates `true → 'ascii'`, `false → 'none'`, any
@@ -428,28 +428,42 @@ daily token usage.
   `body{background-color:transparent}` applies only while the verdict mounts;
   with `bgFx:'none'` the page is pixel-identical to the pre-renderer baseline
   (live A/B diff, 2026-11-06).
-- Phase 3a ships six ASCII presets, each a distinct piece rather than one field
+- Phase 3a ships eight ASCII presets, each a distinct piece rather than one field
   with different knobs (`createPresetPiece` dispatch): `flow` a drifting value
   noise field (`blocks`, dither, 0.65/24 fps); `rain` per-column falling trails
   with a bright head and a quadratic fade tail, 14% dormant columns, 16-level
   `classic` ramp and no dither (0.75/24 fps); `ocean` a living water surface
   (`dots`, 11 px, dither, 1.5/24 fps): a divergence-free current, a noise-contour
   crest field over a 20% one-step speckle, an 18-small-fish school plus two
-  large multi-cell koi, and the pointer interaction below;
-  `starfield` sparse depth-parallax stars, >50% blank cells, no dither at
-  fontPx 14 (0.65/20 fps); `ripple` three fixed concentric-ring origins with a
-  `CELL_ASPECT = 1.9` y-correction and dither off to keep the contours
-  (0.65/24 fps); `static` the deterministic flow frame at zero rAF. Ink always
+  large multi-cell koi, and the pointer interaction below; `whale` (2026-12-03)
+  a large ASCII whale that swims across the page — a hand-tuned outline
+  rasterised once into a cell mask (dark rim, mid spine, light belly, a 2×2 hole
+  for the eye with a darker ring, a lighter mouth gap, a fin), a faint broken
+  swell sea, a spout every 8–13 s, a bubble trail and click bubbles
+  (`blocks`, 0.65/24 fps, no dither, opacity 0.68, ink 1.4); `jelly` (2026-12-03)
+  the second picture preset: a half-ellipse bell with concentric tonal rings
+  (9 at the rim down to a translucent 4 centre) and a wavy `~` skirt, six
+  parametric tendrils with their own phase/amplitude/length drawn as
+  `| / \ ~` overlay marks over a faint ramp cell, drifting plankton and a
+  click spark ring (`blocks`, 0.65/24 fps, no dither, opacity 0.66, ink 1.35);
+  `starfield` sparse depth-parallax stars,
+  >50% blank cells, no dither at fontPx 14 (0.65/20 fps); `ripple` three fixed
+  concentric-ring origins with a `CELL_ASPECT = 1.9` y-correction and dither off
+  to keep the contours (0.65/24 fps); `static` the deterministic flow frame at
+  zero rAF. Ink always
   derives from the surface brightness, so every preset reads on both themes
   and all palettes; nothing neon or saturated is allowed in. The 2026-11-11
   defaults are the panel values the user signed off during the Desktop
   verification pass, one step lighter after the range pass: the ASCII canvas
-  `opacity` is 0.55 for flow/rain/starfield, 0.45 for `ocean` and 0.60 for
-  ripple/static (was 0.60/0.65; `ocean` then went two steps further down
-  because it lives inside the conversation column) — that axis is part of the
-  shipped look, not a leftover override.
+  `opacity` is 0.55 for flow/rain/starfield, 0.45 for `ocean`, 0.60 for
+  ripple/static, 0.68 for `whale` and 0.66 for `jelly` (was 0.60/0.65; `ocean`
+  then went two
+  steps further down because it lives inside the conversation column, and the
+  picture presets' lifts are 2026-12-03 Desktop-pass values) — that
+  axis is part of the shipped look, not a leftover override.
 - Every piece carries its own `inkScale` on top of the theme's base ΔL
-  (`1.0 flow/static`, `1.1 rain`, `1.25 ripple`, `1.2 ocean`, `1.6 starfield`),
+  (`1.0 flow/static`, `1.1 rain`, `1.25 ripple`, `1.2 ocean`, `1.4 whale`,
+  `1.35 jelly`, `1.6 starfield`),
   because the same ΔL on a block glyph and on a dot glyph are not the same
   picture: a `dots` cell carries ~1/6 of a `blocks` cell's ink. Per-piece
   calibration 2026-11-08 (light, standard strength, coverage / mean ink mass /
@@ -457,9 +471,14 @@ daily token usage.
   4.03%/0.12%/4.37% and was 6.25%/0.17%/4.37% at density 0.65 before the
   interactive round moved the default feel to soft + 0.6, starfield was
   0.23%/0.01%/3.94% and is 0.37%/0.03%/5.15% at fontPx 14, ripple 6.98%/0.11%
-  /3.11%, static tracks flow. Rain and grain deliberately stay put: rain's peak
+  /3.11%, static tracks flow. `whale` and `jelly` have no harness measurement
+  yet: 1.4 / 1.35 are the 2026-12-03 Desktop-pass lifts (the whale read as a
+  ghost at 1.15, and the jelly is calibrated to sit one step under it) — do not
+  quote them as measured calibrations. Rain and grain
+  deliberately stay put: rain's peak
   already matches flow's and motion is its signal (13.3% of cells change in
-  1.2 s, the highest of all six), and grain already measures the highest ink
+  1.2 s, the highest of the six pieces measured that day), and grain already
+  measures the highest ink
   mass of the eight pieces (0.55% light / 1.34% dark = 2.4×, dead centre of the
   dark target) — raising either pushes dark into the competing band for a
   table that looks prettier. Starfield stays sparse on purpose (>50% blank
@@ -640,7 +659,55 @@ daily token usage.
     standard strength): idle column coverage 0.126%; after a drag 0.458%;
     after a click 0.393%; 20.1 fps (the preset's own pacing) with a low task
     share; `data-vx-bg-motion="static"` paints 0 frames.
-  - `liquid` (the shader tier) is the sixth interactive surface. The uniform
+  - `whale` (2026-12-03) is the newest interactive piece and the first whose
+    subject is a **recognisable picture**. The mask is built once at module load
+    from a hand-tuned polygon outline (`buildWhaleCells`): rim level 9, spine
+    level 7–8, belly 5–6 with a one-step dither, a 2×2-cell eye hole inside a
+    darker 3×4 ring, a mouth gap just above the lower rim, and a pectoral-fin
+    polygon; the tail cells carry a 0..1 beat weight. Each frame the whale is
+    translated by `WHALE_SPEED × (1 + boost)` cells/s on the preset's own clock,
+    with a 0.42-rad/s bob and a `sin(t × 2.6)` tail beat scaled by that weight
+    (1–2 cells at the tip). The sea is three gated swell lines (four-cell opens;
+    a slow phase noise wanders each line) plus a low-frequency wash, not a
+    full-width sine train — a continuous line reads as a ruler. The spout fires
+    2 s after mount and then every 8–13 s through a fixed 64-slot particle pool
+    (kind 1, launch 8–11 rows/s, gravity 6.5); the tail emits one bubble every
+    1.1 s (kind 0) and every click drops four bubbles at the pointer. The
+    pointer is felt but not obeyed: inside 14 cells the whale speeds up (up to
+    1.6×) and banks away vertically (up to 2.2 cells); a click inside 18 cells
+    startles it (boost 2.4, decaying with a 2.2 s time constant) and forces one
+    spout. Every whale cell is marked for emphasis — a picture the calm zone
+    erased would defeat the preset — as are the spout and its bubbles; the sea
+    and the ambient trail stay masked. `emphasisFull` (a per-preset spec flag,
+    set by both picture presets, `whale` and `jelly`) makes the renderer keep
+    those marked cells at their **own**
+    level instead of the global `EFFECT_FOCUS_FLOOR = 0.65`: the first Desktop
+    pass showed that even the 65% floor turned the whale into a ghost behind
+    the reading column's three content surfaces, while textures correctly stay
+    at the floor. A whale that swims off the left edge
+    re-enters from the right at a hashed depth. `bg-whale.ts` owns its mask, its
+    pool and a per-column swell scratch; none of it allocates per frame, and the
+    particle birth/life arrays are Float64 (a Float32-rounded birth made the
+    first frame's age a few 1e-8 *negative*, and the age gate skipped it).
+  - `jelly` (2026-12-03) is the second picture preset and the first that rises
+    instead of crossing. The bell is a half-ellipse rasterised once
+    (`buildJellyBell`) into concentric tonal rings — level 9 rim, 8/7/6 rings,
+    a level-4 translucent centre — plus a skirt row drawn with `~` on every
+    other cell. Six tendrils are parametric, not baked: each has a hashed
+    phase, amplitude (1.0–2.0 cells at the tip) and length (10–16 rows), and
+    each row writes a `| / \ ~` direction mark over a level-4 ramp cell. The
+    bell pulses at 1.15 rad/s (one-row bob; tendrils retract 16% on the
+    contraction), which is what reads as swimming. It enters just below the
+    bottom edge (`anchorY = rows - 2`) so the first frame already shows the top
+    of the bell, rises at 1.5 cells/s and re-enters at a hashed depth after
+    clearing the top. The pointer inside 12 cells raises the rise speed and
+    contracts the bell; a click near it forces a contraction and any click
+    drops a 9-spark golden-angle ring (fixed 32-slot pool, life 0.95 s). The
+    plankton is 26 hashed dots that wrap vertically — a masked texture like the
+    sea, unlike the bell and tendrils, which are marked for emphasis and ride
+    `emphasisFull`. The test suite steps the piece at the renderer's cadence
+    because the piece clamps each dt to 0.1 s (a single jump barely moves it).
+  - `liquid` (the shader tier) is the eighth interactive surface. The uniform
     contract gained two vec4s, and they exist **only in the animated style**:
     `u_pointer = [x, y, active, speed]` (CSS px, speed normalised 0..1 from
     `bg-pointer`'s smoothed velocity) and `u_pulse = [x, y, age, active]`
@@ -722,7 +789,9 @@ daily token usage.
   is part of the atlas key, so crossing that pair rebakes once; `ripple`
   shares the ramp and cell geometry but carries its own ink step (1.25) and
   opacity, so it rebakes, and `rain` (`classic`, 1.1), `ocean` (`dots`, 11 px,
-  1.2) and `starfield` (`dots`, 14 px, 1.6) differ on ramp, geometry and ink.
+  1.2), `whale` (`blocks`, 1.4, opacity 0.68), `jelly` (`blocks`, 1.35,
+  opacity 0.66) and `starfield` (`dots`, 14 px,
+  1.6) differ on ramp, geometry and ink.
   `setPreset` resets the ladder to L0, then either stops the loop and
   paints one frame (paused/static/reduced/L5) or draws an immediate frame and
   restarts rAF, so no blank frame or leftover preset frame is left behind. The

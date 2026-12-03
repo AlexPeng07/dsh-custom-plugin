@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defaultState, loadStateFile, mergeState, normalizeCfg, normalizeFolders, normalizeStars, saveStateFile, STATE_FILE, tempPathFor } from '../src/state.ts'
 import { DEFAULT_CONFIG, type UsageRow } from '../src/protocol.ts'
+import { dayKey } from '../src/usage.ts'
 
 /** A full ledger row; the sync arithmetic touches every counter. */
 function fullRow(over: Partial<UsageRow>): UsageRow {
@@ -176,15 +177,18 @@ describe('loadStateFile', () => {
     try {
       const home = join(dir, 'home')
       await mkdir(home, { recursive: true })
+      // The ledger prunes anything older than its 90-day window, so the fixture
+      // day has to move with the calendar instead of sitting at a frozen date.
+      const today = dayKey()
       await writeFile(join(home, 'custom-plugin-state.json'), JSON.stringify({
         cfg: { bg: '雾蓝' },
-        usage: { '2026-08-20': { 'deepseek-chat': { in: 9, out: 9, cacheIn: 0, cacheW: 0, reason: 0, calls: 1 } } },
+        usage: { [today]: { 'deepseek-chat': { in: 9, out: 9, cacheIn: 0, cacheW: 0, reason: 0, calls: 1 } } },
       }))
       const state = defaultState()
       const path = await loadStateFile(state, home)
       expect(path).toBe(join(home, 'custom-plugin-state.json'))
       expect(state.cfg.bg).toBe('雾蓝')
-      expect(state.usage['2026-08-20']['deepseek-chat'].in).toBe(9)
+      expect(state.usage[today]['deepseek-chat'].in).toBe(9)
     } finally {
       await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }

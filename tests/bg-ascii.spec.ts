@@ -314,7 +314,7 @@ function distinctLevels(buf: Uint8Array): number {
 }
 
 describe('preset pieces', () => {
-  const animated: AsciiPreset[] = ['flow', 'rain', 'ocean', 'starfield', 'ripple']
+  const animated: AsciiPreset[] = ['flow', 'rain', 'ocean', 'whale', 'jelly', 'starfield', 'ripple']
 
   it('writes in-range levels at both grid extremes for every preset', () => {
     for (const preset of [...animated, 'static'] as AsciiPreset[]) {
@@ -330,7 +330,10 @@ describe('preset pieces', () => {
         }
       }
     }
-  })
+    // Eight presets x four grids x two times: the per-cell expect loop on
+    // 240x96 grids can cross the default 5 s budget on a busy machine, so this
+    // case carries its own allowance instead of tightening the assertions.
+  }, 20000)
 
   it('uses a non-degenerate level distribution for the dense presets', () => {
     const flow = presetFrame('flow', 1)
@@ -409,6 +412,11 @@ describe('preset pieces', () => {
     // and `starfield` pays for its sparse field with the brightest points.
     const ink: Record<AsciiPreset, number> = {
       flow: 1, static: 1, rain: 1.1, ripple: 1.25, ocean: 1.2, starfield: 1.6,
+      // `whale` is a solid silhouette; 1.4 is the Desktop-pass lift (1.15 read
+      // as a ghost behind the content surfaces). `jelly` shares the picture
+      // branch with a slightly lighter step (its rings are 4–9).
+      whale: 1.4,
+      jelly: 1.35,
     }
     for (const [preset, value] of Object.entries(ink)) {
       expect(ASCII_PRESETS[preset as AsciiPreset].inkScale).toBe(value)
@@ -842,6 +850,26 @@ describe('createAsciiBackdrop', () => {
     const tileW = Math.ceil(7.2 / (ASCII_PRESETS.ocean.density))
     const maxLevel = Math.max(...main.ctx.sources) / tileW
     expect(maxLevel).toBeGreaterThanOrEqual(2)
+    backdrop.destroy()
+  })
+
+  it('keeps picture-preset marked ink above the calm-zone floor', () => {
+    const doc = fakeDoc()
+    const win = fakeWin(1)
+    const host = fakeHost()
+    host.attrs.set('data-vx-bg-motion', 'animated')
+    const backdrop = createAsciiBackdrop({ doc, win, host, preset: 'whale' })
+    backdrop.sync()
+    const main = doc.created[0]
+    // A full-viewport calm zone pushes the sea to the 0.15 floor; the whale is
+    // marked `emphasisFull`, so its own ink must survive untouched.
+    backdrop.setFocus({ x: 0, y: 0, w: 1440, h: 900 })
+    main.ctx.sources.length = 0
+    tick(win, 100)
+    expect(backdrop.stats.emphasisCells).toBeGreaterThan(0)
+    const tileW = Math.ceil(7.2 / (ASCII_PRESETS.whale.density))
+    const maxLevel = Math.max(...main.ctx.sources) / tileW
+    expect(maxLevel).toBeGreaterThanOrEqual(8)
     backdrop.destroy()
   })
 

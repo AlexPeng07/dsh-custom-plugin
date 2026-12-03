@@ -46,8 +46,10 @@ export interface AsciiInput {
 
 /** Glyphs a piece may place through the overlay buffer. Index 0 is "none";
  * 1–8 are single-cell direction marks for the small fish, 9–13 are the body,
- * edge, head and tail cells of a koi. */
-export const OVERLAY_GLYPHS: readonly string[] = ['', '>', '\\', 'v', '/', '<', '^', '|', '~', '#', '%', '@', '*', 'o']
+ * edge, head and tail cells of a koi, 14–19 are the punctuation the `whale`
+ * piece needs for its spout and bubbles. Append-only: existing slots are
+ * persisted in no state, but the ocean piece indexes them by number. */
+export const OVERLAY_GLYPHS: readonly string[] = ['', '>', '\\', 'v', '/', '<', '^', '|', '~', '#', '%', '@', '*', 'o', '_', '-', '.', "'", '(', ')']
 
 /** Lowest field value the `flow` / `static` piece may emit, as a fraction of
  * the ramp. 0.45 keeps the darkest cell around the middle of the ramp instead

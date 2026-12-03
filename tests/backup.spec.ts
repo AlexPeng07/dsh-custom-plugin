@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { backupPreview, createBackup, importedState, parseBackup } from '../src/backup.ts'
 import { CustomPluginHost } from '../src/host-service.ts'
 import { defaultState } from '../src/state.ts'
+import { dayKey } from '../src/usage.ts'
 
 describe('portable backup', () => {
   it('excludes the API key and validates the version', () => {
@@ -16,8 +17,10 @@ describe('portable backup', () => {
   })
   it('recognizes a complete legacy split even when the marker is omitted', () => {
     const backup = createBackup(defaultState())
-    backup.data.usage = { '2026-09-01': { model: { in: 1, out: 1, cacheIn: 0, cacheW: 0, reason: 0, calls: 1, peakIn: 1, peakCacheIn: 0, peakCacheW: 0, peakOut: 1 } } }
-    expect(parseBackup(backup).data.usage['2026-09-01'].model.peakSplitKnown).toBe(true)
+    // The ledger prunes past its 90-day window on import, so use a live day.
+    const day = dayKey()
+    backup.data.usage = { [day]: { model: { in: 1, out: 1, cacheIn: 0, cacheW: 0, reason: 0, calls: 1, peakIn: 1, peakCacheIn: 0, peakCacheW: 0, peakOut: 1 } } }
+    expect(parseBackup(backup).data.usage[day].model.peakSplitKnown).toBe(true)
   })
   it('rejects malformed numeric config and impossible peak counters', () => {
     const backup = createBackup(defaultState())

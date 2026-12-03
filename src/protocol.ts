@@ -16,7 +16,7 @@ export const CUSTOM_PLUGIN_API_PREFIX = '/api/custom-plugin'
 export const MERMAID_SCRIPT_PATH = '/custom-plugin/mermaid.js'
 
 /** ASCII preset ids; keep in sync with `ASCII_PRESETS` in `client/bg-ascii.ts`. */
-export const BG_FX_ASCII_PRESETS = ['flow', 'rain', 'ocean', 'starfield', 'ripple', 'static'] as const
+export const BG_FX_ASCII_PRESETS = ['flow', 'rain', 'ocean', 'whale', 'jelly', 'starfield', 'ripple', 'static'] as const
 
 /** Shader style ids; keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
 export const BG_FX_SHADER_STYLES = ['liquid', 'grain'] as const
