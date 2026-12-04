@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildFocusCaps, FOCUS_FEATHER_PX, FOCUS_FLOOR, focusRectFor, focusWeight, normalizeFocusRect, sameFocusRect } from '../src/client/bg-focus.ts'
+import { FOCUS_FEATHER_PX, FOCUS_FLOOR, focusRectFor, focusWeight, normalizeFocusRect, sameFocusRect } from '../src/client/bg-focus.ts'
 
 const ZONE = { x: 421, y: 116, w: 708, h: 586 }
 
@@ -17,11 +17,10 @@ describe('focusRectFor (the 避让正文 gate)', () => {
   })
 
   it('keeps the column faint and the gutter near full strength', () => {
-    const caps = buildFocusCaps(40, 20, 40, 40, ZONE, FOCUS_FEATHER_PX, FOCUS_FLOOR, 9)
-    // Cell (20,10) is the middle of the zone → 9 × 0.15 ≈ 1 (dither ±0.375).
-    expect(caps[10 * 40 + 20]).toBeLessThanOrEqual(2)
-    // A cell in the left gutter, far outside the feather band → full ramp.
-    expect(caps[10 * 40 + 2]).toBe(9)
+    // A point in the middle of the zone is at the floor; a point far outside
+    // the feather band is at full strength.
+    expect(focusWeight(ZONE.x + ZONE.w / 2, ZONE.y + ZONE.h / 2, ZONE, FOCUS_FEATHER_PX, FOCUS_FLOOR)).toBe(FOCUS_FLOOR)
+    expect(focusWeight(10, 400, ZONE, FOCUS_FEATHER_PX, FOCUS_FLOOR)).toBe(1)
   })
 })
 
@@ -96,40 +95,5 @@ describe('focusWeight', () => {
   it('treats a zero feather as a hard edge', () => {
     expect(focusWeight(700, 300, rect, 0, FOCUS_FLOOR)).toBe(FOCUS_FLOOR)
     expect(focusWeight(399, 300, rect, 0, FOCUS_FLOOR)).toBe(1)
-  })
-})
-
-describe('buildFocusCaps', () => {
-  const rect = { x: 400, y: 100, w: 700, h: 500 }
-
-  it('caps cells inside the column and leaves outside cells uncapped', () => {
-    const cols = 80
-    const rows = 40
-    const cellW = 20
-    const cellH = 20
-    const lastLevel = 8
-    const caps = buildFocusCaps(cols, rows, cellW, cellH, rect, 116, FOCUS_FLOOR, lastLevel)
-    expect(caps).toHaveLength(cols * rows)
-    // Centre cell: far inside the rect, so its cap is the floor (plus dither).
-    const cx = Math.floor((rect.x + rect.w / 2) / cellW)
-    const cy = Math.floor((rect.y + rect.h / 2) / cellH)
-    expect(caps[cy * cols + cx]).toBeLessThanOrEqual(Math.round(lastLevel * FOCUS_FLOOR) + 1)
-    // Far left edge cell: outside the feather, so it may use the full ramp.
-    expect(caps[0]).toBe(lastLevel)
-    // Every cap stays inside the ramp.
-    for (const cap of caps) {
-      expect(cap).toBeGreaterThanOrEqual(0)
-      expect(cap).toBeLessThanOrEqual(lastLevel)
-    }
-  })
-
-  it('reuses the caller buffer instead of allocating per rebuild', () => {
-    const out = new Uint8Array(4 * 2)
-    const first = buildFocusCaps(4, 2, 20, 20, rect, 116, FOCUS_FLOOR, 8, out)
-    expect(first).toBe(out)
-    const second = buildFocusCaps(4, 2, 20, 20, { ...rect, x: 0 }, 116, FOCUS_FLOOR, 8, out)
-    expect(second).toBe(out)
-    // A differently sized grid cannot reuse the old buffer.
-    expect(buildFocusCaps(5, 2, 20, 20, rect, 116, FOCUS_FLOOR, 8, out)).not.toBe(out)
   })
 })

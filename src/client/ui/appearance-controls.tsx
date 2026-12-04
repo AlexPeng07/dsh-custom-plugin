@@ -16,19 +16,22 @@ import {
   panelParamKeys,
   paramRange,
   presetForTier,
+  presetGroups,
   presetStillNote,
+  showsLagoonInk,
   strengthFromCfg,
   tierFromCfg,
-  tierPresets,
   type BgParamKey,
   type BgTier,
 } from '../bg-params.ts'
+import { scenePresetForTheme, type ScenePreset } from '../bg-scene.ts'
 
 import { Button, Segmented, Switch, cx } from './primitives.tsx'
 
 const PRESET_LABELS: Record<string, string> = {
-  flow: '流动', rain: '数字雨', ocean: '海面', whale: '鲸鱼', jelly: '水母', ripple: '涟漪', starfield: '星野', static: '静态',
-  liquid: '液态墨', grain: '颗粒',
+  sharks: '鲨群', jellyfish: '水母', reef: '礁湖', night: '夜礁', turtle: '海龟', manta: '蝠鲼', dolphin: '海豚', seahorse: '海马', hammerhead: '双髻鲨', tang: '鱼群',
+  koi: '锦鲤池', starlings: '椋鸟群', fireflies: '萤火虫', city: '城市夜景', servers: '机房',
+  mesh: '流云', smoke: '烟岚', rays: '光线', dither: '网点', grain: '颗粒', warp: '流纹', swirl: '漩涡',
 }
 
 const WEATHER_OPTIONS = [
@@ -45,14 +48,28 @@ const TIER_OPTIONS = [
 ] as const
 
 const INTERACTION_HINTS: Record<string, string> = {
-  ocean: '海面只铺在会话中栏，需要打开一个会话；设置页会盖住它，关闭后可见。拖动会泛起涟漪，点击溅起水花，鱼群会被惊动后重新聚拢。',
-  whale: '一头鲸鱼会慢慢游过整页，隔一阵在头顶喷水，尾巴后面跟着气泡；鼠标靠近它会游快一点，点击会让它摆尾喷水。',
-  jelly: '一只水母会从页面下方缓缓升起，伞盖一开一合、触手随水飘动；鼠标靠近它会游得更快并收伞，点击会在落点亮起一小圈浮游微光。',
-  flow: '拖动会搅动雾面，点击会推开一圈涟漪。',
-  rain: '鼠标划过像一阵风，会把雨丝吹斜；点击向两侧拨开雨帘，随后慢慢合拢。',
-  ripple: '点击会在落点漾开一圈新的涟漪，拖动会沿途留下小水纹。',
-  starfield: '点击会在落点点亮一小片星尘，拖动会沿途撒下星光，随后渐渐暗去。',
-  liquid: '鼠标划过会卷动墨云，点击会从落点扩散出一圈涟漪。',
+  sharks: '开源场景：一缸鲨鱼与鱼群在页面边缘巡游。正文所在的阅读列会自动变淡，四周保持完整画面。',
+  jellyfish: '开源场景：水母成群上浮，伞盖一开一合，触手随水飘动。',
+  reef: '开源插画：整幅礁湖珊瑚与鱼群，随水流缓慢摆动。',
+  night: '开源插画：夜色礁湖，发光的水母与鱼群在深蓝里游动。',
+  turtle: '开源插画：一只巨大的海龟贴着礁石缓缓游过。',
+  manta: '开源插画：蝠鲼从画面中央滑翔而过。',
+  dolphin: '开源插画：海豚群在蓝色水层里穿行。',
+  seahorse: '开源插画：海马停在摇曳的水草之间。',
+  hammerhead: '开源插画：双髻鲨从远处游近，又慢慢离开。',
+  tang: '开源插画：成群的刺尾鱼绕着珊瑚巡游。',
+  koi: '开源夜色场景：深色池塘里锦鲤缓缓游动，适合深色主题。',
+  starlings: '开源夜色场景：暮色天空中的椋鸟群不断变换队形，适合深色主题。',
+  fireflies: '开源夜色场景：夜草地上的萤火虫明灭漂移，适合深色主题。',
+  city: '开源夜色场景：城市天际线的窗光亮起又暗下，适合深色主题。',
+  servers: '开源夜色场景：机柜指示灯有节奏地闪烁，适合深色主题。',
+  mesh: '柔和的网格渐变缓慢流动，颜色跟随当前色板与墨色强度。',
+  smoke: '一团烟雾在整页缓慢旋绕，边缘被正文区域压淡。',
+  rays: '光线从页面中心缓缓放射，像清晨的窗光。',
+  dither: '网点抖动纹理，像印刷品一样铺满整页；强度控制网点大小。',
+  grain: '带颗粒的渐变，缓慢流动，强度控制颗粒与形变。',
+  warp: '噪声扭曲的大理石纹，颜色随色板流动。',
+  swirl: '颜色带状旋转，形成缓慢的漩涡。',
 }
 
 export interface AppearanceControlsProps {
@@ -63,6 +80,7 @@ export interface AppearanceControlsProps {
   onPreset: (preset: BgFxPreset) => void
   onStrength: (strength: BgStrength) => void
   onFocus: (on: boolean) => void
+  onLagoonInk: (on: boolean) => void
   onParam: (key: BgParamKey, value: number) => void
   onRestoreParams: () => void
   compact?: boolean
@@ -70,13 +88,16 @@ export interface AppearanceControlsProps {
 
 /** Colour, weather, glass and background-motion controls. */
 export function AppearanceControls(props: AppearanceControlsProps): React.ReactElement {
-  const { cfg, dark, onSet, onTier, onPreset, onStrength, onFocus, onParam, onRestoreParams, compact = false } = props
+  const { cfg, dark, onSet, onTier, onPreset, onStrength, onFocus, onLagoonInk, onParam, onRestoreParams, compact = false } = props
   const tier = tierFromCfg(cfg)
   const preset = presetForTier(tier, cfg.bgFxPreset)
   const strength = strengthFromCfg(cfg)
-  const params = panelParamKeys(tier)
+  const params = panelParamKeys(tier, preset)
+  const groups = presetGroups(tier, dark)
   const stillNote = presetStillNote(tier, preset)
   const hint = tier === 'ascii' ? INTERACTION_HINTS[preset] : (tier === 'shader' ? INTERACTION_HINTS[preset] : undefined)
+  const effectivePreset = tier === 'ascii' ? scenePresetForTheme(preset as ScenePreset, dark) : preset
+  const hiddenByTheme = tier === 'ascii' && effectivePreset !== preset
   return React.createElement(React.Fragment, null,
     React.createElement('div', { className: 'vx-section-title' }, '背景颜色'),
     React.createElement('div', { className: 'vx-muted' }, compact
@@ -147,16 +168,34 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
     tier === 'none'
       ? React.createElement('div', { className: 'vx-muted' }, '背景动效已关闭，页面只用当前色板的底色。')
       : React.createElement(React.Fragment, null,
-        React.createElement('div', { className: 'vx-row wrap', role: 'group', 'aria-label': '背景动效预设' },
-          tierPresets(tier).map((id) => React.createElement('button', {
-            key: id,
-            type: 'button',
-            className: cx('vx-button vx-button-sm', preset === id ? 'vx-button-secondary' : 'vx-button-ghost'),
-            'aria-pressed': preset === id,
-            onClick: () => onPreset(id),
-          }, PRESET_LABELS[id] ?? id)),
-        ),
+        groups.map((group) => React.createElement(React.Fragment, { key: group.id },
+          React.createElement('div', { className: 'vx-preset-group-label' }, group.label),
+          React.createElement('div', { className: 'vx-row wrap', role: 'group', 'aria-label': '背景动效预设 · ' + group.label },
+            group.presets.map((id) => React.createElement('button', {
+              key: id,
+              type: 'button',
+              className: cx('vx-button vx-button-sm', preset === id ? 'vx-button-secondary' : 'vx-button-ghost'),
+              'aria-pressed': preset === id,
+              onClick: () => onPreset(id),
+            }, PRESET_LABELS[id] ?? id)),
+          ),
+        )),
+        hiddenByTheme
+          ? React.createElement('div', { className: 'vx-note' },
+            '「' + (PRESET_LABELS[preset] ?? preset) + '」只在深色主题显示；浅色下临时使用「' + (PRESET_LABELS[effectivePreset] ?? effectivePreset) + '」。')
+          : null,
         hint === undefined ? null : React.createElement('div', { className: 'vx-muted' }, hint),
+        showsLagoonInk(tier, preset)
+          ? React.createElement(Switch, {
+            label: '单色印刷',
+            checked: cfg.bgLagoonInk === true,
+            onChange: onLagoonInk,
+            disabled: dark,
+            hint: dark
+              ? '深色主题保留插画原色；切回浅色后按此处设置生效。'
+              : '用当前底色与墨色做双色调，保留插画构图，但不再显示原作彩色。',
+          })
+          : null,
         React.createElement('div', { className: 'vx-row wrap', role: 'group', 'aria-label': '背景墨色强度' },
           React.createElement('span', { className: 'vx-param-label' }, '墨色强度'),
           BG_STRENGTH_META.map((item) => React.createElement('button', {

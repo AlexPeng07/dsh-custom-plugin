@@ -15,11 +15,17 @@ export const CUSTOM_PLUGIN_API_PREFIX = '/api/custom-plugin'
 /** Path the host serves the fetched Mermaid engine at (script src). */
 export const MERMAID_SCRIPT_PATH = '/custom-plugin/mermaid.js'
 
-/** ASCII preset ids; keep in sync with `ASCII_PRESETS` in `client/bg-ascii.ts`. */
-export const BG_FX_ASCII_PRESETS = ['flow', 'rain', 'ocean', 'whale', 'jelly', 'starfield', 'ripple', 'static'] as const
+/** Character-tier scene ids; every one is an open-source `ascii-things`
+ * preset. Keep in sync with `SCENE_PRESETS` in `client/bg-scene.ts`. */
+export const BG_FX_ASCII_PRESETS = [
+  'sharks', 'jellyfish',
+  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+  'koi', 'starlings', 'fireflies', 'city', 'servers',
+] as const
 
-/** Shader style ids; keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
-export const BG_FX_SHADER_STYLES = ['liquid', 'grain'] as const
+/** Shader-tier style ids; every one is a Paper Shaders fragment shader.
+ * Keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
+export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl'] as const
 
 /** The `bgFxPreset` value space: one flat string across both renderer tiers.
  * `normalizeCfg` narrows it to the set that matches the active `bgFx` mode. */
@@ -39,28 +45,34 @@ export interface CustomPluginConfig {
    * The removed 'aurora' value migrates to 'default' on load. */
   bg?: string
   /** Animated page-background layer below the content surfaces. `'none'` is
-   * off; `'ascii'` runs the character renderer; `'shader'` runs the WebGL1
-   * full-screen fragment renderer (falling back to ASCII without WebGL). Flat
-   * string on purpose because `normalizeCfg` drops nested values; a Phase 1
-   * boolean migrates (true → 'ascii', false → 'none'). */
+   * off; `'ascii'` runs the character renderer; `'shader'` runs the WebGL2
+   * full-screen fragment renderer (falling back to the character tier without
+   * WebGL2). Flat string on purpose because `normalizeCfg` drops nested
+   * values; a Phase 1 boolean migrates (true → 'ascii', false → 'none'). */
   bgFx?: 'none' | 'ascii' | 'shader'
-  /** Which piece runs in the active tier: the ASCII ids ('flow', 'rain',
-   * 'ocean', 'starfield', 'ripple', 'static') or the shader ids ('liquid',
-   * 'grain'). One flat field for both because the two tiers never coexist;
-   * `normalizeCfg` resets it into the set that matches `bgFx`. Unknown values
-   * fall back to the tier default (`'flow'` / `'liquid'`). */
+  /** Which piece runs in the active tier: the character-tier scene ids
+   * ('sharks', 'jellyfish', 'reef', …) or the shader-tier style ids ('mesh',
+   * 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl'). One flat field for
+   * both because the two tiers never coexist; `normalizeCfg` resets it into
+   * the set that matches `bgFx`. Unknown values fall back to that tier's
+   * remembered preset (`bgAsciiPreset` / `bgShaderPreset`). */
   bgFxPreset?: BgFxPreset
-  /** Ink strength: 'soft' | 'standard' | 'strong'. Default 'soft' (the
-   * calibrated default feel, paired with the ocean preset's 0.6 density).
+  /** Last character-tier scene, restored when the user switches back from the
+   * shader tier. Normalized into `BG_FX_ASCII_PRESETS`. */
+  bgAsciiPreset?: BgFxPreset
+  /** Last shader-tier style, restored when the user switches back from the
+   * character tier. Normalized into `BG_FX_SHADER_STYLES`. */
+  bgShaderPreset?: BgFxPreset
+  /** Ink strength: 'soft' | 'standard' | 'strong'. Default 'standard' (the
+   * calibrated default feel, paired with each preset's authored opacity).
    * It scales the per-piece ink step only; density, speed and frame rate are
-   * unaffected. Unknown values fall back to 'soft'. */
+   * unaffected. Unknown values fall back to 'standard'. */
   bgStrength?: BgStrength
   /** Background tunable overrides. One flat numeric field per knob because
    * `normalizeCfg` drops nested values. `BG_PARAM_UNSET` (-1) means "follow
    * the active preset"; any other value is clamped into that preset's
-   * declared `ranges` by the renderer and by the panel. The ASCII tier uses
-   * density/speed/fps/fontPx/opacity, the shader tier uses
-   * density/speed/fps/intensity. */
+   * declared `ranges` by the renderer and by the panel. The character tier
+   * uses density/speed/opacity, the shader tier uses speed/intensity/opacity. */
   bgDensity?: number
   bgSpeed?: number
   bgFps?: number
@@ -73,6 +85,11 @@ export interface CustomPluginConfig {
    * `normalizeCfg` drops nested values; a document without the field is
    * treated as `true` (the shipped behaviour) with no migration prompt. */
   bgFocus?: boolean
+  /** Whole-scene duotone for the lagoon paintings ("单色印刷"): when true the
+   * authored colour art is grayscaled and composited against the page tint, so
+   * it follows the palette instead of staying blue. Ignored by ink/ambient
+   * scenes and the shader tier. */
+  bgLagoonInk?: boolean
   /** Weather overlay: 'none' | 'snow' | 'rain' | 'sakura'. */
   weather?: string
   /** Master glass toggle for the plugin's own surfaces. */
@@ -97,7 +114,9 @@ export interface CustomPluginConfig {
 export const DEFAULT_CONFIG: CustomPluginConfig = {
   bg: '天青灰',
   bgFx: 'none',
-  bgFxPreset: 'flow',
+  bgFxPreset: 'sharks',
+  bgAsciiPreset: 'sharks',
+  bgShaderPreset: 'mesh',
   bgStrength: 'standard',
   bgDensity: -1,
   bgSpeed: -1,
@@ -106,6 +125,7 @@ export const DEFAULT_CONFIG: CustomPluginConfig = {
   bgOpacity: -1,
   bgIntensity: -1,
   bgFocus: true,
+  bgLagoonInk: false,
   weather: 'none',
   glass: true,
   glassMode: 'frost',

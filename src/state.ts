@@ -52,15 +52,24 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
   // it as a boolean; map that first so the user's on/off choice survives.
   if (typeof src.bgFx === 'boolean') cfg.bgFx = src.bgFx ? 'ascii' : 'none'
   if (cfg.bgFx !== 'none' && cfg.bgFx !== 'ascii' && cfg.bgFx !== 'shader') cfg.bgFx = 'none'
-  // Preset ids are a closed set per tier. `bgFxPreset` stays one flat field
-  // because the two renderers never coexist; an id from the other tier is a
-  // stale combination, so it resets to that tier's default rather than
-  // mounting a piece the active renderer does not know.
+  // Preset ids are a closed set per tier. `bgFxPreset` is the active choice,
+  // while `bgAsciiPreset` / `bgShaderPreset` remember each tier's last pick so
+  // switching tiers does not throw the other selection away. An old document
+  // has only `bgFxPreset`; seed the matching memory from it so the upgrade
+  // keeps the user's current scene.
   const shaderTier = cfg.bgFx === 'shader'
+  const isAsciiPreset = (value: unknown): value is BgFxPreset =>
+    typeof value === 'string' && (BG_FX_ASCII_PRESETS as readonly string[]).includes(value)
+  const isShaderPreset = (value: unknown): value is BgFxPreset =>
+    typeof value === 'string' && (BG_FX_SHADER_STYLES as readonly string[]).includes(value)
+  const legacy = src.bgFxPreset
+  if (src.bgAsciiPreset === undefined && isAsciiPreset(legacy)) cfg.bgAsciiPreset = legacy
+  if (src.bgShaderPreset === undefined && isShaderPreset(legacy)) cfg.bgShaderPreset = legacy
+  if (!isAsciiPreset(cfg.bgAsciiPreset)) cfg.bgAsciiPreset = 'sharks'
+  if (!isShaderPreset(cfg.bgShaderPreset)) cfg.bgShaderPreset = 'mesh'
   const allowed: readonly string[] = shaderTier ? BG_FX_SHADER_STYLES : BG_FX_ASCII_PRESETS
-  const fallback: BgFxPreset = shaderTier ? 'liquid' : 'flow'
-  const preset = cfg.bgFxPreset
-  if (typeof preset !== 'string' || !allowed.includes(preset)) cfg.bgFxPreset = fallback
+  const remembered = shaderTier ? cfg.bgShaderPreset : cfg.bgAsciiPreset
+  if (typeof cfg.bgFxPreset !== 'string' || !allowed.includes(cfg.bgFxPreset)) cfg.bgFxPreset = remembered
   // Ink strength is a closed set regardless of tier: it scales the same
   // per-theme delta both renderers use, so an unknown value is the default.
   if (cfg.bgStrength !== 'soft' && cfg.bgStrength !== 'standard' && cfg.bgStrength !== 'strong') cfg.bgStrength = 'standard'

@@ -511,6 +511,12 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   font-size: var(--dsw-font-xxs-12-font-size, 12px);
   line-height: 18px;
 }
+.vx-preset-group-label {
+  margin: 6px 0 2px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: var(--dsw-alias-label-tertiary, #979da6);
+}
 .vx-note {
   border-left: 2px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, .12));
   padding: 4px 0 4px 9px;

@@ -4,6 +4,55 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.12.0 — 2026-12-04
+
+#### Added
+
+- **背景动效 P0 + P1 优化**（全部视觉素材来自既有两个开源项目）：
+  - 字符档新增 5 个 `ascii-things` 夜色场景：锦鲤池 `koi`、椋鸟群
+    `starlings`、萤火虫 `fireflies`、城市夜景 `city`、机房 `servers`。
+    它们只在深色主题渲染，浅色下临时回退「鲨群」并显示说明，已保存的选择
+    不会被改写。
+  - 光影档新增 Paper Shaders 的 `warp`（流纹）与 `swirl`（漩涡）。
+  - 插画新增「单色印刷」开关（`bgLagoonInk`，默认关闭）：浅色下按当前底色
+    压成灰阶双色调；深色保留原作彩色（浅底插画反相后在深色页面上会变成
+    大片灰雾），面板在深色下禁用该开关并说明原因。
+  - 预设面板按「墨色 / 插画 / 夜色 / 光影」分组，夜色组仅深色主题出现。
+  - 新增 `bgAsciiPreset` / `bgShaderPreset`，两个档位各自记住上次的预设，
+    切换档位时恢复；旧状态由 `bgFxPreset` 自动播种。
+
+#### Changed
+
+- **背景动效全部重做为开源实现**：移除全部自绘字符图案（鲸鱼、水母、鱼群、海龟、
+  海面）与旧的字形缓冲渲染器、粒子/波浪模拟和手写着色器。
+  - 字符档接入 `ascii-things`（MIT）：墨色场景「鲨群」「水母」，以及彩色插画
+    「礁湖」「夜礁」「海龟」「蝠鲼」「海豚」「海马」「双髻鲨」「鱼群」。
+  - 光影档接入 Paper Shaders（Apache-2.0）：「流云」「烟岚」「光线」「网点」
+    「颗粒」五套着色器。
+  - 墨色场景按主题从页面底色推导墨色：浅色用白底 `multiply`，深色用黑底
+    `screen`，页面色调不因动效改变；插画保持原作色彩，以预设浓度叠在底色上。
+  - 避让正文改为 CSS `mask-image`（1/4 分辨率、150 px 羽化、0.15 地板），
+    两档共用同一几何；关掉开关时不再生成遮罩。
+  - 面板参数随渲染器收敛：字符档密度 / 速度 / 浓度，光影档速度 / 强度 / 浓度；
+    `bgFxPreset` 默认值变为 `sharks`（字符）与 `mesh`（光影），旧 id 自动迁移。
+  - 光影档改为 WebGL2 门禁，不支持时回退字符档并提示；两档共用页面层、
+    主题色板与「避让正文」契约。
+  - NOTICE 增加 `ascii-things` 与 Paper Shaders 的许可证归属。
+- 背景渲染分辨率跟随设备像素比并设上限：光影档 `resolveShaderDpr`（1..2）
+  + 400 万像素上限，字符档 ink 2×、插画与夜色 1.5×；不再固定 2× 渲染。
+- 字符档拖动滑杆时只下发变化的 `speed/columns` 补丁，墨色调色板仅在墨色
+  强度真正变化时重算；`data-vx-bg-motion` 现在也会暂停/恢复字符场景。
+- 深色墨色场景 alpha ×0.8，椋鸟群默认浓度提高到 0.85，降低深色下的块状感。
+- 性能实测（headless Edge，1280×822 与 1920×1080，DPR 1）：15 个场景与
+  7 个着色器均保持 240 Hz vsync、无超过 33 ms 的帧；未触发放宽
+  `maxDpr` / `SHADER_MAX_PIXELS` 的降级规则。
+
+#### Fixed
+
+- 光影档 WebGL2 上下文丢失时不再停在失效画布上：`attachContextLoss` 阻止
+  浏览器自动恢复，只回调一次 `onFallback`，设置 `bgFxShaderBlocked` 后回退
+  字符档并提示一次。
+
 ## 0.11.0 — 2026-12-03
 
 #### Added

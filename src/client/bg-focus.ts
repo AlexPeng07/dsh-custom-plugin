@@ -83,35 +83,48 @@ export function focusWeight(px: number, py: number, rect: BgFocusRect, feather: 
 }
 
 /**
- * Per-cell level caps for the ASCII tier. A cell may not exceed its cap, which
- * thins the glyph ramp toward the column centre; the ramp order is preserved
- * so the piece keeps its own look. The cap is quantised anyway (a ramp has
- * 9–15 steps), so a per-cell dither breaks the level boundaries into a soft
- * grain instead of concentric rims.
+ * Build the calm zone as a quarter-resolution alpha mask (a data URL).
+ *
+ * Both open-source renderers paint into their own canvas, so the per-cell caps
+ * the level renderer used to apply are replaced by a CSS `mask-image`: the
+ * reading column fades to {@link FOCUS_FLOOR}, the gutters stay at full
+ * strength. Building it at 1/4 resolution keeps a resize-time rebuild cheap
+ * (≈10k pixels at 1280×822) and the browser scales it smoothly.
  */
-export function buildFocusCaps(
-  cols: number,
-  rows: number,
-  cellW: number,
-  cellH: number,
+export interface FocusMaskDocLike {
+  createElement(tag: string): {
+    width: number
+    height: number
+    getContext(type: string): {
+      createImageData(w: number, h: number): { data: Uint8ClampedArray }
+      putImageData(image: { data: Uint8ClampedArray }, x: number, y: number): void
+    } | null
+    toDataURL(): string
+  }
+}
+
+export function buildFocusMask(
+  doc: FocusMaskDocLike,
   rect: BgFocusRect,
-  feather: number,
-  floor: number,
-  lastLevel: number,
-  out?: Uint8Array,
-): Uint8Array {
-  const caps = out !== undefined && out.length === cols * rows ? out : new Uint8Array(cols * rows)
-  let i = 0
-  for (let row = 0; row < rows; row++) {
-    const y = (row + 0.5) * cellH
-    for (let col = 0; col < cols; col++, i++) {
-      const weight = focusWeight((col + 0.5) * cellW, y, rect, feather, floor)
-      // 2×2 ordered dither in the -0.375..0.375 band: enough to hide the step
-      // edges, far too small to change the intended weight.
-      const dither = (((col & 1) << 1) | (row & 1)) / 4 - 0.375
-      const raw = Math.round(lastLevel * weight + dither)
-      caps[i] = raw <= 0 ? 0 : raw >= lastLevel ? lastLevel : raw
+  width: number,
+  height: number,
+  scale = 4,
+): string | null {
+  const w = Math.max(1, Math.ceil(width / scale))
+  const h = Math.max(1, Math.ceil(height / scale))
+  const canvas = doc.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (ctx === null) return null
+  const image = ctx.createImageData(w, h)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const alpha = focusWeight(x * scale, y * scale, rect, FOCUS_FEATHER_PX, FOCUS_FLOOR)
+      image.data[(y * w + x) * 4 + 3] = Math.round(alpha * 255)
     }
   }
-  return caps
+  ctx.putImageData(image, 0, 0)
+  return canvas.toDataURL()
 }
+

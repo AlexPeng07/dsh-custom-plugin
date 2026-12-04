@@ -13,7 +13,8 @@
  * surfaces locally and native dialogs at z1000 paint above it.
  *
  * Phase 1 owns the layer, its config path and the degradation gates; Phase 2
- * adds the ASCII canvas renderer inside this node (see `bg-ascii.ts`).
+ * mounts the open-source scene/shader backdrops inside this node
+ * (`bg-scene.ts` and `bg-shader.ts`).
  * @module @alexpeng/dsh-custom-plugin/client/bg-layer
  */
 
@@ -38,7 +39,8 @@ export type BgLayerVerdict =
   | { readonly mount: true; readonly motion: BgLayerMotion }
 
 /** Capability facts for the two renderer tiers. `webgl` is the result of the
- * cached WebGL1 probe; `canvas2d` is required by the ASCII fallback. */
+ * cached WebGL2 probe (Paper Shaders requires WebGL2); `canvas2d` is required
+ * by the character tier. */
 export interface BgFxCaps extends BgLayerCaps {
   readonly webgl: boolean
 }
@@ -53,10 +55,10 @@ function motionOf(caps: BgLayerCaps): BgLayerMotion {
 }
 
 /**
- * Gate for the full `bgFx` enum. The requested shader tier needs WebGL1; when
+ * Gate for the full `bgFx` enum. The requested shader tier needs WebGL2; when
  * the probe failed but a 2D context exists, the same layer mounts with the
- * ASCII tier so the page keeps an animated background instead of dropping to
- * the plain tint. When neither context exists there is nothing to draw, and
+ * character tier so the page keeps an animated background instead of dropping
+ * to the plain tint. When neither context exists there is nothing to draw, and
  * the caller leaves the body fill in place.
  */
 export function decideBgFxLayer(mode: 'none' | 'ascii' | 'shader', caps: BgFxCaps): BgFxVerdict {
@@ -169,60 +171,3 @@ export function unmountBgLayer(doc: BgLayerDocLike): void {
   doc.getElementById(BG_LAYER_ID)?.remove()
 }
 
-/**
- * Where the active preset paints.
- *
- * `ocean` is the first piece that is mounted *inside* the conversation column
- * (see `ColumnBgAnchor`): the shell's conversation surface is opaque, so a
- * body-level layer behind it is invisible in the chat. Other presets keep the
- * page-level layer. Keeping the decision pure makes it testable and keeps the
- * painter and the React anchor from disagreeing.
- */
-export type BgLayerScope = 'page' | 'conversation'
-
-export function bgLayerScope(bgFx: string | undefined, bgFxPreset: string | undefined): BgLayerScope {
-  return bgFx === 'ascii' && bgFxPreset === 'ocean' ? 'conversation' : 'page'
-}
-
-/** One ancestor of the slot anchor, reduced to what the host picker reads. */
-export interface ColumnHostCandidate {
-  readonly className: string
-  readonly height: number
-  readonly opaque: boolean
-}
-
-/**
- * Pick the conversation column host from an anchor's ancestor chain, ordered
- * nearest-first. The reference implementation (`dsh-ascii-ocean`) looks for
- * the AppFrame centre column class and then takes the outermost ancestor that
- * still fills it, which is the node that owns the column's background. The
- * fallback is the outermost ancestor with an opaque background.
- *
- * Returns the index into `chain`, or -1 when nothing is usable.
- */
-export function pickColumnHost(chain: readonly ColumnHostCandidate[]): number {
-  if (chain.length === 0) return -1
-  let colIndex = -1
-  for (let i = 0; i < chain.length; i++) {
-    if (chain[i].className.includes('_centerCol')) {
-      colIndex = i
-      break
-    }
-  }
-  if (colIndex === 0) return 0
-  if (colIndex > 0) {
-    const colHeight = chain[colIndex].height
-    let host = -1
-    if (colHeight > 80) {
-      for (let i = colIndex - 1; i >= 0; i--) {
-        if (chain[i].height >= colHeight * 0.8) host = i
-      }
-    }
-    return host >= 0 ? host : colIndex - 1
-  }
-  let opaque = -1
-  for (let i = 0; i < chain.length; i++) {
-    if (chain[i].opaque) opaque = i
-  }
-  return opaque
-}

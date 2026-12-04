@@ -36,6 +36,12 @@ export const PALETTE: Array<[string, string, string]> = [
   ['淡金', '#F4F1E4', '#E6E1D0'],
 ]
 
+/** A surface counts as dark below this weighted brightness (0..255). */
+export function isDarkSurface(hex: string): boolean {
+  const [r, g, b] = hexToRgb(hex)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 96
+}
+
 /** Parse a #rrggbb (or bare rrggbb) hex color; malformed input yields the
  * palette's neutral gray rather than throwing. */
 export function hexToRgb(hex: string): [number, number, number] {

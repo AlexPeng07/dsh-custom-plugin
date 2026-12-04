@@ -10,7 +10,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/bg-params
  */
 
-import { ASCII_PRESETS, resolveAsciiPreset, type AsciiParams, type AsciiPreset } from './bg-ascii.ts'
+import { SCENE_PRESETS, resolveScenePreset, type SceneParams, type ScenePreset } from './bg-scene.ts'
 import { SHADER_STYLES, resolveShaderStyle, type ShaderParams, type ShaderStyle } from './bg-shader.ts'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, BG_STRENGTHS, type BgFxPreset, type BgStrength, type CustomPluginConfig } from '../protocol.ts'
 
@@ -48,18 +48,59 @@ export const BG_PARAM_META: Record<BgParamKey, BgParamMeta> = {
   intensity: { key: 'intensity', cfgKey: 'bgIntensity', label: '强度', unit: '', step: 0.05, decimals: 2 },
 }
 
-/** Knobs the ASCII tier exposes, in render order. */
-export const BG_ASCII_PARAM_KEYS: readonly BgParamKey[] = ['density', 'speed', 'fps', 'fontPx', 'opacity']
+/** Knobs the character tier exposes, in render order. The scene runtime owns
+ * frame pacing and glyph size, so only the knobs it can honour are shown. */
+export const BG_ASCII_PARAM_KEYS: readonly BgParamKey[] = ['density', 'speed', 'opacity']
 
-/** Knobs the shader tier exposes, in render order (no font/opacity there). */
-export const BG_SHADER_PARAM_KEYS: readonly BgParamKey[] = ['density', 'speed', 'intensity', 'fps']
+/** Lagoon scenes are fixed-stage paintings; density has no meaning there. */
+const MINIMAL_PARAM_KEYS: readonly BgParamKey[] = ['speed', 'opacity']
+
+/** Knobs the shader tier exposes, in render order. */
+export const BG_SHADER_PARAM_KEYS: readonly BgParamKey[] = ['speed', 'intensity', 'opacity']
 
 /** Which sliders a tier shows. `none` shows none, so the panel can hide the
  * whole block instead of rendering disabled rows. */
-export function panelParamKeys(tier: BgTier): readonly BgParamKey[] {
-  if (tier === 'ascii') return BG_ASCII_PARAM_KEYS
+export function panelParamKeys(tier: BgTier, preset?: BgFxPreset): readonly BgParamKey[] {
+  if (tier === 'ascii') {
+    // Lagoon paintings are authored on a fixed stage and ambient scenes are
+    // fixed compositions; neither takes a column count from the panel.
+    return SCENE_PRESETS[resolveScenePreset(preset)].kind === 'ink'
+      ? BG_ASCII_PARAM_KEYS
+      : MINIMAL_PARAM_KEYS
+  }
   if (tier === 'shader') return BG_SHADER_PARAM_KEYS
   return []
+}
+
+/** `单色印刷` only makes sense on a full-colour lagoon painting. */
+export function showsLagoonInk(tier: BgTier, preset: BgFxPreset): boolean {
+  return tier === 'ascii' && SCENE_PRESETS[resolveScenePreset(preset)].kind === 'lagoon'
+}
+
+/** One caption + its preset buttons in the panel. */
+export interface PresetGroup {
+  readonly id: 'ink' | 'lagoon' | 'ambient' | 'shader'
+  readonly label: string
+  readonly presets: readonly BgFxPreset[]
+}
+
+/** Presets grouped by family. The dark-only ambient group disappears in light
+ * mode; the panel shows a note if the stored preset is hidden by the theme. */
+export function presetGroups(tier: BgTier, dark: boolean): readonly PresetGroup[] {
+  if (tier === 'none') return []
+  if (tier === 'shader') {
+    return [{ id: 'shader', label: '光影', presets: BG_FX_SHADER_STYLES }]
+  }
+  const bucket: Record<'ink' | 'lagoon' | 'ambient', BgFxPreset[]> = { ink: [], lagoon: [], ambient: [] }
+  for (const id of BG_FX_ASCII_PRESETS) {
+    bucket[SCENE_PRESETS[resolveScenePreset(id)].kind].push(id)
+  }
+  const groups: PresetGroup[] = [
+    { id: 'ink', label: '墨色', presets: bucket.ink },
+    { id: 'lagoon', label: '插画', presets: bucket.lagoon },
+  ]
+  if (dark && bucket.ambient.length > 0) groups.push({ id: 'ambient', label: '夜色', presets: bucket.ambient })
+  return groups
 }
 
 /** Read the tier from a config snapshot; unknown modes are `none`. */
@@ -111,22 +152,22 @@ export function setStrengthInCfg(cfg: CustomPluginConfig, value: BgStrength): Cu
  */
 export function presetForTier(tier: BgTier, preset: string | undefined): BgFxPreset {
   if (tier === 'shader') return resolveShaderStyle(preset)
-  return resolveAsciiPreset(preset)
+  return resolveScenePreset(preset)
 }
 
 /** Inclusive slider bounds for one knob, or null when the tier has no such
  * knob. Reads the active preset's own `ranges` — never a local copy. */
 export function paramRange(tier: BgTier, preset: BgFxPreset, key: BgParamKey): { min: number, max: number } | null {
   if (tier === 'ascii') {
-    const spec = ASCII_PRESETS[resolveAsciiPreset(preset)]
-    const range = key === 'density' || key === 'speed' || key === 'fps' || key === 'fontPx' || key === 'opacity'
+    const spec = SCENE_PRESETS[resolveScenePreset(preset)]
+    const range = key === 'density' || key === 'speed' || key === 'opacity'
       ? spec.ranges[key]
       : null
     return range === null ? null : { min: range.min, max: range.max }
   }
   if (tier === 'shader') {
     const spec = SHADER_STYLES[resolveShaderStyle(preset)]
-    const range = key === 'speed' || key === 'density' || key === 'intensity' || key === 'fps'
+    const range = key === 'speed' || key === 'intensity' || key === 'opacity'
       ? spec.ranges[key]
       : null
     return range === null ? null : { min: range.min, max: range.max }
@@ -137,8 +178,11 @@ export function paramRange(tier: BgTier, preset: BgFxPreset, key: BgParamKey): {
 /** The preset's own value for a knob. */
 export function paramDefault(tier: BgTier, preset: BgFxPreset, key: BgParamKey): number {
   if (tier === 'ascii') {
-    const spec = ASCII_PRESETS[resolveAsciiPreset(preset)] as unknown as Record<string, number>
-    return typeof spec[key] === 'number' ? spec[key] : 0
+    const spec = SCENE_PRESETS[resolveScenePreset(preset)]
+    if (key === 'density') return 0.65
+    if (key === 'speed') return spec.speed
+    if (key === 'opacity') return spec.opacity
+    return 0
   }
   if (tier === 'shader') {
     const spec = SHADER_STYLES[resolveShaderStyle(preset)] as unknown as Record<string, number>
@@ -194,27 +238,22 @@ export function resetBgParams(cfg: CustomPluginConfig): CustomPluginConfig {
   return next
 }
 
-/** ASCII renderer overrides for the current config. All five knobs are
- * resolved, so a preset switch is handled by passing the new preset too; the
- * strength multiplier rides along as `strength`. */
-export function asciiParamsFromCfg(cfg: CustomPluginConfig, preset: AsciiPreset): AsciiParams {
+/** Character-tier renderer overrides for the current config. */
+export function asciiParamsFromCfg(cfg: CustomPluginConfig, preset: ScenePreset): SceneParams {
   return {
     density: effectiveParam(cfg, 'ascii', preset, 'density'),
     speed: effectiveParam(cfg, 'ascii', preset, 'speed'),
-    fps: effectiveParam(cfg, 'ascii', preset, 'fps'),
-    fontPx: effectiveParam(cfg, 'ascii', preset, 'fontPx'),
     opacity: effectiveParam(cfg, 'ascii', preset, 'opacity'),
     strength: BG_STRENGTH_SCALE[strengthFromCfg(cfg)],
   }
 }
 
-/** Shader renderer overrides for the current config. */
+/** Shader-tier renderer overrides for the current config. */
 export function shaderParamsFromCfg(cfg: CustomPluginConfig, style: ShaderStyle): ShaderParams {
   return {
-    density: effectiveParam(cfg, 'shader', style, 'density'),
     speed: effectiveParam(cfg, 'shader', style, 'speed'),
     intensity: effectiveParam(cfg, 'shader', style, 'intensity'),
-    fps: effectiveParam(cfg, 'shader', style, 'fps'),
+    opacity: effectiveParam(cfg, 'shader', style, 'opacity'),
     strength: BG_STRENGTH_SCALE[strengthFromCfg(cfg)],
   }
 }
@@ -280,11 +319,8 @@ export function selectAppearanceSlice(state: { cfg: CustomPluginConfig, dark: bo
  * in place instead of firing a toast. Returns null for every animated preset.
  */
 export function presetStillNote(tier: BgTier, preset: BgFxPreset): string | null {
-  if (tier === 'ascii' && resolveAsciiPreset(preset) === 'static') {
-    return '静态：只画一帧、不占动画帧，所以切过来画面不会流动——这是设计如此，不是没生效。'
-  }
   if (tier === 'shader' && SHADER_STYLES[resolveShaderStyle(preset)].animated === false) {
-    return '颗粒：静态纹理，同样只画一帧；看不到流动属正常。'
+    return '这个光影样式只画一帧、不占动画帧，看不到流动属正常。'
   }
   return null
 }

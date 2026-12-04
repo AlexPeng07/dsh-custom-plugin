@@ -18,9 +18,9 @@ import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type B
 import { createUsageRow, dayKey, mergeUsageRow } from '../usage.ts'
 import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, usageCostBreakdown } from '../pricing.ts'
 import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp } from './palette.ts'
-import { BG_LAYER_ID, bgLayerScope, bgLayerTint, decideBgFxLayer, mountBgLayer, pickColumnHost, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type ColumnHostCandidate } from './bg-layer.ts'
+import { BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike } from './bg-layer.ts'
 import { focusRectFor, type BgFocusRect } from './bg-focus.ts'
-import { createAsciiBackdrop, resolveAsciiPreset, type AsciiBackdrop, type AsciiDocLike, type AsciiHostLike, type AsciiWinLike } from './bg-ascii.ts'
+import { createSceneBackdrop, resolveScenePreset, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import {
   BG_PARAM_SAVE_MS,
@@ -670,13 +670,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // so the token set below is part of the renderer, not an appearance extra.
     const requestedMode = cfg.bgFx ?? 'none'
     const bgVerdict = decideBgFxLayer(requestedMode, bgFxCaps(requestedMode === 'shader'))
-    // `ocean` paints inside the conversation column (ColumnBgAnchor); a
-    // body-level layer would sit behind an opaque chat card and be invisible.
-    // The page verdict is therefore off for that preset, and the backdrop token
-    // set is not installed: the page keeps its normal opaque fills while the
-    // column canvas owns the effect.
-    const conversationScope = bgLayerScope(cfg.bgFx, cfg.bgFxPreset) === 'conversation'
-    const pageVerdict: BgFxVerdict = conversationScope ? { mount: false, reason: 'disabled' } : bgVerdict
+    // The page layer hosts every preset now; the old conversation-column
+    // `ocean` scope was removed with the hand-drawn renderer.
+    const pageVerdict: BgFxVerdict = bgVerdict
     // Only a page-level renderer sits behind the glass surfaces. Ocean's
     // column canvas must not switch the page material to the live variant:
     // there is no page texture behind the header/settings, and the class would
@@ -803,7 +799,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const d = typeof document !== 'undefined' ? document : null
     try {
       const probe = d !== null ? d.createElement('canvas') : null
-      const gl = probe !== null ? probe.getContext('webgl') : null
+      const gl = probe !== null ? probe.getContext('webgl2') : null
       bgFxWebgl = gl !== null
       // Release the probe immediately so it cannot consume one of the page's
       // live contexts once the real renderer creates its own.
@@ -853,7 +849,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    * above the content it has to stay behind.
    */
   type LiveBgRenderer =
-    | { kind: 'ascii'; handle: AsciiBackdrop }
+    | { kind: 'scene'; handle: SceneBackdrop }
     | { kind: 'shader'; handle: ShaderBackdrop }
   let bgRenderer: LiveBgRenderer | null = null
   function destroyBgRenderer(): void {
@@ -861,14 +857,16 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     try { bgRenderer.handle.destroy() } catch { /* canvas already detached */ }
     bgRenderer = null
   }
-  function createAscii(host: Parameters<typeof createAsciiBackdrop>[0]['host']): AsciiBackdrop {
-    const preset = resolveAsciiPreset(S.cfg.bgFxPreset)
-    return createAsciiBackdrop({
-      doc: (typeof document !== 'undefined' ? document : null) as unknown as AsciiDocLike,
-      win: (typeof window !== 'undefined' ? window : null) as unknown as AsciiWinLike,
+  function createScene(host: Parameters<typeof createSceneBackdrop>[0]['host']): SceneBackdrop {
+    const preset = resolveScenePreset(S.cfg.bgFxPreset)
+    return createSceneBackdrop({
+      doc: (typeof document !== 'undefined' ? document : null) as unknown as SceneDocLike,
       host,
       preset,
       params: asciiParamsFromCfg(S.cfg, preset),
+      tint: bgLayerTint(S.cfg.bg, S.dark === true),
+      dark: S.dark === true,
+      lagoonInk: S.cfg.bgLagoonInk === true,
     })
   }
   // The context-loss callback runs after this renderer is dead; repaint from
@@ -1002,7 +1000,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const host = mountBgLayer(d as unknown as BgLayerDocLike, verdict, bgLayerTint(S.cfg.bg, S.dark === true))
     // The host already normalized the id against the closed tier list; these
     // second lookups only guard a stale in-memory cfg from a newer host.
-    const preset = resolveAsciiPreset(S.cfg.bgFxPreset)
+    const preset = resolveScenePreset(S.cfg.bgFxPreset)
     const style = resolveShaderStyle(S.cfg.bgFxPreset)
     if (verdict.tier === 'shader') {
       if (bgRenderer !== null && bgRenderer.kind === 'shader') {
@@ -1012,12 +1010,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           return
         }
         // Compile failure on a style switch: keep the old frame alive and fall
-        // through to the ASCII build. `bgFxShaderBlocked` stops a retry loop.
+        // through to the character build. `bgFxShaderBlocked` stops a retry loop.
         bgFxShaderBlocked = true
         announceBgFallback(false)
       } else {
         const previous = bgRenderer?.handle ?? null
-        const handle = swapBgRenderer<AsciiBackdrop | ShaderBackdrop>(previous, () =>
+        const handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () =>
           createShaderBackdrop({
             doc: d as unknown as ShaderDocLike,
             win: w as unknown as ShaderWinLike,
@@ -1034,7 +1032,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         if (handle === null && previous === null) {
           // Probe said WebGL was available but context creation still failed.
           // Recompute the verdict with the tier blocked: this either mounts the
-          // ASCII fallback or restores the body fill, so the transparent body
+          // character fallback or restores the body fill, so the transparent body
           // never survives without a renderer.
           bgFxShaderBlocked = true
           announceBgFallback(false)
@@ -1042,26 +1040,27 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           if (!disposed) applyAppearance()
           return
         }
-        // Build failed but a renderer is still live (the ASCII tier): keep it.
+        // Build failed but a renderer is still live (the character tier): keep it.
         bgFxShaderBlocked = true
         announceBgFallback(false)
       }
     } else if (S.cfg.bgFx === 'shader') {
-      // The WebGL probe failed before any context was created; the verdict
-      // already chose ASCII, so make the fallback explicit to the user.
+      // The WebGL2 probe failed before any context was created; the verdict
+      // already chose the character tier, so make the fallback explicit to the user.
       announceBgFallback(false)
     }
 
-    if (bgRenderer !== null && bgRenderer.kind === 'ascii') {
+    if (bgRenderer !== null && bgRenderer.kind === 'scene') {
       bgRenderer.handle.setPreset(preset)
+      bgRenderer.handle.setLagoonInk(S.cfg.bgLagoonInk === true)
       bgRenderer.handle.setParams(asciiParamsFromCfg(S.cfg, preset))
       bgRenderer.handle.sync()
       return
     }
     const previous = bgRenderer?.handle ?? null
-    const handle = swapBgRenderer<AsciiBackdrop | ShaderBackdrop>(previous, () => createAscii(host))
-    bgRenderer = { kind: 'ascii', handle: handle as AsciiBackdrop }
-    ;(handle as AsciiBackdrop).sync()
+    const handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
+    bgRenderer = { kind: 'scene', handle: handle as SceneBackdrop }
+    ;(handle as SceneBackdrop).sync()
   }
 
   function syncAntiScroll(on: boolean): void {
@@ -1919,182 +1918,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }, React.createElement(Icon, { n: 'sliders', size: 13 }), React.createElement('span', null, '个性化'))
   }
 
-  /** Walk from the hidden slot anchor to the node that owns the conversation
-   * column's background. The picker is pure and unit-tested; this adapter only
-   * reads geometry and computed backgrounds. */
-  function findColumnHost(anchor: HTMLElement): HTMLElement | null {
-    const d = anchor.ownerDocument
-    const w = d.defaultView
-    if (w === null) return null
-    const chain: HTMLElement[] = []
-    let el: HTMLElement | null = anchor.parentElement
-    while (el !== null && el !== d.body) {
-      chain.push(el)
-      el = el.parentElement
-    }
-    if (chain.length === 0) return null
-    const candidates: ColumnHostCandidate[] = chain.map((node) => {
-      const rect = node.getBoundingClientRect()
-      const bg = w.getComputedStyle(node).backgroundColor
-      return {
-        className: typeof node.className === 'string' ? node.className : '',
-        height: rect.height,
-        opaque: bg !== '' && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)',
-      }
-    })
-    const index = pickColumnHost(candidates)
-    return index >= 0 ? chain[index] : null
-  }
-
-  /**
-   * `ocean` paints inside the conversation column, not behind the opaque chat
-   * card. The slot drops a hidden anchor into the input dock; on mount we walk
-   * to the column root, insert a fixed negative-index wrapper as its first
-   * child, and let the normal ASCII renderer own it. The host's
-   * `isolation:isolate` is what makes a negative-index child paint above the
-   * column background and below every message, without touching any other
-   * surface of the app.
-   *
-   * There is deliberately no calm-zone mask here: the whole point of the
-   * column scope is that the water is visible behind the copy. The calm zone
-   * still applies to page-scoped presets.
-   */
-  function ColumnBgAnchor(): React.ReactElement {
-    const { cfg, dark } = useSSelector(selectAppearanceSlice, shallowEqual)
-    const active = bgLayerScope(cfg.bgFx, cfg.bgFxPreset) === 'conversation'
-    const anchorRef = React.useRef<HTMLSpanElement | null>(null)
-    const handleRef = React.useRef<AsciiBackdrop | null>(null)
-    const wrapperRef = React.useRef<HTMLDivElement | null>(null)
-    const tint = bgLayerTint(cfg.bg, dark === true)
-    const tintRef = React.useRef(tint)
-    tintRef.current = tint
-    const preset = resolveAsciiPreset(cfg.bgFxPreset)
-    const params = asciiParamsFromCfg(cfg, preset)
-    // The renderer effect runs once per activation, so it reads the live config
-    // through a ref; the focus switch has its own effect below.
-    const cfgRef = React.useRef(cfg)
-    cfgRef.current = cfg
-
-    React.useEffect(() => {
-      if (!active) return
-      const anchor = anchorRef.current
-      if (anchor === null) return
-      const host = findColumnHost(anchor)
-      if (host === null) {
-        reportDiag('conversation column host not found; ocean column layer skipped')
-        return
-      }
-      const wrapper = document.createElement('div')
-      wrapper.setAttribute('data-vx-column-bg', '')
-      wrapper.setAttribute('aria-hidden', 'true')
-      wrapper.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:-1;pointer-events:none;'
-      wrapper.style.setProperty('--vx-bg-tint', tintRef.current)
-      wrapper.setAttribute('data-vx-bg-motion', 'animated')
-      const prevPosition = host.style.position
-      const prevIsolation = host.style.isolation
-      if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative'
-      host.style.isolation = 'isolate'
-      host.insertBefore(wrapper, host.firstChild)
-      const syncRect = (): void => {
-        const rect = host.getBoundingClientRect()
-        wrapper.style.left = `${Math.round(rect.left)}px`
-        wrapper.style.top = `${Math.round(rect.top)}px`
-        wrapper.style.width = `${Math.round(rect.width)}px`
-        wrapper.style.height = `${Math.round(rect.height)}px`
-      }
-      syncRect()
-      const handle = createAsciiBackdrop({
-        doc: document as unknown as AsciiDocLike,
-        win: window as unknown as AsciiWinLike,
-        host: wrapper as unknown as AsciiHostLike,
-        preset: 'ocean',
-        params,
-      })
-      // The calm zone is measured in viewport CSS px; this canvas starts at the
-      // column's top-left, so the rect is shifted into host-local coordinates
-      // once per measure (the same rect the page layer receives).
-      const applyFocus = (): void => {
-        if (cfgRef.current.bgFocus === false) {
-          handle.setFocus(null)
-          return
-        }
-        const rect = measureFocusRect()
-        if (rect === null) {
-          handle.setFocus(null)
-          return
-        }
-        const hostRect = host.getBoundingClientRect()
-        handle.setFocus({
-          x: rect.x - hostRect.left,
-          y: rect.y - hostRect.top,
-          w: rect.w,
-          h: rect.h,
-        })
-      }
-      handle.sync()
-      applyFocus()
-      handleRef.current = handle
-      wrapperRef.current = wrapper
-      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncRect) : null
-      observer?.observe(host)
-      window.addEventListener('resize', syncRect)
-      // Same cadence as the page layer's poll: the composer opens, collapses
-      // or the column resizes, and the mask has to move with the text.
-      const focusTimer = window.setInterval(applyFocus, 350)
-      return () => {
-        observer?.disconnect()
-        window.removeEventListener('resize', syncRect)
-        window.clearInterval(focusTimer)
-        handleRef.current = null
-        wrapperRef.current = null
-        handle.destroy()
-        wrapper.remove()
-        host.style.isolation = prevIsolation
-        host.style.position = prevPosition
-      }
-      // The renderer is created once per activation; params and tint have their
-      // own effects so a slider tick does not rebuild the fish or the wake.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [active])
-
-    React.useEffect(() => {
-      const handle = handleRef.current
-      if (handle === null) return
-      if (cfg.bgFocus === false) {
-        handle.setFocus(null)
-        return
-      }
-      const rect = measureFocusRect()
-      const wrapper = wrapperRef.current
-      if (rect === null || wrapper === null) {
-        handle.setFocus(null)
-        return
-      }
-      const hostRect = wrapper.getBoundingClientRect()
-      handle.setFocus({
-        x: rect.x - hostRect.left,
-        y: rect.y - hostRect.top,
-        w: rect.w,
-        h: rect.h,
-      })
-    }, [active, cfg.bgFocus])
-
-    React.useEffect(() => {
-      const handle = handleRef.current
-      if (handle === null) return
-      handle.setParams(asciiParamsFromCfg(cfg, resolveAsciiPreset(cfg.bgFxPreset)))
-      handle.sync()
-    }, [active, cfg.bgDensity, cfg.bgSpeed, cfg.bgFps, cfg.bgFontPx, cfg.bgOpacity, cfg.bgIntensity, cfg.bgStrength, cfg.bgFxPreset])
-
-    React.useEffect(() => {
-      const wrapper = wrapperRef.current
-      if (wrapper === null) return
-      wrapper.style.setProperty('--vx-bg-tint', tint)
-      handleRef.current?.sync()
-    }, [tint])
-
-    return React.createElement('span', { ref: anchorRef, 'data-vx-column-bg-anchor': '', style: { display: 'none' } })
-  }
 
   const promptAnchorRef: { current: HTMLElement | null } = { current: null }
   const balanceAnchorRef: { current: HTMLElement | null } = { current: null }
@@ -4082,12 +3905,20 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const pickTier = (next: BgTier): void => {
       if (next === tier) return
       bgSaveDebounced.cancel()
-      setS({ cfg: { ...S.cfg, bgFx: next, bgFxPreset: presetForTier(next, S.cfg.bgFxPreset) } })
+      const remembered = next === 'shader' ? S.cfg.bgShaderPreset : S.cfg.bgAsciiPreset
+      setS({ cfg: { ...S.cfg, bgFx: next, bgFxPreset: presetForTier(next, remembered) } })
       saveCfg()
     }
     const pickPreset = (next: BgFxPreset): void => {
       bgSaveDebounced.cancel()
-      setS({ cfg: { ...S.cfg, bgFxPreset: next } })
+      const key = tier === 'shader' ? 'bgShaderPreset' : 'bgAsciiPreset'
+      setS({ cfg: { ...S.cfg, bgFxPreset: next, [key]: next } })
+      saveCfg()
+    }
+    const pickLagoonInk = (next: boolean): void => {
+      if ((S.cfg.bgLagoonInk === true) === next) return
+      bgSaveDebounced.cancel()
+      setS({ cfg: { ...S.cfg, bgLagoonInk: next } })
       saveCfg()
     }
     const moveParam = (key: BgParamKey, value: number): void => {
@@ -4119,6 +3950,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       onPreset: pickPreset,
       onStrength: pickStrength,
       onFocus: pickFocus,
+      onLagoonInk: pickLagoonInk,
       onParam: moveParam,
       onRestoreParams: restoreDefaults,
     }
@@ -4697,7 +4529,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
   injectOne('sidebar.footer.action', 'custom-plugin-folders', { id: 'custom-plugin-folders', order: -100, label: '项目' }, FolderSidebarButton)
   injectOne('shell.overlay', 'custom-plugin-overlay', { id: 'custom-plugin-overlay', order: 10, label: 'Custom 便利套件' }, OverlayRoot)
-  injectOne('conversation.input.dock', 'custom-plugin-column-bg', { id: 'custom-plugin-column-bg', order: 20, label: '会话区背景' }, ColumnBgAnchor)
   injectOne('conversation.input.dock', 'custom-plugin-input', { id: 'custom-plugin-input', order: 30, label: '输入桥接' }, InputBridge)
   injectOne('conversation.chat.turnTail', 'custom-plugin-turn-tail', { id: 'custom-plugin-turn-tail', order: 10 }, TurnTailEntry)
   injectOne('settings.section', 'custom-plugin-appearance', { id: 'custom-plugin-appearance', order: 30, label: '个性化' }, SettingsPage)

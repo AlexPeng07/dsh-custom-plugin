@@ -75,32 +75,34 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ bgFx: { preset: 'aurora' } }).bgFx).toBe('none')
   })
 
-  it('accepts only the preset enum and defaults it to flow', () => {
-    expect(normalizeCfg({}).bgFxPreset).toBe('flow')
-    expect(normalizeCfg({ bgFxPreset: 'flow' }).bgFxPreset).toBe('flow')
-    expect(normalizeCfg({ bgFxPreset: 'static' }).bgFxPreset).toBe('static')
-    for (const preset of ['rain', 'ocean', 'starfield', 'ripple']) {
+  it('accepts only the preset enum and defaults it to sharks', () => {
+    expect(normalizeCfg({}).bgFxPreset).toBe('sharks')
+    expect(normalizeCfg({ bgFxPreset: 'sharks' }).bgFxPreset).toBe('sharks')
+    expect(normalizeCfg({ bgFxPreset: 'reef' }).bgFxPreset).toBe('reef')
+    for (const preset of ['jellyfish', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies', 'city', 'servers']) {
       expect(normalizeCfg({ bgFxPreset: preset }).bgFxPreset).toBe(preset)
     }
     // Retired or foreign ids degrade to the default instead of mounting an
-    // unknown piece.
-    expect(normalizeCfg({ bgFxPreset: 'clouds' }).bgFxPreset).toBe('flow')
-    expect(normalizeCfg({ bgFxPreset: 3 }).bgFxPreset).toBe('flow')
+    // unknown scene.
+    expect(normalizeCfg({ bgFxPreset: 'clouds' }).bgFxPreset).toBe('sharks')
+    expect(normalizeCfg({ bgFxPreset: 'whale' }).bgFxPreset).toBe('sharks')
+    expect(normalizeCfg({ bgFxPreset: 3 }).bgFxPreset).toBe('sharks')
   })
 
   it('resets the flat preset into the active tier namespace', () => {
-    // Shader tier defaults to liquid and accepts only its own styles.
-    expect(normalizeCfg({ bgFx: 'shader' }).bgFxPreset).toBe('liquid')
+    // Shader tier defaults to mesh and accepts only its own styles.
+    expect(normalizeCfg({ bgFx: 'shader' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'grain' }).bgFxPreset).toBe('grain')
-    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'flow' }).bgFxPreset).toBe('liquid')
-    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'clouds' }).bgFxPreset).toBe('liquid')
-    // An ASCII mode never carries a shader id, including the default mode.
-    expect(normalizeCfg({ bgFx: 'ascii', bgFxPreset: 'grain' }).bgFxPreset).toBe('flow')
-    expect(normalizeCfg({ bgFxPreset: 'liquid' }).bgFxPreset).toBe('flow')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'warp' }).bgFxPreset).toBe('warp')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'flow' }).bgFxPreset).toBe('mesh')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'liquid' }).bgFxPreset).toBe('mesh')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'clouds' }).bgFxPreset).toBe('mesh')
+    // A character mode never carries a shader id, including the default mode.
+    expect(normalizeCfg({ bgFx: 'ascii', bgFxPreset: 'grain' }).bgFxPreset).toBe('sharks')
+    expect(normalizeCfg({ bgFxPreset: 'liquid' }).bgFxPreset).toBe('sharks')
   })
 
-  it('accepts only the strength enum and defaults it to standard', () => {
-    // Documents written before the strength knob land on the calibrated value.
+  it('accepts only the strength enum and defaults it to standard', () => {    // Documents written before the strength knob land on the calibrated value.
     expect(normalizeCfg({}).bgStrength).toBe('standard')
     for (const level of ['soft', 'standard', 'strong']) {
       expect(normalizeCfg({ bgStrength: level }).bgStrength).toBe(level)
@@ -122,6 +124,28 @@ describe('normalizeCfg', () => {
     // than letting `'false'` read as truthy and `0` as off.
     expect(normalizeCfg({ bgFocus: 'false' }).bgFocus).toBe(true)
     expect(normalizeCfg({ bgFocus: 0 }).bgFocus).toBe(true)
+  })
+
+  it('remembers each tier last preset and seeds it from legacy state', () => {
+    expect(normalizeCfg({}).bgAsciiPreset).toBe('sharks')
+    expect(normalizeCfg({}).bgShaderPreset).toBe('mesh')
+    const ascii = normalizeCfg({ bgFxPreset: 'reef' })
+    expect(ascii.bgAsciiPreset).toBe('reef')
+    expect(ascii.bgShaderPreset).toBe('mesh')
+    const shader = normalizeCfg({ bgFx: 'shader', bgFxPreset: 'grain' })
+    expect(shader.bgShaderPreset).toBe('grain')
+    expect(shader.bgAsciiPreset).toBe('sharks')
+    // A valid active preset wins; an invalid one uses the tier's memory.
+    expect(normalizeCfg({ bgFx: 'ascii', bgFxPreset: 'koi', bgAsciiPreset: 'turtle' }).bgFxPreset).toBe('koi')
+    expect(normalizeCfg({ bgFx: 'ascii', bgFxPreset: 'mesh', bgAsciiPreset: 'turtle' }).bgFxPreset).toBe('turtle')
+    expect(normalizeCfg({ bgAsciiPreset: 'nope' }).bgAsciiPreset).toBe('sharks')
+    expect(normalizeCfg({ bgShaderPreset: 'warp' }).bgShaderPreset).toBe('warp')
+  })
+
+  it('defaults the lagoon duotone switch to off and only accepts booleans', () => {
+    expect(normalizeCfg({}).bgLagoonInk).toBe(false)
+    expect(normalizeCfg({ bgLagoonInk: true }).bgLagoonInk).toBe(true)
+    expect(normalizeCfg({ bgLagoonInk: 'true' }).bgLagoonInk).toBe(false)
   })
 })
 
