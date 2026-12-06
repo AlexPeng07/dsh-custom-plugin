@@ -158,9 +158,12 @@ daily token usage.
   use a short blur with a strong saturation lift — cards/inputs 2px,
   tooltips/toasts 6px, menus / floating layers 6px — and lower fills (card 0.26,
   input 0.36, layer-2 0.46, menu 0.32). **Persistent shells (sidebar, centre
-  panel) carry no blur at all in liquid** — `saturate(1.35) brightness(1.01)`
-  only — because they sit on the page-level animation and any blur there erases
-  it (the reported "背景动效全部糊没了"); frost keeps 4px on the shells.
+  panel) take no backdrop-filter at all, in either material**: a
+  backdrop-filter makes the element a containing block for `position: fixed`
+  descendants, and the host places its sidebar collapse toggle fixed against
+  the viewport — with the filter on the sidebar the button dropped by the
+  sidebar's 40px top offset (live report). Their translucent token fill and
+  specular rim carry the material, and the page-level animation stays crisp.
   The identity comes from transmission
   and the rim, not from blur. Every tagged surface takes the rim where a
   pseudo-element is free (`data-vx-glass-rim="after"|"before"`; only liquid

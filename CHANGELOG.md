@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.13.1 — 2026-12-06
+
+#### Fixed
+
+- **侧边栏收起按钮位置错误**（真机反馈：开启插件后左上角按钮下移）：
+  - 根因：宿主把收起按钮写成 `position: fixed`（相对视口定位），而玻璃引擎
+    给侧边栏加了 `backdrop-filter`。CSS 规定带 `backdrop-filter`/`filter`
+    的元素会成为 `position: fixed` 后代的包含块，于是按钮改为相对侧边栏
+    定位，正好下移了侧边栏的 40px 顶部偏移（实测 12,6 → 12,46）。
+  - 修复：**持久外壳（侧边栏、中栏面板）不再施加任何 `backdrop-filter`**
+    （毛玻璃的 4px 与液态的 saturate 一并移除）。材质仍由半透明 token 填充
+    与高光边承担，背景动效也更清晰；浮层、卡片、菜单的折射与模糊不变。
+  - 真机复验：`aria-label="收起侧边栏"` 按钮从 (12,46) 回到 (12,6)，
+    与未开插件时一致；点击折叠/展开正常。
+
 ## 0.13.0 — 2026-12-06
 
 #### Added

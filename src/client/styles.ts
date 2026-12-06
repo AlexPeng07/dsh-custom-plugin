@@ -362,11 +362,14 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   backdrop-filter: var(--vx-host-filter);
 }
 [data-vx-glass='surface'] { --vx-host-filter: none; }
-.vx-glass-on [data-vx-glass='sidebar'],
-.vx-glass-on [data-vx-glass='panel'] { --vx-host-filter: blur(4px) saturate(1.3); }
-/* Liquid is a clear material: the shell keeps the animation crisp. */
-.vx-liquid [data-vx-glass='sidebar'],
-.vx-liquid [data-vx-glass='panel'] { --vx-host-filter: saturate(1.35) brightness(1.01); }
+/* Persistent shells never take a backdrop-filter. A backdrop-filter makes the
+   element a containing block for position:fixed descendants, and the host
+   places its sidebar collapse toggle fixed against the viewport: with the
+   filter on the sidebar the button dropped by the sidebar's 40px top offset
+   (reported live). The translucent token fill and the specular rim carry the
+   material; frost's blur lives on the floating surfaces. */
+[data-vx-glass='sidebar'],
+[data-vx-glass='panel'] { --vx-host-filter: none; }
 .vx-glass-on [data-vx-glass='card'],
 .vx-glass-on [data-vx-glass='input'] { --vx-host-filter: blur(14px) saturate(1.3); }
 .vx-liquid [data-vx-glass='card'],

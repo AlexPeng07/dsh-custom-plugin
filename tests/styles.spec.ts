@@ -95,15 +95,13 @@ describe('STATIC_CSS invariants', () => {
     expect(host?.body).toContain('backdrop-filter: var(--vx-host-filter)')
     const surface = all.find((r) => r.selector === "[data-vx-glass='surface']")
     expect(surface?.body).toContain('--vx-host-filter: none')
-    // Persistent shells sit on the animated page background: a heavy blur
-    // there erases the background motion (the reported regression).
-    const sidebar = all.find((r) => r.selector.includes("[data-vx-glass='sidebar']") && r.selector.startsWith('.vx-glass-on'))
-    expect(sidebar?.body).toContain('blur(4px)')
-    const liquidSidebar = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='sidebar']"))
-    // Liquid transmits instead of fogging: the persistent shell must stay
-    // sharp, otherwise the page-level animation is erased behind it.
-    expect(liquidSidebar?.body).not.toContain('blur(')
-    expect(liquidSidebar?.body).toContain('saturate(1.35)')
+    // Persistent shells take no backdrop-filter at all: it would become the
+    // containing block of the host's fixed-position sidebar toggle and shift
+    // the button (live report). Fill + rim still carry the material.
+    const shellRules = all.filter((r) => r.selector.includes("[data-vx-glass='sidebar']") || r.selector.includes("[data-vx-glass='panel']"))
+    expect(shellRules.length).toBeGreaterThan(0)
+    for (const rule of shellRules) expect(rule.body, rule.selector).toContain('--vx-host-filter: none')
+    expect(STATIC_CSS).not.toContain(".vx-glass-on [data-vx-glass='sidebar']")
     const liquidCard = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='card']"))
     // A card inside an already-glassed panel must stay nearly sharp: a second
     // blur pass there is the reported "设置界面卡片异常模糊".
