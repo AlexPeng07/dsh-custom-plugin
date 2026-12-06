@@ -17,11 +17,14 @@ import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
 import { createUsageRow, dayKey, mergeUsageRow } from '../usage.ts'
 import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, usageCostBreakdown } from '../pricing.ts'
-import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp } from './palette.ts'
-import { BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike } from './bg-layer.ts'
-import { focusRectFor, type BgFocusRect } from './bg-focus.ts'
+import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
+import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
+import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from './bg-columns.ts'
 import { createSceneBackdrop, resolveScenePreset, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
+import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
+import { glassFillColors, glassTokenSet, type GlassFamily } from './glass/glass-tokens.ts'
+import { mountAmbient, unmountAmbient } from './glass/ambient.ts'
 import {
   BG_PARAM_SAVE_MS,
   asciiParamsFromCfg,
@@ -59,7 +62,7 @@ import { mermaidCodeKey, reuseTimelineItems } from './timeline-diff.ts'
 import { renderMermaid } from './mermaid-render.ts'
 import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
-import { Dialog, Popover, ToastStack } from './ui/overlays.tsx'
+import { Dialog, Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
 import { AppearanceControls } from './ui/appearance-controls.tsx'
 import { Badge, Button, Card, EmptyState, Field, IconButton, Kbd, Segmented, Spinner, Switch } from './ui/primitives.tsx'
 import { filterCommands, groupCommands, loadRecent, recentCommands, recordRecent, saveRecent, type CommandGroup, type PaletteCommand } from './ui/command-model.ts'
@@ -194,18 +197,6 @@ interface Store {
   greeted: boolean
 }
 
-/** Neutral glass tokens used when no palette color is active. */
-const NEUTRAL_TOKENS: Record<string, { light: string; dark: string }> = {
-  '--dsw-alias-bg-base': { light: 'rgba(248,249,251,.5)', dark: 'rgba(15,17,23,.5)' },
-  '--dsw-alias-bg-layer-1': { light: 'rgba(255,255,255,.58)', dark: 'rgba(22,25,32,.58)' },
-  // The shell's settings dialog paints itself with layer-2; keeping it opaque
-  // is what stops the conversation text showing through the settings page
-  // whenever no page background installed the backdrop token set.
-  '--dsw-alias-bg-layer-2': { light: '#f2f4f7', dark: '#1c1f28' },
-  '--dsw-alias-bg-overlay': { light: 'rgba(255,255,255,.78)', dark: 'rgba(18,21,28,.78)' },
-  '--dsw-specific-sidebar-fill': { light: 'rgba(245,247,250,.56)', dark: 'rgba(13,15,21,.56)' },
-}
-
 /**
  * The backdrop token set: every shell fill token at a low alpha of its *own*
  * RGB while a renderer is mounted. The layer sits behind all of them, so what
@@ -225,100 +216,11 @@ const NEUTRAL_BACKDROP_TOKENS: Record<string, { light: string; dark: string }> =
   '--dsw-specific-sidebar-fill': { light: `rgba(245,247,250,${BACKDROP_ALPHA_SIDEBAR})`, dark: `rgba(13,15,21,${BACKDROP_ALPHA_SIDEBAR})` },
 }
 
-/** SVG displacement map + filter for the liquid glass (single-channel, no color dispersion). */
-/** Coarse SVG map used only when a canvas cannot be created. */
-const LG_MAP_FALLBACK =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-  + '<defs><linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient>'
-  + '<linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="lime"/></linearGradient></defs>'
-  + '<rect width="100" height="100" fill="black"/>'
-  + '<rect width="100" height="100" rx="16" fill="url(#r)"/>'
-  + '<rect width="100" height="100" rx="16" fill="url(#g)" style="mix-blend-mode: difference"/>'
-  + '<rect x="4.5" y="4.5" width="91" height="91" rx="5" fill="hsl(0 0% 50%)" style="filter: blur(4px)"/></svg>'
-
 /**
- * Build the displacement map from the rounded-rect signed distance field:
- * neutral grey in the middle, an outward normal in the bevel band, alpha 255
- * (Chromium premultiplies transparent PNGs and turns the map into zeros).
- * The map is square and stretched by feImage; objectBoundingBox units keep
- * the bevel aligned on every card size.
+ * Liquid glass no longer ships one shared SVG filter: the glass engine
+ * (`glass/glass-engine.ts`) installs a per-surface, pixel-accurate displacement
+ * filter and keeps the host's own surfaces on the same material.
  */
-function liquidGlassMap(): string {
-  const d = typeof document !== 'undefined' ? document : null
-  const fallback = 'data:image/svg+xml,' + encodeURIComponent(LG_MAP_FALLBACK)
-  if (d === null) return fallback
-  try {
-    const size = 384
-    const canvas = d.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (ctx === null) return fallback
-    const image = ctx.createImageData(size, size)
-    const half = size / 2
-    const radius = size * 0.045
-    const bevel = size * 0.06
-    const sdf = (x: number, y: number): number => {
-      const qx = Math.abs(x) - (half - radius)
-      const qy = Math.abs(y) - (half - radius)
-      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius
-    }
-    for (let py = 0; py < size; py++) {
-      for (let px = 0; px < size; px++) {
-        const x = px + 0.5 - half
-        const y = py + 0.5 - half
-        // sd is negative inside; t runs 0 in the flat centre to 1 at the edge.
-        const t = Math.max(0, Math.min(1, 1 + sdf(x, y) / bevel))
-        let r = 128
-        let g = 128
-        if (t > 0) {
-          const dx = sdf(x + 0.75, y) - sdf(x - 0.75, y)
-          const dy = sdf(x, y + 0.75) - sdf(x, y - 0.75)
-          const length = Math.hypot(dx, dy) || 1
-          const amount = 0.5 * Math.pow(t, 1.6)
-          r = Math.round(128 + (dx / length) * amount * 127)
-          g = Math.round(128 + (dy / length) * amount * 127)
-        }
-        const i = (py * size + px) * 4
-        image.data[i] = r
-        image.data[i + 1] = g
-        image.data[i + 2] = 128
-        image.data[i + 3] = 255
-      }
-    }
-    ctx.putImageData(image, 0, 0)
-    return canvas.toDataURL('image/png')
-  } catch {
-    return fallback
-  }
-}
-
-function liquidGlassFilter(map: string): string {
-  // objectBoundingBox units keep the map aligned on every card size; the
-  // percentage form only refracted the bottom/right edge in Chromium. The
-  // filter region reaches past the box so the rim can sample the mirrored
-  // backdrop, and feMerge outputs only the displacement (never the map).
-  return '<filter id="vx-lg" x="-0.25" y="-0.25" width="1.5" height="1.5" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">'
-    + '<feImage href="' + map + '" result="map" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/>'
-    + '<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" scale="0.18" result="disp"/>'
-    + '<feMerge><feMergeNode in="disp"/></feMerge></filter>'
-}
-
-function ensureLiquidGlass(target?: Document): void {
-  const d = target ?? (typeof document !== 'undefined' ? document : null)
-  if (d === null || d.getElementById('vx-lg-filter') !== null) return
-  try {
-    const svg = d.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.setAttribute('id', 'vx-lg-filter')
-    svg.setAttribute('width', '0')
-    svg.setAttribute('height', '0')
-    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
-    svg.innerHTML = liquidGlassFilter(liquidGlassMap())
-    d.documentElement.appendChild(svg)
-  } catch (error) {
-    apiDiagReport('ensureLiquidGlass: ' + String((error as Error)?.message ?? error))
-  }
-}
 
 /** One owned style element carrying the static rules plus the dynamic body rules. */
 let dynStyle: HTMLStyleElement | null = null
@@ -657,12 +559,34 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       healBackgroundLayer()
     }, 160 * bgLayerHealAttempts)
   }
+  /** Whether this engine can reference an SVG filter from `backdrop-filter`.
+   * Chromium can; Safari / Firefox cannot and keep the frost blur. */
+  let liquidUrlSupported: boolean | null = null
+  function liquidUrlSupportedNow(): boolean {
+    if (liquidUrlSupported !== null) return liquidUrlSupported
+    try {
+      liquidUrlSupported = typeof CSS !== 'undefined' && typeof CSS.supports === 'function'
+        && CSS.supports('backdrop-filter', 'url(#vx-lg-probe)')
+    } catch {
+      liquidUrlSupported = false
+    }
+    return liquidUrlSupported
+  }
+
   function applyAppearance(): void {
     const cfg = S.cfg
-    const dEl = typeof document !== 'undefined' ? document.documentElement : null
+    const d = typeof document !== 'undefined' ? document : null
+    const dEl = d !== null ? d.documentElement : null
+    const glassOn = cfg.glass === true
+    const mode: GlassMode = glassOn ? (cfg.glassMode === 'liquid' ? 'liquid' : 'frost') : 'off'
+    // The host's own surfaces join the material only while both switches are
+    // on; `glass` alone still lowers the three content tokens, which is what
+    // lets the ambient layer (or a page renderer) reach the eye at all.
+    const hostGlass = glassOn && cfg.globalGlass === true
     if (dEl !== null) {
-      try { dEl.classList.toggle('vx-liquid', cfg.glass === true && cfg.glassMode === 'liquid') } catch { /* classList unavailable */ }
-      try { dEl.classList.toggle('vx-glass-off', cfg.glass !== true) } catch { /* classList unavailable */ }
+      try { dEl.classList.toggle('vx-glass-on', glassOn) } catch { /* classList unavailable */ }
+      try { dEl.classList.toggle('vx-liquid', mode === 'liquid') } catch { /* classList unavailable */ }
+      try { dEl.classList.toggle('vx-glass-off', !glassOn) } catch { /* classList unavailable */ }
     }
     const theme = C.get('theme') as ThemeRuntime | undefined
     // The layer verdict is computed before the token override: a layer behind
@@ -685,58 +609,47 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // backdrop token set is what makes the layer visible at all — with or
     // without glass. `glass` only matters when no renderer is mounted.
     const backdrop = pageVerdict.mount
+    const entry = cfg.bg !== undefined && cfg.bg !== 'default' ? (PALETTE.find((p) => p[0] === cfg.bg) ?? PALETTE[0]) : null
+    const base = entry === null ? '' : entry[1]
+    const tab = entry === null ? '' : (entry[2] ?? shade(base, 0.94))
+    // Dark variants are derived onto the same hue family's dark ramp (the light
+    // pastels themselves would glare on a dark canvas).
+    const darkBase = entry === null ? '' : toDarkRamp(base, 0.14)
+    const darkTab = entry === null ? '' : toDarkRamp(tab, 0.18)
+    const family: GlassFamily | null = entry === null ? null : { base, tab, darkBase, darkTab }
+    const glassTokens = glassTokenSet({ mode, family, backdrop, hostSurfaces: hostGlass })
     // Slider ticks repaint the appearance dozens of times with an unchanged
-    // palette + glass toggle; re-registering identical tokens would re-apply
-    // the shell's variables and force a full-document recalc each time.
-    const tokenKey = appearanceTokenKey(cfg.bg, cfg.glass === true, backdrop)
+    // palette + material; re-registering identical tokens would re-apply the
+    // shell's variables and force a full-document recalc each time.
+    const tokenKey = appearanceTokenKey(cfg.bg, mode, backdrop) + (hostGlass ? '|host:1' : '|host:0')
     const themeUsable = theme !== undefined && typeof theme.overrideTokens === 'function'
     if (themeUsable && (tokenKey !== lastTokenKey || theme !== lastTokenTheme)) {
       if (tokenDisposer !== null) {
         try { tokenDisposer() } catch { /* best effort */ }
         tokenDisposer = null
       }
-      if (tokenKey === 'none') {
-        lastTokenKey = 'none'
-        lastTokenTheme = theme
-      } else if (tokenKey === 'neutral') {
-        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', NEUTRAL_TOKENS)
-        lastTokenKey = tokenKey
-        lastTokenTheme = theme
-      } else if (tokenKey === 'backdrop') {
-        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', NEUTRAL_BACKDROP_TOKENS)
-        lastTokenKey = tokenKey
-        lastTokenTheme = theme
-      } else {
-        const entry = PALETTE.find((p) => p[0] === cfg.bg) ?? PALETTE[0]
-        const base = entry[1]
-        const tab = entry[2] ?? shade(base, 0.94)
-        const glassOn = cfg.glass === true
-        const mk = (c: string, a: number): string => (glassOn ? rgbaOf(c, a) : c)
-        // Dark variants are derived onto the same hue family's dark ramp (the
-        // light pastels themselves would glare on a dark canvas).
-        const darkBase = toDarkRamp(base, 0.14)
-        const darkTab = toDarkRamp(tab, 0.18)
-        if (backdrop) {
-          // The three tokens the shell stacks over the layer, lowered to the
-          // backdrop alphas but keeping the family RGB, so the page colour is
-          // unchanged while the ink becomes reachable.
-          tokenDisposer = theme.overrideTokens('custom-plugin-appearance', {
-            '--dsw-alias-bg-base': { light: rgbaOf(base, BACKDROP_ALPHA_BASE), dark: rgbaOf(darkBase, BACKDROP_ALPHA_BASE) },
-            '--dsw-alias-bg-layer-1': { light: rgbaOf(tab, BACKDROP_ALPHA_LAYER1), dark: rgbaOf(darkTab, BACKDROP_ALPHA_LAYER1) },
-            '--dsw-specific-sidebar-fill': { light: rgbaOf(tab, BACKDROP_ALPHA_SIDEBAR), dark: rgbaOf(darkTab, BACKDROP_ALPHA_SIDEBAR) },
-          })
-        } else {
-          tokenDisposer = theme.overrideTokens('custom-plugin-appearance', {
-            '--dsw-alias-bg-base': { light: mk(base, 0.5), dark: mk(darkBase, 0.5) },
-            '--dsw-alias-bg-layer-1': { light: mk(tab, 0.6), dark: mk(darkTab, 0.6) },
-            '--dsw-alias-bg-layer-2': { light: shade(base, 0.96), dark: shade(darkBase, 0.94) },
-            '--dsw-alias-bg-overlay': { light: mk(shade(base, 1.04), 0.8), dark: mk(shade(darkBase, 0.86), 0.8) },
-            '--dsw-specific-sidebar-fill': { light: mk(tab, 0.62), dark: mk(darkTab, 0.62) },
-          })
-        }
-        lastTokenKey = tokenKey
-        lastTokenTheme = theme
+      if (glassTokens !== null) {
+        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', glassTokens)
+      } else if (backdrop) {
+        // The three tokens the shell stacks over the layer, lowered to the
+        // backdrop alphas but keeping the family RGB, so the page colour is
+        // unchanged while the ink becomes reachable.
+        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', entry === null ? NEUTRAL_BACKDROP_TOKENS : {
+          '--dsw-alias-bg-base': { light: rgbaOf(base, BACKDROP_ALPHA_BASE), dark: rgbaOf(darkBase, BACKDROP_ALPHA_BASE) },
+          '--dsw-alias-bg-layer-1': { light: rgbaOf(tab, BACKDROP_ALPHA_LAYER1), dark: rgbaOf(darkTab, BACKDROP_ALPHA_LAYER1) },
+          '--dsw-specific-sidebar-fill': { light: rgbaOf(tab, BACKDROP_ALPHA_SIDEBAR), dark: rgbaOf(darkTab, BACKDROP_ALPHA_SIDEBAR) },
+        })
+      } else if (entry !== null) {
+        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', {
+          '--dsw-alias-bg-base': { light: base, dark: darkBase },
+          '--dsw-alias-bg-layer-1': { light: tab, dark: darkTab },
+          '--dsw-alias-bg-layer-2': { light: shade(base, 0.96), dark: shade(darkBase, 0.94) },
+          '--dsw-alias-bg-overlay': { light: shade(base, 1.04), dark: shade(darkBase, 0.86) },
+          '--dsw-specific-sidebar-fill': { light: tab, dark: darkTab },
+        })
       }
+      lastTokenKey = tokenKey
+      lastTokenTheme = theme
     } else if (!themeUsable && tokenDisposer !== null) {
       try { tokenDisposer() } catch { /* best effort */ }
       tokenDisposer = null
@@ -749,8 +662,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // fully reverts" contract. The verdict computed above is handed to the
     // layer so the CSS and the DOM can never disagree on whether it mounts.
     let dyn = ''
-    if (cfg.bg !== undefined && cfg.bg !== 'default') {
-      const base = (PALETTE.find((p) => p[0] === cfg.bg) ?? PALETTE[0])[1]
+    if (entry !== null) {
       // Dark mode derives the same family's dark variant; S.dark is kept in
       // step with the GUI theme (applyDark) and re-runs this painter.
       const surface = S.dark === true ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base
@@ -760,25 +672,26 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     } else if (pageVerdict.mount) {
       dyn += ' body { background-color: transparent !important; }'
     }
-    if (cfg.globalGlass === true) {
-      // In liquid mode the same SVG displacement chain as the plugin's own
-      // surfaces extends to shell overlays (dialogs, menus, tooltips, the
-      // settings window is a dialog too). Engines that cannot reference an
-      // SVG filter from backdrop-filter keep the plain frost blur.
-      const liquidGlobal = cfg.glass === true && cfg.glassMode === 'liquid'
-        && typeof CSS !== 'undefined' && typeof CSS.supports === 'function'
-        && CSS.supports('backdrop-filter', 'url(#vx-lg)')
-      const bgLive = pageVerdict.mount
-      const liquidFilter = bgLive
-        ? 'url(#vx-lg) blur(9px) saturate(1.5) contrast(1.25) brightness(1.03)'
-        : 'url(#vx-lg) blur(10px) saturate(1.45) brightness(1.03)'
-      const frostFilter = bgLive ? 'blur(12px) saturate(1.3) contrast(1.25)' : 'blur(8px) saturate(1.2)'
-      const filter = liquidGlobal ? liquidFilter : frostFilter
-      dyn += ` [role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [data-radix-popper-content-wrapper] { backdrop-filter: ${filter} !important; -webkit-backdrop-filter: ${filter} !important; }`
-    }
     setDynCss(dyn)
+    // The ambient layer is what gives glass something to blur and refract while
+    // no page renderer supplies texture of its own; it exists only while glass
+    // is on, so turning glass off reverts the page completely.
+    if (d !== null) {
+      if (glassOn && !pageVerdict.mount) mountAmbient(d, bgLayerTint(cfg.bg, S.dark === true), S.dark === true)
+      else unmountAmbient(d)
+      if (glassOn) {
+        syncGlassDocument(d, {
+          liquid: mode === 'liquid' && liquidUrlSupportedNow(),
+          fills: hostGlass ? glassFillColors(glassTokens, S.dark === true) : [],
+          dark: S.dark === true,
+          hostSurfaces: hostGlass,
+        })
+      } else {
+        disposeGlassDocument(d)
+      }
+    }
     syncBackgroundLayer(pageVerdict)
-    if (pageVerdict.mount && typeof document !== 'undefined' && document.getElementById(BG_LAYER_ID) === null) {
+    if (pageVerdict.mount && d !== null && d.getElementById(BG_LAYER_ID) === null) {
       healBackgroundLayer()
     }
   }
@@ -880,38 +793,32 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }, 0)
   }
 
-  /** How often the reading-column zone is re-measured, ms. A resize, a sidebar
-   * collapse or an open panel all land inside one poll, and the renderers only
-   * receive a new rect when the geometry actually changed. */
-  const BG_FOCUS_POLL_MS = 350
+  /** Poll interval for re-anchoring the veil, ms. The geometry itself is
+   * driven by a `ResizeObserver` on the centre column; the poll only catches a
+   * panel switch or a replaced column element. */
+  const BG_FOCUS_POLL_MS = 300
   let bgFocusTimer: ReturnType<typeof setInterval> | null = null
+  let bgFocusObserver: ResizeObserver | null = null
+  let bgFocusObserved: Element | null = null
 
   /**
-   * The calm zone is the reading column: the composer's span horizontally,
-   * from the transcript viewport's top down to the composer's top edge.
+   * The calm zone is a rectangle over the shell's centre column: the sidebar,
+   * logo band, titlebar and right panel stay outside it and keep the full
+   * texture. Covering the whole column (including the header and the hero's
+   * blank top area) avoids the old partial patch; the veil is one DOM box,
+   * observed together with the column so it follows every layout frame.
    *
-   * Round 4 corrected the horizontal rule: it used to take the transcript
-   * viewport's content box (993 px at 1280×822), which covers the *gutters*
-   * too. Measured live 2026-11-08, the body copy (`xMeOpW_body` blocks) spans
-   * x 437..1112 (675 px) while the viewport is 280..1273 — the visible gutter
-   * belongs to the content surface but carries no text. With the viewport-wide
-   * rect the whole content area sat at the floor and the full-strength band
-   * lived under the header and the sidebar, so the mask was numerically
-   * present (canvas 3.96× ratio) and visually absent. The composer span
-   * (421..1129) matches the text measure within 16 px on each side, so no
-   * glyph ever lands outside the calm zone, and the gutter keeps the texture.
-   *
-   * Every edge comes from live layout, so a window resize, a sidebar collapse
-   * or an open panel moves the mask with the text instead of leaving a
-   * boot-time rect on screen.
+   * The composer is used only as the anchor for the column measurement (the
+   * lowest visible wide editable box). When the shell has no side columns and
+   * no centre column can be measured, the whole viewport is the content area.
    */
-  function measureFocusRect(): BgFocusRect | null {
+  function measureContentZone(): { rect: BgVeilRect; element: Element | null } | null {
     const d = typeof document !== 'undefined' ? document : null
     const w = typeof window !== 'undefined' ? window : null
-    if (d === null) return null
-    const vh = w !== null ? w.innerHeight : 0
+    if (d === null || w === null) return null
+    const vh = w.innerHeight
     let anchor: HTMLElement | null = null
-    let box: { left: number; top: number; bottom: number; width: number } | null = null
+    let bottom = -Infinity
     const boxes = d.querySelectorAll('[role="textbox"]')
     for (let k = 0; k < boxes.length; k++) {
       const el = boxes[k] as HTMLElement
@@ -920,46 +827,57 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       // command palette's search input are narrower and/or higher.
       if (r.width < 300 || r.height < 16) continue
       if (r.top < 0 || r.bottom > vh + 1) continue
-      if (box === null || r.bottom > box.bottom) {
+      if (r.bottom > bottom) {
         anchor = el
-        box = { left: r.left, top: r.top, bottom: r.bottom, width: r.width }
+        bottom = r.bottom
       }
     }
-    if (anchor === null || box === null) return null
-    // The transcript's scroll viewport supplies the top edge; its *content box*
-    // does not supply the horizontal span (see above). When the page shows no
-    // transcript (hero layout) the zone still falls back to the composer span,
-    // with the viewport top at 0.
-    let top = 0
-    let node: HTMLElement | null = anchor.parentElement
-    while (node !== null && node !== d.body) {
-      const cs = w !== null && w.getComputedStyle !== undefined ? w.getComputedStyle(node) : null
-      if (cs !== null && (cs.overflowY === 'auto' || cs.overflowY === 'scroll')
-        && node.clientHeight > 200 && node.clientWidth > 300) {
-        top = node.getBoundingClientRect().top
-        break
-      }
-      node = node.parentElement
+    if (anchor === null) return null
+    const center = findCenterColumnElement(
+      { body: d.body as unknown as ColumnNodeLike } as ColumnDocLike,
+      anchor as unknown as ColumnNodeLike,
+      w.innerWidth,
+      vh,
+    )
+    if (center !== null) {
+      const element = center as unknown as Element
+      const r = element.getBoundingClientRect()
+      return { rect: { x: r.left, y: r.top, w: r.width, h: r.height }, element }
     }
-    const height = box.top - top
-    if (height <= 0 || height > vh) return null
-    return { x: box.left, y: top, w: box.width, h: height }
+    return { rect: { x: 0, y: 0, w: w.innerWidth, h: vh }, element: d.documentElement }
   }
 
-  /** Hand the current zone to whichever renderer is live. `setFocus` is cheap:
-   * it short-circuits on the same rect and rebuilds the caps only when the
-   * geometry moved. With the "避让正文" toggle off we pass `null`, which is the
-   * renderers' "no zone" path: no `buildFocusCaps` allocation, no `u_focus`
-   * uniform — the page is uniform instead of every cell being weighted 1. */
+  /** Cover the current content rectangle with the calm veil. The veil is a
+   * single tinted DOM box; its geometry is applied directly whenever the
+   * observed centre column reports a layout change, so it moves in lockstep
+   * with a sidebar or right-panel animation instead of chasing a tween. */
   function pushBgFocus(): void {
-    if (bgRenderer === null) return
-    const rect = focusRectFor(S.cfg.bgFocus, measureFocusRect())
-    try { bgRenderer.handle.setFocus(rect) } catch { /* renderer torn down */ }
+    const d = typeof document !== 'undefined' ? document : null
+    if (d === null) return
+    const on = S.cfg.bgFocus !== false
+    const zone = on ? measureContentZone() : null
+    applyBgVeil(d as unknown as BgLayerDocLike, zone?.rect ?? null, on)
+    ensureBgFocusObserver(on ? zone?.element ?? null : null)
+  }
+
+  /** Attach the geometry source once; a replaced centre column re-attaches on
+   * the next poll. `documentElement` is the fallback observer when the veil
+   * covers the whole viewport (no side columns). */
+  function ensureBgFocusObserver(element: Element | null): void {
+    if (element === bgFocusObserved && (element === null || bgFocusObserver !== null)) return
+    bgFocusObserver?.disconnect()
+    bgFocusObserver = null
+    bgFocusObserved = element
+    if (element === null || typeof ResizeObserver === 'undefined') return
+    bgFocusObserver = new ResizeObserver(() => {
+      if (!disposed) pushBgFocus()
+    })
+    bgFocusObserver.observe(element)
   }
 
   function ensureBgFocusTracking(): void {
     pushBgFocus()
-    // The mask is off: nothing to re-measure, so no poll is started (and a
+    // The mask is off: nothing to observe, so no poll is started (and a
     // previous one stops here, since this runs on every appearance repaint).
     if (S.cfg.bgFocus === false) {
       stopBgFocusTracking()
@@ -973,9 +891,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function stopBgFocusTracking(): void {
-    if (bgFocusTimer === null) return
-    clearInterval(bgFocusTimer)
-    bgFocusTimer = null
+    if (bgFocusTimer !== null) {
+      clearInterval(bgFocusTimer)
+      bgFocusTimer = null
+    }
+    bgFocusObserver?.disconnect()
+    bgFocusObserver = null
+    bgFocusObserved = null
   }
 
   function syncBackgroundLayer(verdict: BgFxVerdict): void {
@@ -983,6 +905,26 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // A live renderer keeps a calm zone; without one there is nothing to mask.
     if (verdict.mount) ensureBgFocusTracking()
     else stopBgFocusTracking()
+  }
+
+  const SHADER_VEIL_LOOK_LIGHT: BgVeilLook = { alpha: '44%', blur: '15px', feather: '16px' }
+  const SHADER_VEIL_LOOK_DARK: BgVeilLook = { alpha: '44%', blur: '20px', feather: '28px' }
+
+  /** Publish the veil fill base and the per-family recipe for the renderer
+   * that is live now. The shader tier paints the tint as its own background,
+   * so it keeps the tint and the standard wash; the character tier reports the
+   * visible base and the family-specific blur/alpha (ambient lights need a
+   * much lighter touch than a bright painting). */
+  function syncVeilBase(doc: BgLayerDocLike): void {
+    if (bgRenderer === null) return
+    const base = bgRenderer.kind === 'scene'
+      ? bgRenderer.handle.veilBase()
+      : bgLayerTint(S.cfg.bg, S.dark === true)
+    setBgVeilBase(doc, base)
+    const look = bgRenderer.kind === 'scene'
+      ? bgRenderer.handle.veilLook()
+      : (S.dark === true ? SHADER_VEIL_LOOK_DARK : SHADER_VEIL_LOOK_LIGHT)
+    setBgVeilLook(doc, look)
   }
 
   function applyBackgroundLayer(verdict: BgFxVerdict): void {
@@ -1007,6 +949,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         if (bgRenderer.handle.setStyle(style)) {
           bgRenderer.handle.setParams(shaderParamsFromCfg(S.cfg, style))
           bgRenderer.handle.sync()
+          syncVeilBase(d as unknown as BgLayerDocLike)
           return
         }
         // Compile failure on a style switch: keep the old frame alive and fall
@@ -1027,6 +970,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         if (handle !== null && handle !== previous) {
           bgRenderer = { kind: 'shader', handle: handle as ShaderBackdrop }
           ;(handle as ShaderBackdrop).sync()
+          syncVeilBase(d as unknown as BgLayerDocLike)
           return
         }
         if (handle === null && previous === null) {
@@ -1055,12 +999,14 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       bgRenderer.handle.setLagoonInk(S.cfg.bgLagoonInk === true)
       bgRenderer.handle.setParams(asciiParamsFromCfg(S.cfg, preset))
       bgRenderer.handle.sync()
+      syncVeilBase(d as unknown as BgLayerDocLike)
       return
     }
     const previous = bgRenderer?.handle ?? null
     const handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
     bgRenderer = { kind: 'scene', handle: handle as SceneBackdrop }
     ;(handle as SceneBackdrop).sync()
+    syncVeilBase(d as unknown as BgLayerDocLike)
   }
 
   function syncAntiScroll(on: boolean): void {
@@ -4176,6 +4122,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    */
   function SettingsPage(props: Partial<OverlayProps>): React.ReactElement {
     const section = useSSelector((state) => state.settingsSection)
+    const dark = useSSelector((state) => state.dark === true)
     // The settings surface can live in its own host window, whose <html> does
     // not necessarily carry the appearance classes applied to the main window.
     // Mirror the material decision on this subtree so cards keep the frost /
@@ -4184,11 +4131,23 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const liquid = useSSelector((state) => state.cfg.glass === true && state.cfg.glassMode === 'liquid')
     const bgLive = useSSelector((state) => state.cfg.bgFx !== 'none')
     const pageRef = React.useRef<HTMLDivElement | null>(null)
+    // The settings sheet can live in its own host window. Mirror the plugin
+    // theme onto that document's root before paint, or every `:root.vx-dark`
+    // rule (material, cards, dialogs) is skipped while the host tokens are
+    // already dark.
+    React.useLayoutEffect(() => {
+      applyDocumentTheme(pageRef.current?.ownerDocument, dark)
+    }, [dark])
+    // The sheet can render in a document of its own on older hosts. Keep that
+    // document's glass engine in step with the material and revert it on
+    // unmount; the main document is owned by the appearance painter.
     React.useEffect(() => {
-      if (!liquid) return
       const doc = pageRef.current?.ownerDocument
-      if (doc !== undefined) ensureLiquidGlass(doc)
-    }, [liquid])
+      const main = typeof document !== 'undefined' ? document : null
+      if (doc === undefined || doc === null || doc === main || !glassOn) return
+      syncGlassDocument(doc, { liquid, fills: [], dark, hostSurfaces: false })
+      return () => { disposeGlassDocument(doc) }
+    }, [glassOn, liquid, dark])
     // The host settings overlay is above .vx-root; global modals and toasts
     // must render from inside it while it is mounted or they are invisible.
     React.useEffect(() => {
@@ -4264,30 +4223,31 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         description: '主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。',
       }, React.createElement(AppearanceSection, null))
     }
-    return React.createElement(React.Fragment, null,
-      React.createElement('div', {
-        ref: pageRef,
-        className: 'vx-settings-page vx-settings-shell'
-          + (glassOn ? ' vx-glass-on' : ' vx-glass-off')
-          + (liquid ? ' vx-liquid' : '')
-          + (bgLive ? ' vx-bg-live' : ''),
-        id: 'vx-settings-page',
-      },
-        React.createElement('nav', { className: 'vx-settings-nav', 'aria-label': '个性化设置分区' },
-          SETTINGS_SECTIONS.map(([id, iconName, label]) => React.createElement('button', {
-            key: id,
-            type: 'button',
-            className: 'vx-settings-nav-item' + (section === id ? ' on' : ''),
-            'aria-current': section === id ? 'page' : undefined,
-            onClick: () => pick(id),
-          }, React.createElement(Icon, { n: iconName, size: 14 }), label)),
+    return React.createElement(PluginThemeContext.Provider, { value: dark },
+      React.createElement(React.Fragment, null,
+        React.createElement('div', {
+          ref: pageRef,
+          className: 'vx-settings-page vx-settings-shell'
+            + (glassOn ? ' vx-glass-on' : ' vx-glass-off')
+            + (liquid ? ' vx-liquid' : '')
+            + (bgLive ? ' vx-bg-live' : ''),
+          id: 'vx-settings-page',
+        },
+          React.createElement('nav', { className: 'vx-settings-nav', 'aria-label': '个性化设置分区' },
+            SETTINGS_SECTIONS.map(([id, iconName, label]) => React.createElement('button', {
+              key: id,
+              type: 'button',
+              className: 'vx-settings-nav-item' + (section === id ? ' on' : ''),
+              'aria-current': section === id ? 'page' : undefined,
+              onClick: () => pick(id),
+            }, React.createElement(Icon, { n: iconName, size: 14 }), label)),
+          ),
+          React.createElement('div', { className: 'vx-settings-content' },
+            React.createElement('div', { key: section, className: 'vx-section-in' }, content())),
         ),
-        React.createElement('div', { className: 'vx-settings-content' },
-          React.createElement('div', { key: section, className: 'vx-section-in' }, content())),
-      ),
-      // Global decision surfaces follow the settings overlay's stacking level.
-      React.createElement(SettingsOverlays, { useSessions: foldersProps.useSessions, useWorkspaces: foldersProps.useWorkspaces }),
-    )
+        // Global decision surfaces follow the settings overlay's stacking level.
+        React.createElement(SettingsOverlays, { useSessions: foldersProps.useSessions, useWorkspaces: foldersProps.useWorkspaces }),
+      ))
   }
 
   /** Modals/toasts owned by the settings overlay while it is open. */
@@ -4487,12 +4447,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       children.push(React.createElement(TemplateModal, { key: 'template' }))
       children.push(React.createElement(Toasts, { key: 'toasts' }))
     }
-    return React.createElement('div', { className: `vx-root ${dark ? 'vx-dark' : 'vx-light'}` }, children)
+    return React.createElement(PluginThemeContext.Provider, { value: dark },
+      React.createElement('div', { className: `vx-root ${dark ? 'vx-dark' : 'vx-light'}` }, children))
   }
 
   // ================= install =================
   setDynCss('')
-  try { ensureLiquidGlass() } catch (error) { reportDiag('ensureLiquidGlass: ' + String((error as Error)?.message ?? error)) }
   const slots = C.get('slots') as { inject(key: string, fn: () => (() => void) | void): (() => void) | void; register(options: Record<string, unknown>, component: unknown): () => void } | undefined
   if (slots === undefined) {
     console.error('[custom-plugin] slots service unavailable')
@@ -4585,10 +4545,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     try { mermaidScanner.restore() } catch { /* best effort */ }
     const d = typeof document !== 'undefined' ? document : null
     if (d !== null) {
-      for (const cls of ['vx-liquid', 'vx-bg-live', 'vx-glass-off', 'vx-dark', 'vx-light']) {
+      for (const cls of ['vx-glass-on', 'vx-liquid', 'vx-bg-live', 'vx-glass-off', 'vx-dark', 'vx-light']) {
         try { d.documentElement.classList.remove(cls) } catch { /* classList unavailable */ }
       }
-      try { d.getElementById('vx-lg-filter')?.remove() } catch { /* node already gone */ }
+      // The glass engine owns page-global state too: host surface tags, the
+      // per-surface filters, the pointer listener and the ambient layer.
+      try { disposeGlassDocument(d) } catch { /* best effort */ }
+      try { unmountAmbient(d) } catch { /* best effort */ }
       // The background layer is a page-global node created by the appearance
       // painter, not by a slot surface: the host can unmount slot entries
       // after this disposer, so React effect cleanup may never run for it.

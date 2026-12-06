@@ -171,3 +171,96 @@ export function unmountBgLayer(doc: BgLayerDocLike): void {
   doc.getElementById(BG_LAYER_ID)?.remove()
 }
 
+/**
+ * Publish the calm veil's fill base on the layer. Dark mode reads it instead of
+ * the page tint, so the veil can fill with the scene's own visible base and
+ * only reduce local contrast (see `sceneVeilBase`); using the page tint over a
+ * bright lagoon is what turned the rectangle into a dark slab. Light mode keeps
+ * reading `--vx-bg-tint`, so setting this variable there is a harmless no-op.
+ */
+export function setBgVeilBase(doc: BgLayerDocLike, base: string): void {
+  doc.getElementById(BG_LAYER_ID)?.style.setProperty('--vx-veil-base', base)
+}
+
+/** Per-scene calm-veil recipe. Strings keep one helper usable from the scene
+ * wrapper (which owns the family) and the shader fallback in the client. */
+export interface BgVeilLook {
+  readonly alpha: string
+  readonly blur: string
+  readonly feather: string
+}
+
+/**
+ * Apply the active scene family's veil recipe. The values are set inline on the
+ * veil, so they win over the stylesheet defaults; light mode uses the same
+ * 44% / 15px / 16px recipe as before, dark mode narrows the ambient blur so
+ * fireflies and other small lights survive, keeps ink glyphs legible, and
+ * leaves bright paintings with the wider feather.
+ */
+export function setBgVeilLook(doc: BgLayerDocLike, look: BgVeilLook): void {
+  const veil = ensureBgVeil(doc)
+  if (veil === null) return
+  veil.style.setProperty('--vx-veil-alpha', look.alpha)
+  veil.style.setProperty('--vx-veil-blur', look.blur)
+  veil.style.setProperty('--vx-veil-feather', look.feather)
+}
+
+/** DOM id of the rectangular content veil inside the background layer. */
+export const BG_VEIL_ID = 'vx-bg-veil'
+
+/** The veil's rectangle, viewport CSS px. */
+export interface BgVeilRect {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * The veil is one tinted DOM box over the shell's centre column. It replaces
+ * the canvas alpha mask: the faded region is always the same rectangle as the
+ * column (no diagonal/rounded feather shape), it can cover the whole column
+ * including the header/blank top, and its geometry is a CSS transition target
+ * so opening or closing a sidebar slides the faded area instead of flashing a
+ * new mask image.
+ */
+export function ensureBgVeil(doc: BgLayerDocLike): BgLayerElementLike | null {
+  const host = doc.getElementById(BG_LAYER_ID)
+  if (host === null) return null
+  let veil = doc.getElementById(BG_VEIL_ID)
+  if (veil === null) {
+    veil = doc.createElement('div')
+    veil.id = BG_VEIL_ID
+    veil.className = 'vx-bg-veil'
+    veil.setAttribute('aria-hidden', 'true')
+    host.appendChild(veil)
+  }
+  return veil
+}
+
+/**
+ * Place/hide the veil. The first placement is instant (`data-ready` is set in
+ * the next frame, after the geometry has been painted); later moves animate
+ * through the CSS transition. Outside the rectangle the background stays at
+ * full strength, which is what keeps the sidebars, logo and right panel from
+ * losing their texture.
+ */
+export function applyBgVeil(doc: BgLayerDocLike, rect: BgVeilRect | null, visible: boolean): void {
+  const veil = ensureBgVeil(doc)
+  if (veil === null) return
+  if (!visible || rect === null) {
+    veil.style.setProperty('opacity', '0')
+    return
+  }
+  veil.style.setProperty('left', `${Math.round(rect.x)}px`)
+  veil.style.setProperty('top', `${Math.round(rect.y)}px`)
+  veil.style.setProperty('width', `${Math.round(rect.w)}px`)
+  veil.style.setProperty('height', `${Math.round(rect.h)}px`)
+  veil.style.setProperty('opacity', '1')
+  if (veil.getAttribute('data-ready') !== '1') {
+    const markReady = (): void => { veil.setAttribute('data-ready', '1') }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(markReady)
+    else setTimeout(markReady, 0)
+  }
+}
+

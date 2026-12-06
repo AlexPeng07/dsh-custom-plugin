@@ -9,9 +9,9 @@
  *
  * The page tint (`--vx-bg-tint`) is the shader's background colour, so a
  * palette/theme flip keeps the page hue and only moves the ink. The calm zone
- * is a CSS `mask-image` built from the same geometry as the scene tier
- * (`bg-focus.ts`), and the user's 浓度 knob is the wrapper's opacity: the
- * field fades toward the tint without the shader being recompiled.
+ * is a separate tinted veil over the shell's centre column (`bg-layer.ts`),
+ * and the user's 浓度 knob is the wrapper's opacity: the field fades toward the
+ * tint without the shader being recompiled.
  *
  * A missing WebGL2 context makes `createShaderBackdrop` return null; the
  * caller then falls back to the character tier, exactly like the old WebGL1
@@ -29,17 +29,20 @@ import {
   godRaysFragmentShader,
   grainGradientFragmentShader,
   meshGradientFragmentShader,
+  metaballsFragmentShader,
+  neuroNoiseFragmentShader,
   smokeRingFragmentShader,
+  spiralFragmentShader,
   swirlFragmentShader,
+  voronoiFragmentShader,
   warpFragmentShader,
 } from '@paper-design/shaders'
 import type { ShaderMountUniforms } from '@paper-design/shaders'
-import { FOCUS_FEATHER_PX, FOCUS_FLOOR, buildFocusMask, sameFocusRect, type BgFocusRect, type FocusMaskDocLike } from './bg-focus.ts'
 import { hexToRgb, inkFor, isDarkSurface } from './palette.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
- * shader, not one field with different knobs. */
-export type ShaderStyle = 'mesh' | 'smoke' | 'rays' | 'dither' | 'grain' | 'warp' | 'swirl'
+ * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'rays' | 'dither' | 'grain' | 'warp' | 'swirl'
+  | 'metaballs' | 'voronoi' | 'spiral' | 'neuro'
 
 /** Inclusive numeric bounds for the settings panel. */
 export interface ShaderRange {
@@ -64,7 +67,7 @@ export interface ShaderStyleSpec {
   readonly ranges: ShaderStyleRanges
 }
 
-/** The five shipped styles. `mesh` is the default: a soft, low-contrast field
+/** The shipped styles. `mesh` is the default: a soft, low-contrast field
  * that leaves the copy alone; `dither` is the most graphic one. Defaults are
  * the browser-harness values (1280×822, tint-matched colours, mask on). */
 export const SHADER_STYLES: Record<ShaderStyle, ShaderStyleSpec> = {
@@ -94,6 +97,22 @@ export const SHADER_STYLES: Record<ShaderStyle, ShaderStyleSpec> = {
   },
   swirl: {
     speed: 0.45, intensity: 0.5, opacity: 0.85, animated: true,
+    ranges: { speed: { min: 0, max: 1.6 }, intensity: { min: 0.1, max: 1 }, opacity: { min: 0.15, max: 1 } },
+  },
+  metaballs: {
+    speed: 0.45, intensity: 0.5, opacity: 0.85, animated: true,
+    ranges: { speed: { min: 0, max: 1.6 }, intensity: { min: 0.1, max: 1 }, opacity: { min: 0.15, max: 1 } },
+  },
+  voronoi: {
+    speed: 0.35, intensity: 0.45, opacity: 0.8, animated: true,
+    ranges: { speed: { min: 0, max: 1.6 }, intensity: { min: 0.1, max: 1 }, opacity: { min: 0.15, max: 1 } },
+  },
+  spiral: {
+    speed: 0.4, intensity: 0.5, opacity: 0.8, animated: true,
+    ranges: { speed: { min: 0, max: 1.6 }, intensity: { min: 0.1, max: 1 }, opacity: { min: 0.15, max: 1 } },
+  },
+  neuro: {
+    speed: 0.45, intensity: 0.45, opacity: 0.85, animated: true,
     ranges: { speed: { min: 0, max: 1.6 }, intensity: { min: 0.1, max: 1 }, opacity: { min: 0.15, max: 1 } },
   },
 }
@@ -148,6 +167,9 @@ function clamp(value: number, min: number, max: number): number {
 export interface ShaderPalette {
   readonly back: string
   readonly ink: string
+  /** The ink lifted further on dark surfaces; used by small, localised
+   * shapes (metaballs) that would otherwise disappear into the dark tint. */
+  readonly strongInk: string
   readonly soft: string
   readonly mid: string
   readonly deep: string
@@ -175,11 +197,20 @@ export function shaderPalette(tint: string, dark: boolean, strength: number): Sh
   return {
     back: tint,
     ink,
+    strongInk: inkFor(tint, dark, dark ? 2.2 : 1),
     soft: mixHex(tint, ink, 0.14 * scale),
     mid: mixHex(tint, ink, 0.28 * scale),
     deep: mixHex(tint, ink, 0.46 * scale),
   }
 }
+
+/** Styles whose uniform set carries the shared noise sampler. Keep this in
+ * sync with the `u_noiseTexture` branches in `shaderUniformsFor`; the remount
+ * retry only runs for these, otherwise noise-free styles would remount on
+ * every tick because their uniforms never contain the sampler. */
+export const SHADER_NOISE_STYLES: ReadonlySet<ShaderStyle> = new Set([
+  'smoke', 'rays', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi',
+])
 
 const FIT = { none: 0, contain: 1, cover: 2 } as const
 
@@ -207,6 +238,10 @@ const FRAGMENT: Record<ShaderStyle, string> = {
   grain: grainGradientFragmentShader,
   warp: warpFragmentShader,
   swirl: swirlFragmentShader,
+  metaballs: metaballsFragmentShader,
+  voronoi: voronoiFragmentShader,
+  spiral: spiralFragmentShader,
+  neuro: neuroNoiseFragmentShader,
 }
 
 let noiseTexture: HTMLImageElement | undefined
@@ -214,7 +249,9 @@ let noiseRequested = false
 
 /** The noise texture Paper's shaders sample. It is a data URL, so `complete`
  * turns true shortly after the first call; uniforms that need it are omitted
- * until then and refreshed by the load listener. */
+ * until then and `build()` remounts once the image is ready (a later
+ * `setUniforms` cannot add the sampler because uniform locations are cached
+ * at construction). */
 function noise(): HTMLImageElement | undefined {
   if (!noiseRequested) {
     noiseRequested = true
@@ -305,6 +342,59 @@ export function shaderUniformsFor(style: ShaderStyle, palette: ShaderPalette, in
         u_noiseFrequency: 0.4,
         u_noise: 0.2 + i * 0.3,
         ...(texture === undefined ? {} : { u_noiseTexture: texture }),
+      }
+    case 'metaballs':
+      return {
+        ...sizing(false),
+        u_colorBack: color(palette.back),
+        u_colors: [
+          color(inkWithAlpha(palette.strongInk, 0.65)),
+          color(inkWithAlpha(palette.strongInk, 0.85)),
+          color(inkWithAlpha(palette.strongInk, 1)),
+        ],
+        u_colorsCount: 3,
+        u_count: Math.round(12 + i * 6),
+        u_size: 0.14 + i * 0.16,
+        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
+      }
+    case 'voronoi':
+      return {
+        ...sizing(false),
+        // The shader draws one cell per pattern unit, so the global scale is
+        // what turns a single giant square into a field of cells.
+        u_scale: 5.5 + i * 2,
+        u_colors: [color(palette.soft), color(palette.mid), color(palette.deep)],
+        u_colorsCount: 3,
+        u_stepsPerColor: 2,
+        u_colorGap: color(palette.back),
+        u_colorGlow: color(inkWithAlpha(palette.ink, 0.35)),
+        u_distortion: 0.18 + i * 0.24,
+        u_gap: 0.02 + i * 0.02,
+        u_glow: 0.2 + i * 0.4,
+        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
+      }
+    case 'spiral':
+      return {
+        ...sizing(false),
+        u_colorBack: color(palette.back),
+        u_colorFront: color(inkWithAlpha(palette.ink, 0.8)),
+        u_density: 0.25 + i * 0.35,
+        u_distortion: 0.05 + i * 0.15,
+        u_strokeWidth: 0.3 + i * 0.12,
+        u_strokeTaper: 0.15,
+        u_strokeCap: 0.2,
+        u_noise: 0.04 + i * 0.12,
+        u_noiseFrequency: 0.3,
+        u_softness: 0.06 + i * 0.04,
+      }
+    case 'neuro':
+      return {
+        ...sizing(false),
+        u_colorBack: color(palette.back),
+        u_colorMid: color(palette.mid),
+        u_colorFront: color(inkWithAlpha(palette.ink, 0.7)),
+        u_brightness: 0.1 + i * 0.2,
+        u_contrast: 0.3 + i * 0.3,
       }
     default:
       return {
@@ -415,8 +505,6 @@ export interface ShaderBackdrop {
    * and the caller should fall back to the character tier. */
   setStyle(style: ShaderStyle): boolean
   setParams(params: ShaderParams): void
-  /** Move the calm zone (the reading column); `null` disables the mask. */
-  setFocus(rect: BgFocusRect | null): void
   destroy(): void
   readonly stats: ShaderBackdropStats
 }
@@ -430,8 +518,6 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   let mount: ShaderMount | null = null
   let detachLoss: (() => void) | null = null
   let disposed = false
-  let focus: BgFocusRect | null = null
-  let maskedFor: BgFocusRect | null = null
   let tint = readTint(host) ?? '#f8f9fb'
   let dark = isDarkSurface(tint)
   const stats: ShaderBackdropStats = {
@@ -485,10 +571,11 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       mount = null
     }
     try {
+      const builtUniforms = uniforms()
       const created = new ShaderMount(
         wrapper as unknown as HTMLElement,
         FRAGMENT[style],
-        uniforms(),
+        builtUniforms,
         { alpha: true, premultipliedAlpha: false },
         resolved.speed,
         undefined,
@@ -505,32 +592,28 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       stats.style = style
       stats.alive = true
       applyLook()
-      if (focus !== null) applyMask(focus, true)
+      // `ShaderMount` caches uniform locations at construction, so a sampler
+      // added later through `setUniforms` is ignored. The noise texture is a
+      // data URL that may still be decoding here; remount once it is ready so
+      // noise-driven shaders get their sampler at construction time. The
+      // `complete` re-check covers the image finishing between the mount and
+      // the listener registration.
+      if (SHADER_NOISE_STYLES.has(style)
+        && !Object.prototype.hasOwnProperty.call(builtUniforms, 'u_noiseTexture')) {
+        const texture = noiseTexture
+        if (texture !== undefined) {
+          const retry = (): void => {
+            if (!disposed) build()
+          }
+          if (texture.complete) setTimeout(retry, 0)
+          else texture.addEventListener('load', retry, { once: true })
+        }
+      }
       return true
     } catch {
       stats.alive = false
       return false
     }
-  }
-
-  function applyMask(rect: BgFocusRect | null, force = false): void {
-    if (!force && sameFocusRect(maskedFor, rect)) return
-    maskedFor = rect
-    if (rect === null) {
-      wrapper.style.maskImage = 'none'
-      wrapper.style.webkitMaskImage = 'none'
-      return
-    }
-    const width = wrapper.clientWidth > 0 ? wrapper.clientWidth : 1280
-    const height = wrapper.clientHeight > 0 ? wrapper.clientHeight : 822
-    const url = buildFocusMask(doc as unknown as FocusMaskDocLike, rect, width, height)
-    if (url === null) return
-    wrapper.style.maskImage = `url(${url})`
-    wrapper.style.webkitMaskImage = `url(${url})`
-    wrapper.style.maskSize = '100% 100%'
-    wrapper.style.webkitMaskSize = '100% 100%'
-    wrapper.style.maskRepeat = 'no-repeat'
-    wrapper.style.webkitMaskRepeat = 'no-repeat'
   }
 
   if (!build()) {
@@ -544,14 +627,6 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     : null
   const onMotionChange = (): void => { applyLook() }
   motionQuery?.addEventListener('change', onMotionChange)
-  // The noise texture is a data URL that completes asynchronously; refresh the
-  // uniforms once it is ready so smoke/rays/grain get their real texture.
-  const texture = noiseTexture
-  if (texture !== undefined && !texture.complete) {
-    texture.addEventListener('load', () => {
-      if (!disposed) refreshUniforms()
-    }, { once: true })
-  }
 
   return {
     sync(): void {
@@ -578,11 +653,6 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       applyLook()
       refreshUniforms()
     },
-    setFocus(rect: BgFocusRect | null): void {
-      if (disposed) return
-      focus = rect
-      applyMask(rect)
-    },
     destroy(): void {
       if (disposed) return
       disposed = true
@@ -597,7 +667,3 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     stats,
   }
 }
-
-/** Re-exported so the panel can mention the calm-zone constants without
- * importing the focus module twice. */
-export { FOCUS_FEATHER_PX, FOCUS_FLOOR }

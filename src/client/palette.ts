@@ -217,23 +217,26 @@ export const BACKDROP_ALPHA_LAYER1 = 0.27
 export const BACKDROP_ALPHA_SIDEBAR = 0.27
 
 /**
+ * Material the surfaces use while glass is on. `'off'` is the plain opaque
+ * shell. Declared here (not in the glass module) so the token-key helper can
+ * name it without an import cycle.
+ */
+export type GlassMode = 'off' | 'frost' | 'liquid'
+
+/**
  * Identity of the theme-token override an appearance repaint would install.
  *
  * Re-registering the very same variables through the theme service is a costly
  * no-op: it re-applies tokens for the whole shell even when the palette and the
- * glass toggle did not move (which is what every slider tick does). The painter
- * compares this key and skips the registration when it has not changed.
+ * glass material did not move (which is what every slider tick does). The
+ * painter compares this key and skips the registration when it has not changed.
  *
- * `'none'` means the painter leaves the shell's own tokens alone; `'neutral'`
- * is the glass-only override; `'backdrop'` is the low-alpha override a mounted
- * renderer needs (no palette); `palette:<name>|glass:<0|1>|backdrop:<0|1>` is a
- * family override (glass changes the alpha form of the same values, and a
- * mounted renderer replaces them with the backdrop alphas, so all three
- * dimensions are part of the key).
+ * All three dimensions are part of the key: the palette family decides the RGB,
+ * the material decides the alpha form (and which tokens are overridden at all),
+ * and a mounted renderer replaces the three content tokens with the calibrated
+ * backdrop alphas.
  */
-export function appearanceTokenKey(bg: string | undefined, glass: boolean, backdrop = false): string {
-  if (bg !== undefined && bg !== 'default') return `palette:${bg}|glass:${glass ? 1 : 0}|backdrop:${backdrop ? 1 : 0}`
-  if (backdrop) return 'backdrop'
-  if (glass) return 'neutral'
-  return 'none'
+export function appearanceTokenKey(bg: string | undefined, mode: GlassMode, backdrop = false): string {
+  const family = bg !== undefined && bg !== 'default' ? `palette:${bg}` : 'neutral'
+  return `${family}|glass:${mode}|backdrop:${backdrop ? 1 : 0}`
 }

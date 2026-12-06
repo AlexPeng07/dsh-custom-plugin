@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES } from '../src/protocol.ts'
 import {
+  DARK_AMBIENT_BOOST,
+  DARK_SCENE_TARGET_LUMA,
   DEFAULT_SCENE,
   SCENE_PRESETS,
-  buildSceneMask,
   resolveScenePreset,
   resolveSceneSpec,
   sameSceneResolved,
+  sceneExposure,
   sceneLook,
   sceneMotion,
   scenePalette,
   scenePresetForTheme,
   sceneSetOptionsPatch,
-  type SceneDocLike,
+  sceneVeilBase,
+  sceneVeilLook,
   type SceneHostLike,
 } from '../src/client/bg-scene.ts'
 
@@ -26,13 +29,15 @@ describe('scene preset registry', () => {
     expect(resolveScenePreset('reef')).toBe('reef')
     expect(resolveScenePreset('turtle')).toBe('turtle')
     expect(resolveScenePreset('koi')).toBe('koi')
+    expect(resolveScenePreset('robots')).toBe('robots')
+    expect(resolveScenePreset('dog')).toBe('dog')
     expect(resolveScenePreset('ocean')).toBe('sharks')
     expect(resolveScenePreset(undefined)).toBe('sharks')
   })
 
-  it('ships 15 scenes: 2 ink, 8 lagoon, 5 dark ambient', () => {
+  it('ships 17 scenes: 4 ink, 8 lagoon, 5 dark ambient', () => {
     const kinds = Object.values(SCENE_PRESETS).map((spec) => spec.kind)
-    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(2)
+    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(4)
     expect(kinds.filter((kind) => kind === 'lagoon')).toHaveLength(8)
     expect(kinds.filter((kind) => kind === 'ambient')).toHaveLength(5)
     for (const id of ['koi', 'starlings', 'fireflies', 'city', 'servers'] as const) {
@@ -43,6 +48,8 @@ describe('scene preset registry', () => {
   it('keeps the authored DPR caps: 2× ink, 1.5× painted scenes', () => {
     expect(SCENE_PRESETS.sharks.maxDpr).toBe(2)
     expect(SCENE_PRESETS.jellyfish.maxDpr).toBe(2)
+    expect(SCENE_PRESETS.robots.maxDpr).toBe(2)
+    expect(SCENE_PRESETS.dog.maxDpr).toBe(2)
     expect(SCENE_PRESETS.reef.maxDpr).toBe(1.5)
     expect(SCENE_PRESETS.koi.maxDpr).toBe(1.5)
   })
@@ -61,6 +68,13 @@ describe('scene preset registry', () => {
       expect(spec.opacity, id).toBeGreaterThanOrEqual(spec.ranges.opacity.min)
       expect(spec.opacity, id).toBeLessThanOrEqual(spec.ranges.opacity.max)
       expect(spec.columns, id).toBeGreaterThan(0)
+    }
+  })
+
+  it('ships a sampled veil base for every painted scene, and none for ink', () => {
+    for (const [id, spec] of Object.entries(SCENE_PRESETS)) {
+      if (spec.kind === 'ink') expect(spec.veilBase, id).toBeUndefined()
+      else expect(spec.veilBase, id).toMatch(/^#[0-9a-f]{6}$/)
     }
   })
 })
@@ -130,8 +144,78 @@ describe('sceneLook', () => {
     expect(sceneLook(lagoon, true, true, 0.55)).toEqual({ opacity: 0.55, blend: 'normal', filter: 'none' })
   })
 
-  it('composites ambient scenes normally', () => {
-    expect(sceneLook(ambient, true, true, 0.8)).toEqual({ opacity: 0.8, blend: 'normal', filter: 'none' })
+  it('brightens ambient scenes in dark so their lights survive', () => {
+    expect(sceneLook(ambient, true, true, 0.8)).toEqual({
+      opacity: 0.8, blend: 'normal', filter: `brightness(${DARK_AMBIENT_BOOST})`,
+    })
+    expect(sceneLook(ambient, false, true, 0.8).filter).toBe('none')
+  })
+
+  it('applies the dark exposure only to bright lagoons', () => {
+    expect(sceneLook(lagoon, true, true, 0.55, 0.54).filter).toMatch(/^brightness\(0\.5/)
+    expect(sceneLook(SCENE_PRESETS.night, true, true, 0.6, 1).filter).toBe('none')
+    expect(sceneLook(ambient, true, true, 0.8, 0.5).filter).toBe(`brightness(${DARK_AMBIENT_BOOST})`)
+    expect(sceneLook(lagoon, false, false, 0.55, 0.5).filter).toBe('none')
+  })
+})
+
+describe('dark scene exposure and veil base', () => {
+  const tint = '#1c1e21'
+  const luma = (hex: string): number => {
+    const value = parseInt(hex.slice(1), 16)
+    return 0.2126 * ((value >> 16) & 255) + 0.7152 * ((value >> 8) & 255) + 0.0722 * (value & 255)
+  }
+
+  it('leaves ink, ambient, dark lagoons and light mode unexposed', () => {
+    expect(sceneExposure(SCENE_PRESETS.sharks, tint, true, 0.7)).toBe(1)
+    expect(sceneExposure(SCENE_PRESETS.koi, tint, true, 0.8)).toBe(1)
+    expect(sceneExposure(SCENE_PRESETS.night, tint, true, 0.6)).toBe(1)
+    expect(sceneExposure(SCENE_PRESETS.reef, tint, false, 0.55)).toBe(1)
+  })
+
+  it('dims a bright lagoon to the documented dark target', () => {
+    const spec = SCENE_PRESETS.reef
+    const opacity = 0.55
+    const exposure = sceneExposure(spec, tint, true, opacity)
+    expect(exposure).toBeGreaterThan(0.35)
+    expect(exposure).toBeLessThan(1)
+    const exposedBase = spec.veilBase as string
+    const value = (hex: string): [number, number, number] => {
+      const n = parseInt(hex.slice(1), 16)
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    }
+    const [r, g, b] = value(exposedBase)
+    const [tr, tg, tb] = value(tint)
+    const mix = (c: number, t: number): number => Math.round(c * exposure * opacity + t * (1 - opacity))
+    const visible = `#${[mix(r, tr), mix(g, tg), mix(b, tb)].map((v) => v.toString(16).padStart(2, '0')).join('')}`
+    expect(Math.abs(luma(visible) - DARK_SCENE_TARGET_LUMA)).toBeLessThan(2)
+  })
+
+  it('fills the veil with the scene base, not the page tint', () => {
+    expect(sceneVeilBase(SCENE_PRESETS.sharks, tint, true, 0.7)).toBe(tint)
+    const reef = sceneVeilBase(SCENE_PRESETS.reef, tint, true, 0.55)
+    expect(reef).not.toBe(tint)
+    expect(luma(reef)).toBeGreaterThan(60)
+    // The exposure has already pulled the painting down to the dark target, so
+    // the veil fill must not spend its 44% on another darkening pass.
+    expect(luma(reef)).toBeLessThan(95)
+    const koi = sceneVeilBase(SCENE_PRESETS.koi, tint, true, 0.8)
+    expect(koi).not.toBe(tint)
+    // The ambient dark boost lifts the near-black base; it must stay in the
+    // dark range, not turn into a light panel.
+    expect(luma(koi)).toBeGreaterThan(30)
+    expect(luma(koi)).toBeLessThan(40)
+  })
+
+  it('keeps a per-family dark veil recipe', () => {
+    // Glyph and light scenes must not be blurred by the veil: a 3px backdrop
+    // pass merges 8–14px glyphs into flat blobs (live Desktop bisect). Only
+    // painted lagoons keep a small softening pass.
+    expect(sceneVeilLook('ink', false)).toEqual({ alpha: '28%', blur: '0px', feather: '16px' })
+    expect(sceneVeilLook('lagoon', false)).toEqual({ alpha: '28%', blur: '0px', feather: '16px' })
+    expect(sceneVeilLook('ambient', true)).toEqual({ alpha: '18%', blur: '0px', feather: '28px' })
+    expect(sceneVeilLook('ink', true)).toEqual({ alpha: '34%', blur: '0px', feather: '24px' })
+    expect(sceneVeilLook('lagoon', true)).toEqual({ alpha: '40%', blur: '3px', feather: '28px' })
   })
 })
 
@@ -174,52 +258,6 @@ describe('scenePalette', () => {
     const strong = scenePalette('#e9ebee', false, 0.9)
     const alphaOf = (color: string): number => Number(color.slice(color.lastIndexOf(',') + 1, -1))
     expect(alphaOf(strong.fish[4])).toBeGreaterThan(alphaOf(soft.fish[4]))
-  })
-})
-
-describe('buildSceneMask', () => {
-  it('writes the calm-zone floor inside the rect and full alpha outside', () => {
-    const written: number[] = []
-    let size = { w: 0, h: 0 }
-    const doc = {
-      createElement() {
-        return {
-          width: 0,
-          height: 0,
-          getContext() {
-            return {
-              createImageData(w: number, h: number) {
-                size = { w, h }
-                return { data: new Uint8ClampedArray(w * h * 4) }
-              },
-              putImageData(image: { data: Uint8ClampedArray }) {
-                for (let i = 3; i < image.data.length; i += 4) written.push(image.data[i] / 255)
-              },
-            }
-          },
-          toDataURL() { return 'data:image/png;base64,x' },
-        }
-      },
-    } as unknown as SceneDocLike
-    const url = buildSceneMask(doc, { x: 400, y: 100, w: 700, h: 500 }, 1280, 822)
-    expect(url).toBe('data:image/png;base64,x')
-    expect(size.w).toBe(320)
-    expect(size.h).toBe(206)
-    // Cell (0,0) is outside the zone (top-left corner, >150 px away) → full.
-    expect(written[0]).toBe(1)
-    // A cell at the zone centre keeps the 0.15 floor.
-    const cx = Math.floor(750 / 4)
-    const cy = Math.floor(350 / 4)
-    expect(written[cy * size.w + cx]).toBeCloseTo(0.15, 1)
-  })
-
-  it('returns null when the 2D context is unavailable', () => {
-    const doc = {
-      createElement() {
-        return { width: 0, height: 0, getContext() { return null }, toDataURL() { return 'x' } }
-      },
-    } as unknown as SceneDocLike
-    expect(buildSceneMask(doc, { x: 0, y: 0, w: 10, h: 10 }, 100, 100)).toBeNull()
   })
 })
 

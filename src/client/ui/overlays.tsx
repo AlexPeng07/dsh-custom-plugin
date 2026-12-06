@@ -56,6 +56,32 @@ export function usePresence(open: boolean, exitMs = EXIT_MS): { mounted: boolean
   return { mounted, state }
 }
 
+/** Current plugin theme, provided by the overlay / settings root. `null` means
+ * no provider (unit tests or a non-plugin host), so the document is left alone. */
+export const PluginThemeContext = React.createContext<boolean | null>(null)
+
+/** Mirror the plugin theme onto the document that owns a floating surface.
+ * Desktop renders plugin popovers and the settings sheet in their own
+ * transparent windows; those documents never receive the main window's
+ * appearance classes. Without this, the dark material selectors
+ * (`:root.vx-dark …`) never match while the host tokens are already dark,
+ * which is the light panel + light text combination in the bug report. */
+export function applyDocumentTheme(doc: Document | null | undefined, dark: boolean): void {
+  if (doc === null || doc === undefined) return
+  doc.documentElement.classList.toggle('vx-dark', dark)
+  doc.documentElement.classList.toggle('vx-light', !dark)
+}
+
+/** Apply the context theme to a surface's owner document before paint. The
+ * layout effect avoids a one-frame light flash on the first open. */
+export function useDocumentTheme(ref: React.RefObject<HTMLElement | null>, active: boolean): void {
+  const dark = React.useContext(PluginThemeContext)
+  React.useLayoutEffect(() => {
+    if (dark === null || !active) return
+    applyDocumentTheme(ref.current?.ownerDocument, dark)
+  }, [dark, active, ref])
+}
+
 function rectOf(rect: DOMRect): AnchorRect {
   return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height }
 }
@@ -92,6 +118,7 @@ export function Popover(props: PopoverProps): React.ReactElement | null {
   const panelRef = React.useRef<HTMLDivElement>(null)
   const [frame, setFrame] = React.useState<AnchorFrame | null>(null)
   const { mounted, state } = usePresence(open)
+  useDocumentTheme(panelRef, mounted)
   const onCloseRef = React.useRef(onClose)
   onCloseRef.current = onClose
   const openerRef = React.useRef<HTMLElement | null>(null)
@@ -219,6 +246,7 @@ export function Dialog(props: DialogProps): React.ReactElement | null {
   const { open, onClose, title, description, children, footer, size = 'md', dismissible = true } = props
   const { mounted, state } = usePresence(open, 160)
   const panelRef = React.useRef<HTMLDivElement>(null)
+  useDocumentTheme(panelRef, mounted)
   const titleId = React.useId()
   const descId = React.useId()
   const onCloseRef = React.useRef(onClose)
@@ -347,6 +375,8 @@ export function ToastStack(props: { items: readonly ToastItem[]; onDismiss: (id:
     () => props.items.map((item) => ({ item, leaving: false, fresh: false })),
   )
   const timers = React.useRef(new Map<number, ReturnType<typeof setTimeout>>())
+  const stackRef = React.useRef<HTMLDivElement>(null)
+  useDocumentTheme(stackRef, rows.length > 0)
   React.useEffect(() => {
     setRows((current) => {
       const incoming = new Map(props.items.map((item) => [item.id, item]))
@@ -377,7 +407,7 @@ export function ToastStack(props: { items: readonly ToastItem[]; onDismiss: (id:
     for (const timer of timers.current.values()) clearTimeout(timer)
     timers.current.clear()
   }, [])
-  return React.createElement('div', { className: 'vx-toast-stack', 'aria-live': 'polite', 'aria-atomic': 'false' },
+  return React.createElement('div', { ref: stackRef, className: 'vx-toast-stack', 'aria-live': 'polite', 'aria-atomic': 'false' },
     rows.map((row) => React.createElement(ToastRow, {
       key: row.item.id,
       item: row.item,

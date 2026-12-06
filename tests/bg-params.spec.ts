@@ -48,7 +48,7 @@ describe('preset groups', () => {
   it('groups the character tier into ink / lagoon / dark ambient', () => {
     const light = presetGroups('ascii', false)
     expect(light.map((group) => group.id)).toEqual(['ink', 'lagoon'])
-    expect(light.find((group) => group.id === 'ink')?.presets).toEqual(['sharks', 'jellyfish'])
+    expect(light.find((group) => group.id === 'ink')?.presets).toEqual(['sharks', 'jellyfish', 'robots', 'dog'])
     expect(light.find((group) => group.id === 'lagoon')?.presets).toHaveLength(8)
     const dark = presetGroups('ascii', true)
     expect(dark.map((group) => group.id)).toEqual(['ink', 'lagoon', 'ambient'])
@@ -57,7 +57,7 @@ describe('preset groups', () => {
 
   it('returns one shader group and nothing when the tier is off', () => {
     expect(presetGroups('shader', false)).toEqual([{ id: 'shader', label: '光影', presets: [...tierPresets('shader')] }])
-    expect(presetGroups('shader', false)[0].presets).toHaveLength(7)
+    expect(presetGroups('shader', false)[0].presets).toHaveLength(11)
     expect(presetGroups('none', true)).toEqual([])
   })
 
@@ -87,8 +87,8 @@ describe('tier / preset resolution', () => {
   })
 
   it('lists the presets the panel renders', () => {
-    expect(tierPresets('ascii')).toHaveLength(15)
-    expect(tierPresets('shader')).toEqual(['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl'])
+    expect(tierPresets('ascii')).toHaveLength(17)
+    expect(tierPresets('shader')).toEqual(['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi', 'spiral', 'neuro'])
     expect(tierPresets('none')).toEqual([])
   })
 })

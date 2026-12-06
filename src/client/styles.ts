@@ -10,6 +10,8 @@
  * @module @alexpeng/dsh-custom-plugin/client/styles
  */
 
+import { noiseDataUrl } from './glass/glass-tokens.ts'
+
 export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design system. */
 /* Motion tokens live on the document root, not on .vx-root: the settings page
    and the dialogs/toasts it owns render outside our overlay layer, and an
@@ -92,6 +94,58 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   height: 100%;
   display: block;
 }
+/* The calm veil is a tinted rectangle over the shell's centre column. A thin
+   linear feather keeps the rectangle from looking like a hard pasted panel,
+   while the geometry stays a plain box: no diagonal distance field, no
+   rounded/irregular fade shape. The tint lowers local contrast only; the
+   backdrop blur stays at 0 for glyph and light scenes: glyphs draw at 8–14px,
+   and even a 3px pass merges them into flat blobs (bisected live on Desktop
+   0.2.2-rc.5 — 28%/3px read as "糊没了", 28%/0px kept every character while
+   the copy stayed calm). Geometry is applied
+   directly by the ResizeObserver-driven veil (no geometry tween), so a
+   sidebar toggle moves it in lockstep; only the on/off opacity fades.
+   Light mode fills with the page tint: it already equals the scene base, so
+   the rectangle changes texture only. Dark mode fills with the scene's own
+   visible base (--vx-veil-base): several dark scenes paint their own dark or
+   bright backdrop, and a page-tint fill would darken the bright lagoons into a
+   slab while lifting the near-black ambient scenes into a grey panel. */
+.vx-bg-veil {
+  --vx-veil-feather: 16px;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--vx-bg-tint) var(--vx-veil-alpha, 28%), transparent);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(var(--vx-veil-blur, 0px)) saturate(1);
+  backdrop-filter: blur(var(--vx-veil-blur, 0px)) saturate(1);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--vx-veil-feather), #000 calc(100% - var(--vx-veil-feather)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--vx-veil-feather), #000 calc(100% - var(--vx-veil-feather)), transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--vx-veil-feather), #000 calc(100% - var(--vx-veil-feather)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--vx-veil-feather), #000 calc(100% - var(--vx-veil-feather)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* Dark mode: same-base fill, no brightness lift, a wider feather. At the dark
+   end the same absolute luma step is roughly 2.8× more visible
+   (DeVries-Rose), so the edge needs more room to disappear. The per-family
+   recipe (sceneVeilLook) overrides alpha/blur inline; these are fallbacks. */
+:root.vx-dark .vx-bg-veil {
+  --vx-veil-feather: 28px;
+  background: color-mix(in srgb, var(--vx-veil-base, var(--vx-bg-tint)) var(--vx-veil-alpha, 28%), transparent);
+  -webkit-backdrop-filter: blur(var(--vx-veil-blur, 0px)) saturate(1);
+  backdrop-filter: blur(var(--vx-veil-blur, 0px)) saturate(1);
+}
+.vx-bg-veil[data-ready='1'] {
+  transition: opacity var(--vx-dur-pop) var(--vx-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-bg-veil,
+  .vx-bg-veil[data-ready='1'] { transition: none; }
+}
 .vx-fx {
   position: absolute;
   inset: 0;
@@ -114,129 +168,261 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 }
 
 /* ---------- material system ---------- */
-/* Frost: an evenly diffused milk pane. It is deliberately opaque — no clear
-   body and no edge lensing — so it can never be mistaken for liquid glass. */
+/* Two materials, selected through inherited custom properties so a surface
+   never has to know which ancestor carries which class: the document root (or
+   the settings-page element, when the host renders it in its own document) sets
+   the --vx-mat-* trio, and dark / liquid / off only redefine the material
+   variables, so any combination of ancestors resolves through the cascade.
+
+   Frost is the matte acrylic pane — a milk tint, a 30px blur, a saturation
+   lift and a monochrome noise grain, with no directional specular and no rim
+   dispersion. Liquid is Apple's clear glass — a lighter body, a moderate blur,
+   the per-surface displacement filter the glass engine installs, a specular rim
+   with a faint dispersion fringe and a highlight that follows the pointer.
+
+   Both are translucent: an opaque fill is what made the previous materials
+   indistinguishable from "glass off", because a backdrop filter on an opaque
+   element cannot change a pixel. */
+:root {
+  --vx-frost-fill: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(247, 249, 252, .56));
+  --vx-frost-filter: blur(30px) saturate(1.45) brightness(1.03);
+  --vx-frost-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 0 0 .5px rgba(255, 255, 255, .4),
+    0 0 0 .5px rgba(15, 23, 42, .1),
+    0 18px 44px rgba(15, 23, 42, .12);
+  --vx-liquid-fill:
+    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(246, 249, 252, .32));
+  --vx-liquid-filter: blur(10px) saturate(1.6) brightness(1.05);
+  --vx-liquid-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 10px 18px -14px rgba(255, 255, 255, .5),
+    inset 0 -12px 22px -16px rgba(22, 32, 52, .18),
+    inset 0 0 0 1px rgba(255, 255, 255, .42),
+    0 0 0 .5px rgba(18, 28, 45, .2),
+    0 26px 60px rgba(15, 25, 45, .2);
+  /* Neutral specular rim: only white stops. The earlier cyan/pink arcs read as
+     a coloured fringe along card and window edges ("边缘异常泛色"), which is
+     what a lens highlight must never look like. */
+  --vx-rim-bg: conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%),
+    rgba(255, 255, 255, .95) 0deg,
+    rgba(255, 255, 255, .55) 45deg,
+    rgba(255, 255, 255, .12) 110deg,
+    rgba(255, 255, 255, .42) 180deg,
+    rgba(255, 255, 255, .1) 250deg,
+    rgba(255, 255, 255, .5) 315deg,
+    rgba(255, 255, 255, .95) 360deg);
+  --vx-mat-fill: var(--vx-frost-fill);
+  --vx-mat-filter: var(--vx-frost-filter);
+  --vx-mat-shadow: var(--vx-frost-shadow);
+  --vx-rim: none;
+  --vx-noise-display: none;
+  --vx-noise-image: none;
+  /* Absolute opaque surface for the no-backdrop-filter and reduced-transparency
+     fallbacks. It must not be a --dsw-* token: the glass token set lowers those
+     to a translucent alpha, so a token fallback would still be see-through. */
+  --vx-opaque-fill: #ffffff;
+}
+.vx-dark {
+  --vx-opaque-fill: #232324;
+  --vx-frost-fill: linear-gradient(180deg, rgba(40, 42, 48, .62), rgba(30, 32, 37, .56));
+  --vx-frost-filter: blur(30px) saturate(1.35) brightness(1.02);
+  --vx-frost-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 0 0 0 .5px rgba(255, 255, 255, .08),
+    0 0 0 .5px rgba(0, 0, 0, .4),
+    0 18px 44px rgba(0, 0, 0, .42);
+  --vx-liquid-fill:
+    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, rgba(34, 36, 42, .38), rgba(24, 26, 31, .3));
+  --vx-liquid-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .3),
+    inset 0 10px 18px -14px rgba(255, 255, 255, .12),
+    inset 0 -12px 22px -16px rgba(0, 0, 0, .5),
+    inset 0 0 0 1px rgba(255, 255, 255, .14),
+    0 0 0 .5px rgba(0, 0, 0, .45),
+    0 26px 60px rgba(0, 0, 0, .5);
+  --vx-rim-bg: conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%),
+    rgba(255, 255, 255, .4) 0deg,
+    rgba(255, 255, 255, .16) 45deg,
+    rgba(255, 255, 255, .05) 110deg,
+    rgba(255, 255, 255, .2) 180deg,
+    rgba(255, 255, 255, .04) 250deg,
+    rgba(255, 255, 255, .14) 315deg,
+    rgba(255, 255, 255, .4) 360deg);
+}
+.vx-glass-on {
+  --vx-noise-display: block;
+  --vx-noise-image: ${noiseDataUrl()};
+}
+.vx-liquid {
+  --vx-mat-fill: var(--vx-liquid-fill);
+  --vx-mat-filter: var(--vx-liquid-filter);
+  --vx-mat-shadow: var(--vx-liquid-shadow);
+  --vx-rim: '';
+  --vx-noise-display: none;
+}
+.vx-glass-off {
+  --vx-mat-filter: none;
+  --vx-mat-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .12);
+  --vx-rim: none;
+  --vx-noise-display: none;
+}
+/* Every floating surface of ours takes the material from the variables above.
+   The settings sheet sits inside the host's own glass panel, so it must not add
+   a second backdrop pass (glass on glass). */
 .vx-glass,
-.vx-popover {
-  background: linear-gradient(180deg, rgba(250, 251, 253, .9), rgba(244, 246, 250, .84));
-  -webkit-backdrop-filter: blur(30px) saturate(1.3);
-  backdrop-filter: blur(30px) saturate(1.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .7),
-    0 0 0 .5px rgba(0, 0, 0, .1),
-    0 16px 40px rgba(15, 23, 42, .1);
-  border-radius: var(--dsw-radius-lg, 16px);
+.vx-popover,
+.vx-dialog,
+.vx-settings-page {
+  background: var(--vx-mat-fill);
+  -webkit-backdrop-filter: var(--vx-mat-filter);
+  backdrop-filter: var(--vx-mat-filter);
+  box-shadow: var(--vx-mat-shadow);
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
-:root.vx-dark .vx-glass,
-:root.vx-dark .vx-popover {
-  background: linear-gradient(180deg, rgba(31, 33, 39, .92), rgba(24, 26, 31, .86));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    0 0 0 .5px rgba(255, 255, 255, .1),
-    0 16px 40px rgba(0, 0, 0, .36);
+/* The engine never lenses a nested sheet, but an important declaration keeps
+   this rule in front of the inline filter chain in case a race installs one:
+   two stacked displacement backdrops stall the compositor. The sheet also drops
+   its own fill here: the tagged host panel behind it already carries the
+   material, and stacking panel + sheet + card fills is what made the settings
+   page read as fog instead of glass. */
+[data-vx-glass] .vx-settings-page {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
-:root.vx-glass-off .vx-glass,
-:root.vx-glass-off .vx-popover {
+/* Glass off: the fill is the shell's own opaque layer-3. The token has to be
+   resolved *on the surface*, not on the root: the host applies its tokens as
+   inline custom properties on <body>, so a var() declared at :root would fall
+   back to the literal white and dark mode would paint white panels. */
+.vx-glass-off .vx-glass,
+.vx-glass-off .vx-popover,
+.vx-glass-off .vx-dialog,
+.vx-glass-off .vx-settings-page,
+/* The settings page carries the class on itself, not only on an ancestor: it
+   can render in its own document where the root never receives the class. */
+.vx-glass-off.vx-glass,
+.vx-glass-off.vx-popover,
+.vx-glass-off.vx-dialog,
+.vx-glass-off.vx-settings-page {
   background: var(--dsw-alias-bg-layer-3, #fff);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Liquid: Apple-style clear glass. The body is colourless and clearly lighter
-   than frost (82% -> 74% light, 70% -> 62% dark), so the app behind the floating
-   window still reads through it. That window is its own compositor surface, so a
-   real backdrop refraction is unavailable; the lens is carried by edge optics
-   instead: a bright 1px specular rim, a soft top bevel, a darker bottom inner
-   shade and a faint cyan/magenta dispersion in the rim. */
-.vx-liquid .vx-glass,
-.vx-liquid .vx-popover {
-  background:
-    radial-gradient(130% 90% at 12% -14%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(249, 251, 254, .86) 0%, rgba(242, 246, 250, .78) 100%);
-  -webkit-backdrop-filter: url(#vx-lg) blur(2px) saturate(1.5) brightness(1.04);
-  backdrop-filter: url(#vx-lg) blur(2px) saturate(1.5) brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 8px 14px -12px rgba(255, 255, 255, .9),
-    inset 0 -10px 18px -14px rgba(22, 32, 52, .24),
-    inset 0 0 0 1px rgba(255, 255, 255, .4),
-    0 0 0 .5px rgba(18, 28, 45, .18),
-    0 24px 56px rgba(15, 25, 45, .18);
-}
-:root.vx-dark .vx-liquid .vx-glass,
-:root.vx-dark .vx-liquid .vx-popover {
-  background:
-    radial-gradient(130% 90% at 12% -14%, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(28, 30, 36, .7) 0%, rgba(20, 22, 27, .62) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .28),
-    inset 0 8px 14px -12px rgba(255, 255, 255, .16),
-    inset 0 -10px 18px -14px rgba(0, 0, 0, .55),
-    inset 0 0 0 1px rgba(255, 255, 255, .12),
-    0 0 0 .5px rgba(0, 0, 0, .4),
-    0 24px 56px rgba(0, 0, 0, .45);
-}
-/* The 1px rim carries most of the glass read in the floating window: a bright
-   specular arc plus a barely-there dispersion fringe. */
-.vx-liquid .vx-popover::after {
+/* Frost grain: the noise layer is what separates "frosted" from "blurred
+   white". Plain alpha blending keeps it safe in any stacking context. */
+.vx-glass::before,
+.vx-popover::before,
+.vx-dialog::before,
+.vx-settings-page::before {
   content: '';
+  display: var(--vx-noise-display, none);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--vx-noise-image, none);
+  background-size: 180px 180px;
+  opacity: .07;
+}
+/* Liquid rim: a 1px specular ring whose bright arc follows the pointer, with a
+   faint cyan / magenta dispersion at the ends of the arc. */
+.vx-glass::after,
+.vx-popover::after,
+.vx-dialog::after,
+.vx-settings-page::after {
+  content: var(--vx-rim, none);
   position: absolute;
   inset: 0;
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(140deg,
-    rgba(180, 240, 255, .7) 0%,
-    rgba(255, 255, 255, .92) 14%,
-    rgba(255, 255, 255, .16) 34%,
-    rgba(255, 255, 255, .55) 50%,
-    rgba(255, 255, 255, .1) 68%,
-    rgba(210, 255, 245, .3) 84%,
-    rgba(255, 190, 235, .55) 100%);
+  background: var(--vx-rim-bg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-:root.vx-dark .vx-liquid .vx-popover::after {
-  background: linear-gradient(140deg,
-    rgba(150, 220, 255, .3) 0%,
-    rgba(255, 255, 255, .34) 16%,
-    rgba(255, 255, 255, .06) 36%,
-    rgba(255, 255, 255, .22) 52%,
-    rgba(255, 255, 255, .04) 70%,
-    rgba(255, 190, 235, .22) 100%);
+
+/* ---------- host surfaces ---------- */
+/* The glass engine tags the shell's own surfaces at runtime (data-vx-glass),
+   because every host class name is a build hash. The blur budget follows the
+   surface kind *and* whether it floats: persistent shells (sidebar, centre
+   panel, frame) sit on the page-level animated background, and blurring them
+   erases that animation — which is exactly the "背景动效全部糊没了" report.
+   Frost keeps a 4px softening at most; liquid drops the blur entirely and
+   keeps a saturation lift (clear glass transmits, it does not fog). Floating
+   layers (dialog / menu / tooltip / toast) get the real blur, and the
+   surfaces that sit on content (cards, inputs) get a medium one. */
+[data-vx-glass] {
+  --vx-host-filter: none;
+  -webkit-backdrop-filter: var(--vx-host-filter);
+  backdrop-filter: var(--vx-host-filter);
 }
-/* A live background needs no special material: the clear body already transmits
-   it. Only a two-point fill reduction keeps the texture from competing with the
-   copy, and the edge optics stay untouched in every background mode. */
-:root.vx-bg-live:not(.vx-glass-off) .vx-glass,
-:root.vx-bg-live:not(.vx-glass-off) .vx-popover {
-  background: linear-gradient(180deg, rgba(250, 251, 253, .88), rgba(244, 246, 250, .82));
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  backdrop-filter: blur(24px) saturate(1.3);
+[data-vx-glass='surface'] { --vx-host-filter: none; }
+.vx-glass-on [data-vx-glass='sidebar'],
+.vx-glass-on [data-vx-glass='panel'] { --vx-host-filter: blur(4px) saturate(1.3); }
+/* Liquid is a clear material: the shell keeps the animation crisp. */
+.vx-liquid [data-vx-glass='sidebar'],
+.vx-liquid [data-vx-glass='panel'] { --vx-host-filter: saturate(1.35) brightness(1.01); }
+.vx-glass-on [data-vx-glass='card'],
+.vx-glass-on [data-vx-glass='input'] { --vx-host-filter: blur(14px) saturate(1.3); }
+.vx-liquid [data-vx-glass='card'],
+.vx-liquid [data-vx-glass='input'] { --vx-host-filter: blur(2px) saturate(1.6) brightness(1.02); }
+.vx-glass-on [data-vx-glass='tooltip'],
+.vx-glass-on [data-vx-glass='toast'] { --vx-host-filter: blur(20px) saturate(1.3); }
+.vx-liquid [data-vx-glass='tooltip'],
+.vx-liquid [data-vx-glass='toast'] { --vx-host-filter: blur(6px) saturate(1.5); }
+/* Floating layers sit above page content, not above the animated background,
+   so they take the full budget. Declared last so it wins over the kind rules. */
+.vx-glass-on [data-vx-glass-float] { --vx-host-filter: blur(24px) saturate(1.35); }
+.vx-liquid [data-vx-glass-float] { --vx-host-filter: blur(6px) saturate(1.5); }
+/* The rim is only installed where a pseudo-element is free; the engine records
+   which one (after preferred, before as the fallback). Only liquid renders
+   it (--vx-rim is none in frost and when glass is off). */
+[data-vx-glass-rim='after']::after,
+[data-vx-glass-rim='before']::before {
+  content: var(--vx-rim, none);
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--vx-rim-bg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-:root.vx-bg-live.vx-liquid:not(.vx-glass-off) .vx-glass,
-:root.vx-bg-live.vx-liquid:not(.vx-glass-off) .vx-popover {
-  background:
-    radial-gradient(130% 90% at 12% -14%, rgba(255, 255, 255, .46), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(249, 251, 254, .84) 0%, rgba(242, 246, 250, .76) 100%);
+
+/* ---------- ambient layer ---------- */
+/* The colour field that gives glass something to blur and refract while no page
+   renderer is mounted. Its background is painted inline by the appearance
+   painter; the node only exists while glass is on. */
+.vx-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
-@supports not (backdrop-filter: url(#vx-lg)) {
-  .vx-liquid .vx-glass,
-  .vx-liquid .vx-popover {
-    background: rgba(251, 252, 255, .62);
-    -webkit-backdrop-filter: blur(30px) saturate(1.3);
-    backdrop-filter: blur(30px) saturate(1.3);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .9),
-      0 0 0 .5px rgba(0, 0, 0, .12),
-      0 18px 44px rgba(15, 25, 45, .16);
-  }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vx-glass,
+  .vx-popover,
+  .vx-dialog,
+  .vx-settings-page { background: var(--vx-opaque-fill, #fff); }
 }
+/* The host tokens behind these surfaces are translucent while glass is on, so
+   the fallback must paint an absolute opaque colour: a token here would leave
+   the copy on an unfiltered translucent pane. */
 @media (prefers-reduced-transparency: reduce) {
-  .vx-liquid .vx-glass,
-  .vx-liquid .vx-popover {
-    background: var(--dsw-alias-bg-layer-3, #fff);
+  .vx-glass,
+  .vx-popover,
+  .vx-dialog,
+  .vx-settings-page,
+  [data-vx-glass] {
+    background: var(--vx-opaque-fill, #fff);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -561,136 +747,51 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   box-shadow: 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
   padding: 16px;
 }
-/* Settings sheet: one self-contained material plane, painted from neutral
-   colours instead of the host's per-mode tokens, so switching 背景动效 between
-   关闭/字符/光影 cannot turn it into flat white. Frost is a milky 94% sheet;
-   liquid is the same clear Apple-style pane as the popovers (88% -> 80%) with
-   the identical edge optics. Cards inside are transparent groups, not a second
-   material layer. */
-.vx-settings-page.vx-glass-on {
+/* Settings sheet: one material plane. The material variables decide frost /
+   liquid / off, so the sheet follows exactly the same rules as the popovers and
+   a background-mode switch cannot turn it into flat white. Cards inside are
+   transparent groups, not a second material layer. */
+.vx-settings-page {
   position: relative;
   width: 100%;
   max-width: 980px;
   box-sizing: border-box;
   padding: 16px;
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(250, 251, 253, .94), rgba(244, 246, 250, .88));
-  -webkit-backdrop-filter: blur(28px) saturate(1.3);
-  backdrop-filter: blur(28px) saturate(1.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .7),
-    0 0 0 .5px rgba(0, 0, 0, .1),
-    0 18px 44px rgba(15, 23, 42, .08);
 }
-:root.vx-dark .vx-settings-page.vx-glass-on {
-  background: linear-gradient(180deg, rgba(31, 33, 39, .94), rgba(24, 26, 31, .88));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    0 0 0 .5px rgba(255, 255, 255, .1),
-    0 18px 44px rgba(0, 0, 0, .34);
-}
-.vx-settings-page.vx-glass-on.vx-liquid {
-  background:
-    radial-gradient(120% 70% at 10% -14%, rgba(255, 255, 255, .66), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(180deg, rgba(249, 251, 254, .9) 0%, rgba(242, 246, 250, .82) 100%);
-  -webkit-backdrop-filter: url(#vx-lg) blur(3px) saturate(1.5) brightness(1.04);
-  backdrop-filter: url(#vx-lg) blur(3px) saturate(1.5) brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .97),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .85),
-    inset 0 -14px 24px -18px rgba(22, 32, 52, .25),
-    inset 0 0 0 1px rgba(255, 255, 255, .42),
-    0 0 0 .5px rgba(18, 28, 45, .18),
-    0 26px 60px rgba(15, 25, 45, .2);
-}
-:root.vx-dark .vx-settings-page.vx-glass-on.vx-liquid {
-  background:
-    radial-gradient(120% 70% at 10% -14%, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(180deg, rgba(28, 30, 36, .76) 0%, rgba(20, 22, 27, .68) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .3),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .16),
-    inset 0 -14px 24px -18px rgba(0, 0, 0, .55),
-    inset 0 0 0 1px rgba(255, 255, 255, .14),
-    0 0 0 .5px rgba(0, 0, 0, .42),
-    0 26px 60px rgba(0, 0, 0, .46);
-}
-/* Same specular rim as the popovers and dialogs. */
-.vx-settings-page.vx-glass-on.vx-liquid::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(140deg,
-    rgba(180, 240, 255, .6) 0%,
-    rgba(255, 255, 255, .92) 16%,
-    rgba(255, 255, 255, .14) 36%,
-    rgba(255, 255, 255, .5) 52%,
-    rgba(255, 255, 255, .08) 70%,
-    rgba(255, 190, 235, .45) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-:root.vx-dark .vx-settings-page.vx-glass-on.vx-liquid::after {
-  background: linear-gradient(140deg,
-    rgba(150, 220, 255, .24) 0%,
-    rgba(255, 255, 255, .34) 16%,
-    rgba(255, 255, 255, .06) 36%,
-    rgba(255, 255, 255, .22) 52%,
-    rgba(255, 255, 255, .04) 70%,
-    rgba(255, 190, 235, .2) 100%);
-}
-/* A live background may only nudge the transmission; the optics never move, so
-   the sheet reads as the same material in all three background modes. */
-.vx-settings-page.vx-glass-on.vx-bg-live {
-  background: linear-gradient(180deg, rgba(250, 251, 253, .92), rgba(244, 246, 250, .86));
-}
-.vx-settings-page.vx-glass-on.vx-liquid.vx-bg-live {
-  background:
-    radial-gradient(120% 70% at 10% -14%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(180deg, rgba(249, 251, 254, .88) 0%, rgba(242, 246, 250, .8) 100%);
-}
-:root.vx-dark .vx-settings-page.vx-glass-on.vx-bg-live {
-  background: linear-gradient(180deg, rgba(31, 33, 39, .92), rgba(24, 26, 31, .86));
-}
-:root.vx-dark .vx-settings-page.vx-glass-on.vx-liquid.vx-bg-live {
-  background:
-    radial-gradient(120% 70% at 10% -14%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(180deg, rgba(28, 30, 36, .74) 0%, rgba(20, 22, 27, .66) 100%);
-}
-.vx-settings-page.vx-glass-off {
-  background: var(--dsw-alias-bg-layer-3, var(--dsw-alias-settings-card-fill, #fff));
-  box-shadow: 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
-}
-/* Grouped content inside the sheet: transparent, separated by a hairline. */
+/* Grouped content inside the sheet: transparent groups, separated by a
+   hairline. Liquid gives them a glass-pane read — a confidently translucent
+   white pane with a bright top sheen and a 1px rim, opaque enough that the
+   blurred backdrop cannot shimmer through the card (the reported "卡片异常
+   模糊"), since they sit on the host panel's material and must not add another
+   layer of haze. */
 .vx-settings-page.vx-glass-on .vx-card {
-  background: rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .16);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .55),
-    inset 0 0 0 .5px rgba(255, 255, 255, .35);
-}
-.vx-settings-page.vx-glass-on.vx-liquid .vx-card {
-  background: rgba(255, 255, 255, .18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 1px 0 rgba(255, 255, 255, .5),
     inset 0 0 0 .5px rgba(255, 255, 255, .3);
 }
-:root.vx-dark .vx-settings-page.vx-glass-on .vx-card {
-  background: rgba(255, 255, 255, .06);
+.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
+  background: rgba(255, 255, 255, .58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .8),
+    inset 0 0 0 1px rgba(255, 255, 255, .4),
+    0 0 0 .5px rgba(15, 25, 45, .08);
+}
+.vx-dark .vx-settings-page.vx-glass-on .vx-card {
+  background: rgba(255, 255, 255, .05);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .12),
     inset 0 0 0 .5px rgba(255, 255, 255, .1);
 }
-:root.vx-dark .vx-settings-page.vx-glass-on.vx-liquid .vx-card {
-  background: rgba(255, 255, 255, .05);
+.vx-dark.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
+  background: rgba(255, 255, 255, .12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    inset 0 0 0 .5px rgba(255, 255, 255, .1);
+    inset 0 1px 0 rgba(255, 255, 255, .2),
+    inset 0 0 0 1px rgba(255, 255, 255, .12),
+    0 0 0 .5px rgba(0, 0, 0, .35);
 }
 .vx-settings-page.vx-glass-off .vx-card {
   background: transparent;
@@ -1074,81 +1175,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   pointer-events: auto;
   border: none;
   border-radius: var(--dsw-radius-xl, 20px);
-  background: var(--dsw-alias-bg-layer-3, #fff);
-  color: var(--dsw-alias-label-primary, #1b1b1c);
-  box-shadow: var(--dsw-elevation-prominent, 0 0 0 .5px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .12));
   animation: vx-dialog-in var(--vx-dur-dialog) var(--vx-ease-out);
-}
-/* Dialogs follow the same two materials. They render inside the main document,
-   so the backdrop chain really does frost / refract the page behind. */
-:root:not(.vx-glass-off) .vx-dialog {
-  background: linear-gradient(180deg, rgba(250, 251, 253, .94), rgba(244, 246, 250, .88));
-  -webkit-backdrop-filter: blur(30px) saturate(1.3);
-  backdrop-filter: blur(30px) saturate(1.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .7),
-    0 0 0 .5px rgba(0, 0, 0, .1),
-    0 18px 44px rgba(15, 23, 42, .12);
-}
-:root.vx-dark:not(.vx-glass-off) .vx-dialog {
-  background: linear-gradient(180deg, rgba(31, 33, 39, .94), rgba(24, 26, 31, .88));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    0 0 0 .5px rgba(255, 255, 255, .1),
-    0 18px 44px rgba(0, 0, 0, .4);
-}
-:root:not(.vx-glass-off).vx-liquid .vx-dialog {
-  background:
-    radial-gradient(130% 80% at 10% -14%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(252, 253, 255, .62) 0%, rgba(248, 250, 253, .54) 100%);
-  -webkit-backdrop-filter: url(#vx-lg) blur(3px) saturate(1.5) brightness(1.04);
-  backdrop-filter: url(#vx-lg) blur(3px) saturate(1.5) brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .85),
-    inset 0 -14px 24px -18px rgba(22, 32, 52, .25),
-    inset 0 0 0 1px rgba(255, 255, 255, .42),
-    0 0 0 .5px rgba(18, 28, 45, .18),
-    0 26px 64px rgba(15, 25, 45, .22);
-}
-:root.vx-dark:not(.vx-glass-off).vx-liquid .vx-dialog {
-  background:
-    radial-gradient(130% 80% at 10% -14%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(28, 30, 36, .66) 0%, rgba(20, 22, 27, .58) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .3),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .16),
-    inset 0 -14px 24px -18px rgba(0, 0, 0, .55),
-    inset 0 0 0 1px rgba(255, 255, 255, .14),
-    0 0 0 .5px rgba(0, 0, 0, .42),
-    0 26px 64px rgba(0, 0, 0, .5);
-}
-:root:not(.vx-glass-off).vx-liquid .vx-dialog::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(140deg,
-    rgba(180, 240, 255, .6) 0%,
-    rgba(255, 255, 255, .9) 16%,
-    rgba(255, 255, 255, .14) 36%,
-    rgba(255, 255, 255, .5) 52%,
-    rgba(255, 255, 255, .08) 70%,
-    rgba(255, 190, 235, .45) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-:root.vx-dark.vx-liquid:not(.vx-glass-off) .vx-dialog::after {
-  background: linear-gradient(140deg,
-    rgba(150, 220, 255, .24) 0%,
-    rgba(255, 255, 255, .34) 16%,
-    rgba(255, 255, 255, .06) 36%,
-    rgba(255, 255, 255, .22) 52%,
-    rgba(255, 255, 255, .04) 70%,
-    rgba(255, 190, 235, .2) 100%);
 }
 .vx-dialog[data-state='closed'] { animation: vx-dialog-out .16s var(--vx-ease-in) forwards; }
 .vx-dialog-sm { max-width: 360px; }
@@ -1238,6 +1265,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   flex-direction: column;
   overflow: hidden;
   padding: 0;
+  border-radius: var(--dsw-radius-lg, 16px);
   scrollbar-width: thin;
   scrollbar-color: var(--dsh-scrollbar-thumb, rgba(0, 0, 0, .2)) transparent;
 }
@@ -1383,6 +1411,13 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-toast-label, #fff);
   font-size: var(--dsw-font-xxs-12-font-size, 12px);
   box-shadow: var(--dsw-shadow-lv2, 0 4px 12px rgba(0, 0, 0, .12));
+}
+/* The toast fill comes from the host token, which the glass token set makes
+   translucent; the blur is what turns that into a material. Gated on the root
+   class so glass off keeps the plain chip. */
+:root:not(.vx-glass-off) .vx-toast {
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
 }
 .vx-toast[data-state='open'] { animation: vx-toast-in .22s var(--vx-ease-out); }
 .vx-toast[data-state='closed'] { animation: vx-toast-out .16s var(--vx-ease-in) forwards; }

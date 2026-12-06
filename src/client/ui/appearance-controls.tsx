@@ -29,9 +29,9 @@ import { scenePresetForTheme, type ScenePreset } from '../bg-scene.ts'
 import { Button, Segmented, Switch, cx } from './primitives.tsx'
 
 const PRESET_LABELS: Record<string, string> = {
-  sharks: '鲨群', jellyfish: '水母', reef: '礁湖', night: '夜礁', turtle: '海龟', manta: '蝠鲼', dolphin: '海豚', seahorse: '海马', hammerhead: '双髻鲨', tang: '鱼群',
+  sharks: '鲨群', jellyfish: '水母', robots: '机械', dog: '机器狗', reef: '礁湖', night: '夜礁', turtle: '海龟', manta: '蝠鲼', dolphin: '海豚', seahorse: '海马', hammerhead: '双髻鲨', tang: '鱼群',
   koi: '锦鲤池', starlings: '椋鸟群', fireflies: '萤火虫', city: '城市夜景', servers: '机房',
-  mesh: '流云', smoke: '烟岚', rays: '光线', dither: '网点', grain: '颗粒', warp: '流纹', swirl: '漩涡',
+  mesh: '流云', smoke: '烟岚', rays: '光线', dither: '网点', grain: '颗粒', warp: '流纹', swirl: '漩涡', metaballs: '熔滴', voronoi: '晶格', spiral: '螺旋', neuro: '游丝',
 }
 
 const WEATHER_OPTIONS = [
@@ -50,6 +50,8 @@ const TIER_OPTIONS = [
 const INTERACTION_HINTS: Record<string, string> = {
   sharks: '开源场景：一缸鲨鱼与鱼群在页面边缘巡游。正文所在的阅读列会自动变淡，四周保持完整画面。',
   jellyfish: '开源场景：水母成群上浮，伞盖一开一合，触手随水飘动。',
+  robots: '开源场景：工厂地面上的机器人巡游、扫描、搬运货物，电量低时回充电桩。',
+  dog: '开源场景：机器狗在测试场里小跑、嗅探、坐下，偶尔追着球跑动。',
   reef: '开源插画：整幅礁湖珊瑚与鱼群，随水流缓慢摆动。',
   night: '开源插画：夜色礁湖，发光的水母与鱼群在深蓝里游动。',
   turtle: '开源插画：一只巨大的海龟贴着礁石缓缓游过。',
@@ -70,6 +72,10 @@ const INTERACTION_HINTS: Record<string, string> = {
   grain: '带颗粒的渐变，缓慢流动，强度控制颗粒与形变。',
   warp: '噪声扭曲的大理石纹，颜色随色板流动。',
   swirl: '颜色带状旋转，形成缓慢的漩涡。',
+  metaballs: '几团柔软的墨滴缓慢靠近、融合又分开，强度控制数量与体积。',
+  voronoi: '细胞状的晶格缓慢变形，边界保持柔和，强度控制缝隙与内阴影。',
+  spiral: '一条细线从中心缓缓旋开，形成克制的螺旋；强度控制线宽与扭曲。',
+  neuro: '发光的游丝在暗处交织成网状，交叉点最亮。',
 }
 
 export interface AppearanceControlsProps {
@@ -101,8 +107,8 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
   return React.createElement(React.Fragment, null,
     React.createElement('div', { className: 'vx-section-title' }, '背景颜色'),
     React.createElement('div', { className: 'vx-muted' }, compact
-      ? '20 组低饱和色板，深浅色模式通用。'
-      : '20 组低饱和色板，深浅色模式均可用；深色下自动使用同色系的深色变体（预览即实际效果）。'),
+      ? '20 组低饱和色板，色块左浅右深。'
+      : '20 组低饱和色板；色块左半为浅色模式、右半为暗色模式，选中后即时生效。'),
     React.createElement('div', { className: 'vx-swatches' },
       React.createElement('button', {
         type: 'button',
@@ -114,7 +120,12 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
         React.createElement('span', { className: 'vx-swatch-label' }, '无颜色'),
       ),
       PALETTE.map((entry) => {
-        const preview = dark ? toDarkRamp(entry[1], DARK_CANVAS_LIGHTNESS) : entry[1]
+        // A dark-mode-only swatch turned all 20 families into the same near
+        // black. Show both halves instead: the authored light colour and the
+        // dark ramp the page will actually paint.
+        const preview = dark
+          ? `linear-gradient(90deg, ${entry[1]} 0 50%, ${toDarkRamp(entry[1], DARK_CANVAS_LIGHTNESS)} 50% 100%)`
+          : entry[1]
         return React.createElement('button', {
           key: entry[0],
           type: 'button',
@@ -127,6 +138,7 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
         )
       }),
     ),
+    React.createElement('div', { className: 'vx-muted', style: { marginTop: 2 } }, '色块左浅右深，右半为暗色模式的实际颜色。'),
 
     React.createElement('div', { className: 'vx-section-title' }, '天气特效'),
     React.createElement(Segmented, {
@@ -151,11 +163,14 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
       })
       : null,
     React.createElement(Switch, {
-      label: '全局浮层玻璃',
+      label: '全局界面玻璃',
       checked: cfg.globalGlass === true,
       onChange: (value) => onSet('globalGlass', value),
-      hint: '对弹窗、菜单等浮层应用玻璃质感；液态玻璃模式下浮层同样位移折射',
+      hint: '让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射',
     }),
+    cfg.glass === true && cfg.bgFx === 'none'
+      ? React.createElement('div', { className: 'vx-muted' }, '未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。')
+      : null,
 
     React.createElement('div', { className: 'vx-section-title' }, '背景动效'),
     React.createElement('div', { className: 'vx-muted' }, '整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。'),

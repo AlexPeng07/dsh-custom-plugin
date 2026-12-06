@@ -61,16 +61,20 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ monthlyBudgetCny: -1, budgetWarningPercent: 101 })).toMatchObject({ monthlyBudgetCny: 0, budgetWarningPercent: 100 })
   })
 
-  it('defaults the background layer off and accepts only the mode enum', () => {
-    // Old archives have no bgFx key: the layer must stay inert.
-    expect(normalizeCfg({}).bgFx).toBe('none')
+  it('defaults the background to 天青灰 + 鲨群 and accepts only the mode enum', () => {
+    // A fresh document uses the calibrated default pair rather than staying inert.
+    const fresh = normalizeCfg({})
+    expect(fresh.bg).toBe('天青灰')
+    expect(fresh.bgFx).toBe('ascii')
+    expect(fresh.bgFxPreset).toBe('sharks')
+    expect(fresh.bgAsciiPreset).toBe('sharks')
     expect(normalizeCfg({ bgFx: 'ascii' }).bgFx).toBe('ascii')
     expect(normalizeCfg({ bgFx: 'shader' }).bgFx).toBe('shader')
     expect(normalizeCfg({ bgFx: 'none' }).bgFx).toBe('none')
     // They may store a Phase 1 boolean; that on/off choice must survive.
     expect(normalizeCfg({ bgFx: true }).bgFx).toBe('ascii')
     expect(normalizeCfg({ bgFx: false }).bgFx).toBe('none')
-    // Anything outside the enum is not a mode.
+    // Anything outside the enum is not a mode and must stay off.
     expect(normalizeCfg({ bgFx: 'yes' }).bgFx).toBe('none')
     expect(normalizeCfg({ bgFx: { preset: 'aurora' } }).bgFx).toBe('none')
   })
@@ -79,7 +83,7 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({}).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 'sharks' }).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 'reef' }).bgFxPreset).toBe('reef')
-    for (const preset of ['jellyfish', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies', 'city', 'servers']) {
+    for (const preset of ['jellyfish', 'robots', 'dog', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies', 'city', 'servers']) {
       expect(normalizeCfg({ bgFxPreset: preset }).bgFxPreset).toBe(preset)
     }
     // Retired or foreign ids degrade to the default instead of mounting an
@@ -94,6 +98,10 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ bgFx: 'shader' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'grain' }).bgFxPreset).toBe('grain')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'warp' }).bgFxPreset).toBe('warp')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'metaballs' }).bgFxPreset).toBe('metaballs')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'voronoi' }).bgFxPreset).toBe('voronoi')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'spiral' }).bgFxPreset).toBe('spiral')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'neuro' }).bgFxPreset).toBe('neuro')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'flow' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'liquid' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'clouds' }).bgFxPreset).toBe('mesh')

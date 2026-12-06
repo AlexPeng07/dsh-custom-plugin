@@ -48,10 +48,14 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
       if (typeof value === 'string') (cfg as Record<string, unknown>)[key] = value
     }
   }
-  // Background mode is an enum, not "any string". A Phase 1 archive stored
-  // it as a boolean; map that first so the user's on/off choice survives.
-  if (typeof src.bgFx === 'boolean') cfg.bgFx = src.bgFx ? 'ascii' : 'none'
-  if (cfg.bgFx !== 'none' && cfg.bgFx !== 'ascii' && cfg.bgFx !== 'shader') cfg.bgFx = 'none'
+  // Background mode is an enum, not "any string". A missing key uses the
+  // factory default (天青灰 + 鲨群 → 'ascii'); a Phase 1 archive stored it as a
+  // boolean, so map that first; any other present value is not a mode and must
+  // stay off rather than turning the layer on by accident.
+  if (src.bgFx !== undefined) {
+    if (typeof src.bgFx === 'boolean') cfg.bgFx = src.bgFx ? 'ascii' : 'none'
+    else if (src.bgFx !== 'none' && src.bgFx !== 'ascii' && src.bgFx !== 'shader') cfg.bgFx = 'none'
+  }
   // Preset ids are a closed set per tier. `bgFxPreset` is the active choice,
   // while `bgAsciiPreset` / `bgShaderPreset` remember each tier's last pick so
   // switching tiers does not throw the other selection away. An old document

@@ -18,14 +18,14 @@ export const MERMAID_SCRIPT_PATH = '/custom-plugin/mermaid.js'
 /** Character-tier scene ids; every one is an open-source `ascii-things`
  * preset. Keep in sync with `SCENE_PRESETS` in `client/bg-scene.ts`. */
 export const BG_FX_ASCII_PRESETS = [
-  'sharks', 'jellyfish',
+  'sharks', 'jellyfish', 'robots', 'dog',
   'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
   'koi', 'starlings', 'fireflies', 'city', 'servers',
 ] as const
 
 /** Shader-tier style ids; every one is a Paper Shaders fragment shader.
  * Keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
-export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl'] as const
+export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi', 'spiral', 'neuro'] as const
 
 /** The `bgFxPreset` value space: one flat string across both renderer tiers.
  * `normalizeCfg` narrows it to the set that matches the active `bgFx` mode. */
@@ -47,12 +47,15 @@ export interface CustomPluginConfig {
   /** Animated page-background layer below the content surfaces. `'none'` is
    * off; `'ascii'` runs the character renderer; `'shader'` runs the WebGL2
    * full-screen fragment renderer (falling back to the character tier without
-   * WebGL2). Flat string on purpose because `normalizeCfg` drops nested
-   * values; a Phase 1 boolean migrates (true → 'ascii', false → 'none'). */
+   * WebGL2). The factory default is the calibrated 天青灰 + 鲨群 pair; an
+   * explicit `'none'` (or a legacy `false`) stays off. Flat string on purpose
+   * because `normalizeCfg` drops nested values; a Phase 1 boolean migrates
+   * (true → 'ascii', false → 'none'). */
   bgFx?: 'none' | 'ascii' | 'shader'
   /** Which piece runs in the active tier: the character-tier scene ids
-   * ('sharks', 'jellyfish', 'reef', …) or the shader-tier style ids ('mesh',
-   * 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl'). One flat field for
+   * ('sharks', 'jellyfish', 'robots', 'dog', 'reef', …) or the shader-tier
+   * style ids ('mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl',
+   * 'metaballs', 'voronoi', 'spiral', 'neuro'). One flat field for
    * both because the two tiers never coexist; `normalizeCfg` resets it into
    * the set that matches `bgFx`. Unknown values fall back to that tier's
    * remembered preset (`bgAsciiPreset` / `bgShaderPreset`). */
@@ -113,7 +116,7 @@ export interface CustomPluginConfig {
 /** Default configuration (also the composition-layer default). */
 export const DEFAULT_CONFIG: CustomPluginConfig = {
   bg: '天青灰',
-  bgFx: 'none',
+  bgFx: 'ascii',
   bgFxPreset: 'sharks',
   bgAsciiPreset: 'sharks',
   bgShaderPreset: 'mesh',

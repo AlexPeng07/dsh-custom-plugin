@@ -9,6 +9,7 @@ import {
   resolveShaderDpr,
   resolveShaderSpec,
   resolveShaderStyle,
+  SHADER_NOISE_STYLES,
   shaderPalette,
   shaderUniformsFor,
   type ShaderDocLike,
@@ -22,10 +23,20 @@ describe('shader preset registry', () => {
     expect(DEFAULT_SHADER).toBe('mesh')
   })
 
+  it('pins the styles that carry the shared noise sampler', () => {
+    expect([...SHADER_NOISE_STYLES].sort()).toEqual(
+      ['grain', 'metaballs', 'rays', 'smoke', 'swirl', 'voronoi', 'warp'],
+    )
+  })
+
   it('resolves known ids and falls back to mesh for stale values', () => {
     expect(resolveShaderStyle('smoke')).toBe('smoke')
     expect(resolveShaderStyle('warp')).toBe('warp')
     expect(resolveShaderStyle('swirl')).toBe('swirl')
+    expect(resolveShaderStyle('metaballs')).toBe('metaballs')
+    expect(resolveShaderStyle('voronoi')).toBe('voronoi')
+    expect(resolveShaderStyle('spiral')).toBe('spiral')
+    expect(resolveShaderStyle('neuro')).toBe('neuro')
     expect(resolveShaderStyle('liquid')).toBe('mesh')
     expect(resolveShaderStyle('sharks')).toBe('mesh')
     expect(resolveShaderStyle(undefined)).toBe('mesh')
@@ -93,6 +104,8 @@ describe('shaderUniformsFor', () => {
     expect((shaderUniformsFor('grain', palette, 0.5).u_colors as unknown[]).length).toBe(4)
     expect((shaderUniformsFor('warp', palette, 0.5).u_colors as unknown[]).length).toBe(4)
     expect((shaderUniformsFor('swirl', palette, 0.5).u_colors as unknown[]).length).toBe(3)
+    expect((shaderUniformsFor('metaballs', palette, 0.5).u_colors as unknown[]).length).toBe(3)
+    expect((shaderUniformsFor('voronoi', palette, 0.5).u_colors as unknown[]).length).toBe(3)
   })
 
   it('maps the intensity knob onto each shader parameter', () => {
@@ -103,6 +116,17 @@ describe('shaderUniformsFor', () => {
       .toBeGreaterThan(Number(shaderUniformsFor('mesh', palette, 0.2).u_distortion))
     expect(Number(shaderUniformsFor('rays', palette, 1).u_intensity))
       .toBeGreaterThan(Number(shaderUniformsFor('rays', palette, 0.2).u_intensity))
+  })
+
+  it('maps the intensity knob onto the new shader families', () => {
+    expect(Number(shaderUniformsFor('metaballs', palette, 1).u_count))
+      .toBeGreaterThan(Number(shaderUniformsFor('metaballs', palette, 0.2).u_count))
+    expect(Number(shaderUniformsFor('voronoi', palette, 1).u_gap))
+      .toBeGreaterThan(Number(shaderUniformsFor('voronoi', palette, 0.2).u_gap))
+    expect(Number(shaderUniformsFor('spiral', palette, 1).u_strokeWidth))
+      .toBeGreaterThan(Number(shaderUniformsFor('spiral', palette, 0.2).u_strokeWidth))
+    expect(Number(shaderUniformsFor('neuro', palette, 1).u_contrast))
+      .toBeGreaterThan(Number(shaderUniformsFor('neuro', palette, 0.2).u_contrast))
   })
 
   it('maps the intensity knob onto warp and swirl', () => {

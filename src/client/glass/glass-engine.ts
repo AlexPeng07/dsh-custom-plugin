@@ -1,0 +1,483 @@
+/**
+ * The glass engine: keeps every glass surface in a document on the material the
+ * user picked.
+ *
+ * Three jobs, all of them page-global and therefore reverted by `dispose`:
+ *
+ * 1. **Tag the host's surfaces.** `host-surfaces.ts` finds them; the engine
+ *    writes `data-vx-glass="<kind>"` (plus `data-vx-glass-rim` when the
+ *    element's `::after` is free for our specular rim) so the stylesheet can
+ *    give each kind its blur budget without knowing a single host class name.
+ * 2. **Install the liquid filter.** Liquid needs a per-geometry SVG filter
+ *    (`liquid-filter.ts`); the engine creates it in one owned `<svg>`, points
+ *    the surface's `backdrop-filter` at it and rebuilds it when the surface
+ *    resizes. Frost needs no filter — the stylesheet's blur is enough.
+ * 3. **Follow the pointer.** Apple's highlights respond to the light, so the
+ *    nearest surface gets `--vx-light-x / -y / -angle` from the pointer.
+ *
+ * Large surfaces (a full-viewport frame, or anything over the pixel budget)
+ * stay on the frost blur: a refraction pass over the whole window is the one
+ * thing that would cost frames, and Apple's own guidance keeps big persistent
+ * surfaces on the regular material.
+ * @module @alexpeng/dsh-custom-plugin/client/glass/glass-engine
+ */
+
+import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
+import { backdropRootBlocked, keepsHostSurface, scanHostSurfaces, type HostGlassTarget } from './host-surfaces.ts'
+import type { Rgba } from './glass-tokens.ts'
+
+export interface GlassSyncOptions {
+  readonly liquid: boolean
+  /** The translucent fills the token set installed, for surface discovery. An
+   * empty list means the host's own surfaces are not part of the material. */
+  readonly fills: readonly Rgba[]
+  readonly dark: boolean
+  /** Whether the host's own surfaces join the material at all. */
+  readonly hostSurfaces: boolean
+}
+
+/** Plugin-owned surfaces that take the material directly. */
+export const PLUGIN_SURFACE_SELECTOR = '.vx-popover, .vx-dialog, .vx-toast, .vx-settings-page.vx-glass-on'
+const HOST_SURFACE_SELECTOR = '[data-vx-glass]'
+const SURFACE_SELECTOR = `${PLUGIN_SURFACE_SELECTOR}, ${HOST_SURFACE_SELECTOR}`
+
+/** DOM id of the owned filter host. */
+export const GLASS_DEFS_ID = 'vx-glass-defs'
+
+/** Above this area a surface keeps the frost blur instead of a lens. */
+export const GLASS_MAX_LIQUID_PIXELS = 1_200_000
+
+/**
+ * How many surfaces may carry a displacement filter at the same time.
+ *
+ * Measured in headless Edge: two SVG-filtered backdrops composite fine, a third
+ * one stops frame production outright — and the cost is per filter surface, not
+ * per pixel, so a small menu on top of a small popover is already too much.
+ * That is also Apple's own rule: the lens belongs on floating navigation and
+ * overlays, never on a stack of panes. Persistent surfaces (sidebar, panels,
+ * cards, inputs) therefore keep the liquid body, blur, rim and pointer
+ * highlight and only lose the displacement.
+ */
+export const GLASS_MAX_LIQUID_SURFACES = 2
+
+/** Re-scan throttle: the shell mutates the DOM constantly while streaming. */
+const SYNC_THROTTLE_MS = 250
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+interface EngineState {
+  readonly doc: Document
+  defs: SVGSVGElement | null
+  options: GlassSyncOptions | null
+  tagged: Set<HTMLElement>
+  inlined: Set<HTMLElement>
+  resize: ResizeObserver | null
+  mutation: MutationObserver | null
+  onPointer: ((event: PointerEvent) => void) | null
+  onVisibility: (() => void) | null
+  healTimer: ReturnType<typeof setTimeout> | null
+  healAttempts: number
+  timer: ReturnType<typeof setTimeout> | null
+  raf: number
+  lastOptionsKey: string
+  lastRunAt: number
+}
+
+const engines = new WeakMap<Document, EngineState>()
+
+function ensureDefs(state: EngineState): SVGSVGElement | null {
+  if (state.defs !== null && state.defs.isConnected) return state.defs
+  const doc = state.doc
+  const existing = doc.getElementById(GLASS_DEFS_ID)
+  if (existing !== null) {
+    state.defs = existing as unknown as SVGSVGElement
+    return state.defs
+  }
+  try {
+    const svg = doc.createElementNS(SVG_NS, 'svg')
+    svg.setAttribute('id', GLASS_DEFS_ID)
+    svg.setAttribute('width', '0')
+    svg.setAttribute('height', '0')
+    svg.setAttribute('aria-hidden', 'true')
+    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden')
+    doc.documentElement.appendChild(svg)
+    state.defs = svg
+    return svg
+  } catch {
+    return null
+  }
+}
+
+/** Create the `<filter>` for a geometry unless it already exists. */
+function ensureFilter(state: EngineState, id: string, geometry: LiquidGeometry): boolean {
+  const defs = ensureDefs(state)
+  if (defs === null) return false
+  if (defs.querySelector(`[id="${id}"]`) !== null) return true
+  try {
+    const canvas = state.doc.createElement('canvas') as unknown as LiquidCanvasLike
+    const map = buildLiquidMap(geometry, canvas)
+    if (map === null) return false
+    const holder = state.doc.createElementNS(SVG_NS, 'svg')
+    holder.innerHTML = buildLiquidFilterMarkup(id, geometry, map)
+    const filter = holder.firstElementChild
+    if (filter === null) return false
+    defs.appendChild(filter)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function clearInline(el: HTMLElement): void {
+  el.style.removeProperty('backdrop-filter')
+  el.style.removeProperty('-webkit-backdrop-filter')
+  el.style.removeProperty('--vx-glass-filter')
+}
+
+function clearLight(el: HTMLElement): void {
+  el.style.removeProperty('--vx-light-x')
+  el.style.removeProperty('--vx-light-y')
+  el.style.removeProperty('--vx-light-angle')
+}
+
+function untag(el: HTMLElement, state: EngineState): void {
+  el.removeAttribute('data-vx-glass')
+  el.removeAttribute('data-vx-glass-rim')
+  el.removeAttribute('data-vx-glass-float')
+  el.removeAttribute('data-vx-glass-mode')
+  if (state.inlined.delete(el)) clearInline(el)
+  clearLight(el)
+  state.resize?.unobserve(el)
+}
+
+function isPluginOwned(el: Element): boolean {
+  return el.closest('.vx-root') !== null
+    // The settings sheet and the dialogs it owns render from inside the host
+    // settings overlay, outside `.vx-root`.
+    || el.closest('.vx-settings-page, .vx-dialog-mask, .vx-popover, .vx-dialog, .vx-toast') !== null
+    || el.id === 'vx-bg'
+    || el.id === 'vx-ambient'
+    || el.id === GLASS_DEFS_ID
+}
+
+function hasGlassAncestor(el: HTMLElement): boolean {
+  let node: HTMLElement | null = el.parentElement
+  while (node !== null) {
+    if (node.hasAttribute('data-vx-glass')) return true
+    node = node.parentElement
+  }
+  return false
+}
+
+function isFloatingSurface(el: HTMLElement): boolean {
+  return el.matches("[role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [role='alertdialog'], [data-menu-material]")
+}
+
+/**
+ * Paint order of a surface, read from the real hit-test stack at its centre:
+ * the lower the index, the later it paints. A z-index alone is not enough —
+ * a plugin popover inherits its stacking from `.vx-root`, not from itself.
+ */
+function paintOrderOf(el: HTMLElement, rect: DOMRect, doc: Document, view: Window): number {
+  const x = rect.left + rect.width / 2
+  const y = rect.top + rect.height / 2
+  const stack = doc.elementsFromPoint(x, y)
+  for (let i = 0; i < stack.length; i++) {
+    const hit = stack[i]
+    if (hit === el || el.contains(hit)) return i
+  }
+  // Not hit at its own centre (covered, or outside the viewport): fall back to
+  // the declared z-index so the order is still deterministic.
+  const z = parseFloat(view.getComputedStyle(el).zIndex)
+  return stack.length + 1000 - (Number.isFinite(z) ? z : 0)
+}
+
+function rectsIntersect(a: DOMRect, b: DOMRect): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+}
+
+function runSync(state: EngineState, force = false): void {
+  const options = state.options
+  const doc = state.doc
+  const view = doc.defaultView
+  if (options === null || view === null) return
+  // A hidden tab does not need the scan, but an explicit sync (a repaint, a
+  // theme flip) must always run: a document can report itself hidden while it
+  // is still being laid out, and skipping it would leave the material unset.
+  if (doc.hidden === true && !force) return
+
+  // 1. host surfaces
+  const viewport = { width: view.innerWidth || 1280, height: view.innerHeight || 800 }
+  const targets: HostGlassTarget[] = options.hostSurfaces && options.fills.length > 0
+    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: isPluginOwned })
+    : []
+  const next = new Set<HTMLElement>()
+  for (const target of targets) {
+    const alreadyTagged = target.el.hasAttribute('data-vx-glass')
+    const selfBlur = alreadyTagged ? 'none' : view.getComputedStyle(target.el).backdropFilter
+    if (!keepsHostSurface(alreadyTagged, options.liquid, selfBlur)) continue
+    next.add(target.el)
+    if (target.el.getAttribute('data-vx-glass') !== target.kind) target.el.setAttribute('data-vx-glass', target.kind)
+    // Floating layers may blur what is behind them (conversation, other
+    // panels). Persistent shells sit directly on the page-level animated
+    // background, and blurring them erases that animation — so the stylesheet
+    // gives the two groups different budgets, keyed by this attribute.
+    if (target.floating) {
+      if (target.el.getAttribute('data-vx-glass-float') !== '1') target.el.setAttribute('data-vx-glass-float', '1')
+    } else if (target.el.hasAttribute('data-vx-glass-float')) {
+      target.el.removeAttribute('data-vx-glass-float')
+    }
+    // The specular rim is what makes a large pane read as glass instead of
+    // fog, so every tagged surface takes it where a pseudo-element is free.
+    // `inset: 0` resolves against the nearest positioned ancestor, hence the
+    // static-position check; and a host surface that uses ::after for its own
+    // decoration falls back to ::before.
+    const positioned = view.getComputedStyle(target.el).position !== 'static'
+    const free = (pseudo: string): boolean => {
+      const content = view.getComputedStyle(target.el, pseudo).content
+      return content === 'none' || content === 'normal' || content === '""'
+    }
+    const rim = !positioned ? 'none' : free('::after') ? 'after' : free('::before') ? 'before' : 'none'
+    if (rim !== 'none') {
+      if (target.el.getAttribute('data-vx-glass-rim') !== rim) target.el.setAttribute('data-vx-glass-rim', rim)
+    } else if (target.el.hasAttribute('data-vx-glass-rim')) {
+      target.el.removeAttribute('data-vx-glass-rim')
+    }
+  }
+  for (const el of Array.from(state.tagged)) {
+    if (!next.has(el) || !el.isConnected) untag(el, state)
+  }
+  state.tagged = next
+
+  // 2. per-surface material
+  //
+  // Liquid refraction is handed out topmost-first and never twice in an
+  // overlapping cluster: two surfaces that both sample the backdrop through an
+  // SVG displacement filter stall Chromium's compositor outright (measured:
+  // a menu over a glass panel stops producing frames), and Apple's own
+  // guidance is "no glass on glass". The loser of an overlap keeps the liquid
+  // body, rim and pointer highlight and only loses the lens.
+  const used = new Set<string>()
+  const entries: Array<{ el: HTMLElement; rect: DOMRect; area: number; kind: string | null }> = []
+  const matched = new Set<HTMLElement>()
+  for (const el of doc.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
+    if (!el.isConnected) continue
+    matched.add(el)
+    const rect = el.getBoundingClientRect()
+    if (rect.width < 8 || rect.height < 8) continue
+    entries.push({ el, rect, area: rect.width * rect.height, kind: el.getAttribute('data-vx-glass') })
+  }
+  // A surface that was lensed and has since been removed from the document
+  // never reaches the loop below, so its inline filter and observer would leak
+  // for the rest of the session (popovers and menus open and close constantly).
+  for (const stale of Array.from(state.inlined)) {
+    if (matched.has(stale) && stale.isConnected) continue
+    clearInline(stale)
+    clearLight(stale)
+    stale.removeAttribute('data-vx-glass-mode')
+    state.resize?.unobserve(stale)
+    state.inlined.delete(stale)
+  }
+  entries.sort((a, b) => paintOrderOf(a.el, a.rect, doc, view) - paintOrderOf(b.el, b.rect, doc, view))
+  const claimed: DOMRect[] = []
+  for (const entry of entries) {
+    const { el, rect, area, kind } = entry
+    const floating = isFloatingSurface(el) || el.matches(PLUGIN_SURFACE_SELECTOR)
+    // The settings sheet is a plugin surface, but when it sits inside a host
+    // panel that already carries glass it must not stack a second lens: its
+    // own material is the clear fill plus the panel's blur.
+    const nested = hasGlassAncestor(el) && (!floating || el.matches('.vx-settings-page'))
+    const blocked = backdropRootBlocked(el, view)
+    const overlaps = claimed.some((other) => rectsIntersect(other, rect))
+    const wantLiquid = options.liquid
+      && floating
+      && !blocked
+      && !nested
+      && !overlaps
+      && kind !== 'surface'
+      && area <= GLASS_MAX_LIQUID_PIXELS
+      && claimed.length < GLASS_MAX_LIQUID_SURFACES
+    if (wantLiquid) {
+      const radius = parseFloat(view.getComputedStyle(el).borderTopLeftRadius) || 0
+      const geometry = liquidGeometry(rect.width, rect.height, radius)
+      const id = liquidFilterId(geometry)
+      if (ensureFilter(state, id, geometry)) {
+        used.add(id)
+        claimed.push(rect)
+        // A large sheet almost always sits behind its own dim mask, and that
+        // mask already blurs the page; a second double-digit lens blur made the
+        // settings panel read as fog (live report). Small floating panels sit
+        // directly over content and keep the blur that keeps their copy legible.
+        const blur = area > 400_000 ? 2 : 10
+        const chain = `url(#${id}) blur(${blur}px) saturate(1.6) brightness(1.05)`
+        // Writing an identical inline value still invalidates style for the
+        // subtree, and this runs on every DOM mutation while a turn streams.
+        if (el.style.getPropertyValue('backdrop-filter') !== chain) {
+          el.style.setProperty('backdrop-filter', chain)
+          el.style.setProperty('-webkit-backdrop-filter', chain)
+        }
+        state.inlined.add(el)
+        if (el.getAttribute('data-vx-glass-mode') !== 'liquid') el.setAttribute('data-vx-glass-mode', 'liquid')
+      }
+    } else {
+      if (state.inlined.delete(el)) clearInline(el)
+      const mode = options.liquid ? 'liquid-blur' : 'frost'
+      if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
+    }
+    state.resize?.observe(el)
+  }
+
+  // 3. drop filters no live surface references
+  if (state.defs !== null) {
+    for (const child of Array.from(state.defs.children)) {
+      const id = child.getAttribute('id')
+      if (id !== null && !used.has(id)) child.remove()
+    }
+  }
+
+  // The shell can mount after the first paint (or while the window is still
+  // hidden), so an early pass can legitimately find nothing. Re-check a few
+  // times instead of leaving the page untagged until the next DOM mutation.
+  if (next.size === 0 && state.healAttempts < 3) {
+    const attempt = ++state.healAttempts
+    if (state.healTimer !== null) clearTimeout(state.healTimer)
+    state.healTimer = setTimeout(() => {
+      state.healTimer = null
+      if (state.options !== null) runSync(state, true)
+    }, 200 * attempt)
+  } else if (next.size > 0) {
+    state.healAttempts = 0
+  }
+}
+
+function schedule(state: EngineState): void {
+  if (state.timer !== null) return
+  state.timer = setTimeout(() => {
+    state.timer = null
+    runSync(state)
+  }, SYNC_THROTTLE_MS)
+}
+
+function createState(doc: Document): EngineState {
+  const state: EngineState = {
+    doc,
+    defs: null,
+    options: null,
+    tagged: new Set(),
+    inlined: new Set(),
+    resize: null,
+    mutation: null,
+    onPointer: null,
+    onVisibility: null,
+    healTimer: null,
+    healAttempts: 0,
+    timer: null,
+    raf: 0,
+    lastOptionsKey: '',
+    lastRunAt: 0,
+  }
+  if (typeof ResizeObserver === 'function') {
+    state.resize = new ResizeObserver(() => schedule(state))
+  }
+  // The appearance painter calls `syncGlassDocument` on every slider tick; a
+  // full scan per tick is wasted work, so an unchanged input within the
+  // throttle window is coalesced into one scheduled run.
+  state.lastOptionsKey = ''
+  state.lastRunAt = 0
+  if (typeof MutationObserver === 'function' && doc.body !== null) {
+    state.mutation = new MutationObserver((records) => {
+      for (const record of records) {
+        if (state.defs !== null && state.defs.contains(record.target)) continue
+        schedule(state)
+        return
+      }
+    })
+    state.mutation.observe(doc.body, { childList: true, subtree: true })
+  }
+  const view = doc.defaultView
+  if (view !== null) {
+    state.onPointer = (event: PointerEvent): void => {
+      const target = event.target instanceof Element ? event.target : null
+      const surface = target === null ? null : (target.closest(SURFACE_SELECTOR) as HTMLElement | null)
+      if (surface === null || state.raf !== 0) return
+      const x = event.clientX
+      const y = event.clientY
+      state.raf = view.requestAnimationFrame(() => {
+        state.raf = 0
+        if (!surface.isConnected) return
+        const rect = surface.getBoundingClientRect()
+        const px = x - rect.left
+        const py = y - rect.top
+        surface.style.setProperty('--vx-light-x', `${Math.round(px)}px`)
+        surface.style.setProperty('--vx-light-y', `${Math.round(py)}px`)
+        const angle = (Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180) / Math.PI + 90
+        surface.style.setProperty('--vx-light-angle', `${Math.round(angle)}deg`)
+      })
+    }
+    doc.addEventListener('pointermove', state.onPointer, { passive: true })
+    // A window that starts hidden skips the mutation-driven scans (see
+    // `runSync`), so coming back to the foreground must trigger one full pass.
+    state.onVisibility = (): void => {
+      if (doc.hidden) return
+      runSync(state, true)
+    }
+    doc.addEventListener('visibilitychange', state.onVisibility)
+  }
+  return state
+}
+
+/**
+ * Bring a document in line with the current material. Safe to call on every
+ * appearance repaint: identical input re-tags nothing and creates no filter.
+ */
+export function syncGlassDocument(doc: Document, options: GlassSyncOptions): void {
+  let state = engines.get(doc)
+  if (state === undefined) {
+    state = createState(doc)
+    engines.set(doc, state)
+  }
+  const key = `${options.liquid ? 1 : 0}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${options.fills.length}`
+  const now = Date.now()
+  const unchanged = key === state.lastOptionsKey && now - state.lastRunAt < SYNC_THROTTLE_MS
+  state.options = options
+  state.lastOptionsKey = key
+  if (unchanged) {
+    schedule(state)
+    return
+  }
+  state.lastRunAt = now
+  runSync(state, true)
+}
+
+/** Revert every page-global effect this engine installed in `doc`. */
+export function disposeGlassDocument(doc: Document): void {
+  const state = engines.get(doc)
+  if (state === undefined) return
+  engines.delete(doc)
+  if (state.timer !== null) {
+    clearTimeout(state.timer)
+    state.timer = null
+  }
+  if (state.healTimer !== null) {
+    clearTimeout(state.healTimer)
+    state.healTimer = null
+  }
+  const view = doc.defaultView
+  if (view !== null) {
+    if (state.raf !== 0) view.cancelAnimationFrame(state.raf)
+    if (state.onPointer !== null) doc.removeEventListener('pointermove', state.onPointer)
+  }
+  if (state.onVisibility !== null) doc.removeEventListener('visibilitychange', state.onVisibility)
+  state.resize?.disconnect()
+  state.mutation?.disconnect()
+  for (const el of Array.from(state.tagged)) untag(el, state)
+  for (const el of Array.from(state.inlined)) {
+    clearInline(el)
+    clearLight(el)
+    el.removeAttribute('data-vx-glass-mode')
+  }
+  state.tagged.clear()
+  state.inlined.clear()
+  try { state.defs?.remove() } catch { /* node already gone */ }
+  state.defs = null
+}

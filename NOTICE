@@ -42,3 +42,20 @@ verbatim:
 
     Powered by Paper Shaders:
     https://shaders.paper.design
+
+The liquid-glass displacement filter is an original implementation inspired by
+two MIT-licensed community projects, with no source code vendored and no new
+dependency:
+
+- shuding/liquid-glass (https://github.com/shuding/liquid-glass, MIT): the
+  rounded-rect signed-distance displacement map written at alpha 255, because
+  Chromium premultiplies transparent PNGs and turns the map into zeros.
+- rdev/liquid-glass-react (https://github.com/rdev/liquid-glass-react, MIT):
+  the per-surface displacement-lens approach. The community project's three-pass
+  RGB channel recombination was tried and then removed, because on live card
+  edges it read as a coloured fringe; the shipped filter is one achromatic
+  displacement pass.
+
+Both are credited for the technique; the geometry, per-surface sizing, channel
+gains, fallback chain and host-surface discovery in `src/client/glass/` are this
+project's own work.

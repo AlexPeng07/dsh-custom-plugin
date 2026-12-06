@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { BG_LAYER_ID, bgLayerTint, decideBgFxLayer, decideBgLayer, mountBgLayer, swapBgRenderer, unmountBgLayer, type BgLayerDocLike, type BgLayerElementLike } from '../src/client/bg-layer.ts'
+import { BG_LAYER_ID, BG_VEIL_ID, applyBgVeil, bgLayerTint, decideBgFxLayer, decideBgLayer, ensureBgVeil, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgLayerDocLike, type BgLayerElementLike } from '../src/client/bg-layer.ts'
 import { DARK_CANVAS_LIGHTNESS, PALETTE, toDarkRamp } from '../src/client/palette.ts'
 
 interface FakeElement extends BgLayerElementLike {
@@ -46,11 +46,25 @@ function fakeElement(): FakeElement {
 
 function fakeDoc(): FakeDoc {
   const nodes: FakeElement[] = []
+  const find = (node: FakeElement, id: string): FakeElement | null => {
+    if (node.id === id && !node.removed) return node
+    for (const child of node.children) {
+      const hit = find(child, id)
+      if (hit !== null) return hit
+    }
+    return null
+  }
   return {
     nodes,
     body: { appendChild(node: BgLayerElementLike) { nodes.push(node as FakeElement); return node } },
     createElement() { return fakeElement() },
-    getElementById(id: string) { return nodes.find((node) => node.id === id && !node.removed) ?? null },
+    getElementById(id: string) {
+      for (const node of nodes) {
+        const hit = find(node, id)
+        if (hit !== null) return hit
+      }
+      return null
+    },
   }
 }
 
@@ -148,6 +162,25 @@ describe('mountBgLayer / unmountBgLayer', () => {
     expect(doc.nodes[0].props.get('--vx-bg-tint')).toBe('#0f1117')
   })
 
+  it('publishes the scene veil base and tolerates a missing layer', () => {
+    const doc = fakeDoc()
+    expect(() => setBgVeilBase(doc, '#c9c2cc')).not.toThrow()
+    mountBgLayer(doc, { mount: true, motion: 'animated' }, '#1c1e21')
+    setBgVeilBase(doc, '#c9c2cc')
+    expect(doc.nodes[0].props.get('--vx-veil-base')).toBe('#c9c2cc')
+  })
+
+  it('writes the per-family veil recipe onto the veil itself', () => {
+    const doc = fakeDoc()
+    mountBgLayer(doc, { mount: true, motion: 'animated' }, '#1c1e21')
+    setBgVeilLook(doc, { alpha: '28%', blur: '8px', feather: '28px' })
+    const veil = doc.getElementById(BG_VEIL_ID) as FakeElement
+    expect(veil).not.toBeNull()
+    expect(veil.props.get('--vx-veil-alpha')).toBe('28%')
+    expect(veil.props.get('--vx-veil-blur')).toBe('8px')
+    expect(veil.props.get('--vx-veil-feather')).toBe('28px')
+  })
+
   it('removes the node on unmount and stays a no-op afterwards', () => {
     const doc = fakeDoc()
     const el = mountBgLayer(doc, { mount: true, motion: 'animated' }, '#e9ebee') as FakeElement
@@ -160,6 +193,41 @@ describe('mountBgLayer / unmountBgLayer', () => {
   it('tolerates a fresh page where the layer never existed', () => {
     const doc = fakeDoc()
     expect(() => unmountBgLayer(doc)).not.toThrow()
+  })
+})
+
+describe('bg veil', () => {
+  it('creates one rectangular veil inside the layer and applies the content rect', () => {
+    const doc = fakeDoc()
+    mountBgLayer(doc, { mount: true, motion: 'animated' }, '#e9ebee')
+    applyBgVeil(doc, { x: 280, y: 0, w: 1000, h: 822 }, true)
+    const veil = doc.getElementById(BG_VEIL_ID) as FakeElement
+    expect(veil).not.toBeNull()
+    expect(veil.className).toBe('vx-bg-veil')
+    expect(veil.attrs.get('aria-hidden')).toBe('true')
+    expect(veil.props.get('left')).toBe('280px')
+    expect(veil.props.get('top')).toBe('0px')
+    expect(veil.props.get('width')).toBe('1000px')
+    expect(veil.props.get('height')).toBe('822px')
+    expect(veil.props.get('opacity')).toBe('1')
+  })
+
+  it('reuses the veil and hides it when the content zone is off', () => {
+    const doc = fakeDoc()
+    mountBgLayer(doc, { mount: true, motion: 'animated' }, '#e9ebee')
+    applyBgVeil(doc, { x: 280, y: 0, w: 1000, h: 822 }, true)
+    applyBgVeil(doc, { x: 56, y: 0, w: 1224, h: 822 }, true)
+    const veil = doc.getElementById(BG_VEIL_ID) as FakeElement
+    expect(veil.props.get('left')).toBe('56px')
+    applyBgVeil(doc, null, false)
+    expect(veil.props.get('opacity')).toBe('0')
+  })
+
+  it('does nothing before the background layer exists', () => {
+    const doc = fakeDoc()
+    expect(ensureBgVeil(doc)).toBeNull()
+    expect(() => applyBgVeil(doc, { x: 0, y: 0, w: 100, h: 100 }, true)).not.toThrow()
+    expect(doc.getElementById(BG_VEIL_ID)).toBeNull()
   })
 })
 

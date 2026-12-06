@@ -55,33 +55,148 @@ daily token usage.
   150–220 ms (the popover leaves from its anchor side via `--vx-pop-shift`;
   dismissed toasts stay mounted in place for their exit) and is disabled under
   `prefers-reduced-motion`.
+- Dark floating surfaces must carry the theme on their **owner document**, not
+  only on the main `<html>`: Desktop can host popovers and the settings sheet in
+  their own windows. `ui/overlays.tsx` exports `PluginThemeContext`,
+  `applyDocumentTheme` and `useDocumentTheme`; `Popover`, `Dialog` and
+  `ToastStack` mirror the current theme onto their owner document in a layout
+  effect, and `SettingsPage` does the same for its page root. `vx-bg-live` also
+  needs an explicit `:root.vx-dark.vx-bg-live` pair: the light live-material
+  recipe is more specific than the base dark rule and otherwise wins, producing
+  a light panel with light text (the reported unreadable popover). Palette
+  swatches preview both halves (left light, right dark) because a dark-only
+  swatch collapses all 20 families to near black.
 - Motion tokens (`--vx-ease-out`, `--vx-dur-pop`, …) live on `:root`, not
   `.vx-root`: the settings page and the dialogs/toasts it owns render outside
   our overlay layer, and an undefined custom property invalidates the whole
   `animation`/`transition` shorthand there. Extend the reduced-motion block
   when adding a surface outside `.vx-root`.
-- Liquid glass is one SVG filter owned by `custom.tsx` and referenced from
-  `backdrop-filter`. The displacement map is generated from a rounded-rect SDF
-  at alpha 255 (Chromium premultiplies transparent PNGs to zeros), encodes the
-  normal in R/G, and uses `primitiveUnits="objectBoundingBox"` with `feImage`
-  at 0..1 (percentage values only refract the bottom/right edges). Extend the
-  filter region past the box and end with `feMerge` of the displacement result
-  only. Keep the fill around 70% of the host menu token; lower values make the
-  text panels unreadable. Liquid popovers animate with translate/fade only —
-  `transform: scale()` distorts the filter coordinate space.
-- While a **page-level** background renderer is live, `<html>` carries
-  `vx-bg-live`: glass uses a radial centre-solid / edge-clear fill and a
-  contrast-boosted backdrop chain so the animated texture stays visible at the
-  rim without hurting the copy. Do not reuse the uniform idle fill there — with
-  the faint ASCII layer behind it, the material looks like the glass switch did
-  nothing. `ocean` renders in the conversation column, so it must not set this
-  class or the live filter: there is no page texture behind the header/settings.
-- The non-backdrop palette token set keeps `--dsw-alias-bg-layer-2` opaque: the
-  shell settings dialog paints itself with that token, and an alpha there lets
-  the conversation text bleed through the settings page whenever no page
-  renderer installed the backdrop set. The page renderer also gets a bounded
-  self-heal (three retries) if its first DOM append is lost while the shell
-  settles.
+- **Glass materials (2026-12-06 redo — source of truth).** The material is
+  selected through inherited custom properties, never per-surface rules:
+  `:root` defines `--vx-frost-*` / `--vx-liquid-*`, `.vx-dark` swaps their dark
+  values, `.vx-liquid` selects the liquid trio, `.vx-glass-off` disables the
+  filter/rim/noise. `.vx-glass`, `.vx-popover`, `.vx-dialog` and
+  `.vx-settings-page` all read `--vx-mat-fill` / `--vx-mat-filter` /
+  `--vx-mat-shadow`, so a surface never needs to know which ancestor carries
+  which class, and the settings sheet (which can live in its own document) sets
+  `vx-glass-on` / `vx-liquid` on its own root.
+  - Both materials must stay **translucent** (frost body 0.62→0.56, liquid
+    0.46→0.38, plus the token fills at 0.25–0.72 alpha). An opaque fill disables
+    the backdrop filter entirely — that was the root cause of "turning glass on
+    changes nothing", not a weak filter. Liquid cannot go much clearer without
+    breaking text contrast on a dark backdrop (0.22 body measured 2.6:1 against
+    #111 for the primary label); the clear read comes from the lens, the rim and
+    the transmitted page tint, not from lowering the body further.
+  - Frost = matte acrylic: 30px blur, saturation lift, a monochrome noise grain
+    (`::before`, `--vx-noise-display` / `--vx-noise-image` from
+    `noiseDataUrl()`), a soft top light, **no** directional specular and **no**
+    rim. Liquid = Apple-style clear glass: the per-surface displacement filter,
+    a **white-only** specular rim (`::after`, `--vx-rim` = `''` in liquid,
+    `none` otherwise)
+    whose bright arc follows the pointer (`--vx-light-x/-y/-angle`), and a
+    darker bottom inner shade.
+  - A custom property that references a `--dsw-*` token must be declared **on
+    the surface**, never at `:root`: the host applies its tokens as inline
+    properties on `<body>`, so a root-level `var(--dsw-…)` resolves before the
+    body is reached and silently falls back (that bug painted white panels in
+    dark mode). `.vx-glass-off` therefore omits `--vx-mat-fill` and sets the
+    fill in a descendant rule instead.
+- **Liquid refraction is per surface, not one shared filter.** `src/client/glass/liquid-filter.ts`
+  builds a rounded-rect SDF map at alpha 255 (Chromium premultiplies
+  transparent PNGs to zeros) sized to the surface in CSS px
+  (`filterUnits="userSpaceOnUse"`, `primitiveUnits="userSpaceOnUse"`), bends the
+  backdrop with **one achromatic `feDisplacementMap` pass**, then blurs and
+  outputs only the result. The three-pass R/G/B channel split was removed on
+  request: at a 17px bevel its 7% offset read as a coloured fringe on card and
+  window edges ("边缘异常泛色"), never as glass. The specular rim is
+  white-only for the same reason — no cyan/pink stops in `--vx-rim-bg`.
+  A shared `objectBoundingBox` filter cannot carry a constant bevel: a 6% bevel
+  is 23px on a 380px card and 59px on a 980px sheet, and it stretches
+  anisotropically on a sidebar. Filters are cached by geometry id and rebuilt
+  on resize; no `url(#vx-lg)` remains.
+- **Host surfaces are discovered by colour, not by selector.** Every host class
+  name is a build hash (`mP3x-q_frame`, `_surface_1w4el_1`, …), so
+  `src/client/glass/host-surfaces.ts` samples a 14×9 viewport grid with
+  `elementsFromPoint` and accepts a container whose computed background equals
+  one of the translucent fills the token set installed (RGB ±4, alpha ±0.02).
+  Floating layers are found by role (`dialog`/`menu`/`tooltip`/`listbox`/
+  `alertdialog`/`data-menu-material`). The engine tags them
+  `data-vx-glass="<kind>"` (+ `data-vx-glass-rim` when their `::after` is free)
+  and the stylesheet gives each kind its blur budget. Host surface kinds:
+  surface / sidebar / panel / dialog / menu / tooltip / toast / card / input.
+  The frost rule "leave a surface that already has its own backdrop filter
+  alone" must only run for surfaces that are **not tagged yet**: after the first
+  pass our own `[data-vx-glass]` rule supplies the blur, and a re-scan that
+  re-reads the computed filter classifies the surface as host-provided and
+  silently untags it (live Desktop 0.2.2-rc.5: sidebar + centre panel appeared
+  for one frame and were dropped 250 ms later). `keepsHostSurface` in
+  `host-surfaces.ts` owns that decision and is unit-tested. Cold starts can
+  still find an empty page while the window is hidden, so the engine also
+  re-scans on `visibilitychange` and self-heals an empty result three times
+  200 ms apart (without that, a fresh Desktop boot kept `tagged: []` and
+  `<html>` without `vx-liquid` until a forced repaint).
+- **The full-window frame must not suppress its children.** `dropNestedSurfaces`
+  removes a card nested inside a glass panel (no glass on glass), but the frame
+  is classified `surface` and deliberately carries no filter, so it must never
+  delete the sidebar and centre panel inside it — that bug left the live
+  session page with only the frame tagged. `suppressesDescendants(kind)` is the
+  pure decision (`surface` → false) and is unit-tested with a frame/sidebar/
+  panel/card tree.
+- `.vx-popover` keeps its 16px radius in `styles.ts`; the radius is also the
+  liquid filter's geometry input, so losing it produces a square card and an
+  `r0` lens (found live).
+- **At most two surfaces may carry a displacement filter at once, and they may
+  not overlap.** Measured in headless Edge: two simultaneous SVG-filtered
+  backdrops composite fine; a third stops frame production outright
+  (`Page.captureScreenshot` times out and rAF never returns), and the cost is
+  per filter surface, not per pixel. Apple's guidance is the same (no glass on
+  glass). Persistent surfaces (sidebar, panels, cards, inputs) keep the liquid
+  body, blur, rim and pointer highlight and only lose the lens.
+- **Liquid must not be a thinner frost.** Measured on the live Desktop, the
+  first liquid calibration (host blur 18–30px + 0.34–0.50 fills) still read as
+  "fog", which is the reported "液态玻璃根本没有生效". Liquid host surfaces now
+  use a short blur with a strong saturation lift — cards/inputs 2px,
+  tooltips/toasts 6px, menus / floating layers 6px — and lower fills (card 0.26,
+  input 0.36, layer-2 0.46, menu 0.32). **Persistent shells (sidebar, centre
+  panel) carry no blur at all in liquid** — `saturate(1.35) brightness(1.01)`
+  only — because they sit on the page-level animation and any blur there erases
+  it (the reported "背景动效全部糊没了"); frost keeps 4px on the shells.
+  The identity comes from transmission
+  and the rim, not from blur. Every tagged surface takes the rim where a
+  pseudo-element is free (`data-vx-glass-rim="after"|"before"`; only liquid
+  renders it). A settings sheet nested inside a tagged host panel drops its own
+  background and shadow entirely, so panel + sheet + card cannot stack three
+  milky fills (that stack was the settings page's fog). The plugin's own
+  liquid cards are translucent white panes (`rgba(255,255,255,.58)` in the
+  settings sheet) — opaque enough that the blurred backdrop cannot shimmer
+  through the card surface (the reported "设置界面卡片异常模糊"), while the
+  sheen and 1px rim keep the pane read.
+- **The liquid lens never adds a double-digit blur on a large sheet.**
+  `glass-engine.ts` hands a surface `url(#lens) blur(<n>)`; a sheet over
+  400 000 px² gets `blur(2px)` because its dim mask already blurs the page
+  (mask + lens at 14px was the settings fog), while a small floating popover
+  directly over content keeps `blur(10px)` so its copy stays legible. The
+  `--dsw-mask-blur` override is per material too: frost `blur(16px)`,
+  liquid `blur(8px)` — a lighter page veil in front of a clear panel, never
+  two heavy passes.
+- `vx-bg-live` is now only a state marker (a page renderer is mounted); the
+  material no longer changes with it. The ambient
+  layer (`#vx-ambient`, `src/client/glass/ambient.ts`) is what guarantees glass
+  has something to blur while no renderer is live: six soft colour fields over
+  the page tint, mounted only while glass is on and no renderer is mounted, and
+  reverted by the disposer. Its first calibration was too timid and measured
+  out as no change at all (sidebar 0.7 luma, menu 0.3 luma); do not soften it
+  back without re-running the harness.
+- `--dsw-alias-bg-layer-2` is no longer kept opaque: `globalGlass` lowers it to
+  0.58 (frost) / 0.46 (liquid) so the official settings panel and the shell's
+  modals can take the material. Every fallback that must be readable without a
+  backdrop filter (reduced transparency, no `backdrop-filter` support) paints
+  `--vx-opaque-fill` (an absolute `#fff` / `#232324`), never a `--dsw-*` token:
+  the glass token set makes those translucent, so a token fallback would leave
+  copy on an unfiltered translucent pane. `hostSurfaces: false` (全局界面玻璃
+  关闭) disables the scan entirely, so host menus/dialogs are not tagged and get
+  no specular rim either. The page renderer also gets a bounded self-heal
+  (three retries) if its first DOM append is lost while the shell settles.
 - Every anchored card shares one shell in `styles.ts`: `.vx-popover` is a flex
   column with `overflow:hidden`, the head is `12px 14px 6px`, the single
   scrolling `.vx-pop-body` is `4px 14px 10px`, and an optional `.vx-pop-foot`
@@ -90,30 +205,23 @@ daily token usage.
   surface. The header balance card is a one-screen summary (today + monthly
   budget + 刷新/扫描/完整用量); 7/30/90-day ranges, CSV and balance detail stay
   in Settings → 用量与额度.
-- dsh Desktop 0.2.2-rc.3 renders plugin popovers in a **separate transparent
-  window** (UI Automation exposes the 个性化 popover as a `window`; the main
-  document has no `.vx-popover`, no iframe, and `body` contains only the icon
-  sprite, `#root`, `#vx-lg-filter` and `#vx-bg`). `backdrop-filter` therefore
-  has no page pixels to sample there: a translucent glass fill shows the body
-  text / weather / live background crisply through the panel, which is the
-  "背景动效与玻璃无法并存" report. Plugin floating surfaces must carry a
-  legible fill of their own and treat blur/refraction as a Web enhancement,
-  never as the readability mechanism. The two modes are a real material pair,
-  not two fills: frost is an opaque milk pane (~90% neutral white + 30px blur)
-  with no edge optics; liquid is Apple-style clear glass — a colourless body at
-  86%→78% (popovers/dialogs) and 90%→82% (settings sheet), with the lens carried
-  by edge optics: a 1px specular rim with a faint cyan/magenta dispersion, a
-  bright top bevel and a darker bottom inner shade. The settings page is one
-  glass sheet painted from neutral colours, never the host's per-mode tokens,
-  so 背景动效 关闭/字符/光影 only nudges transmission by two points and can never
-  turn it flat white; cards inside are transparent groups. The settings page and
-  the popovers live in separate floating documents, so cross-window backdrop
-  refraction is unavailable — the edge optics are the material, and any
-  `backdrop-filter` is a Web-only enhancement. `:root.vx-dark` swaps the same
+- **Popup host, corrected 2026-12-06 on Desktop 0.2.2-rc.5.** The rc.3 note that
+  said plugin popovers render in a separate transparent window is obsolete: in
+  rc.5 `shell.overlay` mounts into `AppFrame`'s `[data-shell-overlay]` inside
+  the main document (`AppFrame.tsx:328`, `position:absolute; z-index:20`), and
+  the only separate `WebContentsView` surfaces in `lib/main.js` are auth flows.
+  Real backdrop blur and refraction therefore work for our popovers. Keep the
+  run-time guards anyway: the filter may only be referenced when
+  `CSS.supports('backdrop-filter', 'url(#…)')` holds (Chromium yes, Safari /
+  Firefox no → frost fallback), and every surface keeps a legible fill of its
+  own so it still reads if a future host moves the overlay into its own window.
+  `SettingsPage` still mirrors `vx-glass-on` / `vx-liquid` on its own page root
+  and `applyDocumentTheme` on its owner document, so a settings surface that
+  runs in another document is material-complete. `:root.vx-dark` swaps the
   recipes to their dark values. Appearance saves are broadcast on
   `vx-custom-plugin-state`; a settings surface that runs as a separate plugin
   instance updates the main store, and the receiver only applies cfg, never
-  re-saves. Calibrated 2026-11-16 on the live Desktop host.
+  re-saves.
 - Entry map: the header 「个性化」 button opens only the appearance popover
   (`QuickAppearancePanel`); everything else lives in the settings-page hub
   (`SettingsPage`, sections appearance/folders/prompts/search/export/
@@ -192,13 +300,17 @@ daily token usage.
   line in the disposer at the bottom of `src/client/custom.tsx`. `saveCfg`
   refuses to POST until a state read has succeeded (`cfgLoaded`) — unloaded
   factory defaults must never reach the host.
-- Background motion is opt-in: `bgFx: 'none' | 'ascii' | 'shader'` (default
-  `'none'`) plus the active `bgFxPreset`. Each tier also remembers its own last
-  preset in `bgAsciiPreset` (default `sharks`) / `bgShaderPreset` (default
-  `mesh`), which `pickTier` restores; `normalizeCfg` re-homes a cross-tier or
-  unknown active id to that tier's remembered value, and seeds the memories
-  from a legacy `bgFxPreset`. The Phase 1 boolean archive migrates
-  `true → 'ascii'`, `false/other → 'none'`.
+- Background motion defaults to the calibrated **天青灰 + 鲨群** pair:
+  `bgFx: 'none' | 'ascii' | 'shader'` (default `'ascii'`), `bg` default
+  `'天青灰'`, and `bgFxPreset` / `bgAsciiPreset` default `'sharks'`. An
+  explicit `'none'` (or a legacy `false`) stays off; a missing `bgFx` key uses
+  the default, while any *present* value outside the enum normalizes to
+  `'none'` so a malformed document can never turn the layer on. Each tier also
+  remembers its own last preset in `bgAsciiPreset` (default `sharks`) /
+  `bgShaderPreset` (default `mesh`), which `pickTier` restores; `normalizeCfg`
+  re-homes a cross-tier or unknown active id to that tier's remembered value,
+  and seeds the memories from a legacy `bgFxPreset`. The Phase 1 boolean archive
+  migrates `true → 'ascii'`, `false/other → 'none'`.
 - Page-scoped presets use the page-background layer (`div#vx-bg`), appended to
   `<body>`, never inside `.vx-root`: the overlay slot's ancestor is the shell's
   `.pI_x6G_overlayLayer` (`position:absolute; z-index:20`), so `.vx-root`'s
@@ -219,28 +331,80 @@ daily token usage.
     text-heavy surfaces never get texture behind them; `-bg-layer-2` and
     `-bg-overlay` are deliberately left alone. When no renderer is mounted the
     tokens are removed, so the page returns to the normal opaque fills.
-  - The **calm zone** is a CSS `mask-image` (not per-cell caps): the reading
-    column fades to `FOCUS_FLOOR = 0.15`, the gutters stay at 1, and the edge is
-    a 150 px `FOCUS_FEATHER_PX` smoothstep of the diagonal distance to the
-    column rect (`focusWeight` / `focusRectFor` in `bg-focus.ts`). It is
-    rebuilt at 1/4 resolution by `buildFocusMask` only when the measured rect
-    moves, and applied to the renderer's own canvas/wrapper. `buildFocusCaps`
-    and the old per-cell emphasis pipeline no longer exist.
+  - The **calm zone** is a DOM veil, not a canvas alpha mask: `#vx-bg-veil`
+    inside the page layer is one rectangle over the shell's centre column. Light
+    mode fills it with **28% page tint** and **no backdrop blur**; dark mode
+    fills it with the scene's own visible base (`--vx-veil-base`, published by
+    `SceneBackdrop.veilBase()` via `setBgVeilBase`) using a **per-family
+    recipe** (`sceneVeilLook` / `setBgVeilLook`, inline `--vx-veil-alpha`,
+    `--vx-veil-blur`, `--vx-veil-feather`): lagoon 40% / 3px / 28px, ink
+    34% / 0px / 24px, ambient 18% / 0px / 28px. The veil lowers local contrast
+    with its tint; it must never blur glyph scenes — ink glyphs draw at 8–14px
+    and even a 3px backdrop pass merges neighbouring characters into grey
+    blobs (live Desktop bisect 2026-12-06: 28% + 3px read as "背景动效全部糊
+    没了", 28% + 0px kept every character while the copy stayed calm). Only the
+    painted lagoons, whose texture is far larger than a glyph, keep a 3px
+    softening pass. The dark end is much more
+    sensitive to a hard edge, so the feather is always wider than the light
+    16px; the ambient recipe uses the lightest tint so firefly lights survive. The page tint is only a valid fill in light
+    mode because it happens to equal the scene base there; dark scenes paint
+    their own backdrop (screen-composited ink, bright lagoon paintings,
+    near-black ambient), so a page-tint fill darkens bright lagoons into a slab
+    and lifts ambient scenes into a grey panel. Bright lagoon paintings are
+    therefore dimmed **globally** to `DARK_SCENE_TARGET_LUMA` (88) through the
+    canvas `brightness()` exposure (`sceneExposure`); the ambient scenes get a
+    `DARK_AMBIENT_BOOST` (1.35) lift instead. The rectangle itself only lowers
+    local contrast, never the scene's luminance. The fill base, exposure and
+    recipe are pure functions in `bg-scene.ts` (`sceneVeilBase`,
+    `sceneExposure`, `sceneVeilLook`) and are covered by
+    `tests/bg-scene.spec.ts`. The sidebars stay sharp. Outside the rectangle the
+    background stays at full strength, so the left sidebar (including the logo
+    band), the Windows titlebar, the bottom row and the right panel keep their
+    texture. The veil covers the whole column — header, hero and blank top
+    included — so there is no partial patch above the transcript. Its edges
+    carry a linear feather from the family recipe, but the geometry is a plain
+    rectangle: no diagonal distance field and no rounded/irregular fade shape.
+    `custom.tsx` measures the centre column geometrically: walk up from the
+    composer to the nearest ancestor that spans ≥75% of the viewport, is ≥60%
+    of its height, and has at least one tall narrow sibling (sidebar/rail or
+    right panel); the direct child containing the composer is the centre
+    column. No hashed shell class names are involved. `custom.tsx` observes
+    that centre element with a `ResizeObserver`; every layout frame during a
+    sidebar/right-panel transition (or a drag) calls `pushBgFocus`, which sets
+    the veil's `left/top/width/height` directly — the veil moves in lockstep
+    with the column instead of chasing a tween. A 300 ms poll only re-anchors
+    the observer when the column element is replaced; the only CSS transition
+    left on the veil is the 180 ms opacity fade for the 避让正文 switch. The
+    renderer wrappers no longer own a mask (`setFocus`/`buildFocusMask` are
+    gone); `bg-focus.ts` no longer exists.
 - **2026-12-04 open-source background redo (current source of truth).** Both
   tiers are now wrappers over audited open-source renderers; no hand-drawn
   glyph art remains.
   - Character tier — `src/client/bg-scene.ts` wraps `ascii-things` (MIT,
-    https://github.com/chuma-beep/ascii-things). 15 presets in three groups
-    (default `sharks`): `sharks` and `jellyfish` are palette-driven **ink**
-    scenes; `reef`, `night`, `turtle`, `manta`, `dolphin`, `seahorse`,
-    `hammerhead` and `tang` are full-colour **lagoon** paintings
-    (`createLagoon` variants); `koi`, `starlings`, `fireflies`, `city` and
-    `servers` are dark **ambient** scenes (`createKoi` etc.).
+    https://github.com/chuma-beep/ascii-things). 17 presets in three groups
+    (default `sharks`): `sharks`, `jellyfish`, `robots` and `dog` are
+    palette-driven **ink** scenes; `reef`, `night`, `turtle`, `manta`,
+    `dolphin`, `seahorse`, `hammerhead` and `tang` are full-colour **lagoon**
+    paintings (`createLagoon` variants); `koi`, `starlings`, `fireflies`,
+    `city` and `servers` are dark **ambient** scenes (`createKoi` etc.).
+    `robots` and `dog` use the same CellGrid renderer as the shark tank: the
+    palette paints the floor/grid and the glyphs, so they follow the page tint
+    and work in both themes. `ants` was evaluated and dropped — at full-page
+    size its trail is effectively invisible on the page surface.
     Ink scenes build a monochrome palette from the page tint (`scenePalette` →
     `inkFor`, five fish alphas scaled by `bgStrength`; dark alpha ×0.8) and
     composite `multiply` on light / `screen` on dark over a white/black canvas,
     so the page hue never moves. Lagoons keep their authored colours, normal
-    blending and their own preset opacity; the optional 单色印刷
+    blending and their own preset opacity; in dark mode they are globally dimmed
+    (`sceneExposure` → canvas `brightness()`) to `DARK_SCENE_TARGET_LUMA` so the
+    page does not become a lit painting, and the calm veil matches the resulting
+    visible base instead of the page tint. Ambient scenes are lifted in dark by
+    `DARK_AMBIENT_BOOST` (1.35, canvas `brightness()`) so firefly and city
+    lights survive the shell transmission; the lagoon exposure and ambient boost
+    are mutually exclusive by scene kind. Every lagoon and ambient spec carries
+    a sampled `veilBase` (authored canvas average, headless Edge, ascii-things
+    1.1.1, 2026-12-06); ink specs omit it and use the tint. Re-sample the table
+    when the pinned renderer moves. The optional 单色印刷
     (`bgLagoonInk`) is **light-only** (`grayscale(1) contrast(1.3)` +
     `multiply`) — inverting a light painting behind a dark page turns its flat
     areas into a grey wash, so dark keeps the original colour. Ambient scenes
@@ -256,15 +420,19 @@ daily token usage.
   - Lifecycle: `SceneEngine` exposes `pause`/`resume`; every build/sync consumes
     the layer's `data-vx-bg-motion` (`sceneMotion`), so the plugin's hidden /
     reduced-motion state pauses the engine even though ascii-things has its own
-    visibility handling. The wrapper owns the canvas, host tint, opacity, mask
-    and `setPreset`/`setParams`/`setLagoonInk`; the scene runtime owns DPR,
-    resize, visibility pausing, reduced motion and teardown.
-  - Performance sampling (2026-12-04, headless Edge, DPR 1, RTX 5070 Laptop):
-    at 1280×822 and 1920×1080 all 15 scenes and 7 shaders held the 240 Hz
-    vsync with p95 4.3–4.4 ms and zero frames over 33 ms. Uncapped rAF measured
-    lagoon paintings at 60–72 fps in both sizes and ambient night scenes above
-    1.6k fps; shader fills are GPU-async, so uncapped rAF only reports the CPU
-    submit rate (7k+) — use the vsync numbers for those. Keep the decision
+    visibility handling. The wrapper owns the canvas, host tint, opacity,
+    exposure and filter, and `setPreset`/`setParams`/`setLagoonInk`; the scene
+    runtime owns DPR, resize, visibility pausing, reduced motion and teardown.
+  - Performance sampling (headless Edge, DPR 1, RTX 5070 Laptop): on
+    2026-12-04 at 1280×822 and 1920×1080 the then-shipped 15 scenes and 7
+    shaders held the 240 Hz vsync with p95 4.3–4.4 ms and zero frames over
+    33 ms. Uncapped rAF measured lagoon paintings at 60–72 fps in both sizes
+    and ambient night scenes above 1.6k fps; shader fills are GPU-async, so
+    uncapped rAF only reports the CPU submit rate (7k+) — use the vsync
+    numbers for those. On 2026-12-06 the six added presets
+    (`robots`, `dog`, `metaballs`, `voronoi`, `spiral`, `neuro`) were sampled
+    the same way: 123.5–176.5 fps with p95 6.2–12.5 ms and zero frames over
+    33 ms at both sizes. Keep the decision
     rule: lower `maxDpr` (1.5 → 1.25 → 1) or `SHADER_MAX_PIXELS`
     (4M → 3M → 2M) only when a preset drops below 30 fps at 1280×822 or 24 fps
     at 1920×1080; do not add runtime downscaling beyond ascii-things' own
@@ -272,12 +440,26 @@ daily token usage.
   - Shader tier — `src/client/bg-shader.ts` wraps Paper Shaders (Apache-2.0,
     https://github.com/paper-design/shaders) through `ShaderMount`. Presets
     (default `mesh`): `mesh`, `smoke`, `rays`, `dither`, `grain`, `warp`,
-    `swirl` — each a distinct fragment shader. Colors come from
+    `swirl`, `metaballs`, `voronoi`, `spiral`, `neuro` — each a distinct
+    fragment shader. Colors come from
     `shaderPalette` (tint → ink mixes), the page tint is `u_colorBack`, and the
     panel's 强度 maps to the meaningful parameter per shader (distortion /
     thickness / ray intensity / dot size / grain / warp distortion / swirl
-    twist). The wrapper applies opacity and the same mask to its wrapper div;
-    `ShaderMount` owns WebGL2, DPR/size, visibility pausing and `dispose()`.
+    twist / metaball count / voronoi gap / spiral stroke / neuro contrast).
+    `metaballs` uses `strongInk` (the ink lifted to a larger delta on dark
+    surfaces) for its ball colors, because small localized shapes disappear
+    into the dark tint with the normal ink step. `voronoi` overrides the
+    pattern `u_scale` to 5.5–7.5 so the shader draws a field of cells instead
+    of one giant square. The wrapper applies opacity and the same mask to its
+    wrapper div; `ShaderMount` owns WebGL2, DPR/size, visibility pausing and
+    `dispose()`.
+    `ShaderMount` caches uniform locations at construction, so a sampler added
+    later through `setUniforms` is silently ignored. The shared noise texture is
+    a data URL that may still be decoding when the mount is built; `build()`
+    therefore remounts once when `u_noiseTexture` was absent and the image is
+    complete (with a `complete` re-check after the `load` listener is attached).
+    Without that, noise-driven shaders (`smoke`, `metaballs`, `voronoi`, …)
+    fall back to a degenerate pattern (one ball in the corner, a square grid).
     A missing WebGL2 context returns `null`; a late `webglcontextlost` is
     caught by `attachContextLoss` on `mount.canvasElement` (preventDefault,
     one callback, sets `stats.contextLost/alive`), and both paths drive the

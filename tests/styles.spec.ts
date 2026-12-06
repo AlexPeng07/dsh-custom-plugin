@@ -37,20 +37,98 @@ describe('STATIC_CSS invariants', () => {
     }
   })
 
-  it('builds floating surfaces from one neutral material palette', () => {
-    const surface = all.find((r) => r.selector === '.vx-glass,\n.vx-popover' || r.selector === '.vx-glass, .vx-popover')
+  it('drives every floating surface from one inherited material trio', () => {
+    // The material is selected by custom properties, so a surface never needs
+    // to know which ancestor carries dark / liquid / off.
+    const surface = all.find((r) => r.selector.includes('.vx-glass') && r.selector.includes('.vx-popover') && r.selector.includes('.vx-dialog'))
     expect(surface).toBeDefined()
-    expect(surface?.body).toContain('rgba(250, 251, 253, .9)')
-    expect(surface?.body).toContain('blur(30px)')
+    expect(surface?.body).toContain('background: var(--vx-mat-fill)')
+    expect(surface?.body).toContain('backdrop-filter: var(--vx-mat-filter)')
+    expect(surface?.body).toContain('box-shadow: var(--vx-mat-shadow)')
     expect(STATIC_CSS).not.toContain('#7fa4e0')
+  })
+
+  it('keeps frost matte and liquid clear, and both translucent', () => {
+    // An opaque fill is what made the old materials invisible: a backdrop
+    // filter on an opaque element cannot change a pixel.
+    expect(STATIC_CSS).toContain('--vx-frost-filter: blur(30px)')
+    expect(STATIC_CSS).toContain('rgba(255, 255, 255, .62)')
+    expect(STATIC_CSS).toContain('--vx-liquid-filter: blur(10px)')
+    expect(STATIC_CSS).toContain('rgba(255, 255, 255, .32)')
+    // Frost carries the noise grain, liquid carries the specular rim.
+    const noise = all.find((r) => r.selector.includes('.vx-popover::before'))
+    expect(noise?.body).toContain('display: var(--vx-noise-display, none)')
+    const rim = all.find((r) => r.selector.includes('.vx-popover::after'))
+    expect(rim?.body).toContain('content: var(--vx-rim, none)')
+    expect(rim?.body).toContain('var(--vx-rim-bg)')
+    // The shared displacement filter is gone: the engine installs a
+    // per-surface one now.
+    expect(STATIC_CSS).not.toContain('url(#vx-lg)')
+  })
+
+  it('turns the material off completely when glass is off', () => {
+    const off = all.find((r) => r.selector === '.vx-glass-off')
+    expect(off?.body).toContain('--vx-mat-filter: none')
+    expect(off?.body).toContain('--vx-rim: none')
+    expect(off?.body).toContain('--vx-noise-display: none')
+    // The fill token must resolve on the surface, never on :root: the host
+    // applies its tokens as inline properties on <body>, so a var() declared at
+    // the root falls back to white and dark mode paints white panels.
+    expect(off?.body).not.toContain('--vx-mat-fill')
+    const fill = all.find((r) => r.selector.includes('.vx-glass-off .vx-popover'))
+    expect(fill?.body).toContain('var(--dsw-alias-bg-layer-3')
+    // The settings page carries the class on itself in a separate document.
+    expect(fill?.selector).toContain('.vx-glass-off.vx-settings-page')
+  })
+
+  it('falls back to an absolute opaque fill, never a token the glass set lowers', () => {
+    // Both fallbacks run while the tokens themselves are translucent.
+    expect(STATIC_CSS).toContain('--vx-opaque-fill: #ffffff')
+    expect(STATIC_CSS).toContain('--vx-opaque-fill: #232324')
+    const reduced = all.filter((r) => r.selector.includes('[data-vx-glass]') && r.body.includes('backdrop-filter: none'))
+    expect(reduced.some((r) => r.body.includes('var(--vx-opaque-fill') || r.body.includes('var(--vx-opaque-fill, #fff)'))).toBe(true)
+    expect(reduced.every((r) => !r.body.includes('var(--dsw-alias-bg-layer-3'))).toBe(true)
+  })
+
+  it('gives the host surfaces a per-kind blur budget and an ambient layer', () => {
+    const host = all.find((r) => r.selector === '[data-vx-glass]')
+    expect(host?.body).toContain('backdrop-filter: var(--vx-host-filter)')
+    const surface = all.find((r) => r.selector === "[data-vx-glass='surface']")
+    expect(surface?.body).toContain('--vx-host-filter: none')
+    // Persistent shells sit on the animated page background: a heavy blur
+    // there erases the background motion (the reported regression).
+    const sidebar = all.find((r) => r.selector.includes("[data-vx-glass='sidebar']") && r.selector.startsWith('.vx-glass-on'))
+    expect(sidebar?.body).toContain('blur(4px)')
+    const liquidSidebar = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='sidebar']"))
+    // Liquid transmits instead of fogging: the persistent shell must stay
+    // sharp, otherwise the page-level animation is erased behind it.
+    expect(liquidSidebar?.body).not.toContain('blur(')
+    expect(liquidSidebar?.body).toContain('saturate(1.35)')
+    const liquidCard = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='card']"))
+    // A card inside an already-glassed panel must stay nearly sharp: a second
+    // blur pass there is the reported "设置界面卡片异常模糊".
+    expect(liquidCard?.body).toContain('blur(2px)')
+    // Floating layers are above content, not above the animated background.
+    expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
+    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('blur(6px)')
+    // Every tagged surface can take the rim through either pseudo-element.
+    expect(STATIC_CSS).toContain("[data-vx-glass-rim='after']::after")
+    expect(STATIC_CSS).toContain("[data-vx-glass-rim='before']::before")
+    // A sheet inside a glassed host panel must not stack another fill.
+    const nested = all.find((r) => r.selector === '[data-vx-glass] .vx-settings-page')
+    expect(nested?.body).toContain('background: none')
+    expect(nested?.body).toContain('box-shadow: none')
+    const ambient = all.find((r) => r.selector === '.vx-ambient')
+    expect(ambient?.body).toContain('z-index: -1')
+    expect(ambient?.body).toContain('pointer-events: none')
   })
 
   it('gives dialogs the same material as the floating surfaces', () => {
     const dialog = all.find((r) => r.selector === '.vx-dialog')
     expect(dialog).toBeDefined()
-    expect(dialog?.body).toContain('var(--dsw-alias-bg-layer-3')
-    const glassDialog = all.find((r) => r.selector === ':root:not(.vx-glass-off) .vx-dialog')
-    expect(glassDialog?.body).toContain('backdrop-filter')
+    // The base rule keeps the layout only; the material comes from the shared
+    // rule above, which is why no fill is declared here.
+    expect(dialog?.body).not.toContain('background:')
     const mask = all.find((r) => r.selector === '.vx-dialog-mask')
     expect(mask?.body).toContain('var(--dsw-alias-bg-mask-1')
     expect(mask?.body).not.toContain('backdrop-filter')
@@ -77,6 +155,9 @@ describe('STATIC_CSS invariants', () => {
     const popover = all.find((r) => r.selector === '.vx-popover')
     expect(popover?.body).toContain('display: flex')
     expect(popover?.body).toContain('overflow: hidden')
+    // The radius also feeds the liquid filter's geometry; losing it produced a
+    // square card and an r0 lens on the live Desktop host.
+    expect(popover?.body).toContain('border-radius: var(--dsw-radius-lg, 16px)')
     expect(all.find((r) => r.selector === '.vx-pop-head')?.body).toContain('padding: 12px 14px 6px')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('overflow: auto')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('padding: 4px 14px 10px')
@@ -95,35 +176,6 @@ describe('STATIC_CSS invariants', () => {
     // the gap before the first; the override must keep matching the chip.
     const button = all.find((r) => r.selector === '.vx-header-btn')
     expect(button?.body).toContain('padding: 3px 2px')
-  })
-
-  it('keeps liquid clear and colourless while frost stays milky', () => {
-    // Desktop hosts plugin popovers in a separate floating document, where
-    // backdrop-filter cannot sample the page behind it. Liquid therefore reads
-    // through its body (86% -> 78%) plus edge optics — a 1px specular rim with a
-    // faint dispersion fringe, a top bevel and a darker bottom inner shade — not
-    // through a tinted or milky fill. Frost is the opaque 90% -> 84% milk pane.
-    const liquid = all.find((r) => r.selector === '.vx-liquid .vx-glass,\n.vx-liquid .vx-popover')
-    expect(liquid?.body).toContain('rgba(249, 251, 254, .86)')
-    expect(liquid?.body).toContain('rgba(242, 246, 250, .78)')
-    expect(liquid?.body).toContain('blur(2px)')
-    expect(liquid?.body).toContain('inset 0 -10px 18px -14px')
-    expect(STATIC_CSS).toContain('.vx-liquid .vx-popover::after')
-    // The settings page is the same sheet: liquid is the clear pane with the
-    // specular rim; frost is the milky sheet with no rim.
-    const sheet = all.find((r) => r.selector === '.vx-settings-page.vx-glass-on')
-    expect(sheet?.body).toContain('rgba(250, 251, 253, .94)')
-    const liquidSheet = all.find((r) => r.selector === '.vx-settings-page.vx-glass-on.vx-liquid')
-    expect(liquidSheet?.body).toContain('rgba(249, 251, 254, .9)')
-    expect(liquidSheet?.body).toContain('rgba(242, 246, 250, .82)')
-    expect(STATIC_CSS).toContain('.vx-settings-page.vx-glass-on.vx-liquid::after')
-    // A live background may only nudge transmission; the optics never move.
-    const liveLiquid = all.find((r) => r.selector === ':root.vx-bg-live.vx-liquid:not(.vx-glass-off) .vx-glass,\n:root.vx-bg-live.vx-liquid:not(.vx-glass-off) .vx-popover')
-    expect(liveLiquid?.body).toContain('rgba(249, 251, 254, .84)')
-    expect(liveLiquid?.body).toContain('rgba(242, 246, 250, .76)')
-    const liveSheet = all.find((r) => r.selector === '.vx-settings-page.vx-glass-on.vx-liquid.vx-bg-live')
-    expect(liveSheet?.body).toContain('rgba(249, 251, 254, .88)')
-    expect(liveSheet?.body).toContain('rgba(242, 246, 250, .8)')
   })
 
   it('does not re-implement the light/dark palettes with media queries', () => {
