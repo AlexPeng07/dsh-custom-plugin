@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.13.2 — 2026-12-17
+
+#### Fixed
+
+- **dsh 0.3 下插件路由被宿主以 401 拦截**：dsh 0.3 起
+  `WebRoute.auth` 缺省为 `required`，宿主在进入插件 handler 之前拒绝
+  未认证请求（包括 dsh Desktop 的无标记 loopback 转发），导致插件所有
+  `/api/custom-plugin` 路由与 Mermaid 脚本路由不可用。现在 11 条插件
+  路由都显式声明 `auth: 'anonymous'`，仍由插件自身的 loopback 信任围栏
+  拒绝外部 Origin 与 cross-site 请求，并新增路由级回归测试。
+- **CI 的 headless 浏览器注册握手失败**：修正 `.github/workflows/ci.yml`
+  对 `browser-actions/setup-chrome` 的输出引用（`browser-path` →
+  `chrome-path`），并在 setup-chrome 之后修复下载版 Chromium 的
+  `chrome-sandbox` 属主与 4755 权限，使 headless 浏览器能在 CI 中正常
+  启动；不改变本地 smoke 的默认启动参数。
+
 ## 0.13.1 — 2026-12-06
 
 #### Fixed
