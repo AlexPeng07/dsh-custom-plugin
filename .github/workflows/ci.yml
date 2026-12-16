@@ -33,4 +33,4 @@ jobs:
       - name: Registration handshake (headless Chromium)
         run: node scripts/smoke.mjs
         env:
-          SMOKE_BROWSER: ${{ steps.chrome.outputs.browser-path }}
+          SMOKE_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
