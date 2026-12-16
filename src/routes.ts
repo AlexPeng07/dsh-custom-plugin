@@ -15,6 +15,16 @@ import { isLoopbackRequest } from './loopback.ts'
 import { CUSTOM_PLUGIN_API_PREFIX, MERMAID_SCRIPT_PATH } from './protocol.ts'
 import { BACKUP_BODY_LIMIT } from './backup.ts'
 
+/**
+ * A route that opts out of the platform's default authentication. dsh 0.3
+ * resolves an absent `auth` to `required` and rejects an unauthenticated
+ * request (401) before the handler runs — including the unmarked loopback
+ * forward dsh Desktop's shell produces. The plugin's own loopback fence is the
+ * authorization decision, so every route registers as anonymous; the pinned
+ * 0.2.1 `WebRoute` type predates the field and older hosts ignore it.
+ */
+type LoopbackRoute = WebRoute & { auth: 'anonymous' }
+
 export const STATE_BODY_LIMIT = 1024 * 1024
 const TIMELINE_LIMIT = 64 * 1024
 // The request envelope contains JSON keys around the document. Keep a small
@@ -63,9 +73,10 @@ function isMethod(req: IncomingMessage, method: string, res: ServerResponse): bo
 }
 
 /** Build the plugin's route set. */
-export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<void> = Promise.resolve()): WebRoute[] {
-  const stateRoute: WebRoute = {
+export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<void> = Promise.resolve()): LoopbackRoute[] {
+  const stateRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/state`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -101,8 +112,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const timelineRoute: WebRoute = {
+  const timelineRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/timeline`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -118,8 +130,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const backupRoute: WebRoute = {
+  const backupRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/backup`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -166,8 +179,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const searchRoute: WebRoute = {
+  const searchRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/search`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -197,8 +211,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const exportRoute: WebRoute = {
+  const exportRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/export`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -218,8 +233,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const balanceRoute: WebRoute = {
+  const balanceRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/balance`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -236,8 +252,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const usageScanRoute: WebRoute = {
+  const usageScanRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/usage-scan`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -252,8 +269,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const mermaidFetchRoute: WebRoute = {
+  const mermaidFetchRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/mermaid`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -267,8 +285,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const mermaidScriptRoute: WebRoute = {
+  const mermaidScriptRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: MERMAID_SCRIPT_PATH,
     handler: (req, res): void => {
       // Same fence as the API routes: a same-origin or unmarked loopback load
@@ -299,8 +318,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const diagRoute: WebRoute = {
+  const diagRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/diag`,
     handler: async (req, res): Promise<void> => {
       if (!guard(req, res)) return
@@ -315,8 +335,9 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
     },
   }
 
-  const debugRoute: WebRoute = {
+  const debugRoute: LoopbackRoute = {
     kind: 'exact',
+    auth: 'anonymous',
     path: `${CUSTOM_PLUGIN_API_PREFIX}/debug`,
     handler: (req, res): void => {
       if (!guard(req, res)) return

@@ -133,6 +133,15 @@ describe('custom plugin route trust fence (guard)', () => {
     return out.status
   }
 
+  it('registers every route anonymous so platform auth cannot pre-empt the loopback fence', () => {
+    // dsh 0.3 resolves an absent route `auth` to `required` and answers 401
+    // before the handler — including Desktop's unmarked forward. The fence
+    // below is the only authorization decision these routes need.
+    const routes = makeCustomPluginRoutes(host)
+    expect(routes.length).toBeGreaterThan(0)
+    for (const route of routes) expect(route.auth, route.path).toBe('anonymous')
+  })
+
   it('accepts the dsh Desktop HTTP forward shape: loopback Host, no origin, no sec-fetch-site', async () => {
     // The desktop shell deletes host/origin/sec-fetch-site/cookie before
     // re-issuing the request against its Host; a fence that required an
