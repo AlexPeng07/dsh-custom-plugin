@@ -30,6 +30,12 @@ jobs:
         uses: browser-actions/setup-chrome@v1
         with:
           chrome-version: stable
+      - name: Repair Chromium sandbox helper permissions
+        run: |
+          sandbox="$(dirname "${{ steps.chrome.outputs.chrome-path }}")/chrome-sandbox"
+          sudo chown root:root "$sandbox"
+          sudo chmod 4755 "$sandbox"
+          ls -l "$sandbox"
       - name: Registration handshake (headless Chromium)
         run: node scripts/smoke.mjs
         env:
