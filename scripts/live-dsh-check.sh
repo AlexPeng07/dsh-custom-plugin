@@ -133,6 +133,27 @@ else
       else
         fail "client bundle combo URL: $served"
       fi
+      # Every scene chunk lives beside the entry at the entry's own rev, not
+      # the boot graph's global rev: fetch all 17 scene chunks + 3 shared
+      # chunks from the served URL and verify each is non-empty executable JS.
+      pkg_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).name)' "$here/../package.json")
+      chunk_args=(--base "$BASE" --entry "$combo" --id "$pkg_id" --browser)
+      [ -n "$JAR" ] && chunk_args+=(--cookie-jar "$JAR")
+      chunk_lines=$(node "$here/check-scene-chunks.mjs" "${chunk_args[@]}" 2>&1)
+      chunk_status=$?
+      if [ $chunk_status -ne 0 ] && [ -z "$chunk_lines" ]; then
+        fail "scene chunk probe crashed (exit $chunk_status)"
+      else
+        while IFS= read -r line; do
+          [ -z "$line" ] && continue
+          case "$line" in
+            OK\ *)   pass "${line#OK }" ;;
+            BAD\ *)  fail "${line#BAD }" ;;
+            SKIP\ *) skip "${line#SKIP }" ;;
+            *)       fail "scene chunk probe output: $line" ;;
+          esac
+        done <<< "$chunk_lines"
+      fi
     else
       fail "boot graph checker printed no URL line — the client bundle was never fetched"
     fi
