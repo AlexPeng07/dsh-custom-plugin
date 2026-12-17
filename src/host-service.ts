@@ -16,7 +16,7 @@ import { buildExportRows, buildMarkdown, buildPdfHtml, eventSearchText, extractT
 import { readDeepSeekCredential } from './credentials.ts'
 import { SystemCredentialStore, type CredentialStore } from './system-credentials.ts'
 import type { BackupImportMode, BalanceInfo, ConversationSearchItem, ConversationSearchKind, ConversationSearchResult, CredentialStorage, CustomPluginBackupV1, CustomPluginPublicState, CustomPluginState, TimelineItem, UsageRow } from './protocol.ts'
-import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour, mergeUsageRow, pruneUsage, type UsageRecord } from './usage.ts'
+import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour, mergeUsageRow, ownValue, pruneUsage, setOwnValue, type UsageRecord } from './usage.ts'
 import { backupPreview, createBackup, importedState, parseBackup, writeRecoveryBackup } from './backup.ts'
 import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state.ts'
 
@@ -138,6 +138,26 @@ export interface CustomPluginHostOptions {
    *  Resolves `undefined` when the account service is absent (web profile),
    *  otherwise a signed-out / pending / ready / failed outcome. */
   accountBalance?: () => Promise<AccountBalanceOutcome | undefined>
+  /** Whether the host is running read-only (the state document could not be
+   *  read or quarantined). Edits are rejected before mutating memory. */
+  isReadOnly?: () => boolean
+}
+
+/** Error thrown when an edit is attempted while state persistence is
+ *  unavailable. The routes map it to a read-only failure envelope. */
+export class StateReadOnlyError extends Error {
+  readonly code = 'STATE_READ_ONLY'
+  readonly readOnly = true
+  constructor(message = '状态文件只读，本次修改未保存') {
+    super(message)
+    this.name = 'StateReadOnlyError'
+  }
+}
+
+export function isStateReadOnlyError(error: unknown): error is StateReadOnlyError {
+  if (error instanceof StateReadOnlyError) return true
+  const candidate = error as { code?: unknown; readOnly?: unknown } | null
+  return candidate !== null && candidate !== undefined && (candidate.code === 'STATE_READ_ONLY' || candidate.readOnly === true)
 }
 
 /** Host capabilities behind the routes and the agent tool. */
@@ -150,6 +170,7 @@ export class CustomPluginHost {
   private readonly attachments: AttachmentStore | undefined
   private readonly credentialStore: CredentialStore
   private readonly accountBalance: (() => Promise<AccountBalanceOutcome | undefined>) | undefined
+  private readonly readOnlyCheck: (() => boolean) | undefined
   private readonly sessionModel = new Map<string, string | null>()
   /** Last model seen on any session; attributes events (title generation,
    *  synthetic turns) that arrive before their own `request/context`. */
@@ -188,12 +209,19 @@ export class CustomPluginHost {
     this.attachments = options.attachments
     this.credentialStore = options.credentialStore ?? new SystemCredentialStore()
     this.accountBalance = options.accountBalance
+    this.readOnlyCheck = options.isReadOnly
     this.localMermaidPath = options.localMermaidPath ?? defaultLocalMermaidPath
     this.readCredential = options.readCredential ?? readDeepSeekCredential
   }
 
+  /** Whether the host cannot persist state (running in read-only fallback). */
+  isReadOnly(): boolean {
+    return this.readOnlyCheck?.() === true
+  }
+
   /** Persisted state document (debounced by the loader entry). */
   async persist(): Promise<void> {
+    if (this.isReadOnly()) throw new StateReadOnlyError()
     await this.persistNow()
   }
 
@@ -296,12 +324,12 @@ export class CustomPluginHost {
   private foldUsageNow(usage: UsageRecord, time: number | undefined, model: string): void {
     const at = time ?? Date.now()
     const dayName = dayKey(at)
-    const day = this.state.usage[dayName] ?? (this.state.usage[dayName] = {})
+    const day = ownValue(this.state.usage, dayName) ?? setOwnValue<Record<string, UsageRow>>(this.state.usage, dayName, {})
     if (this.lastUsagePruneDay !== dayName) {
       pruneUsage(this.state.usage, at)
       this.lastUsagePruneDay = dayName
     }
-    const row = day[model] ?? (day[model] = createUsageRow())
+    const row = ownValue(day, model) ?? setOwnValue(day, model, createUsageRow())
     foldUsageRecord(row, usage, isPeakHour(at))
     this.usageRevision++
   }
@@ -315,12 +343,14 @@ export class CustomPluginHost {
       prompts: this.state.prompts,
       stars: this.state.stars,
       usage: this.state.usage,
+      readOnly: this.isReadOnly(),
       ...credential,
     }
   }
 
   /** Apply a browser-side state edit (config, folders, prompts, stars, api key). */
   async applyEdit(edit: { cfg?: Partial<CustomPluginState['cfg']>; folders?: CustomPluginState['folders']; prompts?: CustomPluginState['prompts']; stars?: CustomPluginState['stars']; apiKey?: string }): Promise<void> {
+    if (this.isReadOnly()) throw new StateReadOnlyError()
     this.credentialCache = null
     await this.runStateOperation(async () => {
       // Only the edited sections can change, and every setter replaces its
@@ -369,7 +399,11 @@ export class CustomPluginHost {
         this.state.apiKey = ''
       } else {
         if (!/^sk-/.test(key)) throw new Error('DeepSeek API Key 必须以 sk- 开头')
-        this.state.apiKey = await this.credentialStore.set(key) ? '' : key
+        const stored = await this.credentialStore.set(key)
+        // Mirror the clear path: a failed keychain write rejects the edit
+        // (applyEdit rolls back) instead of falling back to plaintext state.
+        if (this.credentialStore.available && !stored) throw new Error('系统凭据写入失败，请重试')
+        this.state.apiKey = stored ? '' : key
       }
     }
   }
@@ -726,8 +760,8 @@ export class CustomPluginHost {
       if (models.length === 0) continue
       scanned++
       for (const model of models) {
-        const row = agg[model] ?? (agg[model] = createUsageRow())
-        mergeUsageRow(row, entry.usage[model])
+        const row = ownValue(agg, model) ?? setOwnValue(agg, model, createUsageRow())
+        mergeUsageRow(row, ownValue(entry.usage, model) as UsageRow)
       }
     }
     // Never replace a complete live ledger with a partial replay. The caller

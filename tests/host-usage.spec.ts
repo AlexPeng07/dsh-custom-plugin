@@ -227,4 +227,31 @@ describe('CustomPluginHost.usageScan', () => {
     expect(state.usage[dayKey(time)]['deepseek-v4-flash'].in).toBe(3)
     expect(state.usage[dayKey(time)].unknown).toBeUndefined()
   })
+
+  it('folds usage for prototype-named models without losing rows or polluting Object.prototype', () => {
+    const state = defaultState()
+    const time = Date.now()
+    const host = new CustomPluginHost({
+      sessionQuery: {} as never,
+      state,
+      statePath: () => 'custom-plugin-state.json',
+      saveNow: async () => {},
+      reportDiag: () => {},
+      diagReports: [],
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+    for (const model of ['__proto__', 'constructor', 'toString']) {
+      host.rememberModel(`s-${model}`, model)
+      host.foldUsage(`s-${model}`, { inputTokens: 4, outputTokens: 2 }, time)
+    }
+    const day = state.usage[dayKey(time)]
+    for (const model of ['__proto__', 'constructor', 'toString']) {
+      expect(Object.prototype.hasOwnProperty.call(day, model)).toBe(true)
+      expect(day[model].in).toBe(4)
+      expect(day[model].out).toBe(2)
+      expect(day[model].calls).toBe(1)
+    }
+    expect((Object.prototype as unknown as Record<string, unknown>).in).toBeUndefined()
+    expect((Object.prototype as unknown as Record<string, unknown>).calls).toBeUndefined()
+  })
 })

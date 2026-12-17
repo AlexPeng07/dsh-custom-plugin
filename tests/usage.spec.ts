@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { aggregateDayUsage, dayKey, isPeakHour, normalizeUsageMap, pruneUsage } from '../src/usage.ts'
+import { aggregateDayUsage, dayKey, isPeakHour, normalizeUsageMap, ownValue, pruneUsage } from '../src/usage.ts'
 
 /** Timestamp whose Beijing (UTC+8) wall clock reads the given fields, so tests
  * are independent of the host timezone. */
@@ -98,6 +98,23 @@ describe('aggregateDayUsage', () => {
     expect(row.peakCacheIn ?? 0).toBe(0)
   })
 
+  it('keeps usage rows for prototype-chain model names without touching Object.prototype', () => {
+    for (const model of ['__proto__', 'constructor', 'toString']) {
+      const time = T(2026, 8, 21, 15, 0)
+      const day = aggregateDayUsage([
+        requestContext(1, time, model),
+        usageEvent(2, time, { inputTokens: 7, outputTokens: 3 }),
+      ], dayKey(time))
+      expect(Object.prototype.hasOwnProperty.call(day, model)).toBe(true)
+      expect(day[model].in).toBe(7)
+      expect(day[model].out).toBe(3)
+      expect(day[model].calls).toBe(1)
+    }
+    expect((Object.prototype as unknown as Record<string, unknown>).in).toBeUndefined()
+    expect((Object.prototype as unknown as Record<string, unknown>).calls).toBeUndefined()
+    expect(({}) instanceof Object).toBe(true)
+  })
+
   it('falls back to the unknown model without a request/context', () => {
     const day = aggregateDayUsage([usageEvent(1, T(2026, 8, 21, 15, 0), { inputTokens: 5 })], dayKey(T(2026, 8, 21, 15)))
     expect(day.unknown.calls).toBe(1)
@@ -120,7 +137,9 @@ describe('normalizeUsageMap', () => {
       "2026-08-21": {
         "deepseek-flash": { "in": 10, "out": "12", "cacheIn": -1, "cacheW": null, "reason": 3, "calls": 2, "peakIn": 4, "peakSplitKnown": false },
         "broken": "not-a-row",
-        "__proto__": { "in": 99 }
+        "__proto__": { "in": 99 },
+        "constructor": { "in": 11 },
+        "toString": { "in": 12 }
       },
       "not-a-day": { "deepseek-flash": { "in": 1 } },
       "2026-08-22": null
@@ -131,7 +150,17 @@ describe('normalizeUsageMap', () => {
       in: 10, out: 0, cacheIn: 0, cacheW: 0, reason: 3, calls: 2, peakIn: 4, peakSplitKnown: false,
     })
     expect(usage['2026-08-21'].broken).toBeUndefined()
-    expect(Object.prototype.hasOwnProperty.call(usage['2026-08-21'], '__proto__')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(usage['2026-08-21'], '__proto__')).toBe(true)
+    expect(ownValue(usage['2026-08-21'], '__proto__')?.in).toBe(99)
+    expect(ownValue(usage['2026-08-21'], 'constructor')?.in).toBe(11)
+    expect(ownValue(usage['2026-08-21'], 'toString')?.in).toBe(12)
+    expect((Object.prototype as unknown as Record<string, unknown>).in).toBeUndefined()
+    expect(({}) instanceof Object).toBe(true)
+    // Re-serializing own prototype-named rows stays lossless.
+    const roundTrip = normalizeUsageMap(JSON.parse(JSON.stringify(usage)))
+    expect(ownValue(roundTrip['2026-08-21'], '__proto__')?.in).toBe(99)
+    expect(ownValue(roundTrip['2026-08-21'], 'constructor')?.in).toBe(11)
+    expect(ownValue(roundTrip['2026-08-21'], 'toString')?.in).toBe(12)
   })
 
   it('returns an empty ledger for non-object input', () => {

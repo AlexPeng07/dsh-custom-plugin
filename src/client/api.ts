@@ -31,7 +31,7 @@ export interface BalancePayload {
   accountUnavailable?: boolean
 }
 
-type StateSaveResult = { ok: true } | { ok: false; error?: string }
+type StateSaveResult = { ok: true } | { ok: false; error?: string; readOnly?: boolean }
 
 async function request<T>(path: string, init?: RequestInit, externalSignal?: AbortSignal): Promise<T> {
   const controller = new AbortController()

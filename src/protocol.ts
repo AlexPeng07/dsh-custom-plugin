@@ -230,6 +230,8 @@ export interface CustomPluginState {
 export type CustomPluginPublicState = Omit<CustomPluginState, 'apiKey'> & {
   apiKeyConfigured: boolean
   credentialStorage: CredentialStorage
+  /** True while the host cannot persist state (load failed read-only). */
+  readOnly?: boolean
 }
 
 /** One timeline node: one direct user message in a session. */

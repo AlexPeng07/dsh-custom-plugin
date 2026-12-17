@@ -57,4 +57,17 @@ describe('DeepSeek pricing', () => {
     const impossible = { ...fullRow, peakSplitKnown: true, peakIn: 2_000_000, peakCacheIn: 0, peakCacheW: 0, peakOut: 0 }
     expect(usageCostBreakdown(impossible, 'deepseek-v4-flash').exact).toBe(false)
   })
+
+  it('prices prototype-named models without resolving Object.prototype members', () => {
+    for (const model of ['__proto__', 'constructor', 'toString']) {
+      const price = priceOf(model)
+      expect(Number.isFinite(price.input)).toBe(true)
+      expect(Number.isFinite(price.cacheHit)).toBe(true)
+      expect(Number.isFinite(price.output)).toBe(true)
+      const cost = estimateUsageCostCny(fullRow, model)
+      expect(Number.isFinite(cost)).toBe(true)
+    }
+    expect(priceOf('constructor')).toEqual(priceOf('deepseek-v4-flash'))
+    expect(priceOf('toString')).toEqual(priceOf('deepseek-v4-flash'))
+  })
 })

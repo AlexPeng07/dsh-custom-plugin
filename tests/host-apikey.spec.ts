@@ -107,6 +107,32 @@ describe('resolveApiKey three-tier chain', () => {
     expect(await host.credentialStatus()).toMatchObject({ apiKeyConfigured: true, credentialStorage: 'system' })
   })
 
+  it('does not fall back to plaintext state when the system credential write fails', async () => {
+    const state = defaultState()
+    state.apiKey = 'sk-previous-value'
+    state.cfg.antiScroll = false
+    const store: CredentialStore = {
+      available: true,
+      get: async () => 'sk-previous-value',
+      set: async () => false,
+      clear: async () => true,
+    }
+    const host = new CustomPluginHost({
+      sessionQuery: {} as never,
+      state,
+      statePath: () => 'custom-plugin-state.json',
+      saveNow: async () => {},
+      reportDiag: () => {},
+      diagReports: [],
+      readCredential: async () => '',
+      credentialStore: store,
+    })
+    await expect(host.applyEdit({ cfg: { antiScroll: true }, apiKey: 'sk-new-value' })).rejects.toThrow('系统凭据写入失败')
+    // Rollback keeps the previous key and cfg; the new key never enters state.
+    expect(state.apiKey).toBe('sk-previous-value')
+    expect(state.cfg.antiScroll).toBe(false)
+  })
+
   it('falls to the environment when the panel is empty, API_KEY before KEY before TOKEN', async () => {
     stubEmptyEnv()
     vi.stubEnv('DEEPSEEK_KEY', 'sk-key-value')

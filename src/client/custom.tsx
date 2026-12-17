@@ -57,6 +57,7 @@ import {
 import { archiveBatch, budgetState, fillPromptTemplate, isCommandPaletteShortcut, normalizePromptItem, parsePromptsMarkdown, promptsMarkdown, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
 import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
 import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
+import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
 import { mermaidLiveUrl } from './mermaid-url.ts'
 import { mermaidCodeKey, reuseTimelineItems } from './timeline-diff.ts'
 import { renderMermaid } from './mermaid-render.ts'
@@ -1044,17 +1045,23 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   // defaults would replace stored folders/prompts/stars with factory
   // empties, so saveCfg refuses to POST until this is true.
   let cfgLoaded = false
-  // Cross-window appearance sync: the host settings page can be rendered in a
+  // Last section snapshot synced with the host (or another window). Saves send
+  // only sections that actually changed, so one window cannot resend stale
+  // folders/prompts/stars over another window's edits.
+  let syncedSections: SectionSnapshots = snapshotStateSections(S)
+  // Cross-window state sync: the host settings page can be rendered in a
   // separate webview with its own plugin instance and store. Without this, a
-  // glass/background change made there never reaches the main window, and the
-  // main instance's quit-save reverts it on the next launch.
+  // change made there never reaches the main window, and the main instance's
+  // next save reverts it on the following launch.
   const stateChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('vx-custom-plugin-state')
   stateChannel?.addEventListener('message', (event) => {
     if (disposed) return
-    const data = event.data as { type?: unknown; cfg?: unknown } | null
+    const data = event.data as { type?: unknown } | null
     if (data === null || typeof data !== 'object' || data.type !== 'cfg') return
-    if (data.cfg === null || typeof data.cfg !== 'object') return
-    S.cfg = { ...S.cfg, ...(data.cfg as Partial<CustomPluginConfig>) }
+    const applied = applyBroadcastSections(S, data)
+    if (applied.length === 0) return
+    const current = snapshotStateSections(S)
+    for (const section of applied) syncedSections[section] = current[section]
     setS({})
   })
   async function loadCfg(): Promise<void> {
@@ -1087,6 +1094,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         if (data.usage !== undefined && data.usage !== null && typeof data.usage === 'object') S.usage = data.usage
         loadCfgAttempt = 0
         cfgLoaded = true
+        syncedSections = snapshotStateSections(S)
       } else if (result.ok !== true) {
         // A rejected state read used to be swallowed, which let a broken host
         // path read as "settings silently reset". Surface it.
@@ -1138,21 +1146,26 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const cfg = { ...S.cfg }
     delete (cfg as Record<string, unknown>).clouds
     delete (cfg as Record<string, unknown>).wind
-    const edit = { cfg, folders: S.folders, prompts: S.prompts, stars: S.stars }
+    const current = { cfg, folders: S.folders, prompts: S.prompts, stars: S.stars }
+    const { edit, changed, snapshots } = buildStateEdit(syncedSections, current)
+    if (changed.length === 0) return
+    const broadcast: Record<string, unknown> = { type: 'cfg' }
+    for (const section of changed) broadcast[section] = current[section]
     void apiStateSave(edit).then((result) => {
       if (result.ok !== true) {
         // Saving used to stay quiet, so a rejected write looked like a toggle
-        // that "worked". Make it loud.
+        // that "worked". Make it loud and say the edit is not on disk.
         const message = result.error ?? '设置保存失败'
         apiDiagReport('saveCfg: ' + message)
-        toast(message, 'error')
+        toast(result.readOnly === true || message.includes('未保存') ? message : `${message}（未保存）`, 'error')
         return
       }
-      try { stateChannel?.postMessage({ type: 'cfg', cfg: { ...S.cfg } }) } catch { /* channel closed */ }
+      for (const section of changed) syncedSections[section] = snapshots[section]
+      try { stateChannel?.postMessage(broadcast) } catch { /* channel closed */ }
     }).catch((error) => {
       const message = String((error as Error)?.message ?? error)
       apiDiagReport('saveCfg: ' + message)
-      toast('设置保存失败：' + message, 'error')
+      toast(`设置保存失败：${message}（未保存）`, 'error')
     })
   }
 

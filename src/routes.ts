@@ -10,7 +10,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
-import type { CustomPluginHost } from './host-service.ts'
+import { isStateReadOnlyError, type CustomPluginHost } from './host-service.ts'
 import { isLoopbackRequest } from './loopback.ts'
 import { CUSTOM_PLUGIN_API_PREFIX, MERMAID_SCRIPT_PATH } from './protocol.ts'
 import { BACKUP_BODY_LIMIT } from './backup.ts'
@@ -89,6 +89,7 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
         json(res, 405, { ok: false, error: 'method-not-allowed' })
         return
       }
+      let stage: 'edit' | 'persist' = 'edit'
       try {
         const rawBody = await readBody(req, STATE_BODY_LIMIT)
         if (rawBody === null || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
@@ -103,10 +104,19 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
           stars: body.stars as never,
           apiKey: typeof body.apiKey === 'string' ? body.apiKey : undefined,
         })
+        stage = 'persist'
         await host.persistWhenIdle()
         json(res, 200, { ok: true, ...(await host.credentialStatus()) })
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
+        if (isStateReadOnlyError(error)) {
+          json(res, 409, { ok: false, readOnly: true, error: message })
+          return
+        }
+        if (stage === 'persist') {
+          json(res, 500, { ok: false, error: message.includes('未保存') ? message : `保存失败，本次修改未保存：${message}` })
+          return
+        }
         json(res, message === 'body-too-large' ? 413 : 400, { ok: false, error: message })
       }
     },
