@@ -19,6 +19,14 @@ import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, hex
 
 export type { GlassMode }
 
+/** Resolve the material actually applied by CSS/glass engine. Liquid requires
+ *  `backdrop-filter: url(#…)`; browsers without it fall back to frost. */
+export function resolveGlassMode(glassOn: boolean, requested: string | undefined, liquidUrlSupported: boolean): GlassMode {
+  if (!glassOn) return 'off'
+  if (requested !== 'liquid') return 'frost'
+  return liquidUrlSupported ? 'liquid' : 'frost'
+}
+
 /** Palette family the fills are tinted with (null = the host's own colours). */
 export interface GlassFamily {
   readonly base: string

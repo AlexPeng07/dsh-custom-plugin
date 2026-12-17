@@ -23,7 +23,8 @@ import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
-import { glassFillColors, glassTokenSet, type GlassFamily } from './glass/glass-tokens.ts'
+import { glassFillColors, glassTokenSet, resolveGlassMode, type GlassFamily } from './glass/glass-tokens.ts'
+import { syncAntiScroll as syncAntiScrollTree } from './anti-scroll.ts'
 import { mountAmbient, unmountAmbient } from './glass/ambient.ts'
 import {
   BG_PARAM_SAVE_MS,
@@ -69,6 +70,7 @@ import { AppearanceControls } from './ui/appearance-controls.tsx'
 import { Badge, Button, Card, EmptyState, Field, IconButton, Kbd, Segmented, Spinner, Switch } from './ui/primitives.tsx'
 import { filterCommands, groupCommands, loadRecent, recentCommands, recordRecent, saveRecent, type CommandGroup, type PaletteCommand } from './ui/command-model.ts'
 import { uniqueIds } from './ui/index-bridge.ts'
+import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
 import { allTags, filterPrompts, mergePromptImport, normalizeTags, sortPrompts, validatePromptDraft, type PromptImportMode, type PromptSort } from './ui/prompt-model.ts'
 import { addFolder as addFolderNode, cloneFolders, deleteFolder as deleteFolderNode, filterFolders, findFolder, folderCount, moveFolder as moveFolderNode, moveFolderOrder, renameFolder as renameFolderNode } from './ui/folders-model.ts'
 
@@ -580,7 +582,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const d = typeof document !== 'undefined' ? document : null
     const dEl = d !== null ? d.documentElement : null
     const glassOn = cfg.glass === true
-    const mode: GlassMode = glassOn ? (cfg.glassMode === 'liquid' ? 'liquid' : 'frost') : 'off'
+    const mode: GlassMode = resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())
     // The host's own surfaces join the material only while both switches are
     // on; `glass` alone still lowers the three content tokens, which is what
     // lets the ambient layer (or a page renderer) reach the eye at all.
@@ -1090,23 +1092,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   function syncAntiScroll(on: boolean): void {
     const d = typeof document !== 'undefined' ? document : null
     const w = typeof window !== 'undefined' ? window : null
-    if (d === null) return
-    const scrollables = d.querySelectorAll('*')
-    for (const el of scrollables) {
-      try {
-        const cs = w !== null && w.getComputedStyle !== undefined ? w.getComputedStyle(el) : null
-        if (cs === null) continue
-        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') {
-          if (on) {
-            (el as HTMLElement).setAttribute('data-vx-anti', (el as HTMLElement).style.scrollBehavior ?? '')
-            ;(el as HTMLElement).style.scrollBehavior = 'auto'
-          } else if (el.hasAttribute('data-vx-anti')) {
-            ;(el as HTMLElement).style.scrollBehavior = el.getAttribute('data-vx-anti') === 'smooth' ? 'smooth' : ''
-            el.removeAttribute('data-vx-anti')
-          }
-        }
-      } catch { /* individual element failure is harmless */ }
-    }
+    syncAntiScrollTree(d, w, on)
   }
 
   // A desktop shell page can load (and this client can boot) before the host
@@ -1543,7 +1529,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       // onto the newly opened one's rows.
       // The serial also protects the same session from an older polling result
       // arriving after a newer one.
-      if (sessionId !== S.sessionId || requestSerial !== turnsRequestSerial || disposed) return
+      if (!shouldApplyTimelineResponse({
+        requestedSessionId: sessionId,
+        currentSessionId: S.sessionId,
+        requestSerial,
+        latestSerial: turnsRequestSerial,
+        disposed,
+      })) return
       if (result.ok === true) {
         const items = result.items ?? []
         const previous = S.turns !== null && S.turns.sessionId === sessionId ? S.turns : null
@@ -1793,13 +1785,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       S.balance = { ok: false, error: String((error as Error)?.message ?? error) }
       setS({ balance: S.balance })
     }
-    const failed = (S.balance as { ok?: boolean }).ok === false
-    const accountPending = (S.balance as { accountPending?: boolean }).accountPending === true
-    const retryableError = typeof (S.balance as { accountError?: unknown }).accountError === 'string'
-      && (S.balance as { accountError: string }).accountError !== ''
-    if (failed && (accountPending || retryableError) && balanceRetries < 3) {
-      balanceRetries++
-      balanceRetryTimer = setTimeout(() => { balanceRetryTimer = null; void refreshBalance() }, balanceRetries === 1 ? 8000 : 30000)
+    const retry = nextBalanceRetry(S.balance as { ok?: boolean; accountPending?: boolean; accountError?: unknown }, balanceRetries)
+    balanceRetries = retry.retries
+    if (retry.delayMs !== null) {
+      balanceRetryTimer = setTimeout(() => { balanceRetryTimer = null; void refreshBalance() }, retry.delayMs)
     }
   }
   async function refreshUsageScan(silent = false): Promise<void> {
@@ -1851,17 +1840,17 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     if (S.sessionId === null) { toast('当前没有打开的会话', 'error'); return Promise.resolve({ ok: false }) }
     setS({ exporting: true })
     return apiExportRun(S.sessionId, format, signal).then((result) => {
-      if (result.ok !== true) {
-        if (signal?.aborted !== true) toast(result.error ?? '导出失败', 'error')
+      const summary = summarizeExportResult(result, (content) => typeof TextEncoder !== 'undefined'
+        ? new TextEncoder().encode(content).length
+        : content.length)
+      if (result.ok !== true || !summary.ok) {
+        if (signal?.aborted !== true) toast(summary.error ?? '导出失败', 'error')
         return { ok: false }
       }
       try {
         downloadText(result.content, result.fileName, result.mime)
         toast('已导出 ' + result.fileName, 'info')
-        const bytes = typeof TextEncoder !== 'undefined'
-          ? new TextEncoder().encode(result.content).length
-          : result.content.length
-        return { ok: true, fileName: result.fileName, bytes }
+        return { ok: true, fileName: result.fileName, bytes: summary.bytes ?? 0 }
       } catch (error) {
         toast('导出失败: ' + String((error as Error)?.message ?? error), 'error')
         return { ok: false }
@@ -3301,15 +3290,28 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       const timer = setTimeout(() => {
         setStatus('loading')
         setError('')
-        if (scope === 'all') {
-          const remote = sessionRemote()
+        const remote = scope === 'all' ? sessionRemote() : undefined
+        const plan = planSearchRequest({
+          query: q,
+          scope,
+          sessionId: S.sessionId,
+          remoteAvailable: scope !== 'all' || remote !== undefined,
+        })
+        if (plan.kind === 'idle') return
+        if (plan.kind === 'error') {
+          setRows([])
+          setStatus('error')
+          setError(plan.reason === 'search-unavailable' ? CROSS_SEARCH_UNAVAILABLE : '当前没有打开的会话')
+          return
+        }
+        if (plan.kind === 'remote') {
           if (remote === undefined) {
             setRows([])
             setStatus('error')
             setError(CROSS_SEARCH_UNAVAILABLE)
             return
           }
-          void remote.search({ query: q }, controller.signal).then((result) => {
+          void remote.search({ query: plan.query }, controller.signal).then((result) => {
             if (controller.signal.aborted) return
             if (result.ok) {
               setRows(result.value.items.map((item, index) => ({ key: `r-${item.sessionId}-${index}`, sessionId: item.sessionId, snippet: item.snippet })))
@@ -3325,13 +3327,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           })
           return
         }
-        if (S.sessionId === null) {
-          setRows([])
-          setStatus('error')
-          setError('当前没有打开的会话')
-          return
-        }
-        void apiConversationSearch(S.sessionId, q, kinds, controller.signal).then((result) => {
+        void apiConversationSearch(plan.sessionId, plan.query, kinds, controller.signal).then((result) => {
           if (controller.signal.aborted) return
           if (!result.ok) { setRows([]); setStatus('error'); setError(result.error ?? '搜索不可用'); return }
           setRows(result.items.map((item) => ({ ...item, key: `${item.seq}-${item.kind}` })))
@@ -4266,7 +4262,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // Mirror the material decision on this subtree so cards keep the frost /
     // liquid treatment (and the filter is present in this document).
     const glassOn = useSSelector((state) => state.cfg.glass === true)
-    const liquid = useSSelector((state) => state.cfg.glass === true && state.cfg.glassMode === 'liquid')
+    const glassMode = useSSelector((state) => state.cfg.glassMode === 'liquid' ? 'liquid' : 'frost')
+    const liquid = resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow()) === 'liquid'
     const bgLive = useSSelector((state) => state.cfg.bgFx !== 'none')
     const pageRef = React.useRef<HTMLDivElement | null>(null)
     // The settings sheet can live in its own host window. Mirror the plugin
@@ -4537,13 +4534,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       if (!running) return
       let inFlight = false
       const tick = (): void => {
-        if (inFlight) return
         const d = typeof document !== 'undefined' ? document : null
         // Background tabs do not need a full log replay every 3 seconds; the
         // visibility handler catches up immediately on return.
-        if (d !== null && d.hidden) return
         const id = S.sessionId
-        if (id === null) return
+        if (!canPollTimeline({ inFlight, hidden: d !== null && d.hidden, sessionId: id }) || id === null) return
         inFlight = true
         void fetchTurns(id).finally(() => { inFlight = false })
       }
@@ -4560,7 +4555,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         // so the last streamed turn's chips land without a manual session
         // switch. A session switch is handled by useViewedSession, so only
         // fetch when the watched session is still the selected one.
-        if (!disposed && S.sessionId === watchedId) void fetchTurns(watchedId)
+        if (shouldFetchFinalTurns(disposed, S.sessionId, watchedId)) void fetchTurns(watchedId)
       }
     }, [sessionId, summary?.running])
     const children: React.ReactElement[] = [React.createElement(FxCanvas, { key: 'fx' })]

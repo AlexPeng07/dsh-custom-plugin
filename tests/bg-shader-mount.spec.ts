@@ -13,6 +13,8 @@ let failNext = false
 class FakeWrapper {
   readonly style: Record<string, string> = {}
   removed = false
+  src = ''
+  complete = true
   readonly host: FakeHost
   constructor(host: FakeHost) { this.host = host }
   remove(): void {
@@ -20,6 +22,8 @@ class FakeWrapper {
     const index = this.host.children.indexOf(this)
     if (index >= 0) this.host.children.splice(index, 1)
   }
+  addEventListener(): void {}
+  removeEventListener(): void {}
 }
 
 class FakeHost {
@@ -52,7 +56,7 @@ class MockShaderMount {
 
 vi.mock('@paper-design/shaders', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@paper-design/shaders')>()
-  return { ...actual, ShaderMount: MockShaderMount, getShaderNoiseTexture: () => undefined }
+  return { ...actual, ShaderMount: MockShaderMount }
 })
 
 const { createShaderBackdrop } = await import('../src/client/bg-shader.ts')
@@ -74,18 +78,23 @@ function setup() {
   }))
   ;(globalThis as unknown as { window: unknown }).window = { matchMedia, devicePixelRatio: 1 }
   const host = new FakeHost()
+  const images: FakeWrapper[] = []
   const doc = {
-    createElement: () => new FakeWrapper(host),
+    createElement: (tag: string) => {
+      const node = new FakeWrapper(host)
+      if (tag === 'img') images.push(node)
+      return node
+    },
   }
-  return { host, doc, matchMedia }
+  return { host, doc, matchMedia, images }
 }
 
 describe('shader mount lifecycle', () => {
   it('keeps the old mount and wrapper alive when a style switch fails to build', () => {
-    const { host, doc } = setup()
+    const { host, doc, matchMedia } = setup()
     const backdrop = createShaderBackdrop({
       doc: doc as never,
-      win: { devicePixelRatio: 1 },
+      win: { devicePixelRatio: 1, matchMedia } as never,
       host: host as never,
       style: 'mesh',
     })!
@@ -113,11 +122,11 @@ describe('shader mount lifecycle', () => {
   })
 
   it('returns null when the initial mount fails and cleans up its wrapper', () => {
-    const { host, doc } = setup()
+    const { host, doc, matchMedia } = setup()
     failNext = true
     const backdrop = createShaderBackdrop({
       doc: doc as never,
-      win: { devicePixelRatio: 1 },
+      win: { devicePixelRatio: 1, matchMedia } as never,
       host: host as never,
       style: 'mesh',
     })
@@ -129,7 +138,7 @@ describe('shader mount lifecycle', () => {
     const { host, doc, matchMedia } = setup()
     const backdrop = createShaderBackdrop({
       doc: doc as never,
-      win: { devicePixelRatio: 1 },
+      win: { devicePixelRatio: 1, matchMedia } as never,
       host: host as never,
       style: 'mesh',
     })!
@@ -153,5 +162,25 @@ describe('shader mount lifecycle', () => {
     backdrop.setParams({ opacity: 0.4, intensity: 0.9 })
     expect(mount.uniforms).toHaveLength(1)
     backdrop.destroy()
+  })
+
+  it('creates the noise image on the injected document and releases it on destroy', () => {
+    const { host, doc, matchMedia, images } = setup()
+    const globalMatch = vi.fn(() => { throw new Error('must not read global window') })
+    ;(globalThis as unknown as { window: unknown }).window = { matchMedia: globalMatch, devicePixelRatio: 1 }
+    const backdrop = createShaderBackdrop({
+      doc: doc as never,
+      win: { devicePixelRatio: 1, matchMedia } as never,
+      host: host as never,
+      style: 'smoke',
+    })!
+    expect(matchMedia).toHaveBeenCalledTimes(1)
+    expect(globalMatch).not.toHaveBeenCalled()
+    expect(images).toHaveLength(1)
+    expect(images[0].src.startsWith('data:image/png;base64,')).toBe(true)
+    expect(mounts[0].uniforms).toHaveLength(0)
+    expect(mounts[0].parent).toBe(host.children[0])
+    backdrop.destroy()
+    expect(images[0].src).toBe('')
   })
 })

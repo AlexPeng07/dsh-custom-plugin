@@ -115,7 +115,8 @@ The `custom_plugin_status` tool reports appearance config, today's per-model usa
 
 | plugin release | dsh it was built and verified against | status |
 | --- | --- | --- |
-| 0.9.x | any dsh at or above 0.1.7-rc.2 (open-ended; verified on 0.1.7-rc.2, 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.4 and 0.2.1-rc.5) | this release |
+| 0.13.x | any dsh at or above 0.1.7-rc.2 (open-ended; current tree verified on 0.2.1-rc.5 and 0.3.0-rc.3) | this release |
+| 0.9.x | dsh 0.1.7-rc.2 … 0.2.1-rc.5 (verified on 0.1.7-rc.2, 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.4 and 0.2.1-rc.5) | previous |
 | 0.8.x | dsh 0.1.7-rc.2, dsh 0.2.0-rc.2 and dsh 0.2.1-rc.2 (measured window) | previous; refused on dsh 0.2.1-rc.3 and later |
 | 0.7.x | dsh 0.1.7-rc.2 and dsh 0.2.0-rc.2 | previous; refused on dsh 0.2.1-rc.2 |
 | 0.6.x | dsh 0.1.7-rc.2 and dsh 0.2.0-rc.2 | previous; refused on dsh 0.2.1-rc.2 |
@@ -134,7 +135,9 @@ read the peers, newer hosts read `engines.dsh`, and `pnpm smoke` fails if the
 two ever disagree. Verified versions are evidence, not a gate: see the table and
 CHANGELOG. A scheduled canary installs the published plugin into the newest dsh
 from npm `latest`/`next`, boots it, and runs the live probes, so an actual API
-break shows up as an issue instead of a user-visible refusal. Runtimes
+break shows up as an issue instead of a user-visible refusal. Pull-request CI
+also packs the working tree and runs the same canary against the newest dsh and
+against the pinned 0.2.1-rc.5, so a change is validated before release. Runtimes
 predating that gate load the bundle anyway and degrade instead: on 0.1.1-rc.2,
 7 of 8 slot registrations succeed, the turn-tail entry is rejected (that slot
 became a list slot back in 0.1.6-alpha.2), and the open-session / branch /
@@ -142,7 +145,7 @@ cross-session actions report their service as missing rather than throwing.
 
 ## Install
 
-Prerequisites: Node 22+, pnpm, and the `dsh` CLI (the official `@deepseek-ai/dsh` npm package; `npx @deepseek-ai/dsh` stands in for `dsh` when it is not installed globally). This release admits **every dsh release at or above 0.1.7-rc.2**: `engines.dsh` and the `@deepseek-ai/dsh-tools` peer are both an open lower bound, so dsh 0.2.1-alpha.4 and later (which read `engines.dsh` first) and older hosts (which read the peers) agree that no newer release is refused. 0.9.0 was built and tested on 0.2.1-rc.3. Its artifact was installed with Desktop's own CLI into an isolated 0.2.1-rc.3 profile **with no compatibility exemption**, then booted for real: a 71-row boot graph, all five `dsh.client.inject` targets, the client bundle served at 200,371 bytes, the local Mermaid engine (3,572,661 bytes), the state / usage / backup routes, a UTF-8 round trip and the desktop-forward trust shape all passed (16 live probes pass, 1 skip; the skip is timeline/export/search on a profile with no session, covered by unit tests). On 2026-10-30 the build-and-test cohort moved to 0.2.1-rc.5 (the 11-entry client seed table is unchanged), and the published 0.9.3 artifact was re-verified there: 71 boot rows, all five inject targets, 208,217 bytes served, 16 live probes pass and 1 skips, plus a live Desktop 0.2.1-rc.5 host passing the desktop-shape probe 11 / 0. 0.8.0 ran the same probes on 0.2.1-rc.2 (70 rows); 0.6.0 ran them on 0.2.0-rc.2 (66 rows) and 0.1.7-rc.2 (65 rows), 18 of 19 each; 0.7.0 additionally passed the desktop-shape probe **on a real Desktop install** (see "On dsh Desktop" below). What stays unverified is what was always unverified: the per-turn chips (Mermaid render, LaTeX) need a real model reply, so a credential-free scratch home cannot reach them, and slot rendering still needs a browser pass. The host gate cannot distinguish "verified" from "unverified", so an explicit upper bound would refuse users on every dsh release until this package published again; the open range plus the scheduled canary replace that waiting with automatic detection. If a host below the floor is ever needed, install the matching older plugin release (`0.5.0` targets 0.1.7-rc.2).
+Prerequisites: Node 22+, pnpm, and the `dsh` CLI (the official `@deepseek-ai/dsh` npm package; `npx @deepseek-ai/dsh` stands in for `dsh` when it is not installed globally). This release admits **every dsh release at or above 0.1.7-rc.2**: `engines.dsh` and the `@deepseek-ai/dsh-tools` peer are both an open lower bound, so dsh 0.2.1-alpha.4 and later (which read `engines.dsh` first) and older hosts (which read the peers) agree that no newer release is refused. The 0.13.x devDependency cohort is 0.3.0-rc.3. Packing the current tree and running the live canary passes on both 0.3.0-rc.3 and the pinned 0.2.1-rc.5: on 0.3.0-rc.3 the boot graph carries 94 module rows with our row and all five `dsh.client.inject` targets, the client bundle is served at 870,649 bytes, the local Mermaid engine at 3,572,661 bytes, and 16 live probes pass with 1 skip (the skip is timeline/export/search on a profile with no session, covered by unit tests); on 0.2.1-rc.5 the boot graph carries 71 rows, serves the same 870,649-byte bundle, and also passes 16 probes with 1 skip. Earlier releases were verified on their then-cohorts: 0.9.0 on 0.2.1-rc.3 (71 rows, client bundle 200,371 bytes, 16 pass / 1 skip) and 0.9.3 on 0.2.1-rc.5 (208,217 bytes, plus a live Desktop 0.2.1-rc.5 host passing the desktop-shape probe 11 / 0); 0.8.0 ran the same probes on 0.2.1-rc.2 (70 rows); 0.6.0 ran them on 0.2.0-rc.2 (66 rows) and 0.1.7-rc.2 (65 rows), 18 of 19 each; 0.7.0 additionally passed the desktop-shape probe **on a real Desktop install** (see "On dsh Desktop" below). What stays unverified is what was always unverified: the per-turn chips (Mermaid render, LaTeX) need a real model reply, so a credential-free scratch home cannot reach them, and slot rendering still needs a browser pass. The host gate cannot distinguish "verified" from "unverified", so an explicit upper bound would refuse users on every dsh release until this package published again; the open range plus the scheduled canary replace that waiting with automatic detection. If a host below the floor is ever needed, install the matching older plugin release (`0.5.0` targets 0.1.7-rc.2).
 
 ### From npm
 
@@ -162,12 +165,13 @@ runtime. 0.9.0's open range admits rc.5 and every later Desktop build, with no
 compatibility exemption; 0.8.0 and earlier used a measured window and are refused
 on rc.5 by the same gate a 0.2.x Web profile prints.
 
-Measured against 0.2.1-rc.5 with the published 0.9.3 artifact: the boot graph
+Measured on the current tree against 0.2.1-rc.5: the boot graph
 carries our row and all five inject targets (71 module rows), our client bundle
-is served at 208,217 bytes, the Mermaid engine loads locally, and the live host
-probes pass 16 / skip 1 (the session-path skip needs a real session). On a
-running Desktop 0.2.1-rc.5 host the desktop-shape probe passed 11 / 0 (one
-session-dependent chain skipped). The access fence shares the platform
+is served at 870,649 bytes, the Mermaid engine loads locally, and the live host
+probes pass 16 / skip 1 (the session-path skip needs a real session). The
+desktop-shape probe last passed 11 / 0 on a live Desktop 0.2.1-rc.5 host with
+the 0.9.3 artifact (one session-dependent chain skipped); it has not been
+re-run on the 0.13.x tree. The access fence shares the platform
 fence's trust semantics: a loopback socket naming a loopback Host, a
 non-`cross-site` marker, and an Origin that is absent or matches the Host
 authority. The shell forwards renderer requests to its own Host after deleting
@@ -239,7 +243,7 @@ Appearance and feature toggles (the `cfg` field, all with defaults):
 | `bgShaderPreset` | `mesh` | last shader-tier style, restored when switching back to 光影 |
 | `bgLagoonInk` | `false` | 单色印刷 for lagoon paintings: page-tint duotone in light mode; dark mode keeps the authored colour |
 | `bgStrength` | `standard` | ink strength `soft` / `standard` / `strong` (柔和 / 标准 / 强烈), multipliers 0.45 / 0.62 / 0.9; scales the ink step only, density/speed/frame rate are unaffected. `standard` is the shipped default and matches the depth the earlier build used for 柔和 |
-| `bgFocus` | `true` | 避让正文: cover the whole centre column (header and blank top included) with a rectangular veil; light mode uses the page tint at 44% + 15px blur + a slight brightness lift, dark mode uses the scene's own visible base with a per-family recipe (lagoon 44% + 20px, ink 40% + 14px, ambient 22% + 4px, all with a 28px feather), so the rectangle only lowers local contrast; bright lagoons are dimmed globally and ambient scenes lifted for dark mode, and the sidebars, logo band and right panel stay sharp; a `ResizeObserver` keeps the veil in lockstep with column moves; `false` hides it and makes the page uniform |
+| `bgFocus` | `true` | 避让正文: cover the whole centre column (header and blank top included) with a rectangular veil; light mode uses the page tint at 28% with no backdrop blur and a 16px feather, dark mode uses the scene's own visible base with a per-family recipe (lagoon 40% + 3px blur, ink 34% + 0px, ambient 18% + 0px; feathers 28px / 24px / 28px), so the rectangle only lowers local contrast; bright lagoons are dimmed globally and ambient scenes lifted for dark mode, and the sidebars, logo band and right panel stay sharp; a `ResizeObserver` keeps the veil in lockstep with column moves; `false` hides it and makes the page uniform |
 | `bgDensity`, `bgSpeed`, `bgFps`, `bgFontPx`, `bgOpacity`, `bgIntensity` | `-1` | panel overrides; `-1` follows the preset, anything else is clamped to the active preset's declared range (the character tier uses density/speed/opacity, the shader tier speed/intensity/opacity) |
 | `weather` | `none` | `none` / `snow` / `rain` / `sakura` |
 | `glass` | `true` | master glass toggle (also enables the static colour field under the page) |
@@ -282,6 +286,7 @@ pnpm smoke          # post-build contract checks: loader handshake, manifest
                     # real-engine Mermaid error-path DOM regression
 pnpm canary         # published plugin against the newest dsh from npm latest/next
                     # (needs npm, bash and curl; --plugin <tgz> tests a local build)
+                    # PR CI packs the working tree and runs it on latest + 0.2.1-rc.5
 pnpm bench:mermaid  # synthetic long-turn Mermaid scan/render benchmark (headless Edge)
 ```
 
@@ -295,9 +300,11 @@ loopback request passes, a foreign Origin and a cross-site marker are
 rejected). It refuses to run against a
 real `~/.dsh` unless you set `ALLOW_REAL_DSH_HOME=1`, reports `PASS`/`FAIL` per
 probe, counts and names anything it `SKIP`s, and exits non-zero on any failure.
-The main CI job has no harness to talk to; the scheduled `compat-canary`
-workflow runs this probe against the newest dsh from npm `latest`/`next` and
-opens an issue on failure. Run it manually when you want detail on a release;
+The main CI job has no harness to talk to; its `compat-current` job packs the
+working tree and runs this probe on pull requests against the newest dsh and
+the pinned 0.2.1-rc.5 (a failure names the failed probes), while the scheduled
+`compat-canary` workflow runs it against the newest published plugin from npm
+`latest`/`next` and opens an issue on failure. Run it manually when you want detail on a release;
 slot registration and rendering still need the browser pass described above.
 
 `scripts/desktop-shape-probe.mjs` is a third probe, aimed at a **running dsh

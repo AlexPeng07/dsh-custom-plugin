@@ -494,4 +494,21 @@ describe('glass engine performance guards', () => {
     expect(filterId()).not.toBe('')
     disposeGlassDocument(doc as never)
   })
+
+  it('re-runs sync when fill colours change even if their count is unchanged', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const { host } = setupHostAndPopover(doc)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).not.toBeNull()
+    syncGlassDocument(doc as never, {
+      liquid: true,
+      fills: [{ r: 10, g: 20, b: 30, a: 0.5 }],
+      dark: false,
+      hostSurfaces: true,
+    })
+    expect(host.getAttribute('data-vx-glass')).toBeNull()
+    disposeGlassDocument(doc as never)
+  })
 })

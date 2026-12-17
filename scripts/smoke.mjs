@@ -48,9 +48,15 @@ const failures = []
 const ok = (message) => { console.log(`✓ ${message}`) }
 const bad = (message) => { failures.push(message); console.error(`✗ ${message}`) }
 
-// ── static contract checks on the built artifacts ────────────────────────────
-
+// `--static-only` stops after the artifact/manifest checks; `--browser-only`
+// skips them when CI already ran the static half as a fast-fail step.
+const staticOnly = process.argv.includes('--static-only')
+const browserOnly = process.argv.includes('--browser-only')
 const clientJs = await readFile(join(root, 'lib/client.js'), 'utf8')
+const localRequire = createRequire(join(root, 'lib/index.js'))
+
+if (!browserOnly) {
+// ── static contract checks on the built artifacts ────────────────────────────
 // Strip the trailing sourcemap comment before the footer check.
 const clientBody = clientJs.replace(/\n*(?:\/\/[#@]\s*sourceMappingURL=[^\n]*)?\s*$/, '')
 if (clientJs.startsWith('window.__ModuleLoader__.load(') && clientJs.includes(`id: ${JSON.stringify(ID)}`)) {
@@ -293,12 +299,14 @@ for (const entry of manifest.files ?? []) {
   else ok(`package.json files: "${entry}" resolves (${resolved})`)
 }
 
-const require = createRequire(join(root, 'lib/index.js'))
+// Resolved once at module scope (below the early artifact check): the
+// browser-only run skips the static block but still needs the engine path.
 try {
-  const engine = require.resolve('mermaid/dist/mermaid.min.js')
+  const engine = localRequire.resolve('mermaid/dist/mermaid.min.js')
   ok(`mermaid engine resolves locally: ${engine}`)
 } catch {
   bad('mermaid/dist/mermaid.min.js does not resolve — run pnpm install')
+}
 }
 
 // ── headless browser: the registration handshake ────────────────────────────
@@ -306,7 +314,6 @@ try {
 // `--static-only` stops after the artifact and manifest contract checks, so CI
 // can run the checks that need no browser (a missing Chrome on a runner must not
 // read as a packaging failure, and the handshake still runs via `pnpm smoke`).
-const staticOnly = process.argv.includes('--static-only')
 
 function findBrowser() {
   const configured = [
@@ -338,6 +345,11 @@ function findBrowser() {
 const browserPath = staticOnly ? null : findBrowser()
 if (staticOnly) {
   ok('headless browser handshake skipped (--static-only)')
+} else if (browserOnly) {
+  ok('static contract checks skipped (--browser-only)')
+}
+if (staticOnly) {
+  // nothing else to do
 } else if (browserPath === null) {
   bad('no msedge.exe/chrome.exe found — set SMOKE_BROWSER to a Chromium-family executable')
 } else {
@@ -356,7 +368,7 @@ if (staticOnly) {
     transpileClientModule('timeline-diff'),
     transpileClientModule('mermaid-url'),
   ])
-  const mermaidEngineJs = await readFile(require.resolve('mermaid/dist/mermaid.min.js'), 'utf8')
+  const mermaidEngineJs = await readFile(localRequire.resolve('mermaid/dist/mermaid.min.js'), 'utf8')
   const clientModules = {
     '/mermaid-render.js': mermaidRenderJs,
     '/mermaid-scan.js': mermaidScanJs,
