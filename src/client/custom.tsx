@@ -62,7 +62,7 @@ import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
 import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
 import { mermaidLiveUrl } from './mermaid-url.ts'
-import { mermaidCodeKey, reuseTimelineItems } from './timeline-diff.ts'
+import { findTurnTailItem, mermaidCodeKey, reuseTimelineItems, turnNumberOf } from './timeline-diff.ts'
 import { renderMermaid } from './mermaid-render.ts'
 import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
@@ -134,6 +134,9 @@ interface Store {
    * TurnTailEntry per rendered turn reads it on every store change, and a
    * linear `find` per entry made each store event cost O(turns × entries). */
   turnsBySeq: Map<number, TimelineItem> | null
+  /** turn number → user item in that turn, for hosts whose turnTail `seq` is
+   * the closing assistant/turn-end event rather than the user-message seq. */
+  turnsByTurn: Map<number, TimelineItem> | null
   anchors: Map<number, { el: HTMLElement; turn: TurnLocationLike | null }>
   panelOpen: boolean
   /** Section shown by the settings-page hub (appearance/folders/prompts/…). */
@@ -258,6 +261,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     sessionId: null,
     turns: null,
     turnsBySeq: null,
+    turnsByTurn: null,
     anchors: new Map(),
     panelOpen: false,
     settingsSection: 'appearance',
@@ -399,7 +403,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       sessionScopeHolders++
       if (S.sessionId !== id) {
         S.anchors.clear()
-        setS({ sessionId: id, turns: null, turnsBySeq: null })
+        setS({ sessionId: id, turns: null, turnsBySeq: null, turnsByTurn: null })
         void fetchTurns(id)
       }
       return () => {
@@ -409,7 +413,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         // node the next session never rendered.
         if (sessionScopeHolders === 0 && S.sessionId === id) {
           S.anchors.clear()
-          setS({ sessionId: null, turns: null, turnsBySeq: null })
+          setS({ sessionId: null, turns: null, turnsBySeq: null, turnsByTurn: null })
         }
       }
     }, [id])
@@ -1465,7 +1469,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         if (!diff.changed) return
         S.turns = { sessionId, items: diff.items }
         S.turnsBySeq = diff.bySeq
-        setS({ turns: S.turns, turnsBySeq: diff.bySeq })
+        S.turnsByTurn = diff.byTurn
+        setS({ turns: S.turns, turnsBySeq: diff.bySeq, turnsByTurn: diff.byTurn })
         diagThrottled('timeline ' + items.length + ' items ' + sessionId.slice(0, 24))
       } else {
         diagThrottled('timeline failed: ' + String(result.error ?? 'unknown'))
@@ -2406,9 +2411,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     useViewedSession(props)
     const seq = typeof props.seq === 'number' ? props.seq : null
     const turn = props.turn
+    const turnNumber = turnNumberOf(turn)
     const { item, formula, mermaid } = useSSelector((state) => ({
-      item: seq !== null && state.turns !== null && state.turns.sessionId === state.sessionId
-        ? state.turnsBySeq?.get(seq) ?? null
+      item: (seq !== null || turnNumber !== null) && state.turns !== null && state.turns.sessionId === state.sessionId
+        ? findTurnTailItem(state.turnsBySeq, state.turnsByTurn, seq, turnNumber)
         : null,
       formula: state.cfg.formula === true,
       mermaid: state.cfg.mermaid === true,

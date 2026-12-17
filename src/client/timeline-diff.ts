@@ -25,8 +25,43 @@ export interface TimelineDiff {
   items: TimelineItem[]
   /** seq → item index over {@link items}. */
   bySeq: Map<number, TimelineItem>
+  /** turn number → latest user item in that turn over {@link items}. */
+  byTurn: Map<number, TimelineItem>
   /** False when the previous snapshot renders identically (no store write). */
   changed: boolean
+}
+
+/** Read the numeric turn from a TurnTail `turn` prop (object or number). */
+export function turnNumberOf(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'object' && value !== null) {
+    const candidate = (value as { turn?: unknown }).turn
+    if (typeof candidate === 'number' && Number.isFinite(candidate)) return candidate
+  }
+  return null
+}
+
+/**
+ * Timeline item for one TurnTail row. `seq` on the slot is the closing
+ * assistant/turn-end event, not the user-message seq the timeline carries
+ * (dsh 0.2.1-rc.5 and 0.3.0-rc.3 both pass the turn's final node seq), so
+ * prefer an exact seq hit for older hosts and fall back to the turn number.
+ */
+export function findTurnTailItem(
+  bySeq: ReadonlyMap<number, TimelineItem> | null | undefined,
+  byTurn: ReadonlyMap<number, TimelineItem> | null | undefined,
+  seq: number | null,
+  turnNumber: number | null,
+): TimelineItem | null {
+  if (seq !== null) {
+    const exact = bySeq?.get(seq)
+    if (exact !== undefined) return exact
+  }
+  if (turnNumber !== null) {
+    const byTurnItem = byTurn?.get(turnNumber)
+    if (byTurnItem !== undefined) return byTurnItem
+  }
+  return null
 }
 
 /**
@@ -42,6 +77,7 @@ export function reuseTimelineItems(
   next: readonly TimelineItem[],
 ): TimelineDiff {
   const bySeq = new Map<number, TimelineItem>()
+  const byTurn = new Map<number, TimelineItem>()
   const items: TimelineItem[] = []
   let changed = previous === null || previous.length !== next.length
   for (let index = 0; index < next.length; index++) {
@@ -50,9 +86,10 @@ export function reuseTimelineItems(
     const item = old !== undefined && sameTimelineItem(old, raw) ? old : raw
     items.push(item)
     bySeq.set(item.seq, item)
+    if (Number.isFinite(item.turn)) byTurn.set(item.turn, item)
     if (!changed && previous !== null && previous[index] !== item) changed = true
   }
-  return { items, bySeq, changed }
+  return { items, bySeq, byTurn, changed }
 }
 
 /** Compact DOM identity for a rendered Mermaid block. A 32-bit FNV-1a hash

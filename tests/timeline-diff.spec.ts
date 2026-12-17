@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { mermaidCodeKey, reuseTimelineItems } from '../src/client/timeline-diff.ts'
+import { findTurnTailItem, mermaidCodeKey, reuseTimelineItems, turnNumberOf } from '../src/client/timeline-diff.ts'
 import type { TimelineItem } from '../src/protocol.ts'
 
 function item(seq: number, text = `turn ${seq}`): TimelineItem {
@@ -65,6 +65,46 @@ describe('reuseTimelineItems', () => {
     expect(diff.items[0]).toBe(previous[1])
     expect(diff.items[1]).toBe(previous[2])
     expect(diff.items[2]).toBe(fetched[2])
+  })
+
+  it('indexes each turn number to its latest user item for turn-tail lookup', () => {
+    const first = { ...item(8, 'first'), turn: 1 }
+    const later = { ...item(12, 'later'), turn: 1 }
+    const second = { ...item(20, 'second'), turn: 2 }
+    const diff = reuseTimelineItems(null, null, [first, later, second])
+    expect(diff.byTurn.get(1)).toBe(later)
+    expect(diff.byTurn.get(2)).toBe(second)
+  })
+})
+
+describe('turn-tail item resolution', () => {
+  it('resolves a turnTail whose seq is the closing assistant/turn-end event through its turn number', () => {
+    // Live dsh 0.3.0-rc.3: user/message seq 8, turn/end (or assistant) seq 18.
+    const userItem: TimelineItem = { ...item(8), turn: 1, hasMermaid: true }
+    const bySeq = new Map([[8, userItem]])
+    const byTurn = new Map([[1, userItem]])
+    expect(findTurnTailItem(bySeq, byTurn, 18, 1)).toBe(userItem)
+  })
+
+  it('keeps the exact seq hit when a host passes the user-message seq', () => {
+    const userItem: TimelineItem = { ...item(8), turn: 1 }
+    const bySeq = new Map([[8, userItem]])
+    const byTurn = new Map([[1, userItem]])
+    expect(findTurnTailItem(bySeq, byTurn, 8, 1)).toBe(userItem)
+  })
+
+  it('returns null when neither seq nor turn resolves to a direct user message', () => {
+    const userItem: TimelineItem = { ...item(8), turn: 1 }
+    expect(findTurnTailItem(new Map([[8, userItem]]), new Map([[1, userItem]]), 18, 3)).toBeNull()
+    expect(findTurnTailItem(null, null, 18, 1)).toBeNull()
+  })
+
+  it('reads the turn number from both object and numeric turn props', () => {
+    expect(turnNumberOf({ turn: 5, status: 'closed' })).toBe(5)
+    expect(turnNumberOf(7)).toBe(7)
+    expect(turnNumberOf({ status: 'closed' })).toBeNull()
+    expect(turnNumberOf(null)).toBeNull()
+    expect(turnNumberOf(Number.NaN)).toBeNull()
   })
 })
 

@@ -31,4 +31,10 @@ describe('appearance and mermaid wiring', () => {
     expect(text).not.toContain('estimateUsageCostCny')
     expect(text).toContain("activePresetForTier(S.cfg, 'ascii')")
   })
+
+  it('resolves turn-tail chip data through the turn index when slot seq differs from user-message seq', async () => {
+    const text = await source()
+    expect(text).toContain('findTurnTailItem(state.turnsBySeq, state.turnsByTurn, seq, turnNumber)')
+    expect(text).toContain('turnsByTurn: diff.byTurn')
+  })
 })
