@@ -65,13 +65,12 @@ import { findTurnTailItem, mermaidCodeKey, reuseTimelineItems, turnNumberOf } fr
 import { renderMermaid } from './mermaid-render.ts'
 import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
-import { Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
-import { AppearanceControls } from './ui/appearance-controls.tsx'
-import { Button, Card, IconButton } from './ui/primitives.tsx'
+import { PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
 import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
 import { AboutTabView } from './features/about-tab.tsx'
+import { AppearanceSectionView } from './features/appearance-section.tsx'
 import { AskModal as AskModalView } from './features/ask-modal.tsx'
 import { BackupControlsView } from './features/backup-controls.tsx'
 import { BalancePanelView } from './features/balance-panel.tsx'
@@ -82,13 +81,17 @@ import { HeaderBalanceView } from './features/balance-header.tsx'
 import { CommandPalette as CommandPaletteView, CROSS_SEARCH_UNAVAILABLE, remoteErrorMessage } from './features/command-palette.tsx'
 import { ConfirmModal as ConfirmModalView } from './features/confirm-modal.tsx'
 import { ExportTabView } from './features/export-tab.tsx'
-import { FolderNode as FolderNodeView, type FoldersApi } from './features/folder-node.tsx'
+import type { FoldersApi } from './features/folder-node.tsx'
 import { FoldersTab as FoldersTabView } from './features/folders-tab.tsx'
 import { MermaidModal as MermaidModalView, type MermaidModalState } from './features/mermaid-modal.tsx'
 import { MermaidTabView } from './features/mermaid-tab.tsx'
 import { PromptPopover as PromptPopoverView } from './features/prompt-popover.tsx'
 import { PromptsTab as PromptsTabView } from './features/prompts-tab.tsx'
+import { QuickAppearancePanelView } from './features/quick-appearance-panel.tsx'
 import { nextSearchActive, SearchTabView, toggleSearchKind, type SearchTabRow } from './features/search-tab.tsx'
+import { SettingsOverlaysView } from './features/settings-overlays.tsx'
+import { SettingsPageView } from './features/settings-page.tsx'
+import { SidebarFoldersPanelView } from './features/sidebar-folders-panel.tsx'
 import { TemplateModal as TemplateModalView } from './features/template-modal.tsx'
 import { ToolsTabView } from './features/tools-tab.tsx'
 import { UsageHistoryView } from './features/usage-history.tsx'
@@ -2786,94 +2789,41 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const panelOpen = useSSelector((state) => state.panelOpen === true)
     const { cfg, dark } = useSSelector(selectAppearanceSlice, shallowEqual)
     const bindings = useAppearanceBindings(cfg)
-    return React.createElement(Popover, {
+    return React.createElement(QuickAppearancePanelView, {
       open: panelOpen,
       anchor: panelAnchorRef,
+      cfg,
+      dark,
+      bindings,
       onClose: () => setS({ panelOpen: false }),
-      ariaLabel: '个性化',
-      width: 380,
-      maxHeight: 620,
-      align: 'end',
-    },
-      React.createElement('div', { className: 'vx-pop-head' },
-        React.createElement(Icon, { n: 'sliders', size: 13 }),
-        React.createElement('span', null, '个性化'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement(IconButton, {
-          label: '关闭个性化面板',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'x', size: 12 }),
-          onClick: () => setS({ panelOpen: false }),
-        }),
-      ),
-      React.createElement('div', { className: 'vx-pop-body' },
-        React.createElement(AppearanceControls, { cfg, dark, compact: true, ...bindings }),
-      ),
-      React.createElement('div', { className: 'vx-pop-foot' },
-        React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => { setS({ panelOpen: false }); openHostSettings() } }, '完整设置'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, '外观即时生效'),
-      ),
-    )
+      onOpenSettings: () => openHostSettings(),
+    })
   }
 
   function SidebarFoldersPanel(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement {
     const foldersOpen = useSSelector((state) => state.foldersOpen === true)
     const api = useFoldersApi()
-    return React.createElement(Popover, {
+    return React.createElement(SidebarFoldersPanelView, {
       open: foldersOpen,
       anchor: foldersAnchorRef,
+      api,
+      useSessions: props.useSessions,
+      useWorkspaces: props.useWorkspaces,
       onClose: () => setS({ foldersOpen: false }),
-      ariaLabel: '项目文件夹',
-      width: 300,
-      maxHeight: 560,
-      align: 'start',
-      className: 'vx-folders-pop',
-    },
-      React.createElement('div', { className: 'vx-pop-head' },
-        React.createElement(Icon, { n: 'folder', size: 13 }),
-        React.createElement('span', null, '项目文件夹'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement(IconButton, {
-          label: '新建文件夹',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'folderPlus', size: 12 }),
-          onClick: () => askText('文件夹名称：', '', (name) => {
-            if (name.trim() === '') return
-            api.update({ folders: api.getFolders().concat({ id: 'f' + Date.now() + Math.floor(Math.random() * 9999), name, children: [], sessionIds: [], workspaceIds: [], prompts: [] }) })
-            api.save()
-          }),
-        }),
-        React.createElement(IconButton, {
-          label: '关闭项目文件夹',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'x', size: 12 }),
-          onClick: () => setS({ foldersOpen: false }),
-        }),
-      ),
-      React.createElement('div', { className: 'vx-pop-body' },
-        api.folders.length === 0 ? React.createElement('div', { className: 'vx-muted vx-pad-sm' }, '暂无文件夹。在个性化中心可管理，或点击右上角新建。') : null,
-        api.folders.map((f) => React.createElement(FolderNodeView, { key: f.id, node: f, api, useSessions: props.useSessions, useWorkspaces: props.useWorkspaces })),
-      ),
-    )
+      onCreate: () => {
+        askText('文件夹名称：', '', (name) => {
+          if (name.trim() === '') return
+          api.update({ folders: api.getFolders().concat({ id: 'f' + Date.now() + Math.floor(Math.random() * 9999), name, children: [], sessionIds: [], workspaceIds: [], prompts: [] }) })
+          api.save()
+        })
+      },
+    })
   }
-
-  /** Settings sections, in navigation order. */
-  const SETTINGS_SECTIONS: Array<[string, string, string]> = [
-    ['appearance', 'sliders', '外观'],
-    ['folders', 'folder', '项目文件夹'],
-    ['prompts', 'zap', '提示词'],
-    ['search', 'search', '搜索'],
-    ['export', 'download', '导出'],
-    ['extensions', 'wrench', '扩展'],
-    ['usage', 'wallet', '用量与额度'],
-    ['data', 'info', '数据与关于'],
-  ]
 
   function AppearanceSection(): React.ReactElement {
     const { cfg, dark } = useSSelector(selectAppearanceSlice, shallowEqual)
     const bindings = useAppearanceBindings(cfg)
-    return React.createElement(AppearanceControls, { cfg, dark, ...bindings })
+    return React.createElement(AppearanceSectionView, { cfg, dark, ...bindings })
   }
 
   /**
@@ -2929,84 +2879,29 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const useSessions = (props.useSessions ?? useBridgedSessions) as OverlayProps['useSessions']
     const useWorkspaces = (props.useWorkspaces ?? useBridgedWorkspaces) as OverlayProps['useWorkspaces']
     const foldersProps = { useSessions, useWorkspaces }
-    const pick = (id: string): void => setS({ settingsSection: id })
-    // The page root carries the whole material decision: the settings surface is
-    // hosted in its own document, where the appearance classes on the main
-    // <html> do not exist. Cards are transparent groups inside that sheet, not a
-    // second material layer.
-    const card = (cardProps: React.ComponentProps<typeof Card>, ...children: React.ReactNode[]): React.ReactElement => {
-      return React.createElement(Card, cardProps, ...children)
-    }
-    const content = (): React.ReactElement => {
-      if (section === 'folders') {
-        return card({
-          title: '项目文件夹',
-          description: '跨工作区共享的会话与工作区收藏夹，支持多级嵌套与拖拽排序。',
-        }, React.createElement(FoldersTab, foldersProps))
-      }
-      if (section === 'prompts') {
-        return card({
-          title: '提示词',
-          description: '收藏、标签与变量模板；插入到当前输入框。',
-        }, React.createElement(PromptsTab, null))
-      }
-      if (section === 'search') {
-        return card({
-          title: '会话搜索',
-          description: '搜索当前会话的消息与工具记录。',
-        }, React.createElement(SearchTab, null))
-      }
-      if (section === 'export') {
-        return card({
-          title: '导出与备份',
-          description: '把当前会话导出为 JSON、Markdown 或 HTML；备份非敏感状态。',
-        }, React.createElement(ExportTab, null))
-      }
-      if (section === 'extensions') {
-        return React.createElement(React.Fragment, null,
-          card({ title: 'Mermaid', description: '助手回复中的图表代码块自动就地渲染。' }, React.createElement(MermaidTab, null)),
-          card({ title: '效率工具', description: '防自动跳转、公式复制与批量归档。' }, React.createElement(ToolsTab, null)),
-        )
-      }
-      if (section === 'usage') {
-        return card({
-          title: '用量与额度',
-          description: '本机会话记录统计；费用为按官方价目表折算的估算值。',
-        }, React.createElement(BalancePanelContent, null))
-      }
-      if (section === 'data') {
-        return React.createElement(React.Fragment, null,
-          card({ title: '备份', description: '导出或导入不含账号凭据的本地状态。' }, React.createElement(BackupControls, null)),
-          card({ title: '关于', description: '版本、状态文件与诊断信息。' }, React.createElement(AboutTab, null)),
-        )
-      }
-      return card({
-        title: '外观',
-        description: '主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。',
-      }, React.createElement(AppearanceSection, null))
+    const sections = {
+      appearance: React.createElement(AppearanceSection, null),
+      folders: React.createElement(FoldersTab, foldersProps),
+      prompts: React.createElement(PromptsTab, null),
+      search: React.createElement(SearchTab, null),
+      export: React.createElement(ExportTab, null),
+      mermaid: React.createElement(MermaidTab, null),
+      tools: React.createElement(ToolsTab, null),
+      usage: React.createElement(BalancePanelContent, null),
+      backup: React.createElement(BackupControls, null),
+      about: React.createElement(AboutTab, null),
     }
     return React.createElement(PluginThemeContext.Provider, { value: dark },
       React.createElement(React.Fragment, null,
-        React.createElement('div', {
-          ref: pageRef,
-          className: 'vx-settings-page vx-settings-shell'
-            + (glassOn ? ' vx-glass-on' : ' vx-glass-off')
-            + (liquid ? ' vx-liquid' : '')
-            + (bgLive ? ' vx-bg-live' : ''),
-          id: 'vx-settings-page',
-        },
-          React.createElement('nav', { className: 'vx-settings-nav', 'aria-label': '个性化设置分区' },
-            SETTINGS_SECTIONS.map(([id, iconName, label]) => React.createElement('button', {
-              key: id,
-              type: 'button',
-              className: 'vx-settings-nav-item' + (section === id ? ' on' : ''),
-              'aria-current': section === id ? 'page' : undefined,
-              onClick: () => pick(id),
-            }, React.createElement(Icon, { n: iconName, size: 14 }), label)),
-          ),
-          React.createElement('div', { className: 'vx-settings-content' },
-            React.createElement('div', { key: section, className: 'vx-section-in' }, content())),
-        ),
+        React.createElement(SettingsPageView, {
+          section,
+          glassOn,
+          liquid,
+          bgLive,
+          pageRef,
+          onSelect: (id: string) => setS({ settingsSection: id }),
+          sections,
+        }),
         // Global decision surfaces follow the settings overlay's stacking level.
         React.createElement(SettingsOverlays, { useSessions: foldersProps.useSessions, useWorkspaces: foldersProps.useWorkspaces }),
       ))
@@ -3014,15 +2909,15 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   /** Modals/toasts owned by the settings overlay while it is open. */
   function SettingsOverlays(props: { useSessions?: OverlayProps['useSessions']; useWorkspaces?: OverlayProps['useWorkspaces'] }): React.ReactElement {
-    return React.createElement(React.Fragment, null,
-      React.createElement(AskModal, { key: 'ask' }),
-      React.createElement(ConfirmModal, { key: 'confirm' }),
-      React.createElement(TemplateModal, { key: 'template' }),
-      React.createElement(MermaidModal, { key: 'mermaid' }),
-      React.createElement(BatchModal, { key: 'batch', useSessions: props.useSessions as OverlayProps['useSessions'] }),
-      React.createElement(CommandPalette, { key: 'command', useSessions: props.useSessions as OverlayProps['useSessions'], useWorkspaces: props.useWorkspaces as OverlayProps['useWorkspaces'] }),
-      React.createElement(Toasts, { key: 'toasts' }),
-    )
+    return React.createElement(SettingsOverlaysView, {
+      ask: React.createElement(AskModal, { key: 'ask' }),
+      confirm: React.createElement(ConfirmModal, { key: 'confirm' }),
+      template: React.createElement(TemplateModal, { key: 'template' }),
+      mermaid: React.createElement(MermaidModal, { key: 'mermaid' }),
+      batch: React.createElement(BatchModal, { key: 'batch', useSessions: props.useSessions as OverlayProps['useSessions'] }),
+      command: React.createElement(CommandPalette, { key: 'command', useSessions: props.useSessions as OverlayProps['useSessions'], useWorkspaces: props.useWorkspaces as OverlayProps['useWorkspaces'] }),
+      toasts: React.createElement(Toasts, { key: 'toasts' }),
+    })
   }
 
   function Toasts(): React.ReactElement {
