@@ -57,7 +57,7 @@ import {
   apiTimelineGet,
   apiUsageScan,
 } from './api.ts'
-import { budgetState, fillPromptTemplate, isCommandPaletteShortcut, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
+import { budgetState, isCommandPaletteShortcut, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
 import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
 import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
@@ -68,16 +68,21 @@ import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
 import { Dialog, Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
 import { AppearanceControls } from './ui/appearance-controls.tsx'
-import { Badge, Button, Card, EmptyState, Field, IconButton, Segmented, Spinner } from './ui/primitives.tsx'
+import { Badge, Button, Card, EmptyState, IconButton, Segmented, Spinner } from './ui/primitives.tsx'
 import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
+import { AskModal as AskModalView } from './features/ask-modal.tsx'
 import { BatchModal as BatchModalView } from './features/batch-modal.tsx'
 import { CommandPalette as CommandPaletteView, CROSS_SEARCH_UNAVAILABLE, remoteErrorMessage } from './features/command-palette.tsx'
+import { ConfirmModal as ConfirmModalView } from './features/confirm-modal.tsx'
+import { FolderNode as FolderNodeView, type FoldersApi } from './features/folder-node.tsx'
+import { FoldersTab as FoldersTabView } from './features/folders-tab.tsx'
+import { MermaidModal as MermaidModalView, type MermaidModalState } from './features/mermaid-modal.tsx'
 import { PromptPopover as PromptPopoverView } from './features/prompt-popover.tsx'
 import { PromptsTab as PromptsTabView } from './features/prompts-tab.tsx'
-import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike, type WorkspaceRowLike } from './features/session-hooks.ts'
-import { addFolder as addFolderNode, cloneFolders, deleteFolder as deleteFolderNode, filterFolders, findFolder, folderCount, moveFolder as moveFolderNode, moveFolderOrder, renameFolder as renameFolderNode } from './ui/folders-model.ts'
+import { TemplateModal as TemplateModalView } from './features/template-modal.tsx'
+import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike } from './features/session-hooks.ts'
 
 /** Minimal input-state face the input dock owner provides. */
 interface InputStateLike {
@@ -2434,243 +2439,42 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       },
     }, btns.length > 0 ? React.createElement('span', { className: 'vx-turn-actions' }, btns) : null)
   }
-  function FolderNode(props: { node: FolderNode; useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement {
-    const { folderAdd, folderWsPick, dropHint } = useSSelector(
-      (state) => ({ folderAdd: state.folderAdd, folderWsPick: state.folderWsPick, dropHint: state.dropHint }),
+  function useFoldersApi(): FoldersApi {
+    const { folders, sessionId, dragFolder, dropHint, folderAdd, folderWsPick } = useSSelector(
+      (state) => ({
+        folders: state.folders,
+        sessionId: state.sessionId,
+        dragFolder: state.dragFolder ?? null,
+        dropHint: state.dropHint ?? null,
+        folderAdd: state.folderAdd ?? null,
+        folderWsPick: state.folderWsPick ?? null,
+      }),
       shallowEqual,
     )
-    const node = props.node
-    const [open, setOpen] = React.useState(true)
-    const sessions = useSessionsSafe(props)
-    const byId = sessions !== null ? (sessions.byId as unknown as Record<string, { displayTitle?: string; title?: string; running?: boolean }>) : {}
-    const workspaces = useWorkspacesSafe(props)
-    const wsItems = workspaces !== null && workspaces.items !== undefined ? (workspaces.items as unknown as WorkspaceRowLike[]) : []
-    const wsTitle = (w: WorkspaceRowLike): string => w.title || w.path || w.workspaceId
-    const [renaming, setRenaming] = React.useState(false)
-    const [draftName, setDraftName] = React.useState(node.name)
-    const beginRename = (): void => {
-      setDraftName(node.name)
-      setRenaming(true)
+    return {
+      folders,
+      getFolders: () => S.folders,
+      sessionId,
+      dragFolder,
+      dropHint,
+      folderAdd,
+      folderWsPick,
+      save: saveCfg,
+      askText,
+      askConfirm,
+      update: (patch) => setS(patch),
+      openSessionItem,
+      openWorkspaceItem,
     }
-    const commitRename = (): void => {
-      if (!renaming) return
-      setRenaming(false)
-      if (draftName.trim() === '' || draftName.trim() === node.name) { setDraftName(node.name); return }
-      setS({ folders: renameFolderNode(S.folders, node.id, draftName) })
-      saveCfg()
-    }
-    const addChildFolder = (): void => {
-      askText('文件夹名称：', '', (name) => {
-        const trimmed = name.trim()
-        if (trimmed === '') return
-        setS({
-          folders: addFolderNode(S.folders, node.id, {
-            id: 'f' + Date.now() + Math.floor(Math.random() * 9999),
-            name: trimmed,
-            children: [],
-            sessionIds: [],
-            workspaceIds: [],
-            prompts: [],
-          }),
-        })
-        saveCfg()
-      })
-    }
-    const delFolder = (): void => {
-      askConfirm(`删除文件夹「${node.name}」及其子文件夹？（会话与提示词不会被删除）`, (ok) => {
-        if (!ok) return
-        setS({ folders: deleteFolderNode(S.folders, node.id) })
-        saveCfg()
-      })
-    }
-    const removeRef = (kind: 'session' | 'workspace', id: string): void => {
-      const folders = cloneFolders(S.folders)
-      const target = findFolder(folders, node.id)
-      if (target === null) return
-      if (kind === 'session') target.sessionIds = (target.sessionIds ?? []).filter((x) => x !== id)
-      else target.workspaceIds = (target.workspaceIds ?? []).filter((x) => x !== id)
-      setS({ folders })
-      saveCfg()
-    }
-    const moveNode = (srcId: string, targetId: string, mode: string): void => {
-      if (srcId === '' || srcId === targetId) return
-      const zone = mode === 'before' || mode === 'after' ? mode : 'inside'
-      setS({ folders: moveFolderNode(S.folders, srcId, targetId, zone) })
-      saveCfg()
-    }
-    const moveSelf = (direction: -1 | 1): void => {
-      setS({ folders: moveFolderOrder(S.folders, node.id, direction) })
-      saveCfg()
-    }
-    const rowDrop = (e: React.DragEvent): void => {
-      e.preventDefault()
-      e.stopPropagation()
-      const srcId = S.dragFolder
-      const hint = S.dropHint
-      setS({ dragFolder: null, dropHint: null })
-      if (srcId !== null) moveNode(srcId, node.id, hint !== null && hint.zone !== null ? hint.zone : 'inside')
-    }
-    const rowOver = (e: React.DragEvent): void => {
-      e.preventDefault()
-      e.stopPropagation()
-      const r = e.currentTarget.getBoundingClientRect()
-      const y = e.clientY - r.top
-      const zone = y < r.height * 0.28 ? 'before' : (y > r.height * 0.72 ? 'after' : 'inside')
-      if (S.dropHint === null || S.dropHint.id !== node.id || S.dropHint.zone !== zone) setS({ dropHint: { id: node.id, zone } })
-    }
-    const rowLeave = (): void => { if (S.dropHint !== null && S.dropHint.id === node.id) setS({ dropHint: null }) }
-    const adding = folderAdd === node.id
-    const pickingWs = folderWsPick === node.id
-    const hintZone = dropHint !== null && dropHint.id === node.id ? dropHint.zone : null
-    const children = node.children ?? []
-    const sessIds = node.sessionIds ?? []
-    const wsIds = node.workspaceIds ?? []
-    return React.createElement('div', { className: 'vx-folder' },
-      React.createElement('div', {
-        className: 'vx-folder-head' + (hintZone === 'inside' ? ' drop-inside' : (hintZone === 'before' ? ' drop-before' : (hintZone === 'after' ? ' drop-after' : ''))),
-        draggable: true,
-        onDragStart: (e: React.DragEvent) => { setS({ dragFolder: node.id }); try { e.dataTransfer.setData('text/plain', node.id) } catch { /* dataTransfer unavailable */ } },
-        onDragEnd: () => setS({ dragFolder: null, dropHint: null }),
-        onDragOver: rowOver,
-        onDragLeave: rowLeave,
-        onDrop: rowDrop,
-      },
-        React.createElement('button', { className: 'vx-mini', title: open ? '折叠' : '展开', onClick: (e: React.MouseEvent) => { e.stopPropagation(); setOpen(!open) } },
-          React.createElement(Icon, { n: open ? 'chevronDown' : 'chevronRight', size: 12 })),
-        React.createElement(Icon, { n: 'folder', size: 14 }),
-        renaming
-          ? React.createElement('input', {
-            className: 'vx-input vx-rename-input',
-            value: draftName,
-            autoFocus: true,
-            'aria-label': '文件夹名称',
-            onClick: (e: React.MouseEvent) => e.stopPropagation(),
-            onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDraftName(e.currentTarget.value),
-            onBlur: commitRename,
-            onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
-              if (e.key === 'Enter') { e.preventDefault(); commitRename() }
-              else if (e.key === 'Escape') { e.preventDefault(); setRenaming(false); setDraftName(node.name) }
-            },
-          })
-          : React.createElement('span', {
-            className: 'vx-folder-name',
-            title: node.name,
-            onDoubleClick: (e: React.MouseEvent) => { e.stopPropagation(); beginRename() },
-          }, node.name),
-        React.createElement('span', { className: 'vx-badge' }, folderCount(node)),
-        React.createElement('button', { className: 'vx-mini', title: '上移', 'aria-label': '上移文件夹', onClick: (e: React.MouseEvent) => { e.stopPropagation(); moveSelf(-1) } }, React.createElement(Icon, { n: 'arrowUp', size: 11 })),
-        React.createElement('button', { className: 'vx-mini', title: '下移', 'aria-label': '下移文件夹', onClick: (e: React.MouseEvent) => { e.stopPropagation(); moveSelf(1) } }, React.createElement(Icon, { n: 'arrowDown', size: 11 })),
-        React.createElement('button', { className: 'vx-mini', title: '重命名', 'aria-label': '重命名文件夹', onClick: (e: React.MouseEvent) => { e.stopPropagation(); beginRename() } }, React.createElement(Icon, { n: 'pencil', size: 11 })),
-        React.createElement('button', { className: 'vx-mini', title: '删除', 'aria-label': '删除文件夹', onClick: (e: React.MouseEvent) => { e.stopPropagation(); delFolder() } }, React.createElement(Icon, { n: 'trash', size: 11 })),
-      ),
-      open
-        ? React.createElement('div', { className: 'vx-folder-body' },
-          children.map((c) => React.createElement(FolderNode, { key: c.id, node: c, useSessions: props.useSessions, useWorkspaces: props.useWorkspaces })),
-          wsIds.map((wid) => {
-            const w = wsItems.find((x) => x.workspaceId === wid)
-            if (w === undefined) return null
-            return React.createElement('div', { key: 'w' + wid, className: 'vx-item-row' },
-              React.createElement(Icon, { n: 'briefcase', size: 12 }),
-              React.createElement('button', { className: 'vx-item-name', title: wsTitle(w), onClick: () => void openWorkspaceItem(wid) }, wsTitle(w)),
-              React.createElement('button', { className: 'vx-mini', title: '移出', onClick: () => removeRef('workspace', wid) }, React.createElement(Icon, { n: 'x', size: 10 })),
-            )
-          }),
-          sessIds.map((sid) => {
-            const sum = byId[sid]
-            const name = sum !== undefined ? (sum.displayTitle || sum.title || sid) : sid
-            return React.createElement('div', { key: 's' + sid, className: 'vx-item-row' },
-              React.createElement(Icon, { n: 'message', size: 12 }),
-              React.createElement('button', { className: 'vx-item-name', title: name, onClick: () => openSessionItem(sid) }, name),
-              React.createElement('button', { className: 'vx-mini', title: '移出', onClick: () => removeRef('session', sid) }, React.createElement(Icon, { n: 'x', size: 10 })),
-            )
-          }),
-          React.createElement('div', { className: 'vx-row vx-pad-sm' },
-            React.createElement('button', { className: 'vx-btn vx-btn-sm', onClick: () => setS({ folderAdd: adding ? null : node.id, folderWsPick: null }) },
-              React.createElement(Icon, { n: 'plus', size: 11 }), ' 添加'),
-            adding ? React.createElement('button', { className: 'vx-btn vx-btn-sm', onClick: () => setS({ folderWsPick: pickingWs ? null : node.id }) },
-              React.createElement(Icon, { n: 'briefcase', size: 11 }), ' 工作区') : null,
-          ),
-          adding
-            ? React.createElement('div', { className: 'vx-form' },
-              React.createElement('button', { className: 'vx-btn vx-btn-sm', onClick: addChildFolder }, React.createElement(Icon, { n: 'folderPlus', size: 11 }), ' 新建子文件夹'),
-              S.sessionId !== null
-                ? React.createElement('button', { className: 'vx-btn vx-btn-sm', onClick: () => {
-                  const folders = JSON.parse(JSON.stringify(S.folders)) as FolderNode[]
-                  const target = findFolder(folders, node.id)
-                  if (target !== null) {
-                    target.sessionIds = target.sessionIds ?? []
-                    if (target.sessionIds.indexOf(S.sessionId as string) < 0) target.sessionIds.push(S.sessionId as string)
-                  }
-                  setS({ folders, folderAdd: null })
-                  saveCfg()
-                } }, React.createElement(Icon, { n: 'message', size: 11 }), ' 添加当前会话')
-                : null,
-              pickingWs
-                ? React.createElement('div', { className: 'vx-list' },
-                  wsItems.filter((w) => wsIds.indexOf(w.workspaceId) < 0).map((w) => React.createElement('button', {
-                    key: w.workspaceId,
-                    className: 'vx-list-item',
-                    onClick: () => {
-                      const folders = JSON.parse(JSON.stringify(S.folders)) as FolderNode[]
-                      const target = findFolder(folders, node.id)
-                      if (target !== null) {
-                        target.workspaceIds = target.workspaceIds ?? []
-                        if (target.workspaceIds.indexOf(w.workspaceId) < 0) target.workspaceIds.push(w.workspaceId)
-                      }
-                      setS({ folders, folderAdd: null, folderWsPick: null })
-                      saveCfg()
-                    },
-                  }, wsTitle(w))))
-                : null,
-            )
-            : null,
-        )
-        : null,
-    )
   }
 
   function FoldersTab(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement {
-    const [query, setQuery] = React.useState('')
-    const addRoot = (): void => {
-      askText('文件夹名称：', '', (name) => {
-        const trimmed = name.trim()
-        if (trimmed === '') return
-        setS({
-          folders: addFolderNode(S.folders, null, {
-            id: 'f' + Date.now() + Math.floor(Math.random() * 9999),
-            name: trimmed,
-            children: [],
-            sessionIds: [],
-            workspaceIds: [],
-            prompts: [],
-          }),
-        })
-        saveCfg()
-      })
-    }
-    const visible = filterFolders(S.folders, query)
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-toolbar' },
-        React.createElement('input', {
-          className: 'vx-input',
-          placeholder: '搜索文件夹或引用…',
-          value: query,
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.currentTarget.value),
-        }),
-        React.createElement(Button, { variant: 'primary', size: 'sm', onClick: addRoot }, '新建文件夹'),
-      ),
-      S.folders.length === 0
-        ? React.createElement(EmptyState, {
-          title: '还没有文件夹',
-          hint: '新建一个文件夹，把常用会话、工作区和提示词收在一起。',
-          action: React.createElement(Button, { variant: 'primary', size: 'sm', onClick: addRoot }, '新建文件夹'),
-        })
-        : (visible.length === 0
-          ? React.createElement(EmptyState, { title: '没有匹配的文件夹', hint: '换个关键词，或清空搜索。' })
-          : React.createElement('div', { className: 'vx-folder-list' },
-            visible.map((folder) => React.createElement(FolderNode, { key: folder.id, node: folder, useSessions: props.useSessions, useWorkspaces: props.useWorkspaces })),
-          )),
-    )
+    const api = useFoldersApi()
+    return React.createElement(FoldersTabView, {
+      api,
+      useSessions: props.useSessions,
+      useWorkspaces: props.useWorkspaces,
+    })
   }
 
   function PromptsTab(): React.ReactElement {
@@ -3123,55 +2927,27 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   function AskModal(): React.ReactElement | null {
     const ask = useSSelector((state) => state.ask)
-    const [val, setVal] = React.useState('')
-    React.useEffect(() => { if (ask !== null) setVal(ask.value ?? '') }, [ask?.title])
-    const submit = (): void => {
-      if (ask === null) return
-      const cb = ask.cb
-      setS({ ask: null })
-      if (ask.allowEmpty === true || val.trim() !== '') cb(ask.allowEmpty === true ? val : val.trim())
-    }
-    return React.createElement(Dialog, {
-      open: ask !== null,
+    return React.createElement(AskModalView, {
+      ask,
       onClose: () => setS({ ask: null }),
-      title: ask?.title ?? '输入',
-      size: 'sm',
-      footer: ask === null ? undefined : React.createElement(React.Fragment, null,
-        React.createElement(Button, { variant: 'ghost', onClick: () => setS({ ask: null }) }, '取消'),
-        React.createElement(Button, { variant: 'primary', onClick: submit }, '确定'),
-      ),
-    },
-      ask === null ? null : React.createElement('input', {
-        className: 'vx-input',
-        value: val,
-        autoFocus: true,
-        'data-autofocus': true,
-        onChange: (event: React.ChangeEvent<HTMLInputElement>) => setVal(event.currentTarget.value),
-        onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => { if (event.key === 'Enter') submit() },
-      }),
-    )
+      onSubmit: (text: string) => {
+        const current = S.ask
+        setS({ ask: null })
+        if (current !== null) current.cb(text)
+      },
+    })
   }
 
   function ConfirmModal(): React.ReactElement | null {
     const c = useSSelector((state) => state.confirmAsk)
-    const answer = (ok: boolean): void => {
-      if (c === null) return
-      const cb = c.cb
-      setS({ confirmAsk: null })
-      cb(ok)
-    }
-    return React.createElement(Dialog, {
-      open: c !== null,
-      onClose: () => answer(false),
-      title: '确认操作',
-      size: 'sm',
-      footer: c === null ? undefined : React.createElement(React.Fragment, null,
-        React.createElement(Button, { variant: 'ghost', autoFocus: true, onClick: () => answer(false) }, '取消'),
-        React.createElement(Button, { variant: 'danger', onClick: () => answer(true) }, '确定'),
-      ),
-    },
-      c === null ? null : React.createElement('div', { className: 'vx-dialog-text' }, c.message),
-    )
+    return React.createElement(ConfirmModalView, {
+      request: c,
+      onAnswer: (ok: boolean) => {
+        const current = S.confirmAsk
+        setS({ confirmAsk: null })
+        if (current !== null) current.cb(ok)
+      },
+    })
   }
 
   function TemplateModal(): React.ReactElement | null {
@@ -3179,37 +2955,19 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       (state) => ({ templatePrompt: state.templatePrompt, templateValues: state.templateValues }),
       shallowEqual,
     )
-    const close = (): void => setS({ templatePrompt: null, templateValues: {} })
-    const names = prompt === null ? [] : promptVariables(prompt.text)
-    const submit = (): void => {
-      if (prompt === null) return
-      if (names.some((name) => (S.templateValues[name] ?? '').trim() === '')) { toast('请填写所有变量', 'error'); return }
-      const text = fillPromptTemplate(prompt.text, S.templateValues)
-      const ok = S.insertDraft !== null ? S.insertDraft(text, false) : false
-      if (!ok) { toast('请在会话输入框中重试', 'error'); return }
-      S.prompts = S.prompts.map((item) => item.id === prompt.id ? { ...item, useCount: (item.useCount ?? 0) + 1, lastUsedAt: Date.now() } : item)
-      setS({ prompts: S.prompts, templatePrompt: null, templateValues: {} }); saveCfg(); toast('已插入提示词: ' + prompt.name, 'info')
-    }
-    return React.createElement(Dialog, {
-      open: prompt !== null,
-      onClose: close,
-      title: prompt === null ? '填写变量' : `填写变量 · ${prompt.name}`,
-      size: 'md',
-      footer: prompt === null ? undefined : React.createElement(React.Fragment, null,
-        React.createElement(Button, { variant: 'ghost', onClick: close }, '取消'),
-        React.createElement(Button, { variant: 'primary', onClick: submit }, '插入'),
-      ),
-    },
-      prompt === null ? null : names.map((name, index) => React.createElement(Field, { key: name, label: name, htmlFor: `vx-template-${index}` },
-        React.createElement('input', {
-          id: `vx-template-${index}`,
-          className: 'vx-input',
-          value: templateValues[name] ?? '',
-          'data-autofocus': index === 0 ? true : undefined,
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setS({ templateValues: { ...S.templateValues, [name]: event.currentTarget.value } }),
-        }),
-      )),
-    )
+    return React.createElement(TemplateModalView, {
+      prompt,
+      values: templateValues,
+      onClose: () => setS({ templatePrompt: null, templateValues: {} }),
+      onValueChange: (name: string, value: string) => setS({ templateValues: { ...S.templateValues, [name]: value } }),
+      onSubmit: (prompt: PromptItem, text: string) => {
+        const ok = S.insertDraft !== null ? S.insertDraft(text, false) : false
+        if (!ok) { toast('请在会话输入框中重试', 'error'); return }
+        S.prompts = S.prompts.map((item) => item.id === prompt.id ? { ...item, useCount: (item.useCount ?? 0) + 1, lastUsedAt: Date.now() } : item)
+        setS({ prompts: S.prompts, templatePrompt: null, templateValues: {} }); saveCfg(); toast('已插入提示词: ' + prompt.name, 'info')
+      },
+      onToast: toast,
+    })
   }
 
   function MermaidInPlace(): React.ReactElement | null {
@@ -3255,48 +3013,15 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   function MermaidModal(): React.ReactElement | null {
     const mm = useSSelector((state) => state.mermaidModal)
-    const [svg, setSvg] = React.useState<string | null>(null)
-    const [err, setErr] = React.useState<string | null>(null)
-    const [loading, setLoading] = React.useState(false)
-    const [liveUrl, setLiveUrl] = React.useState('#')
-    React.useEffect(() => {
-      if (mm === null) return
-      let alive = true
-      setSvg(null)
-      setErr(null)
-      setLoading(true)
-      void (async () => {
-        const url = await mermaidLiveUrl(mm.codes[mm.index])
-        if (!alive) return
-        setLiveUrl(url)
-        const ready = await ensureMermaid()
-        if (!alive) return
-        if (!ready) { setErr('Mermaid 引擎加载失败（网络不可达？）。可点击下方按钮在 mermaid.live 打开'); setLoading(false); return }
-        const r = await renderMermaid(mm.codes[mm.index], S.dark)
-        if (!alive) return
-        if (r.ok === true) setSvg(r.svg)
-        else setErr(r.error)
-        setLoading(false)
-      })()
-      return () => { alive = false }
-    }, [mm])
-    return React.createElement(Dialog, {
-      open: mm !== null,
+    return React.createElement(MermaidModalView, {
+      modal: mm,
+      dark: S.dark,
+      ensureMermaid,
+      renderMermaid,
+      mermaidLiveUrl,
       onClose: () => setS({ mermaidModal: null }),
-      title: mm === null ? 'Mermaid 图表' : `${mm.title} (${mm.index + 1}/${mm.codes.length})`,
-      size: 'lg',
-      footer: mm === null ? undefined : React.createElement('div', { className: 'vx-row' },
-        mm.codes.length > 1 ? React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => setS({ mermaidModal: { ...mm, index: (mm.index + mm.codes.length - 1) % mm.codes.length } }) }, '上一个') : null,
-        mm.codes.length > 1 ? React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => setS({ mermaidModal: { ...mm, index: (mm.index + 1) % mm.codes.length } }) }, '下一个') : null,
-        React.createElement('a', { className: 'vx-button vx-button-secondary vx-button-sm vx-link', href: liveUrl, target: '_blank', rel: 'noopener noreferrer' }, '在 mermaid.live 打开'),
-      ),
-    },
-      mm === null ? null : React.createElement(React.Fragment, null,
-        loading ? React.createElement('div', { className: 'vx-row vx-muted' }, React.createElement(Spinner, { label: '渲染中' }), ' 渲染中…') : null,
-        err !== null ? React.createElement('div', { className: 'vx-error', role: 'alert' }, err) : null,
-        svg !== null ? React.createElement('div', { className: 'vx-svgbox', dangerouslySetInnerHTML: { __html: svg } }) : null,
-      ),
-    )
+      onIndexChange: (next: MermaidModalState) => setS({ mermaidModal: next }),
+    })
   }
 
   function CommandPalette(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement | null {
@@ -3565,6 +3290,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   function SidebarFoldersPanel(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement {
     const foldersOpen = useSSelector((state) => state.foldersOpen === true)
+    const api = useFoldersApi()
     return React.createElement(Popover, {
       open: foldersOpen,
       anchor: foldersAnchorRef,
@@ -3585,9 +3311,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           icon: React.createElement(Icon, { n: 'folderPlus', size: 12 }),
           onClick: () => askText('文件夹名称：', '', (name) => {
             if (name.trim() === '') return
-            S.folders = S.folders.concat({ id: 'f' + Date.now() + Math.floor(Math.random() * 9999), name, children: [], sessionIds: [], workspaceIds: [], prompts: [] })
-            setS({ folders: S.folders })
-            saveCfg()
+            api.update({ folders: api.getFolders().concat({ id: 'f' + Date.now() + Math.floor(Math.random() * 9999), name, children: [], sessionIds: [], workspaceIds: [], prompts: [] }) })
+            api.save()
           }),
         }),
         React.createElement(IconButton, {
@@ -3598,8 +3323,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         }),
       ),
       React.createElement('div', { className: 'vx-pop-body' },
-        S.folders.length === 0 ? React.createElement('div', { className: 'vx-muted vx-pad-sm' }, '暂无文件夹。在个性化中心可管理，或点击右上角新建。') : null,
-        S.folders.map((f) => React.createElement(FolderNode, { key: f.id, node: f, useSessions: props.useSessions, useWorkspaces: props.useWorkspaces })),
+        api.folders.length === 0 ? React.createElement('div', { className: 'vx-muted vx-pad-sm' }, '暂无文件夹。在个性化中心可管理，或点击右上角新建。') : null,
+        api.folders.map((f) => React.createElement(FolderNodeView, { key: f.id, node: f, api, useSessions: props.useSessions, useWorkspaces: props.useWorkspaces })),
       ),
     )
   }
