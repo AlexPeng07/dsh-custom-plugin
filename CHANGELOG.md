@@ -26,6 +26,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 #### 性能收敛
 
+- 背景场景按需拆包：主入口 870.6KB → 553.8KB，默认路径 870.6KB → 625.4KB，
+  17 个场景与 3 个共享 chunk 按需加载，单文件回退保留。
 - 玻璃引擎预计算排序、扫描与观察器节流、SDF 重建防抖及 LRU 缓存，并把填充色
   纳入同步节流 key；`syncAntiScroll` 改用 MutationObserver 追踪后挂载容器。
 - 背景/光影锚点轮询收窄，shader 原子替换与参数 diff 避免重复上传与重建。
