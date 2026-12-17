@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest'
 import { readFile } from 'node:fs/promises'
 
 async function source(): Promise<string> {
-  return readFile(new URL('../src/client/custom.tsx', import.meta.url), 'utf8')
+  const files = [
+    '../src/client/custom.tsx',
+    '../src/client/features/usage-model.ts',
+    '../src/client/features/balance-model.ts',
+  ]
+  return (await Promise.all(files.map((file) => readFile(new URL(file, import.meta.url), 'utf8')))).join('\n')
 }
 
 describe('appearance and mermaid wiring', () => {

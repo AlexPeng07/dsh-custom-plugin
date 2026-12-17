@@ -15,8 +15,7 @@ import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
-import { createUsageRow, dayKey, mergeUsageRow } from '../usage.ts'
-import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL, summarizeUsageCost, usageCostBreakdown } from '../pricing.ts'
+import { dayKey } from '../usage.ts'
 import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
 import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from './bg-columns.ts'
@@ -57,7 +56,7 @@ import {
   apiTimelineGet,
   apiUsageScan,
 } from './api.ts'
-import { budgetState, isCommandPaletteShortcut, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
+import { isCommandPaletteShortcut, promptVariables, usageCsv } from '../productivity.ts'
 import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
 import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
@@ -66,22 +65,34 @@ import { findTurnTailItem, mermaidCodeKey, reuseTimelineItems, turnNumberOf } fr
 import { renderMermaid } from './mermaid-render.ts'
 import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
-import { Dialog, Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
+import { Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
 import { AppearanceControls } from './ui/appearance-controls.tsx'
-import { Badge, Button, Card, EmptyState, IconButton, Segmented, Spinner } from './ui/primitives.tsx'
+import { Button, Card, IconButton } from './ui/primitives.tsx'
 import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
+import { AboutTabView } from './features/about-tab.tsx'
 import { AskModal as AskModalView } from './features/ask-modal.tsx'
+import { BackupControlsView } from './features/backup-controls.tsx'
+import { BalancePanelView } from './features/balance-panel.tsx'
+import { BalancePopoverView } from './features/balance-popover.tsx'
+import { BalanceSummaryView } from './features/balance-summary.tsx'
 import { BatchModal as BatchModalView } from './features/batch-modal.tsx'
+import { HeaderBalanceView } from './features/balance-header.tsx'
 import { CommandPalette as CommandPaletteView, CROSS_SEARCH_UNAVAILABLE, remoteErrorMessage } from './features/command-palette.tsx'
 import { ConfirmModal as ConfirmModalView } from './features/confirm-modal.tsx'
+import { ExportTabView } from './features/export-tab.tsx'
 import { FolderNode as FolderNodeView, type FoldersApi } from './features/folder-node.tsx'
 import { FoldersTab as FoldersTabView } from './features/folders-tab.tsx'
 import { MermaidModal as MermaidModalView, type MermaidModalState } from './features/mermaid-modal.tsx'
+import { MermaidTabView } from './features/mermaid-tab.tsx'
 import { PromptPopover as PromptPopoverView } from './features/prompt-popover.tsx'
 import { PromptsTab as PromptsTabView } from './features/prompts-tab.tsx'
+import { nextSearchActive, SearchTabView, toggleSearchKind, type SearchTabRow } from './features/search-tab.tsx'
 import { TemplateModal as TemplateModalView } from './features/template-modal.tsx'
+import { ToolsTabView } from './features/tools-tab.tsx'
+import { UsageHistoryView } from './features/usage-history.tsx'
+import { UsageTableView } from './features/usage-table.tsx'
 import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike } from './features/session-hooks.ts'
 
 /** Minimal input-state face the input dock owner provides. */
@@ -115,10 +126,6 @@ interface SessionRemoteLike {
 interface WorkspaceNavLike {
   openSession(id: string): void
   connectWorkspace(id: string): Promise<string>
-}
-
-function formatTokenCount(value: number): string {
-  return Math.round(value).toLocaleString('zh-CN')
 }
 
 /** Shared mutable store. */
@@ -1822,14 +1829,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   // ================= components =================
-  function Toggle(props: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }): React.ReactElement {
-    return React.createElement('label', { className: 'vx-toggle-row' },
-      React.createElement('span', null, props.label),
-      React.createElement('input', { type: 'checkbox', checked: props.checked === true, onChange: (e: React.ChangeEvent<HTMLInputElement>) => { props.onChange(e.target.checked); saveCfg() } }),
-      props.hint !== undefined ? React.createElement('span', { className: 'vx-muted' }, props.hint) : null,
-    )
-  }
-
   /** `sidebar.footer.action` hands the column state down. In the 56px rail the
    * two-character label wrapped into a vertical stack beside the icon, so the
    * text renders only while the sidebar is wide; a host that passes no `wide`
@@ -1937,56 +1936,16 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       }
     }, [])
     const usageToday: Record<string, UsageRow> = usageRow ?? {}
-    const calls = React.useMemo(() => Object.keys(usageToday).reduce((n, k) => n + (usageToday[k].calls ?? 0), 0), [usageToday])
-    // Mirror the usage table/budget rule: pre-split legacy rows have no real
-    // tariff split, so exclude them from the money total and flag the estimate.
-    const todayCost = React.useMemo(() => summarizeUsageCost(Object.entries(usageToday)), [usageToday])
-    const estimate = todayCost.costCny
-    const estimateExact = todayCost.exact
-    const bal = (b?.ok === true && b.balance !== null && b.balance !== undefined)
-      ? b.balance as { currency?: string, total?: string }
-      : null
-    const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
-    const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
-    const accountUnavailable = (b as { accountUnavailable?: unknown } | null)?.accountUnavailable === true
-    const accountError = typeof (b as { accountError?: unknown } | null)?.accountError === 'string'
-      ? (b as { accountError: string }).accountError
-      : null
-    // The official wallet balance comes from the DSH account; local usage is
-    // the fallback when signed out or while the account query settles.
-    const balance = bal !== null
-      ? ((bal.currency ?? 'CNY') === 'CNY' ? '¥' + (bal.total ?? '') : `${bal.total ?? ''} ${bal.currency ?? ''}`)
-      : (accountPending || b === null ? '额度…' : `≈¥${estimate.toFixed(2)}${estimateExact ? '' : '（不精确）'}`)
-    const estimateTitle = `按本机 token 用量与官方价目表折算的估算值（${DEEPSEEK_PRICING_CHECKED_ON} 核对），非账号账单；登录 DSH 账号后显示官方余额${estimateExact ? '' : '；部分旧用量缺少峰闲时拆分，未计入费用合计，估算不精确'}`
-    const pillTitle = bal !== null ? undefined
-      : accountPending ? '账号余额加载中，稍后自动重试'
-      : accountSignedOut ? 'DSH 账号未登录；登录后显示官方余额，当前为本机费用估算'
-      : accountUnavailable ? '当前环境没有 DSH 账号余额服务，当前为本机费用估算'
-      : accountError !== null ? `账号余额读取失败：${accountError}（当前为本机费用估算）`
-      : b === null ? undefined
-      : estimateTitle
-    // Same contract as the other header surfaces: click toggles, hover does
-    // nothing, and opening this closes the others. The panel itself renders
-    // from OverlayRoot (`.vx-root`); rendering it inside the header put it
-    // below the conversation content, where chat text painted over the card.
     const togglePanel = (): void => setS({ balanceOpen: !open, panelOpen: false, promptOpen: false, foldersOpen: false })
-    return React.createElement('span', { className: 'vx-balance-wrap' },
-      React.createElement('button', {
-        type: 'button',
-        className: 'vx-header-btn vx-balance-text' + (open ? ' vx-balance-open' : ''),
-        'aria-expanded': open,
-        'aria-haspopup': 'dialog',
-        title: open ? '再次点击收起面板' : '点击打开面板',
-        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-          balanceAnchorRef.current = event.currentTarget
-          togglePanel()
-        },
+    return React.createElement(HeaderBalanceView, {
+      balance: b,
+      usageToday,
+      open,
+      onToggle: (anchor: HTMLElement) => {
+        balanceAnchorRef.current = anchor
+        togglePanel()
       },
-        React.createElement(Icon, { n: 'wallet', size: 13 }),
-        React.createElement('span', { title: pillTitle }, balance),
-        calls > 0 ? React.createElement('span', { className: 'vx-balance-today' }, `今日 ${calls} 次`) : null,
-      ),
-    )
+    })
   }
 
   /** Balance card at overlay level so it shares the prompt popover's surface
@@ -2019,55 +1978,20 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       const today = Object.keys(S.usage[dayKey()] ?? {})
       if (today.length === 0 || today.includes('unknown')) void refreshUsageScan(true)
     }, [open])
-    return React.createElement(Popover, {
+    return React.createElement(BalancePopoverView, {
       open,
       anchor: balanceAnchorRef,
-      onClose: () => setS({ balanceOpen: false }),
-      ariaLabel: '额度与用量',
-      width: 380,
       maxHeight,
-      align: 'end',
-      className: 'vx-balance-pop',
-    },
-      React.createElement('div', { className: 'vx-pop-head' },
-        React.createElement(Icon, { n: 'wallet', size: 13 }),
-        React.createElement('span', null, '额度与用量'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement(IconButton, {
-          label: '关闭额度面板',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'x', size: 12 }),
-          onClick: () => setS({ balanceOpen: false }),
-        }),
-      ),
-      React.createElement('div', { className: 'vx-pop-body' },
-        React.createElement(BalanceSummary, null),
-      ),
-      React.createElement('div', { className: 'vx-pop-foot' },
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'refresh', size: 12 }),
-          onClick: () => { void refreshBalance() },
-        }, '刷新'),
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'refresh', size: 12, cls: scanning ? 'vx-icon-spin' : '' }),
-          onClick: () => { void scan() },
-          disabled: scanning,
-        }, scanning ? '扫描中…' : '扫描日志'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          onClick: () => {
-            setS({ balanceOpen: false, settingsSection: 'usage' })
-            openHostSettings('用量与额度')
-          },
-        }, '完整用量'),
-      ),
-    )
+      scanning,
+      summary: React.createElement(BalanceSummary, null),
+      onClose: () => setS({ balanceOpen: false }),
+      onRefresh: () => { void refreshBalance() },
+      onScan: () => { void scan() },
+      onOpenUsage: () => {
+        setS({ balanceOpen: false, settingsSection: 'usage' })
+        openHostSettings('用量与额度')
+      },
+    })
   }
 
   /** One-screen summary: today's totals, the per-model table and the monthly
@@ -2083,162 +2007,17 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       }),
       shallowEqual,
     )
-    const day = usage[dayKey()] ?? {}
-    const models = Object.keys(day)
-    const calls = models.reduce((n, model) => n + (day[model].calls ?? 0), 0)
-    const tokens = models.reduce((n, model) => n + (day[model].in ?? 0) + (day[model].out ?? 0) + (day[model].cacheIn ?? 0) + (day[model].cacheW ?? 0), 0)
-    const todayCost = summarizeUsageCost(models.map((model) => [model, day[model]] as const))
-    const cost = todayCost.costCny
-    const costExact = todayCost.exact
-    const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
-    const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
-    const accountUnavailable = (b as { accountUnavailable?: unknown } | null)?.accountUnavailable === true
-    const accountError = typeof (b as { accountError?: unknown } | null)?.accountError === 'string'
-      ? (b as { accountError: string }).accountError
-      : null
-    const balanceOk = b?.ok === true && b.balance !== null && b.balance !== undefined
-    const info = balanceOk ? b.balance as { currency?: string, total?: string, granted?: string, toppedUp?: string } : null
-    const sym = info === null ? '' : (info.currency ?? 'CNY') === 'CNY' ? '¥' : `${info.currency ?? ''} `
-    const links = (b as { links?: { usageUrl?: string, topUpUrl?: string } } | null)?.links
-    const empty = info !== null && Number(info.total ?? '0') <= 0
-    return React.createElement('div', { className: 'vx-col' },
-      info !== null
-        ? React.createElement(React.Fragment, null,
-          React.createElement('div', { className: 'vx-pop-group' }, '可用额度'),
-          React.createElement('div', { className: 'vx-balance-totals' }, `${sym}${info.total ?? '0.00'}`),
-          React.createElement('div', { className: 'vx-muted' }, `赠送 ${sym}${info.granted ?? '0'} · 充值 ${sym}${info.toppedUp ?? '0'} · 来源：DSH 账号`),
-          empty
-            ? React.createElement('div', { className: 'vx-muted' }, '余额不足，充值后即可继续使用。')
-            : null,
-          links !== undefined && (links.usageUrl !== undefined || links.topUpUrl !== undefined)
-            ? React.createElement('div', { className: 'vx-row wrap' },
-              links.usageUrl !== undefined
-                ? React.createElement('a', { className: 'vx-link', href: links.usageUrl, target: '_blank', rel: 'noreferrer' }, '用量明细')
-                : null,
-              links.topUpUrl !== undefined
-                ? React.createElement('a', { className: 'vx-link', href: links.topUpUrl, target: '_blank', rel: 'noreferrer' }, '充值')
-                : null,
-            )
-            : null,
-        )
-        : null,
-      accountPending
-        ? React.createElement('div', { className: 'vx-muted' }, '账号余额加载中，稍后自动重试；当前显示本机费用估算。')
-        : null,
-      accountSignedOut
-        ? React.createElement('div', { className: 'vx-muted' }, 'DSH 账号未登录；请到 设置 → 账号与余额 登录，登录后自动显示官方余额。当前显示本机费用估算。')
-        : null,
-      accountUnavailable
-        ? React.createElement('div', { className: 'vx-muted' }, '当前环境没有 DSH 账号余额服务；当前显示本机费用估算。')
-        : null,
-      accountError !== null && accountError !== ''
-        ? React.createElement('div', { className: 'vx-error' }, `账号余额读取失败：${accountError}`)
-        : null,
-      models.length === 0
-        ? React.createElement('div', { className: 'vx-muted' }, '今日暂无 token 用量记录；会话产生用量后会自动累计，也可点「扫描日志」从本机会话补算。')
-        : React.createElement(React.Fragment, null,
-          React.createElement('div', { className: 'vx-pop-group' }, '今日用量'),
-          React.createElement('div', { className: 'vx-balance-totals' }, `${formatTokenCount(tokens)} token · ${calls} 次调用 · 估算 ¥${cost.toFixed(4)}${costExact ? '' : '（不精确）'}`),
-          costExact
-            ? null
-            : React.createElement('div', { className: 'vx-muted' }, '部分旧用量缺少峰闲时拆分，费用合计未计入；请先扫描今日会话日志。'),
-          React.createElement(UsageTable, { compact: true }),
-        ),
-      React.createElement('div', { className: 'vx-pop-group' }, '本月预算'),
-      React.createElement(BudgetMeter, {
-        usage,
-        budget: Math.max(0, monthlyBudgetCny),
-        warning: Math.max(1, Math.min(100, budgetWarningPercent)),
-      }),
-      React.createElement('div', { className: 'vx-muted vx-balance-hint' }, '用量来自本机会话记录，费用为按官方价目折算的估算值，非账号账单。'),
-    )
-  }
-
-  /** Monthly budget line + ratio bar. Shared by the settings history and the
-   *  header balance card so both surfaces report the same month and the same
-   *  progress track. */
-  function BudgetMeter(props: { usage: Store['usage']; budget: number; warning: number }): React.ReactElement {
-    const { ratio, state } = React.useMemo(() => {
-      const prefix = dayKey().slice(0, 7) + '-'
-      const days = new Set(Object.keys(props.usage).filter((day) => day.startsWith(prefix)))
-      const month = summarizeUsage(props.usage, days)
-      const ratio = props.budget > 0 && month.exact ? month.costCny / props.budget * 100 : 0
-      return { ratio, state: budgetState(month, props.budget, props.warning) }
-    }, [props.usage, props.budget, props.warning])
-    const text = state === 'disabled'
-      ? '预算提醒已关闭'
-      : state === 'unknown'
-        ? '历史峰闲数据不完整，无法判断预算'
-        : state === 'over'
-          ? `已超出月预算（${ratio.toFixed(0)}%）`
-          : state === 'warning'
-            ? `已达到月预算 ${ratio.toFixed(0)}%`
-            : `本月预算使用 ${ratio.toFixed(0)}%`
-    return React.createElement(React.Fragment, null,
-      React.createElement('div', { className: state === 'over' ? 'vx-error' : 'vx-muted' }, text),
-      state === 'disabled' || state === 'unknown'
-        ? null
-        : React.createElement('div', {
-          className: 'vx-budget-track',
-          role: 'progressbar',
-          'aria-label': '本月预算使用比例',
-          'aria-valuemin': 0,
-          'aria-valuemax': 100,
-          'aria-valuenow': Math.min(100, Math.round(ratio)),
-        }, React.createElement('div', { className: 'vx-budget-fill' + (state === 'over' || state === 'warning' ? ' over' : ''), style: { width: `${Math.min(100, Math.max(0, ratio))}%` } })),
-    )
+    return React.createElement(BalanceSummaryView, {
+      usage,
+      balance: b,
+      monthlyBudgetCny,
+      budgetWarningPercent,
+    })
   }
 
   function UsageTable(props: { compact?: boolean }): React.ReactElement {
     const usage = useSSelector((state) => state.usage)
-    const day = usage[dayKey()] ?? {}
-    const models = Object.keys(day)
-    if (models.length === 0) return React.createElement('div', { className: 'vx-muted' }, '今日暂无 token 用量记录')
-    const rows = models.map((model) => ({ model, row: day[model], breakdown: usageCostBreakdown(day[model], model) }))
-    const allSplitsKnown = rows.every((item) => item.breakdown.exact)
-    const totalPeakTokens = rows.reduce((sum, item) => sum + item.breakdown.peakTokens, 0)
-    const totalOffPeakTokens = rows.reduce((sum, item) => sum + item.breakdown.offPeakTokens, 0)
-    const totalPeakCost = rows.reduce((sum, item) => sum + item.breakdown.peakCostCny, 0)
-    const totalOffPeakCost = rows.reduce((sum, item) => sum + item.breakdown.offPeakCostCny, 0)
-    return React.createElement('div', null,
-      React.createElement('table', { className: 'vx-table' },
-        React.createElement('thead', null, React.createElement('tr', null,
-          React.createElement('th', null, '模型'),
-          React.createElement('th', { title: '未命中缓存的输入 tokens' }, '输入'),
-          React.createElement('th', { title: '缓存命中输入 tokens' }, '缓存'),
-          React.createElement('th', null, '输出'),
-          React.createElement('th', null, '调用'),
-          React.createElement('th', null, '费用 ¥'),
-        )),
-        React.createElement('tbody', null, rows.map(({ model, row, breakdown }) => {
-          return React.createElement('tr', { key: model },
-            React.createElement('td', { title: model }, model),
-            React.createElement('td', null, formatTokenCount(row.in ?? 0)),
-            React.createElement('td', null, formatTokenCount(row.cacheIn ?? 0)),
-            React.createElement('td', null, formatTokenCount(row.out ?? 0)),
-            React.createElement('td', null, row.calls ?? 0),
-            React.createElement('td', { title: breakdown.exact ? `峰时 ¥${breakdown.peakCostCny.toFixed(6)} · 空闲 ¥${breakdown.offPeakCostCny.toFixed(6)}` : '旧用量缺少峰闲时拆分，请先扫描今日会话日志' }, breakdown.exact ? breakdown.totalCostCny.toFixed(4) : '—'),
-          )
-        })),
-      ),
-      props.compact === true
-        ? null
-        : React.createElement(React.Fragment, null,
-          allSplitsKnown
-            ? React.createElement('div', { className: 'vx-muted' }, `峰时 token ${formatTokenCount(totalPeakTokens)} · 空闲 token ${formatTokenCount(totalOffPeakTokens)} · 峰时费用 ¥${totalPeakCost.toFixed(4)} · 空闲费用 ¥${totalOffPeakCost.toFixed(4)}`)
-            : React.createElement('div', { className: 'vx-muted' }, '部分旧用量缺少峰闲时拆分，费用暂不估算；请先扫描今日会话日志。'),
-          React.createElement('div', { className: 'vx-muted' }, `${DEEPSEEK_PRICING_NOTE}（${DEEPSEEK_PRICING_CHECKED_ON} 核对）· `,
-            React.createElement('a', { href: DEEPSEEK_PRICING_SOURCE_URL, target: '_blank', rel: 'noreferrer' }, 'DeepSeek 官方价目'),
-            ' · 费用仅供参考',
-          ),
-        ),
-    )
-  }
-
-  function recentDayKeys(count: number): string[] {
-    const keys: string[] = []
-    for (let i = count - 1; i >= 0; i--) keys.push(dayKey(Date.now() - i * 86_400_000))
-    return keys
+    return React.createElement(UsageTableView, { usage, compact: props.compact })
   }
 
   function UsageHistory(): React.ReactElement {
@@ -2251,57 +2030,17 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       }),
       shallowEqual,
     )
-    // summarizeUsage walks every day/model row once per call; with the 90-day
-    // range that is dozens of passes, and the budget inputs re-render this
-    // component on every keystroke. The memo keys cover both inputs that
-    // change the result; budget keystrokes change neither.
-    const { summary, daily, maxTokens, byModel } = React.useMemo(() => {
-      const keys = recentDayKeys(usageRange)
-      const selected = new Set(keys)
-      const summary = summarizeUsage(usage, selected)
-      const daily = keys.map((day) => ({ day, ...summarizeUsage(usage, new Set([day])) }))
-      const maxTokens = Math.max(1, ...daily.map((row) => row.tokens))
-      const byModel: Record<string, UsageRow> = Object.create(null) as Record<string, UsageRow>
-      for (const day of keys) {
-        for (const [model, row] of Object.entries(usage[day] ?? {})) {
-          const target = byModel[model] ?? (byModel[model] = createUsageRow())
-          mergeUsageRow(target, row)
-        }
-      }
-      return { summary, daily, maxTokens, byModel }
-    }, [usage, usageRange])
-    const budget = Math.max(0, monthlyBudgetCny)
-    const warning = Math.max(1, Math.min(100, budgetWarningPercent))
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-row wrap' },
-        React.createElement(Segmented, {
-          value: String(usageRange),
-          options: [{ value: '7', label: '7 天' }, { value: '30', label: '30 天' }, { value: '90', label: '90 天' }],
-          onChange: (value) => setS({ usageRange: Number(value) as 7 | 30 | 90 }),
-          ariaLabel: '用量统计范围',
-        }),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('button', { className: 'vx-btn', onClick: () => { try { downloadText(usageCsv(usage), `custom-usage-${dayKey()}.csv`, 'text/csv;charset=utf-8') } catch { toast('CSV 导出失败', 'error') } } }, React.createElement(Icon, { n: 'download', size: 12 }), ' CSV'),
-      ),
-      React.createElement('div', { className: 'vx-balance-lines' },
-        React.createElement('div', null, `${formatTokenCount(summary.tokens)} token · ${summary.calls} 次调用 · ${summary.exact ? `¥${summary.costCny.toFixed(4)}` : '费用不精确'}`),
-      ),
-      React.createElement('div', { className: 'vx-col', style: { gap: 3 } }, daily.map((row) => React.createElement('div', { key: row.day, className: 'vx-row', title: `${row.day} · ${formatTokenCount(row.tokens)} token · ${row.calls} 次` },
-        React.createElement('span', { className: 'vx-muted', style: { width: 46 } }, row.day.slice(5)),
-        React.createElement('span', { className: 'vx-bar-track' },
-          React.createElement('span', { className: 'vx-bar-fill', style: { width: `${Math.max(1, row.tokens / maxTokens * 100)}%` } }),
-        ),
-      ))),
-      Object.keys(byModel).length > 0 ? React.createElement('table', { className: 'vx-table' },
-        React.createElement('thead', null, React.createElement('tr', null, React.createElement('th', null, '模型'), React.createElement('th', null, 'Token'), React.createElement('th', null, '调用'), React.createElement('th', null, '费用 ¥'))),
-        React.createElement('tbody', null, Object.entries(byModel).map(([model, row]) => { const cost = usageCostBreakdown(row, model); return React.createElement('tr', { key: model }, React.createElement('td', null, model), React.createElement('td', null, formatTokenCount(row.in + row.out + row.cacheIn + row.cacheW)), React.createElement('td', null, row.calls), React.createElement('td', null, cost.exact ? cost.totalCostCny.toFixed(4) : '—')) })),
-      ) : null,
-      React.createElement(BudgetMeter, { usage, budget, warning }),
-      React.createElement('div', { className: 'vx-row wrap' },
-        React.createElement('label', { className: 'vx-muted' }, '月预算 ¥ ', React.createElement('input', { className: 'vx-input', style: { width: 100 }, type: 'number', min: 0, step: 1, value: budget, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setS({ cfg: { ...S.cfg, monthlyBudgetCny: Math.max(0, Number(e.target.value) || 0) } }), onBlur: saveCfg })),
-        React.createElement('label', { className: 'vx-muted' }, '预警 ', React.createElement('input', { className: 'vx-input', style: { width: 72 }, type: 'number', min: 1, max: 100, value: warning, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setS({ cfg: { ...S.cfg, budgetWarningPercent: Math.max(1, Math.min(100, Number(e.target.value) || 80)) } }), onBlur: saveCfg }), ' %'),
-      ),
-    )
+    return React.createElement(UsageHistoryView, {
+      usage,
+      usageRange,
+      monthlyBudgetCny,
+      budgetWarningPercent,
+      onRangeChange: (range) => setS({ usageRange: range }),
+      onExportCsv: () => { try { downloadText(usageCsv(usage), `custom-usage-${dayKey()}.csv`, 'text/csv;charset=utf-8') } catch { toast('CSV 导出失败', 'error') } },
+      onBudgetChange: (value) => setS({ cfg: { ...S.cfg, monthlyBudgetCny: value } }),
+      onWarningChange: (value) => setS({ cfg: { ...S.cfg, budgetWarningPercent: value } }),
+      onSave: saveCfg,
+    })
   }
 
   function BalancePanelContent(): React.ReactElement {
@@ -2310,77 +2049,19 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       shallowEqual,
     )
     const [scanning, setScanning] = React.useState(false)
-    const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
-    const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
-    const accountUnavailable = (b as { accountUnavailable?: unknown } | null)?.accountUnavailable === true
-    const accountError = typeof (b as { accountError?: unknown } | null)?.accountError === 'string'
-      ? (b as { accountError: string }).accountError
-      : null
-    const balanceOk = b?.ok === true && b.balance !== null && b.balance !== undefined
-    const info = balanceOk ? b.balance as { currency?: string, total?: string, granted?: string, toppedUp?: string } : null
-    const sym = info === null ? '' : (info.currency ?? 'CNY') === 'CNY' ? '¥' : `${info.currency ?? ''} `
-    const links = (b as { links?: { usageUrl?: string, topUpUrl?: string } } | null)?.links
-    const empty = info !== null && Number(info.total ?? '0') <= 0
-    const badge = accountPending
-      ? React.createElement(Badge, null, '账号余额加载中')
-      : accountSignedOut
-        ? React.createElement(Badge, null, '账号未登录')
-        : accountError !== null && accountError !== ''
-          ? React.createElement(Badge, { tone: 'danger' }, '余额读取失败')
-          : null
     const scan = async (): Promise<void> => {
       setScanning(true)
       try { await refreshUsageScan() } finally { setScanning(false) }
     }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-row wrap' },
-        React.createElement(Button, { variant: 'secondary', size: 'sm', onClick: () => { void refreshBalance() } }, '刷新余额'),
-        React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => { void scan() }, disabled: scanning },
-          scanning ? React.createElement(Spinner, { label: '扫描中' }) : null, scanning ? ' 扫描中…' : '扫描今日日志'),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, balanceUpdatedAt === null
-          ? '尚未读取账号余额'
-          : `更新于 ${new Date(balanceUpdatedAt).toLocaleTimeString('zh-CN')}`),
-        badge,
-      ),
-      React.createElement('div', { className: 'vx-section-title' }, '账号余额'),
-      info !== null
-        ? React.createElement(React.Fragment, null,
-          React.createElement('div', { className: 'vx-balance-totals' }, `可用额度 ${sym}${info.total ?? '0.00'}`),
-          React.createElement('div', { className: 'vx-muted' }, `赠送 ${sym}${info.granted ?? '0'} · 充值 ${sym}${info.toppedUp ?? '0'}`),
-          React.createElement('div', { className: 'vx-muted' }, '余额来源：DSH 账号余额（与「设置 → 账号与余额」一致）'),
-          empty ? React.createElement('div', { className: 'vx-muted' }, '余额不足，充值后即可继续使用。') : null,
-          links !== undefined && (links.usageUrl !== undefined || links.topUpUrl !== undefined)
-            ? React.createElement('div', { className: 'vx-row wrap' },
-              links.usageUrl !== undefined
-                ? React.createElement('a', { className: 'vx-link', href: links.usageUrl, target: '_blank', rel: 'noreferrer' }, '用量明细')
-                : null,
-              links.topUpUrl !== undefined
-                ? React.createElement('a', { className: 'vx-link', href: links.topUpUrl, target: '_blank', rel: 'noreferrer' }, '充值')
-                : null,
-            )
-            : null,
-        )
-        : b === null
-          ? React.createElement('div', { className: 'vx-muted' }, '点「刷新余额」读取 DSH 账号余额。')
-          : null,
-      accountPending
-        ? React.createElement('div', { className: 'vx-muted' }, '账号余额加载中，稍后自动重试。')
-        : null,
-      accountSignedOut
-        ? React.createElement('div', { className: 'vx-muted' }, 'DSH 账号未登录；请到「设置 → 账号与余额」登录，登录后这里会自动显示官方余额。')
-        : null,
-      accountUnavailable
-        ? React.createElement('div', { className: 'vx-muted' }, '当前环境没有 DSH 账号余额服务。')
-        : null,
-      accountError !== null && accountError !== ''
-        ? React.createElement('div', { className: 'vx-error' }, `账号余额读取失败：${accountError}，请点「刷新余额」重试。`)
-        : null,
-      React.createElement('div', { className: 'vx-section-title' }, '用量趋势与预算'),
-      React.createElement(UsageHistory, null),
-      React.createElement('div', { className: 'vx-section-title' }, '今日模型明细'),
-      React.createElement(UsageTable, null),
-    )
+    return React.createElement(BalancePanelView, {
+      balance: b,
+      balanceUpdatedAt,
+      scanning,
+      onRefreshBalance: () => { void refreshBalance() },
+      onScan: () => { void scan() },
+      usageHistory: React.createElement(UsageHistory, null),
+      usageTable: React.createElement(UsageTable, null),
+    })
   }
 
   function InputBridge(props: InputBridgeProps): React.ReactElement | null {
@@ -2538,54 +2219,19 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         setImporting(false)
       }
     }
-    const p = preview?.preview ?? null
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-muted' }, '备份包含外观、文件夹、提示词、星标、用量和预算；不会包含账号凭据。'),
-      React.createElement('div', { className: 'vx-row wrap' },
-        React.createElement(Button, { variant: 'secondary', size: 'sm', onClick: () => { void exportBackup() } }, '导出 JSON 备份'),
-        React.createElement('label', { className: 'vx-button vx-button-secondary vx-button-sm' }, '选择备份文件',
-          React.createElement('input', {
-            type: 'file',
-            accept: 'application/json,.json',
-            style: { display: 'none' },
-            onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-              const file = event.currentTarget.files?.[0]
-              if (file !== undefined) void importFile(file)
-              event.currentTarget.value = ''
-            },
-          }),
-        ),
-      ),
-      React.createElement(Dialog, {
-        open: preview !== null,
-        onClose: () => { if (!importing) setPreview(null) },
-        title: '导入备份',
-        description: preview?.fileName,
-        size: 'md',
-        dismissible: !importing,
-        footer: React.createElement(React.Fragment, null,
-          React.createElement(Button, { variant: 'ghost', onClick: () => setPreview(null), disabled: importing }, '取消'),
-          React.createElement(Button, { variant: 'primary', onClick: () => { void confirmImport() }, disabled: importing }, importing ? '导入中…' : (mode === 'replace' ? '覆盖导入' : '合并导入')),
-        ),
-      },
-        p === null ? null : React.createElement(React.Fragment, null,
-          React.createElement('div', { className: 'vx-count-grid' },
-            [['文件夹', p.folders], ['提示词', p.prompts], ['星标会话', p.starredSessions], ['用量天数', p.usageDays]].map(([label, value]) => React.createElement('div', { key: String(label), className: 'vx-count-cell' },
-              React.createElement('div', { className: 'vx-count-value' }, String(value)),
-              React.createElement('div', { className: 'vx-count-label' }, String(label)),
-            )),
-          ),
-          React.createElement('div', { className: 'vx-muted' }, `冲突：文件夹 ${p.conflicts.folders}、提示词 ${p.conflicts.prompts}、用量 ${p.conflicts.usageDays}。合并会按 ID 更新；覆盖会移除现有非敏感状态。`),
-          React.createElement(Segmented, {
-            value: mode,
-            options: [{ value: 'merge', label: '合并导入' }, { value: 'replace', label: '覆盖导入' }],
-            onChange: (value) => setMode(value as BackupImportMode),
-            ariaLabel: '导入方式',
-          }),
-          React.createElement('div', { className: 'vx-muted' }, '导入前会自动生成一份恢复副本；账号登录不受影响。'),
-        ),
-      ),
-    )
+    return React.createElement(BackupControlsView, {
+      open: preview !== null,
+      preview: preview?.preview ?? null,
+      fileName: preview?.fileName,
+      mode,
+      importing,
+      onModeChange: setMode,
+      onExport: () => { void exportBackup() },
+      onPickFile: (file: File) => { void importFile(file) },
+      onConfirmImport: () => { void confirmImport() },
+      onCancelPreview: () => setPreview(null),
+      onClosePreview: () => { if (!importing) setPreview(null) },
+    })
   }
 
   async function revealSearchResult(item: ConversationSearchItem): Promise<void> {
@@ -2609,28 +2255,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }
   }
 
-  function Highlight(props: { text: string; query: string }): React.ReactElement {
-    const q = props.query.trim()
-    const index = q === '' ? -1 : props.text.toLowerCase().indexOf(q.toLowerCase())
-    if (index < 0) return React.createElement('span', null, props.text)
-    return React.createElement('span', null, props.text.slice(0, index), React.createElement('mark', null, props.text.slice(index, index + q.length)), props.text.slice(index + q.length))
-  }
-
-  interface SearchRow {
-    key: string
-    sessionId: string
-    snippet: string
-    kind?: ConversationSearchKind
-    time?: number
-    anchorSeq?: number
-    seq?: number
-  }
-
   function SearchTab(): React.ReactElement {
     const [scope, setScope] = React.useState<'current' | 'all'>('current')
     const [query, setQuery] = React.useState('')
     const [kinds, setKinds] = React.useState<ConversationSearchKind[]>(['user', 'assistant', 'tool'])
-    const [rows, setRows] = React.useState<SearchRow[]>([])
+    const [rows, setRows] = React.useState<SearchTabRow[]>([])
     const [status, setStatus] = React.useState<'idle' | 'loading' | 'done' | 'error'>('idle')
     const [error, setError] = React.useState('')
     const [hasMore, setHasMore] = React.useState(false)
@@ -2698,74 +2327,36 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       const node = document.getElementById(`vx-search-row-${active}`)
       if (node !== null) node.scrollIntoView({ block: 'nearest' })
     }, [active])
-    const toggle = (kind: ConversationSearchKind): void => setKinds((old) => old.includes(kind) ? (old.length > 1 ? old.filter((item) => item !== kind) : old) : [...old, kind])
-    const names: Record<ConversationSearchKind, string> = { user: '用户', assistant: '助手', tool: '工具' }
-    const openRow = (row: SearchRow): void => {
+    const toggle = (kind: ConversationSearchKind): void => setKinds((old) => toggleSearchKind(old, kind))
+    const openRow = (row: SearchTabRow): void => {
       if (scope === 'all' || row.anchorSeq === undefined) { openSessionItem(row.sessionId); return }
       void revealSearchResult(row as unknown as ConversationSearchItem)
     }
     const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-      if (event.key === 'ArrowDown') { event.preventDefault(); if (rows.length > 0) setActive((index) => Math.min(rows.length - 1, index + 1)) }
-      else if (event.key === 'ArrowUp') { event.preventDefault(); if (rows.length > 0) setActive((index) => Math.max(0, index - 1)) }
+      if (event.key === 'ArrowDown') { event.preventDefault(); if (rows.length > 0) setActive((index) => nextSearchActive('ArrowDown', index, rows.length)) }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); if (rows.length > 0) setActive((index) => nextSearchActive('ArrowUp', index, rows.length)) }
       else if (event.key === 'Enter') {
         const row = rows[active]
         if (row !== undefined) { event.preventDefault(); openRow(row) }
       }
     }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement(Segmented, {
-        value: scope,
-        options: [{ value: 'current', label: '当前会话' }, { value: 'all', label: '全部会话' }],
-        onChange: (value) => setScope(value as 'current' | 'all'),
-        ariaLabel: '搜索范围',
-      }),
-      React.createElement('input', {
-        className: 'vx-input',
-        autoFocus: true,
-        placeholder: scope === 'all' ? '搜索全部会话…' : '搜索当前会话…',
-        value: query,
-        onChange: (event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.currentTarget.value),
-        onKeyDown,
-        role: 'combobox',
-        'aria-expanded': rows.length > 0,
-        'aria-controls': 'vx-search-results',
-        'aria-activedescendant': rows.length > 0 ? `vx-search-row-${active}` : undefined,
-      }),
-      scope === 'current'
-        ? React.createElement('div', { className: 'vx-row wrap' }, (['user', 'assistant', 'tool'] as const).map((kind) => React.createElement(Button, {
-          key: kind,
-          variant: kinds.includes(kind) ? 'secondary' : 'ghost',
-          size: 'sm',
-          'aria-pressed': kinds.includes(kind),
-          onClick: () => toggle(kind),
-        }, names[kind])))
-        : null,
-      scanned ? React.createElement('div', { className: 'vx-muted' }, '本部署未开启事件全文索引，已改为直接扫描会话日志（最多 100 条）。') : null,
-      status === 'loading' ? React.createElement('div', { className: 'vx-row vx-muted' }, React.createElement(Spinner, { label: '搜索中' }), ' 搜索中…') : null,
-      status === 'error' ? React.createElement('div', { className: 'vx-error', role: 'alert' }, error) : null,
-      React.createElement('div', { className: 'vx-list', id: 'vx-search-results', role: 'listbox', 'aria-label': '搜索结果' },
-        rows.map((row, index) => React.createElement('button', {
-          key: row.key,
-          id: `vx-search-row-${index}`,
-          type: 'button',
-          role: 'option',
-          'aria-selected': index === active,
-          className: 'vx-list-item' + (index === active ? ' on' : ''),
-          onMouseEnter: () => setActive(index),
-          onClick: () => openRow(row),
-        },
-          React.createElement('div', { className: 'vx-row' },
-            React.createElement('span', { className: 'vx-badge' }, scope === 'all' ? '会话' : names[row.kind ?? 'user']),
-            row.time === undefined ? null : React.createElement('span', { className: 'vx-muted' }, new Date(row.time).toLocaleString('zh-CN')),
-          ),
-          React.createElement('div', { className: 'vx-prompt-body' }, React.createElement(Highlight, { text: row.snippet, query })),
-        )),
-      ),
-      status === 'done' && rows.length === 0
-        ? React.createElement(EmptyState, { title: '没有匹配结果', hint: scope === 'all' ? '换个关键词，或切回当前会话。' : '换个关键词或放宽角色筛选。' })
-        : null,
-      hasMore ? React.createElement('div', { className: 'vx-muted' }, '结果超过 100 条，请缩小搜索范围。') : null,
-    )
+    return React.createElement(SearchTabView, {
+      scope,
+      query,
+      kinds,
+      rows,
+      status,
+      error,
+      hasMore,
+      scanned,
+      active,
+      onScopeChange: (value) => setScope(value),
+      onQueryChange: setQuery,
+      onToggleKind: toggle,
+      onKeyDown,
+      onActiveChange: setActive,
+      onOpenRow: openRow,
+    })
   }
 
   function ExportTab(): React.ReactElement {
@@ -2776,11 +2367,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const [error, setError] = React.useState('')
     const controllerRef = React.useRef<AbortController | null>(null)
     React.useEffect(() => () => { controllerRef.current?.abort() }, [])
-    const formats = [
-      { value: 'markdown', label: 'Markdown', hint: '便于阅读与分享' },
-      { value: 'json', label: 'JSON', hint: '可导入其他工具' },
-      { value: 'pdf', label: 'HTML', hint: '内嵌图片，可打印为 PDF' },
-    ] as const
     const start = async (): Promise<void> => {
       if (sessionId === null) { setPhase('error'); setError('当前没有打开的会话'); return }
       controllerRef.current?.abort()
@@ -2804,50 +2390,16 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       controllerRef.current = null
       setPhase('idle')
     }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-muted' }, '将当前会话导出为文件。Markdown 便于阅读分享；JSON 可导入其他工具；HTML 内嵌图片，用浏览器打开后可打印为 PDF。'),
-      React.createElement('div', { className: 'vx-format-grid', role: 'radiogroup', 'aria-label': '导出格式' },
-        formats.map((item) => React.createElement('button', {
-          key: item.value,
-          type: 'button',
-          role: 'radio',
-          'aria-checked': format === item.value,
-          className: 'vx-format-card' + (format === item.value ? ' on' : ''),
-          onClick: () => setFormat(item.value),
-        },
-          React.createElement('span', { className: 'vx-format-title' }, item.label),
-          React.createElement('span', { className: 'vx-format-hint' }, item.hint),
-        )),
-      ),
-      React.createElement('div', { className: 'vx-row' },
-        React.createElement(Button, {
-          variant: 'primary',
-          onClick: () => { void start() },
-          disabled: phase === 'running' || sessionId === null,
-        }, phase === 'done' ? '再次导出' : '开始导出'),
-        phase === 'running' ? React.createElement(Button, { variant: 'ghost', onClick: cancel }, '取消') : null,
-        React.createElement('span', { className: 'vx-flex1' }),
-        sessionId === null ? React.createElement('span', { className: 'vx-muted' }, '当前没有打开的会话') : null,
-      ),
-      phase === 'running'
-        ? React.createElement('div', { className: 'vx-export-progress', role: 'status' },
-          React.createElement('div', { className: 'vx-row vx-muted' }, React.createElement(Spinner, { label: '导出中' }), ' 读取会话'),
-          React.createElement('div', { className: 'vx-muted' }, '整理内容 → 生成文件'),
-        )
-        : null,
-      phase === 'error'
-        ? React.createElement('div', { className: 'vx-error', role: 'alert' }, error)
-        : null,
-      phase === 'done' && result !== null
-        ? React.createElement('div', { className: 'vx-export-result' },
-          React.createElement(Icon, { n: 'check', size: 14 }),
-          React.createElement('div', { className: 'vx-export-result-copy' },
-            React.createElement('div', { className: 'vx-prompt-title' }, result.fileName),
-            React.createElement('div', { className: 'vx-muted' }, `${formatTokenCount(result.bytes)} 字节 · 已开始下载`),
-          ),
-        )
-        : null,
-    )
+    return React.createElement(ExportTabView, {
+      sessionId,
+      format,
+      phase,
+      result,
+      error,
+      onFormatChange: setFormat,
+      onStart: () => { void start() },
+      onCancel: cancel,
+    })
   }
 
   function MermaidTab(): React.ReactElement {
@@ -2864,16 +2416,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       setEngine(ok ? 'ready' : 'failed')
       toast(ok ? 'Mermaid 引擎已就绪' : '加载失败：可改用 mermaid.live 按钮', ok ? 'info' : 'error')
     }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-muted vx-pad-sm' }, '助手回复与用户消息中的 Mermaid 代码块会自动就地渲染为图表（支持思维导图、流程图等），可随时切回代码视图；渲染引擎优先取本地依赖，失败时回退 CDN，也可一键跳转 mermaid.live 在线编辑。'),
-      React.createElement(Toggle, { label: '自动渲染 Mermaid 图表', checked: S.cfg.mermaid === true, onChange: (v) => { setS({ cfg: { ...S.cfg, mermaid: v } }); saveCfg() } }),
-      React.createElement('div', { className: 'vx-row' },
-        React.createElement('button', { className: 'vx-btn', onClick: () => void load() },
-          React.createElement(Icon, { n: 'gitBranch', size: 12 }),
-          engine === 'ready' ? ' 引擎已就绪' : (engine === 'loading' ? ' 加载中…' : ' 预加载渲染引擎')),
-        React.createElement('span', { className: 'vx-muted' }, engine === 'failed' ? '加载失败（本地依赖缺失且网络不可达）' : ''),
-      ),
-    )
+    return React.createElement(MermaidTabView, {
+      enabled: S.cfg.mermaid === true,
+      engine,
+      onToggle: (v) => { setS({ cfg: { ...S.cfg, mermaid: v } }); saveCfg() },
+      onSave: saveCfg,
+      onLoad: () => { void load() },
+    })
   }
 
   function ToolsTab(): React.ReactElement {
@@ -2882,16 +2431,14 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       setS({ cfg: { ...cfg, [k]: v } })
       saveCfg()
     }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-section-title' }, '效率工具'),
-      React.createElement(Toggle, { label: '防自动跳转', checked: cfg.antiScroll === true, onChange: (v) => set('antiScroll', v), hint: '拦截发送后强制滚动到底部' }),
-      React.createElement(Toggle, { label: '公式复制', checked: cfg.formula === true, onChange: (v) => set('formula', v), hint: '消息下方显示 LaTeX/MathML 复制按钮' }),
-      React.createElement('div', { className: 'vx-row vx-pad-sm' },
-        React.createElement('button', { className: 'vx-btn', onClick: () => setS({ commandOpen: true }) }, React.createElement(Icon, { n: 'search', size: 13 }), ' 打开快捷面板（Ctrl/⌘ K）'),
-        React.createElement('button', { className: 'vx-btn vx-btn-danger', onClick: () => setS({ batchModal: true }) },
-          React.createElement(Icon, { n: 'trash', size: 13 }), ' 批量归档会话'),
-      ),
-    )
+    return React.createElement(ToolsTabView, {
+      antiScroll: cfg.antiScroll === true,
+      formula: cfg.formula === true,
+      onToggle: (key, value) => set(key, value),
+      onSave: saveCfg,
+      onOpenCommand: () => setS({ commandOpen: true }),
+      onOpenBatch: () => setS({ batchModal: true }),
+    })
   }
 
   function AboutTab(): React.ReactElement {
@@ -2900,35 +2447,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       try { setInfo(await apiDebugInfo()) } catch { setInfo({ ok: false }) }
     }
     React.useEffect(() => { void loadInfo() }, [])
-    const rows: Array<[string, string]> = []
-    if (info?.ok === true) {
-      rows.push(['状态文件', String(info.statePath ?? '')])
-      rows.push(['Mermaid 引擎', `${String(info.mermaidBytes ?? 0)} 字节`])
-      rows.push(['客户端诊断', Array.isArray(info.diagReports) ? `${info.diagReports.length} 条` : '0 条'])
-    }
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-muted' }, 'Custom 便利套件：外观与天气特效、项目文件夹、提示词、会话导出、Mermaid、额度与备份。'),
-      info === null
-        ? React.createElement('div', { className: 'vx-row vx-muted' }, React.createElement(Spinner, { label: '读取信息' }), ' 读取信息…')
-        : (info.ok !== true
-          ? React.createElement('div', { className: 'vx-error', role: 'alert' }, '调试信息不可用')
-          : React.createElement('div', { className: 'vx-col' },
-            rows.map(([label, value]) => React.createElement('div', { className: 'vx-row', key: label },
-              React.createElement('span', { className: 'vx-param-label' }, label),
-              React.createElement('span', { className: 'vx-flex1' }),
-              React.createElement('span', { className: 'vx-muted vx-ellipsis', title: value }, value),
-              React.createElement(IconButton, {
-                label: '复制' + label,
-                size: 'sm',
-                icon: React.createElement(Icon, { n: 'copy', size: 11 }),
-                onClick: () => { void copyText(value).then((ok) => toast(ok ? '已复制' : '复制失败', ok ? 'info' : 'error')) },
-              }),
-            )),
-          )),
-      React.createElement('div', { className: 'vx-row' },
-        React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => { void loadInfo() } }, '刷新信息'),
-      ),
-    )
+    return React.createElement(AboutTabView, {
+      info,
+      onRefresh: () => { void loadInfo() },
+      onCopy: (value: string) => { void copyText(value).then((ok) => toast(ok ? '已复制' : '复制失败', ok ? 'info' : 'error')) },
+    })
   }
 
   function AskModal(): React.ReactElement | null {
