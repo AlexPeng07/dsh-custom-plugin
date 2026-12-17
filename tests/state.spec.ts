@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { mkdir, readdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { defaultState, loadStateFile, mergeState, normalizeCfg, normalizeFolders, normalizeStars, saveStateFile, STATE_FILE, tempPathFor } from '../src/state.ts'
+import { cleanupStaleTempFiles, defaultState, loadStateFile, mergeState, normalizeCfg, normalizeFolders, normalizeStars, saveStateFile, STATE_FILE, tempPathFor } from '../src/state.ts'
 import { DEFAULT_CONFIG, type UsageRow } from '../src/protocol.ts'
 import { dayKey } from '../src/usage.ts'
 
@@ -635,6 +635,46 @@ describe('saveStateFile', () => {
       expect(await readFile(legacy, 'utf8')).toBe('sentinel-from-another-host')
       const saved = JSON.parse(await readFile(statePath, 'utf8')) as { cfg?: unknown }
       expect(saved.cfg).toBeDefined()
+    } finally {
+      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
+})
+
+describe('normalizeCfg weather enum', () => {
+  it('keeps valid weather values and normalizes invalid ones to none', () => {
+    for (const weather of ['none', 'snow', 'rain', 'sakura'] as const) {
+      expect(normalizeCfg({ weather }).weather).toBe(weather)
+    }
+    for (const weather of ['bogus', '', 'SNOW', null, 42, {}]) {
+      expect(normalizeCfg({ weather } as never).weather).toBe('none')
+    }
+  })
+})
+
+describe('cleanupStaleTempFiles', () => {
+  it('removes only this state file\'s dead-pid temp files and preserves live or lookalike files', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'custom-plugin-stale-'))
+    try {
+      const statePath = join(home, STATE_FILE)
+      const deadPid = 2147483647
+      const stale = tempPathFor(statePath, deadPid)
+      const own = tempPathFor(statePath, process.pid)
+      const nonNumeric = `${statePath}.abc.tmp`
+      const legacy = `${statePath}.tmp`
+      const otherState = join(home, 'other.json') + `.${deadPid}.tmp`
+      for (const file of [stale, own, nonNumeric, legacy, otherState]) await writeFile(file, 'x', 'utf8')
+
+      await cleanupStaleTempFiles(statePath)
+      expect(await readdir(home)).not.toContain(stale.slice(home.length + 1))
+      expect(await readdir(home)).toEqual(expect.arrayContaining([
+        own.slice(home.length + 1), nonNumeric.slice(home.length + 1),
+        legacy.slice(home.length + 1), otherState.slice(home.length + 1),
+      ]))
+
+      // Loading also triggers the cleanup before reading the document.
+      await loadStateFile(defaultState(), home, [])
+      expect(await readdir(home)).not.toContain(stale.slice(home.length + 1))
     } finally {
       await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }

@@ -328,8 +328,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   background-size: 180px 180px;
   opacity: .07;
 }
-/* Liquid rim: a 1px specular ring whose bright arc follows the pointer, with a
-   faint cyan / magenta dispersion at the ends of the arc. */
+/* Liquid rim: a white-only 1px specular ring whose bright arc follows the
+   pointer (no colour dispersion at the ends of the arc). */
 .vx-glass::after,
 .vx-popover::after,
 .vx-dialog::after,
@@ -452,7 +452,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
 .vx-link { text-decoration: none; }
-.vx-header-btn,
 .vx-foot-btn,
 .vx-balance-text {
   display: inline-flex;
@@ -469,18 +468,31 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   white-space: nowrap;
   transition: background-color var(--ds-transition-duration-fast, .1s) var(--vx-ease), color var(--ds-transition-duration-fast, .1s) var(--vx-ease);
 }
+/* The session header row places the native agent-preset chip and our injected
+ * buttons in one 10px-gap flex row. The chip right-insets its label by 2px
+ * (padding: 0 2px 0 0), so our header buttons use the same 2px inset so both
+ * gaps read as one rhythm. */
+.vx-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 2px;
+  min-height: 28px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  font-size: var(--dsw-font-xs-13-font-size, 13px);
+  color: var(--dsw-alias-label-secondary, #61666b);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--ds-transition-duration-fast, .1s) var(--vx-ease), color var(--ds-transition-duration-fast, .1s) var(--vx-ease);
+}
 .vx-header-btn:hover,
 .vx-foot-btn:hover,
 .vx-balance-text:hover {
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
-/* The session header row places the native agent-preset chip and our injected
- * buttons in one 10px-gap flex row. The chip right-insets its label by 2px
- * (padding: 0 2px 0 0), so the 10px padding above left a wider gap between
- * our two buttons than between the chip and the first of them. Match the
- * native inset so both gaps read as one rhythm. */
-.vx-header-btn { padding: 3px 2px; }
 .vx-header-btn[aria-expanded='true'],
 .vx-balance-text.vx-balance-open {
   background: var(--dsw-alias-interactive-bg-active, rgba(38, 49, 72, .1));
@@ -756,6 +768,9 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    transparent groups, not a second material layer. */
 .vx-settings-page {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
   max-width: 980px;
   box-sizing: border-box;
@@ -1022,16 +1037,18 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
 /* ---------- tables ---------- */
 .vx-table { width: 100%; border-collapse: collapse; font-size: var(--dsw-font-xxs-12-font-size, 12px); }
-.vx-table th,
+.vx-table th {
+  border-bottom: 1px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));
+  padding: 5px 6px;
+  text-align: right;
+  font-weight: 500;
+  color: var(--dsw-alias-label-tertiary, #979da6);
+}
 .vx-table td {
   border-bottom: 1px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));
   padding: 5px 6px;
   text-align: right;
   color: var(--dsw-alias-label-secondary, #61666b);
-}
-.vx-table th {
-  font-weight: 500;
-  color: var(--dsw-alias-label-tertiary, #979da6);
 }
 .vx-table th:first-child,
 .vx-table td:first-child { text-align: left; }
@@ -1351,7 +1368,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   line-height: var(--dsw-font-xs-13-line-height, 20px);
 }
 .vx-balance-hint { margin-top: 6px; }
-.vx-settings-page { display: flex; flex-direction: column; gap: 16px; max-width: 980px; }
 /* The host settings surface is a side panel, not a full page: a stacked nav
    strip keeps the card at full panel width instead of squeezing it beside a
    rail. */
@@ -1426,8 +1442,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-toast[data-state='closed'] { animation: vx-toast-out .16s var(--vx-ease-in) forwards; }
 .vx-toast-error { background: var(--dsw-alias-state-error-primary, #ec1313); color: var(--dsw-static-neutral-00, #fff); }
 .vx-toast-text { flex: 1; min-width: 0; }
-.vx-toast-action,
-.vx-toast-close {
+.vx-toast-action {
   border: none;
   background: transparent;
   color: inherit;
@@ -1437,9 +1452,22 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   border-radius: var(--dsw-radius-xs, 4px);
   padding: 2px 6px;
   opacity: .8;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-.vx-toast-action { font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
-.vx-toast-close { font-size: 14px; line-height: 1; padding: 2px 5px; }
+.vx-toast-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--dsw-radius-xs, 4px);
+  padding: 2px 5px;
+  opacity: .8;
+}
 .vx-toast-action:hover,
 .vx-toast-close:hover { opacity: 1; background: rgba(255, 255, 255, .14); }
 

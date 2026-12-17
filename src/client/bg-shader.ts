@@ -157,6 +157,13 @@ export function resolveShaderSpec(style: ShaderStyle, params: ShaderParams): Sha
   }
 }
 
+/** Whether two resolved specs produce the same look, used to skip redundant
+ *  uniform uploads and motion queries during appearance repaints. */
+export function sameShaderResolved(a: ShaderResolved, b: ShaderResolved): boolean {
+  return a.speed === b.speed && a.intensity === b.intensity
+    && a.opacity === b.opacity && a.strength === b.strength
+}
+
 function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min
   return value < min ? min : value > max ? max : value
@@ -517,21 +524,32 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   let resolved = resolveShaderSpec(style, params)
   let mount: ShaderMount | null = null
   let detachLoss: (() => void) | null = null
+  let wrapper: ShaderElementLike | null = null
   let disposed = false
   let tint = readTint(host) ?? '#f8f9fb'
   let dark = isDarkSurface(tint)
+  let lastLookKey = ''
   const stats: ShaderBackdropStats = {
     level: 0, width: 0, height: 0, frames: 0, alive: true, contextLost: false, style, renderer: null,
   }
+  // A reduced-motion flip while the page is open has to stop the loop now, not
+  // on the next appearance repaint.
+  const motionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
+  const onMotionChange = (): void => { applyLook() }
 
-  const wrapper = doc.createElement('div')
-  wrapper.style.position = 'absolute'
-  wrapper.style.inset = '0'
-  wrapper.style.width = '100%'
-  wrapper.style.height = '100%'
-  wrapper.style.pointerEvents = 'none'
-  wrapper.style.overflow = 'hidden'
-  host.appendChild(wrapper)
+  function createWrapper(): ShaderElementLike {
+    const next = doc.createElement('div')
+    next.style.position = 'absolute'
+    next.style.inset = '0'
+    next.style.width = '100%'
+    next.style.height = '100%'
+    next.style.pointerEvents = 'none'
+    next.style.overflow = 'hidden'
+    host.appendChild(next)
+    return next
+  }
 
   function readTint(target: ShaderHostLike): string | null {
     try {
@@ -543,16 +561,19 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   }
 
   function motion(): 'animated' | 'static' | 'paused' {
-    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'static'
+    if (motionQuery !== null && motionQuery.matches) return 'static'
     const value = host.getAttribute('data-vx-bg-motion')
     return value === 'paused' ? 'paused' : value === 'static' ? 'static' : 'animated'
   }
 
   function applyLook(): void {
-    wrapper.style.opacity = String(resolved.opacity)
+    if (wrapper === null || mount === null) return
     const speed = motion() === 'animated' ? resolved.speed : 0
-    mount?.setSpeed(speed)
+    const key = `${resolved.opacity}|${speed}`
+    if (key === lastLookKey) return
+    lastLookKey = key
+    wrapper.style.opacity = String(resolved.opacity)
+    mount.setSpeed(speed)
   }
 
   function uniforms(): ShaderMountUniforms {
@@ -564,16 +585,17 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   }
 
   function build(): boolean {
-    detachLoss?.()
-    detachLoss = null
-    if (mount !== null) {
-      mount.dispose()
-      mount = null
-    }
+    // Build the replacement in a fresh wrapper first; the live mount keeps
+    // drawing until creation succeeds, so a failed compile cannot blank the
+    // current shader. On success the old mount/wrapper are torn down.
+    const nextWrapper = createWrapper()
+    let created: ShaderMount
+    let nextDetach: (() => void) | null = null
+    let builtUniforms: ShaderMountUniforms
     try {
-      const builtUniforms = uniforms()
-      const created = new ShaderMount(
-        wrapper as unknown as HTMLElement,
+      builtUniforms = uniforms()
+      created = new ShaderMount(
+        nextWrapper as unknown as HTMLElement,
         FRAGMENT[style],
         builtUniforms,
         { alpha: true, premultipliedAlpha: false },
@@ -582,50 +604,51 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
         resolveShaderDpr(options.win),
         SHADER_MAX_PIXELS,
       )
-      mount = created
-      detachLoss = attachContextLoss(created.canvasElement as unknown as ContextLossTarget, () => {
+      nextDetach = attachContextLoss(created.canvasElement as unknown as ContextLossTarget, () => {
         if (disposed || stats.contextLost) return
         stats.contextLost = true
         stats.alive = false
         options.onFallback?.('context-lost')
       })
-      stats.style = style
-      stats.alive = true
-      applyLook()
-      // `ShaderMount` caches uniform locations at construction, so a sampler
-      // added later through `setUniforms` is ignored. The noise texture is a
-      // data URL that may still be decoding here; remount once it is ready so
-      // noise-driven shaders get their sampler at construction time. The
-      // `complete` re-check covers the image finishing between the mount and
-      // the listener registration.
-      if (SHADER_NOISE_STYLES.has(style)
-        && !Object.prototype.hasOwnProperty.call(builtUniforms, 'u_noiseTexture')) {
-        const texture = noiseTexture
-        if (texture !== undefined) {
-          const retry = (): void => {
-            if (!disposed) build()
-          }
-          if (texture.complete) setTimeout(retry, 0)
-          else texture.addEventListener('load', retry, { once: true })
-        }
-      }
-      return true
     } catch {
-      stats.alive = false
+      nextWrapper.remove()
+      if (mount === null) stats.alive = false
       return false
     }
+    const previousMount = mount
+    const previousDetach = detachLoss
+    const previousWrapper = wrapper
+    mount = created
+    detachLoss = nextDetach
+    wrapper = nextWrapper
+    lastLookKey = ''
+    previousDetach?.()
+    previousMount?.dispose()
+    previousWrapper?.remove()
+    stats.style = style
+    stats.alive = true
+    applyLook()
+    // `ShaderMount` caches uniform locations at construction, so a sampler
+    // added later through `setUniforms` is ignored. The noise texture is a
+    // data URL that may still be decoding here; remount once it is ready so
+    // noise-driven shaders get their sampler at construction time. The
+    // `complete` re-check covers the image finishing between the mount and
+    // the listener registration.
+    if (SHADER_NOISE_STYLES.has(style)
+      && !Object.prototype.hasOwnProperty.call(builtUniforms, 'u_noiseTexture')) {
+      const texture = noiseTexture
+      if (texture !== undefined) {
+        const retry = (): void => {
+          if (!disposed) build()
+        }
+        if (texture.complete) setTimeout(retry, 0)
+        else texture.addEventListener('load', retry, { once: true })
+      }
+    }
+    return true
   }
 
-  if (!build()) {
-    wrapper.remove()
-    return null
-  }
-  // A reduced-motion flip while the page is open has to stop the loop now, not
-  // on the next appearance repaint.
-  const motionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null
-  const onMotionChange = (): void => { applyLook() }
+  if (!build()) return null
   motionQuery?.addEventListener('change', onMotionChange)
 
   return {
@@ -642,16 +665,32 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     setStyle(next: ShaderStyle): boolean {
       if (disposed) return false
       if (next === style) return true
+      const previousStyle = style
+      const previousResolved = resolved
       style = next
       resolved = resolveShaderSpec(style, params)
-      return build()
+      if (build()) return true
+      style = previousStyle
+      resolved = previousResolved
+      return false
     },
     setParams(next: ShaderParams): void {
       if (disposed) return
-      params = { ...next }
-      resolved = resolveShaderSpec(style, params)
+      const previous = resolved
+      const nextParams = { ...next }
+      const nextResolved = resolveShaderSpec(style, nextParams)
+      if (sameShaderResolved(previous, nextResolved)) {
+        params = nextParams
+        return
+      }
+      params = nextParams
+      resolved = nextResolved
       applyLook()
-      refreshUniforms()
+      // Speed and opacity are wrapper/rAF settings; only intensity and
+      // strength change the colour uniforms.
+      if (previous.intensity !== nextResolved.intensity || previous.strength !== nextResolved.strength) {
+        refreshUniforms()
+      }
     },
     destroy(): void {
       if (disposed) return
@@ -662,7 +701,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       detachLoss = null
       mount?.dispose()
       mount = null
-      wrapper.remove()
+      wrapper?.remove()
+      wrapper = null
     },
     stats,
   }

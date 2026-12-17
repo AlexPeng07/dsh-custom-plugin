@@ -756,9 +756,9 @@ export class CustomPluginHost {
         failedSessions++
         continue
       }
+      scanned++
       const models = Object.keys(entry.usage)
       if (models.length === 0) continue
-      scanned++
       for (const model of models) {
         const row = ownValue(agg, model) ?? setOwnValue(agg, model, createUsageRow())
         mergeUsageRow(row, ownValue(entry.usage, model) as UsageRow)

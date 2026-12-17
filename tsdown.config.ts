@@ -12,6 +12,41 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { UserConfig } from 'tsdown'
 
+/** Strip CSS comments and collapse insignificant whitespace while keeping the
+ *  single spaces meaningful to values such as `rgba(255, 255, 255, .62)`. */
+export function minifyStaticCss(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,])\s*/g, '$1')
+    .trim()
+}
+
+/** Rewrite the STATIC_CSS template in styles.ts during the build; the source
+ *  file stays readable and the bundled client ships the compact literal. */
+export function minifyStylesSource(code: string): string | null {
+  const marker = 'export const STATIC_CSS = '
+  const start = code.indexOf(marker)
+  if (start < 0) return null
+  const open = code.indexOf('`', start + marker.length)
+  if (open < 0) return null
+  const close = code.lastIndexOf('`')
+  if (close <= open) return null
+  const minified = minifyStaticCss(code.slice(open + 1, close))
+  return `${code.slice(0, open + 1)}${minified}${code.slice(close)}`
+}
+
+function staticCssPlugin(): { name: string; transform(code: string, id: string): { code: string; map: null } | null } {
+  return {
+    name: 'dsh-minify-static-css',
+    transform(code: string, id: string) {
+      if (!/[\\/]src[\\/]client[\\/]styles\.ts$/.test(id)) return null
+      const next = minifyStylesSource(code)
+      return next === null ? null : { code: next, map: null }
+    },
+  }
+}
+
 /** Plugin id (package name), stamped into the __ModuleLoader__.load handoff. */
 const ID = '@alexpeng/dsh-custom-plugin'
 
@@ -64,6 +99,7 @@ export default (): UserConfig[] => {
       dts: false,
       sourcemap: true,
       clean: false,
+      plugins: [staticCssPlugin()],
       deps: {
         neverBundle: [...PLATFORM_MODULES],
         alwaysBundle: (id: string) => (PLATFORM_MODULES.includes(id as never) ? undefined : true),

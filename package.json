@@ -61,7 +61,7 @@
     "bench:mermaid": "node scripts/mermaid-scan-bench.mjs",
     "bench:glass": "node scripts/glass-visual.mjs",
     "prepare": "npm run build",
-    "prepublishOnly": "tsc --noEmit && vitest run"
+    "prepublishOnly": "pnpm check:readme && pnpm typecheck && pnpm test && pnpm build"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
@@ -95,7 +95,8 @@
     "vitest": "^3.0.0"
   },
   "files": [
-    "lib",
+    "lib/*.js",
+    "lib/types",
     "locale/*.json",
     "icon.svg",
     "cordis.patch.yml",

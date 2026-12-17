@@ -708,6 +708,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   // A lost context or a failed program compile is final for this page: never
   // retry the shader tier on every repaint, and never re-toast the fallback.
   let bgFxShaderBlocked = false
+  let bgFxShaderFailedStyle: string | null = null
   let bgFxFallbackNotice = false
   function bgFxWebglAvailable(): boolean {
     if (bgFxShaderBlocked) return false
@@ -772,6 +773,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     if (bgRenderer === null) return
     try { bgRenderer.handle.destroy() } catch { /* canvas already detached */ }
     bgRenderer = null
+    bgFxShaderFailedStyle = null
   }
   function createScene(host: Parameters<typeof createSceneBackdrop>[0]['host']): SceneBackdrop {
     const preset = activePresetForTier(S.cfg, 'ascii')
@@ -803,6 +805,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   let bgFocusTimer: ReturnType<typeof setInterval> | null = null
   let bgFocusObserver: ResizeObserver | null = null
   let bgFocusObserved: Element | null = null
+  let bgFocusCache: { rect: BgVeilRect | null; element: Element | null } | null = null
 
   /**
    * The calm zone is a rectangle over the shell's centre column: the sidebar,
@@ -850,15 +853,47 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     return { rect: { x: 0, y: 0, w: w.innerWidth, h: vh }, element: d.documentElement }
   }
 
+  function sameBgVeilRect(a: BgVeilRect | null, b: BgVeilRect | null): boolean {
+    if (a === null || b === null) return a === b
+    return Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01
+      && Math.abs(a.w - b.w) < 0.01 && Math.abs(a.h - b.h) < 0.01
+  }
+
+  function bgFocusRectFor(element: Element, d: Document, w: Window): BgVeilRect {
+    if (element === d.documentElement) return { x: 0, y: 0, w: w.innerWidth, h: w.innerHeight }
+    const r = element.getBoundingClientRect()
+    return { x: r.left, y: r.top, w: r.width, h: r.height }
+  }
+
   /** Cover the current content rectangle with the calm veil. The veil is a
    * single tinted DOM box; its geometry is applied directly whenever the
    * observed centre column reports a layout change, so it moves in lockstep
-   * with a sidebar or right-panel animation instead of chasing a tween. */
-  function pushBgFocus(): void {
+   * with a sidebar or right-panel animation instead of chasing a tween.
+   * A non-forced call only revalidates the cached anchor; the full composer
+   * query + ancestor walk runs only when that anchor is gone or the cache was
+   * never built. */
+  function pushBgFocus(force = true): void {
     const d = typeof document !== 'undefined' ? document : null
     if (d === null) return
     const on = S.cfg.bgFocus !== false
-    const zone = on ? measureContentZone() : null
+    if (!on) {
+      bgFocusCache = null
+      applyBgVeil(d as unknown as BgLayerDocLike, null, false)
+      ensureBgFocusObserver(null)
+      return
+    }
+    if (!force && bgFocusCache !== null && bgFocusCache.element !== null && bgFocusCache.element.isConnected) {
+      const w = typeof window !== 'undefined' ? window : null
+      if (w !== null) {
+        const rect = bgFocusRectFor(bgFocusCache.element, d, w)
+        if (sameBgVeilRect(rect, bgFocusCache.rect)) return
+        bgFocusCache = { rect, element: bgFocusCache.element }
+        applyBgVeil(d as unknown as BgLayerDocLike, rect, true)
+        return
+      }
+    }
+    const zone = measureContentZone()
+    bgFocusCache = zone !== null ? { rect: zone.rect, element: zone.element } : null
     applyBgVeil(d as unknown as BgLayerDocLike, zone?.rect ?? null, on)
     ensureBgFocusObserver(on ? zone?.element ?? null : null)
   }
@@ -873,13 +908,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     bgFocusObserved = element
     if (element === null || typeof ResizeObserver === 'undefined') return
     bgFocusObserver = new ResizeObserver(() => {
-      if (!disposed) pushBgFocus()
+      if (!disposed) pushBgFocus(false)
     })
     bgFocusObserver.observe(element)
   }
 
   function ensureBgFocusTracking(): void {
-    pushBgFocus()
+    pushBgFocus(true)
     // The mask is off: nothing to observe, so no poll is started (and a
     // previous one stops here, since this runs on every appearance repaint).
     if (S.cfg.bgFocus === false) {
@@ -889,7 +924,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     if (bgFocusTimer !== null) return
     bgFocusTimer = setInterval(() => {
       if (disposed) return
-      pushBgFocus()
+      pushBgFocus(false)
     }, BG_FOCUS_POLL_MS)
   }
 
@@ -901,6 +936,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     bgFocusObserver?.disconnect()
     bgFocusObserver = null
     bgFocusObserved = null
+    bgFocusCache = null
   }
 
   function syncBackgroundLayer(verdict: BgFxVerdict): boolean {
@@ -950,16 +986,24 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     if (verdict.tier === 'shader') {
       const style = activePresetForTier(S.cfg, 'shader')
       if (bgRenderer !== null && bgRenderer.kind === 'shader') {
+        if (bgFxShaderFailedStyle === style) {
+          // The old mount is still rendering this failed style's predecessor;
+          // skip recompiling it on every appearance repaint.
+          bgRenderer.handle.sync()
+          syncVeilBase(d as unknown as BgLayerDocLike)
+          return true
+        }
         if (bgRenderer.handle.setStyle(style)) {
+          bgFxShaderFailedStyle = null
           bgRenderer.handle.setParams(shaderParamsFromCfg(S.cfg, style))
           bgRenderer.handle.sync()
           syncVeilBase(d as unknown as BgLayerDocLike)
           return true
         }
-        // Compile failure on a style switch: keep the old frame alive and fall
-        // through to the character build. `bgFxShaderBlocked` stops a retry loop.
-        bgFxShaderBlocked = true
-        announceBgFallback(false)
+        // Compile failure on a style switch: setStyle kept the old mount and
+        // wrapper alive, so never destroy it for a character fallback here.
+        bgFxShaderFailedStyle = style
+        return true
       } else {
         const previous = bgRenderer?.handle ?? null
         let handle: SceneBackdrop | ShaderBackdrop | null
@@ -979,6 +1023,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           announceBgFallback(false)
         }
         if (handle !== null && handle !== previous) {
+          bgFxShaderFailedStyle = null
           bgRenderer = { kind: 'shader', handle: handle as ShaderBackdrop }
           ;(handle as ShaderBackdrop).sync()
           syncVeilBase(d as unknown as BgLayerDocLike)
@@ -1430,7 +1475,13 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
   function FxCanvas(): React.ReactElement {
     const { weather, dark } = useSSelector(
-      (state) => ({ weather: state.cfg.weather ?? 'none', dark: state.dark === true }),
+      (state) => {
+        const value = state.cfg.weather
+        return {
+          weather: value === 'snow' || value === 'rain' || value === 'sakura' ? value : 'none',
+          dark: state.dark === true,
+        }
+      },
       shallowEqual,
     )
     const reduced = useReducedMotion()
@@ -1933,9 +1984,16 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function PromptPopover(): React.ReactElement {
-    const s = useS()
-    const q = (s.promptQuery ?? '').toLowerCase()
-    const list = s.prompts.filter((x) => q === '' || String(x.name ?? '').toLowerCase().includes(q) || String(x.text ?? '').toLowerCase().includes(q) || (x.tags ?? []).some((tag) => tag.toLowerCase().includes(q)))
+    const { promptOpen, promptQuery, prompts } = useSSelector(
+      (state) => ({
+        promptOpen: state.promptOpen === true,
+        promptQuery: state.promptQuery ?? '',
+        prompts: state.prompts,
+      }),
+      shallowEqual,
+    )
+    const q = promptQuery.toLowerCase()
+    const list = prompts.filter((x) => q === '' || String(x.name ?? '').toLowerCase().includes(q) || String(x.text ?? '').toLowerCase().includes(q) || (x.tags ?? []).some((tag) => tag.toLowerCase().includes(q)))
       .sort((a, b) => Number(b.favorite === true) - Number(a.favorite === true) || (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))
     const favorites = list.filter((item) => item.favorite === true)
     const others = list.filter((item) => item.favorite !== true)
@@ -1957,7 +2015,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       items.map(row),
     )
     return React.createElement(Popover, {
-      open: s.promptOpen === true,
+      open: promptOpen,
       anchor: promptAnchorRef,
       onClose: () => setS({ promptOpen: false }),
       ariaLabel: '提示词库',
@@ -1984,7 +2042,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         React.createElement('input', {
           className: 'vx-input',
           placeholder: '搜索名称、内容或标签…',
-          value: s.promptQuery,
+          value: promptQuery,
           autoFocus: true,
           onChange: (event: React.ChangeEvent<HTMLInputElement>) => setS({ promptQuery: event.target.value }),
         }),
@@ -2174,15 +2232,22 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    *  budget. Ranges, CSV, balance details and the API key stay in the settings
    *  hub, where the same card has room for them. */
   function BalanceSummary(): React.ReactElement {
-    const s = useS()
-    const day = s.usage[dayKey()] ?? {}
+    const { usage, balance: b, monthlyBudgetCny, budgetWarningPercent } = useSSelector(
+      (state) => ({
+        usage: state.usage,
+        balance: state.balance,
+        monthlyBudgetCny: Number(state.cfg.monthlyBudgetCny ?? 0),
+        budgetWarningPercent: Number(state.cfg.budgetWarningPercent ?? 80),
+      }),
+      shallowEqual,
+    )
+    const day = usage[dayKey()] ?? {}
     const models = Object.keys(day)
     const calls = models.reduce((n, model) => n + (day[model].calls ?? 0), 0)
     const tokens = models.reduce((n, model) => n + (day[model].in ?? 0) + (day[model].out ?? 0) + (day[model].cacheIn ?? 0) + (day[model].cacheW ?? 0), 0)
     const todayCost = summarizeUsageCost(models.map((model) => [model, day[model]] as const))
     const cost = todayCost.costCny
     const costExact = todayCost.exact
-    const b = s.balance
     const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
     const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
     const accountUnavailable = (b as { accountUnavailable?: unknown } | null)?.accountUnavailable === true
@@ -2239,9 +2304,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         ),
       React.createElement('div', { className: 'vx-pop-group' }, '本月预算'),
       React.createElement(BudgetMeter, {
-        usage: s.usage,
-        budget: Math.max(0, Number(s.cfg.monthlyBudgetCny ?? 0)),
-        warning: Math.max(1, Math.min(100, Number(s.cfg.budgetWarningPercent ?? 80))),
+        usage,
+        budget: Math.max(0, monthlyBudgetCny),
+        warning: Math.max(1, Math.min(100, budgetWarningPercent)),
       }),
       React.createElement('div', { className: 'vx-muted vx-balance-hint' }, '用量来自本机会话记录，费用为按官方价目折算的估算值，非账号账单。'),
     )
@@ -2283,8 +2348,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function UsageTable(props: { compact?: boolean }): React.ReactElement {
-    const s = useS()
-    const day = s.usage[dayKey()] ?? {}
+    const usage = useSSelector((state) => state.usage)
+    const day = usage[dayKey()] ?? {}
     const models = Object.keys(day)
     if (models.length === 0) return React.createElement('div', { className: 'vx-muted' }, '今日暂无 token 用量记录')
     const rows = models.map((model) => ({ model, row: day[model], breakdown: usageCostBreakdown(day[model], model) }))
@@ -2335,38 +2400,46 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function UsageHistory(): React.ReactElement {
-    const s = useS()
+    const { usage, usageRange, monthlyBudgetCny, budgetWarningPercent } = useSSelector(
+      (state) => ({
+        usage: state.usage,
+        usageRange: state.usageRange,
+        monthlyBudgetCny: Number(state.cfg.monthlyBudgetCny ?? 0),
+        budgetWarningPercent: Number(state.cfg.budgetWarningPercent ?? 80),
+      }),
+      shallowEqual,
+    )
     // summarizeUsage walks every day/model row once per call; with the 90-day
     // range that is dozens of passes, and the budget inputs re-render this
     // component on every keystroke. The memo keys cover both inputs that
     // change the result; budget keystrokes change neither.
     const { summary, daily, maxTokens, byModel } = React.useMemo(() => {
-      const keys = recentDayKeys(s.usageRange)
+      const keys = recentDayKeys(usageRange)
       const selected = new Set(keys)
-      const summary = summarizeUsage(s.usage, selected)
-      const daily = keys.map((day) => ({ day, ...summarizeUsage(s.usage, new Set([day])) }))
+      const summary = summarizeUsage(usage, selected)
+      const daily = keys.map((day) => ({ day, ...summarizeUsage(usage, new Set([day])) }))
       const maxTokens = Math.max(1, ...daily.map((row) => row.tokens))
       const byModel: Record<string, UsageRow> = Object.create(null) as Record<string, UsageRow>
       for (const day of keys) {
-        for (const [model, row] of Object.entries(s.usage[day] ?? {})) {
+        for (const [model, row] of Object.entries(usage[day] ?? {})) {
           const target = byModel[model] ?? (byModel[model] = createUsageRow())
           mergeUsageRow(target, row)
         }
       }
       return { summary, daily, maxTokens, byModel }
-    }, [s.usage, s.usageRange])
-    const budget = Math.max(0, Number(s.cfg.monthlyBudgetCny ?? 0))
-    const warning = Math.max(1, Math.min(100, Number(s.cfg.budgetWarningPercent ?? 80)))
+    }, [usage, usageRange])
+    const budget = Math.max(0, monthlyBudgetCny)
+    const warning = Math.max(1, Math.min(100, budgetWarningPercent))
     return React.createElement('div', { className: 'vx-col' },
       React.createElement('div', { className: 'vx-row wrap' },
         React.createElement(Segmented, {
-          value: String(s.usageRange),
+          value: String(usageRange),
           options: [{ value: '7', label: '7 天' }, { value: '30', label: '30 天' }, { value: '90', label: '90 天' }],
           onChange: (value) => setS({ usageRange: Number(value) as 7 | 30 | 90 }),
           ariaLabel: '用量统计范围',
         }),
         React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('button', { className: 'vx-btn', onClick: () => { try { downloadText(usageCsv(s.usage), `custom-usage-${dayKey()}.csv`, 'text/csv;charset=utf-8') } catch { toast('CSV 导出失败', 'error') } } }, React.createElement(Icon, { n: 'download', size: 12 }), ' CSV'),
+        React.createElement('button', { className: 'vx-btn', onClick: () => { try { downloadText(usageCsv(usage), `custom-usage-${dayKey()}.csv`, 'text/csv;charset=utf-8') } catch { toast('CSV 导出失败', 'error') } } }, React.createElement(Icon, { n: 'download', size: 12 }), ' CSV'),
       ),
       React.createElement('div', { className: 'vx-balance-lines' },
         React.createElement('div', null, `${formatTokenCount(summary.tokens)} token · ${summary.calls} 次调用 · ${summary.exact ? `¥${summary.costCny.toFixed(4)}` : '费用不精确'}`),
@@ -2381,7 +2454,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         React.createElement('thead', null, React.createElement('tr', null, React.createElement('th', null, '模型'), React.createElement('th', null, 'Token'), React.createElement('th', null, '调用'), React.createElement('th', null, '费用 ¥'))),
         React.createElement('tbody', null, Object.entries(byModel).map(([model, row]) => { const cost = usageCostBreakdown(row, model); return React.createElement('tr', { key: model }, React.createElement('td', null, model), React.createElement('td', null, formatTokenCount(row.in + row.out + row.cacheIn + row.cacheW)), React.createElement('td', null, row.calls), React.createElement('td', null, cost.exact ? cost.totalCostCny.toFixed(4) : '—')) })),
       ) : null,
-      React.createElement(BudgetMeter, { usage: s.usage, budget, warning }),
+      React.createElement(BudgetMeter, { usage, budget, warning }),
       React.createElement('div', { className: 'vx-row wrap' },
         React.createElement('label', { className: 'vx-muted' }, '月预算 ¥ ', React.createElement('input', { className: 'vx-input', style: { width: 100 }, type: 'number', min: 0, step: 1, value: budget, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setS({ cfg: { ...S.cfg, monthlyBudgetCny: Math.max(0, Number(e.target.value) || 0) } }), onBlur: saveCfg })),
         React.createElement('label', { className: 'vx-muted' }, '预警 ', React.createElement('input', { className: 'vx-input', style: { width: 72 }, type: 'number', min: 1, max: 100, value: warning, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setS({ cfg: { ...S.cfg, budgetWarningPercent: Math.max(1, Math.min(100, Number(e.target.value) || 80)) } }), onBlur: saveCfg }), ' %'),
@@ -2390,8 +2463,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function BalancePanelContent(): React.ReactElement {
-    const s = useS()
-    const b = s.balance
+    const { balance: b, balanceUpdatedAt } = useSSelector(
+      (state) => ({ balance: state.balance, balanceUpdatedAt: state.balanceUpdatedAt }),
+      shallowEqual,
+    )
     const [scanning, setScanning] = React.useState(false)
     const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
     const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
@@ -2421,9 +2496,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => { void scan() }, disabled: scanning },
           scanning ? React.createElement(Spinner, { label: '扫描中' }) : null, scanning ? ' 扫描中…' : '扫描今日日志'),
         React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, s.balanceUpdatedAt === null
+        React.createElement('span', { className: 'vx-muted' }, balanceUpdatedAt === null
           ? '尚未读取账号余额'
-          : `更新于 ${new Date(s.balanceUpdatedAt).toLocaleTimeString('zh-CN')}`),
+          : `更新于 ${new Date(balanceUpdatedAt).toLocaleTimeString('zh-CN')}`),
         badge,
       ),
       React.createElement('div', { className: 'vx-section-title' }, '账号余额'),
@@ -2865,7 +2940,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function PromptsTab(): React.ReactElement {
-    const s = useS()
+    const prompts = useSSelector((state) => state.prompts)
     const [query, setQuery] = React.useState('')
     const [tag, setTag] = React.useState<string | null>(null)
     const [favoritesOnly, setFavoritesOnly] = React.useState(false)
@@ -2874,8 +2949,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const [importState, setImportState] = React.useState<{ fileName: string; incoming: PromptItem[]; invalid: number } | null>(null)
     const [importMode, setImportMode] = React.useState<PromptImportMode>('merge')
     const dragId = React.useRef<string | null>(null)
-    const tags = allTags(s.prompts)
-    const visible = sortPrompts(filterPrompts(s.prompts, { query, tag, favoritesOnly }), sort)
+    const tags = allTags(prompts)
+    const visible = sortPrompts(filterPrompts(prompts, { query, tag, favoritesOnly }), sort)
     const savePrompts = (next: PromptItem[]): void => {
       S.prompts = next
       setS({ prompts: next })
@@ -3020,8 +3095,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       ),
       visible.length === 0
         ? React.createElement(EmptyState, {
-          title: s.prompts.length === 0 ? '还没有提示词' : '没有匹配的提示词',
-          hint: s.prompts.length === 0 ? '新增第一条，或从 JSON / Markdown 导入。' : '换个关键词、标签或关掉收藏筛选。',
+          title: prompts.length === 0 ? '还没有提示词' : '没有匹配的提示词',
+          hint: prompts.length === 0 ? '新增第一条，或从 JSON / Markdown 导入。' : '换个关键词、标签或关掉收藏筛选。',
           action: React.createElement(Button, { variant: 'primary', size: 'sm', onClick: () => setEditor('new') }, '新增提示词'),
         })
         : React.createElement('div', { className: 'vx-prompt-grid' }, visible.map(card)),
@@ -3049,7 +3124,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           }),
         ),
         React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, `共 ${s.prompts.length} 条 · 当前显示 ${visible.length} 条`),
+        React.createElement('span', { className: 'vx-muted' }, `共 ${prompts.length} 条 · 当前显示 ${visible.length} 条`),
       ),
       React.createElement(PromptEditorDialog, {
         open: editor !== null,
@@ -3345,7 +3420,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function ExportTab(): React.ReactElement {
-    const s = useS()
+    const sessionId = useSSelector((state) => state.sessionId)
     const [format, setFormat] = React.useState<'markdown' | 'json' | 'pdf'>('markdown')
     const [phase, setPhase] = React.useState<'idle' | 'running' | 'done' | 'error'>('idle')
     const [result, setResult] = React.useState<{ fileName: string; bytes: number } | null>(null)
@@ -3358,7 +3433,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       { value: 'pdf', label: 'HTML', hint: '内嵌图片，可打印为 PDF' },
     ] as const
     const start = async (): Promise<void> => {
-      if (s.sessionId === null) { setPhase('error'); setError('当前没有打开的会话'); return }
+      if (sessionId === null) { setPhase('error'); setError('当前没有打开的会话'); return }
       controllerRef.current?.abort()
       const controller = new AbortController()
       controllerRef.current = controller
@@ -3399,11 +3474,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         React.createElement(Button, {
           variant: 'primary',
           onClick: () => { void start() },
-          disabled: phase === 'running' || s.sessionId === null,
+          disabled: phase === 'running' || sessionId === null,
         }, phase === 'done' ? '再次导出' : '开始导出'),
         phase === 'running' ? React.createElement(Button, { variant: 'ghost', onClick: cancel }, '取消') : null,
         React.createElement('span', { className: 'vx-flex1' }),
-        s.sessionId === null ? React.createElement('span', { className: 'vx-muted' }, '当前没有打开的会话') : null,
+        sessionId === null ? React.createElement('span', { className: 'vx-muted' }, '当前没有打开的会话') : null,
       ),
       phase === 'running'
         ? React.createElement('div', { className: 'vx-export-progress', role: 'status' },
@@ -3453,15 +3528,15 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function ToolsTab(): React.ReactElement {
-    const s = useS()
+    const cfg = useSSelector((state) => state.cfg)
     const set = (k: keyof CustomPluginConfig, v: boolean): void => {
-      setS({ cfg: { ...s.cfg, [k]: v } })
+      setS({ cfg: { ...cfg, [k]: v } })
       saveCfg()
     }
     return React.createElement('div', { className: 'vx-col' },
       React.createElement('div', { className: 'vx-section-title' }, '效率工具'),
-      React.createElement(Toggle, { label: '防自动跳转', checked: s.cfg.antiScroll === true, onChange: (v) => set('antiScroll', v), hint: '拦截发送后强制滚动到底部' }),
-      React.createElement(Toggle, { label: '公式复制', checked: s.cfg.formula === true, onChange: (v) => set('formula', v), hint: '消息下方显示 LaTeX/MathML 复制按钮' }),
+      React.createElement(Toggle, { label: '防自动跳转', checked: cfg.antiScroll === true, onChange: (v) => set('antiScroll', v), hint: '拦截发送后强制滚动到底部' }),
+      React.createElement(Toggle, { label: '公式复制', checked: cfg.formula === true, onChange: (v) => set('formula', v), hint: '消息下方显示 LaTeX/MathML 复制按钮' }),
       React.createElement('div', { className: 'vx-row vx-pad-sm' },
         React.createElement('button', { className: 'vx-btn', onClick: () => setS({ commandOpen: true }) }, React.createElement(Icon, { n: 'search', size: 13 }), ' 打开快捷面板（Ctrl/⌘ K）'),
         React.createElement('button', { className: 'vx-btn vx-btn-danger', onClick: () => setS({ batchModal: true }) },
@@ -3508,10 +3583,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function AskModal(): React.ReactElement | null {
-    const s = useS()
+    const ask = useSSelector((state) => state.ask)
     const [val, setVal] = React.useState('')
-    React.useEffect(() => { if (s.ask !== null) setVal(s.ask.value ?? '') }, [s.ask?.title])
-    const ask = s.ask
+    React.useEffect(() => { if (ask !== null) setVal(ask.value ?? '') }, [ask?.title])
     const submit = (): void => {
       if (ask === null) return
       const cb = ask.cb
@@ -3540,8 +3614,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function ConfirmModal(): React.ReactElement | null {
-    const s = useS()
-    const c = s.confirmAsk
+    const c = useSSelector((state) => state.confirmAsk)
     const answer = (ok: boolean): void => {
       if (c === null) return
       const cb = c.cb
@@ -3563,8 +3636,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function TemplateModal(): React.ReactElement | null {
-    const s = useS()
-    const prompt = s.templatePrompt
+    const { templatePrompt: prompt, templateValues } = useSSelector(
+      (state) => ({ templatePrompt: state.templatePrompt, templateValues: state.templateValues }),
+      shallowEqual,
+    )
     const close = (): void => setS({ templatePrompt: null, templateValues: {} })
     const names = prompt === null ? [] : promptVariables(prompt.text)
     const submit = (): void => {
@@ -3590,7 +3665,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         React.createElement('input', {
           id: `vx-template-${index}`,
           className: 'vx-input',
-          value: s.templateValues[name] ?? '',
+          value: templateValues[name] ?? '',
           'data-autofocus': index === 0 ? true : undefined,
           onChange: (event: React.ChangeEvent<HTMLInputElement>) => setS({ templateValues: { ...S.templateValues, [name]: event.currentTarget.value } }),
         }),
@@ -3640,8 +3715,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function MermaidModal(): React.ReactElement | null {
-    const s = useS()
-    const mm = s.mermaidModal
+    const mm = useSSelector((state) => state.mermaidModal)
     const [svg, setSvg] = React.useState<string | null>(null)
     const [err, setErr] = React.useState<string | null>(null)
     const [loading, setLoading] = React.useState(false)
@@ -3687,7 +3761,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function CommandPalette(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement | null {
-    const s = useS()
+    const commandOpen = useSSelector((state) => state.commandOpen === true)
     const sessionsState = useSessionsSafe(props)
     const workspacesState = useWorkspacesSafe(props)
     // The session list snapshot intentionally exposes only the monotone
@@ -3701,14 +3775,14 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const [remoteStatus, setRemoteStatus] = React.useState('')
     const [recent, setRecent] = React.useState<string[]>([])
     React.useEffect(() => {
-      if (!s.commandOpen) return
+      if (!commandOpen) return
       const storage = typeof window === 'undefined' ? null : window.localStorage
       setRecent(loadRecent(storage))
       setQuery('')
       setIndex(0)
-    }, [s.commandOpen])
+    }, [commandOpen])
     React.useEffect(() => {
-      if (!s.commandOpen || query.trim().length < 2) { setRemote([]); setRemoteStatus(''); return }
+      if (!commandOpen || query.trim().length < 2) { setRemote([]); setRemoteStatus(''); return }
       const controller = new AbortController()
       const timer = setTimeout(() => {
         const sessionSearch = sessionRemote()
@@ -3725,7 +3799,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         } catch { if (!controller.signal.aborted) { setRemote([]); setRemoteStatus(CROSS_SEARCH_UNAVAILABLE) } }
       }, 250)
       return () => { clearTimeout(timer); controller.abort() }
-    }, [query, s.commandOpen])
+    }, [query, commandOpen])
     const commands: PaletteCommand[] = [
       { key: 'balance', label: '打开额度与用量', detail: '设置', group: '功能', run: () => { setS({ commandOpen: false, settingsSection: 'usage' }); openHostSettings('用量与额度') } },
       { key: 'export', label: '导出当前会话', detail: S.sessionId === null ? '当前没有打开的会话' : 'Markdown', group: '功能', disabled: S.sessionId === null, run: () => { setS({ commandOpen: false }); void runExport('markdown') } },
@@ -3774,7 +3848,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }
     let flatIndex = -1
     return React.createElement(Dialog, {
-      open: s.commandOpen,
+      open: commandOpen,
       onClose: () => setS({ commandOpen: false }),
       title: '快捷面板',
       description: '搜索会话、工作区、提示词或功能',
@@ -3828,7 +3902,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function BatchModal(props: { useSessions: OverlayProps['useSessions'] }): React.ReactElement | null {
-    const s = useS()
+    const batchModal = useSSelector((state) => state.batchModal === true)
     const [sel, setSel] = React.useState<Record<string, boolean>>({})
     const [q, setQ] = React.useState('')
     const sessions = useSessionsSafe(props)
@@ -3857,7 +3931,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       }
     }
     return React.createElement(Dialog, {
-      open: s.batchModal === true,
+      open: batchModal,
       onClose: () => setS({ batchModal: false }),
       title: '批量归档会话',
       description: '运行中的会话不可选；DSH 当前未公开恢复接口，本插件不提供恢复入口。',
@@ -4086,11 +4160,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    * button, closes on Escape/outside press, and hands focus back to it.
    */
   function QuickAppearancePanel(): React.ReactElement {
-    const s = useS()
+    const panelOpen = useSSelector((state) => state.panelOpen === true)
     const { cfg, dark } = useSSelector(selectAppearanceSlice, shallowEqual)
     const bindings = useAppearanceBindings(cfg)
     return React.createElement(Popover, {
-      open: s.panelOpen,
+      open: panelOpen,
       anchor: panelAnchorRef,
       onClose: () => setS({ panelOpen: false }),
       ariaLabel: '个性化',
@@ -4121,9 +4195,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
 
   function SidebarFoldersPanel(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement {
-    const s = useS()
+    const foldersOpen = useSSelector((state) => state.foldersOpen === true)
     return React.createElement(Popover, {
-      open: s.foldersOpen === true,
+      open: foldersOpen,
       anchor: foldersAnchorRef,
       onClose: () => setS({ foldersOpen: false }),
       ariaLabel: '项目文件夹',

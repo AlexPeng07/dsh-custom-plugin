@@ -62,6 +62,15 @@ export const GLASS_MAX_LIQUID_SURFACES = 2
 
 /** Re-scan throttle: the shell mutates the DOM constantly while streaming. */
 const SYNC_THROTTLE_MS = 250
+/** Longer coalescing window once mutations arrive continuously (streaming). */
+const STREAM_THROTTLE_MS = 600
+const STREAM_MUTATION_WINDOW_MS = 1000
+const STREAM_MUTATION_BURST = 4
+/** Wait for a resize gesture to settle before rebuilding geometry filters. */
+export const GLASS_RESIZE_SETTLE_MS = 160
+/** Recent filter definitions kept in the defs node (LRU) so drags/resizes and
+ *  back-and-forth geometry reuse the existing maps instead of rebuilding. */
+export const GLASS_FILTER_CACHE_SIZE = 8
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -73,6 +82,8 @@ interface EngineState {
   inlined: Set<HTMLElement>
   /** Every surface carrying our `data-vx-glass-mode` (plugin surfaces too). */
   modeMarked: Set<HTMLElement>
+  /** Surfaces currently observed for geometry (only lens candidates/inlined). */
+  observed: Set<HTMLElement>
   resize: ResizeObserver | null
   mutation: MutationObserver | null
   onPointer: ((event: PointerEvent) => void) | null
@@ -80,6 +91,10 @@ interface EngineState {
   healTimer: ReturnType<typeof setTimeout> | null
   healAttempts: number
   timer: ReturnType<typeof setTimeout> | null
+  timerDelay: number
+  resizeTimer: ReturnType<typeof setTimeout> | null
+  mutationCount: number
+  mutationWindowStart: number
   raf: number
   lastOptionsKey: string
   lastRunAt: number
@@ -144,6 +159,18 @@ function clearLight(el: HTMLElement): void {
   el.style.removeProperty('--vx-light-angle')
 }
 
+function watchGeometry(state: EngineState, el: HTMLElement, watch: boolean): void {
+  const observer = state.resize
+  if (observer === null) return
+  if (watch) {
+    if (state.observed.has(el)) return
+    state.observed.add(el)
+    observer.observe(el)
+  } else if (state.observed.delete(el)) {
+    observer.unobserve(el)
+  }
+}
+
 function untag(el: HTMLElement, state: EngineState): void {
   el.removeAttribute('data-vx-glass')
   el.removeAttribute('data-vx-glass-rim')
@@ -152,7 +179,7 @@ function untag(el: HTMLElement, state: EngineState): void {
   state.modeMarked.delete(el)
   if (state.inlined.delete(el)) clearInline(el)
   clearLight(el)
-  state.resize?.unobserve(el)
+  watchGeometry(state, el, false)
 }
 
 function isPluginOwned(el: Element): boolean {
@@ -183,7 +210,12 @@ function isFloatingSurface(el: HTMLElement): boolean {
  * the lower the index, the later it paints. A z-index alone is not enough —
  * a plugin popover inherits its stacking from `.vx-root`, not from itself.
  */
-function paintOrderOf(el: HTMLElement, rect: DOMRect, doc: Document, view: Window): number {
+function paintOrderOf(
+  el: HTMLElement,
+  rect: DOMRect,
+  doc: Document,
+  styleOf: (el: Element) => CSSStyleDeclaration,
+): number {
   const x = rect.left + rect.width / 2
   const y = rect.top + rect.height / 2
   const stack = doc.elementsFromPoint(x, y)
@@ -193,7 +225,7 @@ function paintOrderOf(el: HTMLElement, rect: DOMRect, doc: Document, view: Windo
   }
   // Not hit at its own centre (covered, or outside the viewport): fall back to
   // the declared z-index so the order is still deterministic.
-  const z = parseFloat(view.getComputedStyle(el).zIndex)
+  const z = parseFloat(styleOf(el).zIndex)
   return stack.length + 1000 - (Number.isFinite(z) ? z : 0)
 }
 
@@ -210,11 +242,39 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   // theme flip) must always run: a document can report itself hidden while it
   // is still being laid out, and skipping it would leave the material unset.
   if (doc.hidden === true && !force) return
+  // A resize gesture is in flight: let it settle before rebuilding SDF maps.
+  if (!force && state.resizeTimer !== null) return
+  // Merge computed-style reads across the whole pass: host grid sampling hits
+  // the same element dozens of times, and every surface reads several styles.
+  const styleCache = new Map<Element, CSSStyleDeclaration>()
+  const styleOf = (el: Element): CSSStyleDeclaration => {
+    let cached = styleCache.get(el)
+    if (cached === undefined) {
+      cached = view.getComputedStyle(el)
+      styleCache.set(el, cached)
+    }
+    return cached
+  }
+  const pseudoCache = new Map<Element, { after?: string; before?: string }>()
+  const pseudoContent = (el: HTMLElement, pseudo: '::after' | '::before'): string => {
+    let entry = pseudoCache.get(el)
+    if (entry === undefined) {
+      entry = {}
+      pseudoCache.set(el, entry)
+    }
+    let value = entry[pseudo === '::after' ? 'after' : 'before']
+    if (value === undefined) {
+      value = view.getComputedStyle(el, pseudo).content
+      if (pseudo === '::after') entry.after = value
+      else entry.before = value
+    }
+    return value
+  }
 
   // 1. host surfaces
   const viewport = { width: view.innerWidth || 1280, height: view.innerHeight || 800 }
   const targets: HostGlassTarget[] = options.hostSurfaces && options.fills.length > 0
-    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: isPluginOwned })
+    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: isPluginOwned, styleOf })
     : []
   const next = new Set<HTMLElement>()
   for (const target of targets) {
@@ -226,11 +286,13 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       const savedFloat = target.el.getAttribute('data-vx-glass-float')
       target.el.removeAttribute('data-vx-glass')
       target.el.removeAttribute('data-vx-glass-float')
-      selfBlur = view.getComputedStyle(target.el).backdropFilter
+      styleCache.delete(target.el)
+      selfBlur = styleOf(target.el).backdropFilter
       if (savedKind !== null) target.el.setAttribute('data-vx-glass', savedKind)
       if (savedFloat !== null) target.el.setAttribute('data-vx-glass-float', savedFloat)
+      styleCache.delete(target.el)
     } else {
-      selfBlur = alreadyTagged ? 'none' : view.getComputedStyle(target.el).backdropFilter
+      selfBlur = alreadyTagged ? 'none' : styleOf(target.el).backdropFilter
     }
     if (!keepsHostSurface(alreadyTagged, options.liquid, selfBlur, reevaluateHosts)) continue
     next.add(target.el)
@@ -249,9 +311,9 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // `inset: 0` resolves against the nearest positioned ancestor, hence the
     // static-position check; and a host surface that uses ::after for its own
     // decoration falls back to ::before.
-    const positioned = view.getComputedStyle(target.el).position !== 'static'
-    const free = (pseudo: string): boolean => {
-      const content = view.getComputedStyle(target.el, pseudo).content
+    const positioned = styleOf(target.el).position !== 'static'
+    const free = (pseudo: '::after' | '::before'): boolean => {
+      const content = pseudoContent(target.el, pseudo)
       return content === 'none' || content === 'normal' || content === '""'
     }
     const rim = !positioned ? 'none' : free('::after') ? 'after' : free('::before') ? 'before' : 'none'
@@ -275,7 +337,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   // guidance is "no glass on glass". The loser of an overlap keeps the liquid
   // body, rim and pointer highlight and only loses the lens.
   const used = new Set<string>()
-  const entries: Array<{ el: HTMLElement; rect: DOMRect; area: number; kind: string | null }> = []
+  const entries: Array<{ el: HTMLElement; rect: DOMRect; area: number; kind: string | null; paintOrder: number }> = []
   const matched = new Set<HTMLElement>()
   for (const el of doc.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
     if (!el.isConnected) continue
@@ -288,7 +350,13 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       continue
     }
     matched.add(el)
-    entries.push({ el, rect, area: rect.width * rect.height, kind: el.getAttribute('data-vx-glass') })
+    entries.push({
+      el,
+      rect,
+      area: rect.width * rect.height,
+      kind: el.getAttribute('data-vx-glass'),
+      paintOrder: paintOrderOf(el, rect, doc, styleOf),
+    })
   }
   // A surface that was lensed and has since been removed from the document
   // never reaches the loop below, so its inline filter and observer would leak
@@ -299,7 +367,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     clearLight(stale)
     stale.removeAttribute('data-vx-glass-mode')
     state.modeMarked.delete(stale)
-    state.resize?.unobserve(stale)
+    watchGeometry(state, stale, false)
     state.inlined.delete(stale)
   }
   for (const marked of Array.from(state.modeMarked)) {
@@ -307,7 +375,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     marked.removeAttribute('data-vx-glass-mode')
     state.modeMarked.delete(marked)
   }
-  entries.sort((a, b) => paintOrderOf(a.el, a.rect, doc, view) - paintOrderOf(b.el, b.rect, doc, view))
+  entries.sort((a, b) => a.paintOrder - b.paintOrder)
   const claimed: DOMRect[] = []
   for (const entry of entries) {
     const { el, rect, area, kind } = entry
@@ -316,7 +384,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // panel that already carries glass it must not stack a second lens: its
     // own material is the clear fill plus the panel's blur.
     const nested = hasGlassAncestor(el) && (!floating || el.matches('.vx-settings-page'))
-    const blocked = backdropRootBlocked(el, view)
+    const blocked = backdropRootBlocked(el, view, styleOf)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
     const wantLiquid = options.liquid
       && floating
@@ -327,7 +395,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       && area <= GLASS_MAX_LIQUID_PIXELS
       && claimed.length < GLASS_MAX_LIQUID_SURFACES
     if (wantLiquid) {
-      const radius = parseFloat(view.getComputedStyle(el).borderTopLeftRadius) || 0
+      const radius = parseFloat(styleOf(el).borderTopLeftRadius) || 0
       const geometry = liquidGeometry(rect.width, rect.height, radius)
       const id = liquidFilterId(geometry)
       if (ensureFilter(state, id, geometry)) {
@@ -355,14 +423,28 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
       state.modeMarked.add(el)
     }
-    state.resize?.observe(el)
+    // Only lens candidates (or a surface still carrying an inline lens) take
+    // part in displacement geometry decisions; static shells and frost-only
+    // cards do not need a ResizeObserver.
+    watchGeometry(state, el, options.liquid && floating && kind !== 'surface' && !blocked && !nested)
+  }
+  for (const el of Array.from(state.observed)) {
+    if (!matched.has(el) || !el.isConnected) watchGeometry(state, el, false)
   }
 
-  // 3. drop filters no live surface references
+  // 3. keep a bounded LRU of filter definitions: referenced filters always
+  // survive, and the most recently created unused ones cover resize gestures
+  // and repeated open/close geometry without re-encoding the SDF map.
   if (state.defs !== null) {
-    for (const child of Array.from(state.defs.children)) {
+    const children = Array.from(state.defs.children)
+    const keep = new Set<string>(used)
+    for (let i = children.length - 1; i >= 0 && keep.size < GLASS_FILTER_CACHE_SIZE; i--) {
+      const id = children[i].getAttribute('id')
+      if (id !== null && !keep.has(id)) keep.add(id)
+    }
+    for (const child of children) {
       const id = child.getAttribute('id')
-      if (id !== null && !used.has(id)) child.remove()
+      if (id === null || !keep.has(id)) child.remove()
     }
   }
 
@@ -381,12 +463,58 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   }
 }
 
+function hasElementNode(nodes: NodeList): boolean {
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i]?.nodeType === 1) return true
+  }
+  return false
+}
+
 function schedule(state: EngineState): void {
-  if (state.timer !== null) return
+  if (state.doc.hidden === true) return
+  const now = Date.now()
+  if (now - state.mutationWindowStart > STREAM_MUTATION_WINDOW_MS) {
+    state.mutationWindowStart = now
+    state.mutationCount = 0
+  }
+  state.mutationCount++
+  // Continuous DOM churn (a streaming turn) widens the coalescing window, so
+  // the full scan runs a few times per second instead of every 250 ms.
+  const delay = state.mutationCount >= STREAM_MUTATION_BURST ? STREAM_THROTTLE_MS : SYNC_THROTTLE_MS
+  if (state.timer !== null) {
+    if (delay > state.timerDelay) {
+      clearTimeout(state.timer)
+      state.timerDelay = delay
+      state.timer = setTimeout(() => {
+        state.timer = null
+        state.timerDelay = 0
+        state.mutationCount = 0
+        runSync(state)
+      }, delay)
+    }
+    return
+  }
+  state.timerDelay = delay
   state.timer = setTimeout(() => {
     state.timer = null
+    state.timerDelay = 0
+    state.mutationCount = 0
     runSync(state)
-  }, SYNC_THROTTLE_MS)
+  }, delay)
+}
+
+function scheduleResize(state: EngineState): void {
+  if (state.doc.hidden === true) return
+  if (state.resizeTimer !== null) clearTimeout(state.resizeTimer)
+  state.resizeTimer = setTimeout(() => {
+    state.resizeTimer = null
+    if (state.doc.hidden === true) return
+    if (state.timer !== null) {
+      clearTimeout(state.timer)
+      state.timer = null
+    }
+    runSync(state, true)
+  }, GLASS_RESIZE_SETTLE_MS)
 }
 
 function createState(doc: Document): EngineState {
@@ -397,6 +525,7 @@ function createState(doc: Document): EngineState {
     tagged: new Set(),
     inlined: new Set(),
     modeMarked: new Set(),
+    observed: new Set(),
     resize: null,
     mutation: null,
     onPointer: null,
@@ -404,13 +533,17 @@ function createState(doc: Document): EngineState {
     healTimer: null,
     healAttempts: 0,
     timer: null,
+    timerDelay: 0,
+    resizeTimer: null,
+    mutationCount: 0,
+    mutationWindowStart: 0,
     raf: 0,
     lastOptionsKey: '',
     lastRunAt: 0,
     lastLiquid: null,
   }
   if (typeof ResizeObserver === 'function') {
-    state.resize = new ResizeObserver(() => schedule(state))
+    state.resize = new ResizeObserver(() => scheduleResize(state))
   }
   // The appearance painter calls `syncGlassDocument` on every slider tick; a
   // full scan per tick is wasted work, so an unchanged input within the
@@ -421,6 +554,11 @@ function createState(doc: Document): EngineState {
     state.mutation = new MutationObserver((records) => {
       for (const record of records) {
         if (state.defs !== null && state.defs.contains(record.target)) continue
+        // Streaming text updates arrive as characterData or element-free
+        // childList records; they cannot change surface geometry or material.
+        if (record.type === 'characterData') continue
+        if (record.type === 'childList'
+          && !hasElementNode(record.addedNodes) && !hasElementNode(record.removedNodes)) continue
         schedule(state)
         return
       }
@@ -492,6 +630,11 @@ export function disposeGlassDocument(doc: Document): void {
   if (state.timer !== null) {
     clearTimeout(state.timer)
     state.timer = null
+    state.timerDelay = 0
+  }
+  if (state.resizeTimer !== null) {
+    clearTimeout(state.resizeTimer)
+    state.resizeTimer = null
   }
   if (state.healTimer !== null) {
     clearTimeout(state.healTimer)
@@ -523,6 +666,7 @@ export function disposeGlassDocument(doc: Document): void {
   state.tagged.clear()
   state.inlined.clear()
   state.modeMarked.clear()
+  state.observed.clear()
   try { state.defs?.remove() } catch { /* node already gone */ }
   state.defs = null
 }
