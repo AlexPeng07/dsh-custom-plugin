@@ -230,6 +230,63 @@ describe('CustomPluginHost.usageScan', () => {
     expect(state.usage[dayKey(time)]['deepseek-v4-flash'].in).toBe(99)
   })
 
+  it('rolls back a failed scan by reference without deep-copying the usage ledger', async () => {
+    const state = defaultState()
+    const time = Date.now()
+    const today = dayKey(time)
+    const olderDay = '2026-01-02'
+    const olderRow = { in: 7, out: 3, cacheIn: 0, cacheW: 0, reason: 0, calls: 2 }
+    const olderModels = { 'deepseek-v4-flash': olderRow }
+    const todayRow = { in: 99, out: 1, cacheIn: 0, cacheW: 0, reason: 0, calls: 1 }
+    const todayModels = { 'deepseek-v4-flash': todayRow }
+    state.usage[olderDay] = olderModels
+    state.usage[today] = todayModels
+    const previousUsage = state.usage
+    const sessionQuery = {
+      listSessions: async () => [{ header: { id: 'session-1' } }],
+      readSession: async () => ({ events: [requestContext(time), usageEvent(time, 1)] }),
+    }
+    const host = new CustomPluginHost({
+      sessionQuery: sessionQuery as never,
+      state,
+      statePath: () => 'custom-plugin-state.json',
+      saveNow: async () => { throw new Error('disk full') },
+      reportDiag: () => {},
+      diagReports: [],
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+
+    await expect(host.usageScan()).resolves.toEqual({ ok: false, error: expect.stringContaining('用量保存失败') })
+    expect(state.usage).toBe(previousUsage)
+    expect(state.usage[today]).toBe(todayModels)
+    expect(state.usage[today]['deepseek-v4-flash']).toBe(todayRow)
+    expect(state.usage[olderDay]).toBe(olderModels)
+    expect(state.usage[olderDay]['deepseek-v4-flash']).toBe(olderRow)
+    expect(state.usage[today]['deepseek-v4-flash'].in).toBe(99)
+  })
+
+  it('removes a newly created today bucket when the scan cannot be persisted', async () => {
+    const state = defaultState()
+    const time = Date.now()
+    const today = dayKey(time)
+    const sessionQuery = {
+      listSessions: async () => [{ header: { id: 'session-1' } }],
+      readSession: async () => ({ events: [requestContext(time), usageEvent(time, 1)] }),
+    }
+    const host = new CustomPluginHost({
+      sessionQuery: sessionQuery as never,
+      state,
+      statePath: () => 'custom-plugin-state.json',
+      saveNow: async () => { throw new Error('disk full') },
+      reportDiag: () => {},
+      diagReports: [],
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+
+    await expect(host.usageScan()).resolves.toEqual({ ok: false, error: expect.stringContaining('用量保存失败') })
+    expect(state.usage[today]).toBeUndefined()
+  })
+
   it('attributes an early usage event to the last known model instead of unknown', () => {
     const state = defaultState()
     const time = Date.now()

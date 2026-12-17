@@ -770,13 +770,21 @@ export class CustomPluginHost {
     // Live session events may arrive while the asynchronous replay is in
     // flight. Keep them rather than replacing them with an older snapshot.
     if (this.usageRevision !== revisionAtStart) return { ok: false, error: '扫描期间产生了新用量，未覆盖现有用量，请稍后重试' }
-    const previousUsage = JSON.parse(JSON.stringify(this.state.usage)) as CustomPluginState['usage']
-    pruneUsage(this.state.usage)
-    this.state.usage[today] = agg
+    const previousUsage = this.state.usage
+    const previousToday = ownValue(previousUsage, today)
+    // Shallow copy the day map (at most 90 keys) so pruning and replacing
+    // today's row never mutates the previous ledger's rows; a failed persist
+    // restores the old usage object and row by reference in O(1).
+    const nextUsage = { ...previousUsage }
+    pruneUsage(nextUsage)
+    nextUsage[today] = agg
+    this.state.usage = nextUsage
     try {
       await this.persist()
     } catch (error) {
       this.state.usage = previousUsage
+      if (previousToday === undefined) delete this.state.usage[today]
+      else this.state.usage[today] = previousToday
       return { ok: false, error: `用量保存失败: ${String((error as Error)?.message ?? error)}` }
     }
     return { ok: true, day: today, usageToday: this.state.usage[today] ?? {}, scannedSessions: scanned }
