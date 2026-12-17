@@ -171,8 +171,9 @@ export function backupPreview(current: CustomPluginState, backup: CustomPluginBa
 
 function mergeById<T extends { id: string }>(current: readonly T[], incoming: readonly T[]): T[] {
   const replacements = new Map(incoming.map((item) => [item.id, clone(item)]))
+  const currentIds = new Set(current.map((item) => item.id))
   const out = current.map((item) => replacements.get(item.id) ?? item)
-  for (const item of incoming) if (!current.some((old) => old.id === item.id)) out.push(clone(item))
+  for (const item of incoming) if (!currentIds.has(item.id)) out.push(clone(item))
   return out
 }
 

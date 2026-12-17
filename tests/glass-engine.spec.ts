@@ -3,7 +3,12 @@
  * compact fake DOM (vitest runs these modules in node).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { disposeGlassDocument, syncGlassDocument } from '../src/client/glass/glass-engine.ts'
+import {
+  GLASS_FILTER_CACHE_SIZE,
+  GLASS_RESIZE_SETTLE_MS,
+  disposeGlassDocument,
+  syncGlassDocument,
+} from '../src/client/glass/glass-engine.ts'
 
 class GlassStyle {
   readonly props = new Map<string, string>()
@@ -49,6 +54,7 @@ class GlassElement {
   }
 
   getAttribute(name: string): string | null { return this.attrs.has(name) ? this.attrs.get(name)! : null }
+  getAttributeNames(): string[] { return [...this.attrs.keys()] }
   hasAttribute(name: string): boolean { return this.attrs.has(name) }
   setAttribute(name: string, value: string): void { this.attrs.set(name, value) }
   removeAttribute(name: string): void { this.attrs.delete(name) }
@@ -237,11 +243,53 @@ class GlassDocument {
 }
 
 const previousElement = (globalThis as { HTMLElement?: unknown }).HTMLElement
+const previousResizeObserver = (globalThis as { ResizeObserver?: unknown }).ResizeObserver
+const previousMutationObserver = (globalThis as { MutationObserver?: unknown }).MutationObserver
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.useRealTimers()
   ;(globalThis as { HTMLElement?: unknown }).HTMLElement = previousElement
+  ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = previousResizeObserver
+  ;(globalThis as { MutationObserver?: unknown }).MutationObserver = previousMutationObserver
 })
+
+class FakeResizeObserver {
+  static instances: FakeResizeObserver[] = []
+  readonly observed = new Set<GlassElement>()
+  constructor(readonly callback: () => void) { FakeResizeObserver.instances.push(this) }
+  observe(el: GlassElement): void { this.observed.add(el) }
+  unobserve(el: GlassElement): void { this.observed.delete(el) }
+  disconnect(): void { this.observed.clear() }
+  fire(): void { this.callback() }
+}
+
+class FakeMutationObserver {
+  static instances: FakeMutationObserver[] = []
+  readonly observed = new Set<GlassElement>()
+  constructor(readonly callback: (records: unknown[]) => void) { FakeMutationObserver.instances.push(this) }
+  observe(el: GlassElement): void { this.observed.add(el) }
+  disconnect(): void { this.observed.clear() }
+}
+
+function setupHostAndPopover(doc: GlassDocument): { host: GlassElement; popover: GlassElement } {
+  const host = new GlassElement(doc, 'div').addClass('host-card')
+  host.ownBackdrop = 'blur(40px) saturate(150%)'
+  host.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+  host.setRect(160, 120, 200, 200)
+  doc.body.appendChild(host)
+  const popover = new GlassElement(doc, 'div').addClass('vx-popover')
+  popover.setRect(200, 160, 500, 300)
+  doc.body.appendChild(popover)
+  doc.hitStack = [host]
+  return { host, popover }
+}
+
+const hostFills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
+
+function settleHealTimers(): void {
+  vi.advanceTimersByTime(1400)
+}
 
 function installHTMLElement(): void {
   ;(globalThis as unknown as { HTMLElement: typeof GlassElement }).HTMLElement = GlassElement
@@ -267,7 +315,10 @@ describe('glass engine cleanup', () => {
     expect(surface.style.getPropertyValue('backdrop-filter')).toBe('')
     expect(surface.style.getPropertyValue('-webkit-backdrop-filter')).toBe('')
     expect(surface.hasAttribute('data-vx-glass-mode')).toBe(false)
-    expect(doc.getElementById('vx-glass-defs')?.children ?? []).toHaveLength(0)
+    // The recent filter definition may stay in the LRU cache, but nothing may
+    // reference it from an inline style.
+    expect(surface.style.getPropertyValue('backdrop-filter')).not.toContain('url(#')
+    expect((doc.getElementById('vx-glass-defs')?.children ?? []).length).toBeLessThanOrEqual(8)
 
     disposeGlassDocument(doc as never)
   })
@@ -308,6 +359,139 @@ describe('glass engine cleanup', () => {
     expect(host.hasAttribute('data-vx-glass-rim')).toBe(false)
     expect(host.hasAttribute('data-vx-glass-mode')).toBe(false)
 
+    disposeGlassDocument(doc as never)
+  })
+})
+
+describe('glass engine performance guards', () => {
+  it('precomputes paint order once per surface before sorting', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    for (let i = 0; i < 4; i++) {
+      const surface = new GlassElement(doc, 'div').addClass('vx-popover')
+      surface.setRect(180, 140, 40 + i * 260, 120)
+      doc.body.appendChild(surface)
+    }
+    let points = 0
+    vi.spyOn(doc, 'elementsFromPoint').mockImplementation(() => {
+      points++
+      return []
+    })
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: [], dark: false, hostSurfaces: false })
+    expect(points).toBeLessThanOrEqual(4)
+    disposeGlassDocument(doc as never)
+  })
+
+  it('merges computed-style reads during host scanning', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const { host } = setupHostAndPopover(doc)
+    const styleSpy = vi.spyOn(doc.defaultView, 'getComputedStyle')
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+    expect(styleSpy.mock.calls.length).toBeLessThan(25)
+    disposeGlassDocument(doc as never)
+  })
+
+  it('only observes floating lens candidates for geometry changes', () => {
+    installHTMLElement()
+    ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver
+    FakeResizeObserver.instances = []
+    const doc = new GlassDocument()
+    const { host, popover } = setupHostAndPopover(doc)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    const observed = FakeResizeObserver.instances[0].observed
+    expect(observed.has(popover)).toBe(true)
+    expect(observed.has(host)).toBe(false)
+    disposeGlassDocument(doc as never)
+  })
+
+  it('ignores text-only mutations and skips scans while the document is hidden', () => {
+    vi.useFakeTimers()
+    installHTMLElement()
+    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = FakeMutationObserver
+    ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver
+    FakeMutationObserver.instances = []
+    FakeResizeObserver.instances = []
+    const doc = new GlassDocument()
+    setupHostAndPopover(doc)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    const observer = FakeMutationObserver.instances[0]
+    expect(observer).toBeDefined()
+    const qsa = vi.spyOn(doc, 'querySelectorAll')
+
+    observer.callback([
+      { type: 'characterData', target: doc.body, addedNodes: [], removedNodes: [] },
+      { type: 'childList', target: doc.body, addedNodes: [{ nodeType: 3 }], removedNodes: [] },
+    ])
+    vi.advanceTimersByTime(700)
+    expect(qsa).not.toHaveBeenCalled()
+
+    observer.callback([{ type: 'childList', target: doc.body, addedNodes: [{ nodeType: 1 }], removedNodes: [] }])
+    vi.advanceTimersByTime(250)
+    expect(qsa).toHaveBeenCalled()
+
+    qsa.mockClear()
+    for (let i = 0; i < 4; i++) {
+      observer.callback([{ type: 'childList', target: doc.body, addedNodes: [{ nodeType: 1 }], removedNodes: [] }])
+    }
+    vi.advanceTimersByTime(300)
+    expect(qsa).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(300)
+    expect(qsa).toHaveBeenCalled()
+
+    qsa.mockClear()
+    doc.hidden = true
+    observer.callback([{ type: 'childList', target: doc.body, addedNodes: [{ nodeType: 1 }], removedNodes: [] }])
+    vi.advanceTimersByTime(1000)
+    expect(qsa).not.toHaveBeenCalled()
+    disposeGlassDocument(doc as never)
+  })
+
+  it('defers filter rebuilds during resize until settle and reuses cached filters', () => {
+    vi.useFakeTimers()
+    installHTMLElement()
+    ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver
+    FakeResizeObserver.instances = []
+    const doc = new GlassDocument()
+    const { popover } = setupHostAndPopover(doc)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    settleHealTimers()
+    const observer = FakeResizeObserver.instances[0]
+    const filterId = (): string => /url\(#([^)]+)\)/.exec(popover.style.getPropertyValue('backdrop-filter'))?.[1] ?? ''
+    const initialId = filterId()
+    expect(initialId).not.toBe('')
+
+    popover.setRect(260, 160, 500, 300)
+    observer.fire()
+    observer.fire()
+    vi.advanceTimersByTime(GLASS_RESIZE_SETTLE_MS - 1)
+    expect(filterId()).toBe(initialId)
+    vi.advanceTimersByTime(1)
+    const resizedId = filterId()
+    expect(resizedId).not.toBe(initialId)
+    const defs = doc.getElementById('vx-glass-defs')!
+    expect(defs.children.map((child) => child.getAttribute('id'))).toContain(initialId)
+    expect(defs.children.length).toBe(2)
+
+    // Returning to a recent geometry reuses its cached filter definition.
+    popover.setRect(200, 160, 500, 300)
+    observer.fire()
+    vi.advanceTimersByTime(GLASS_RESIZE_SETTLE_MS)
+    expect(filterId()).toBe(initialId)
+    expect(defs.children.length).toBe(2)
+
+    for (let i = 0; i < 12; i++) {
+      popover.setRect(210 + i, 160, 500, 300)
+      observer.fire()
+      vi.advanceTimersByTime(GLASS_RESIZE_SETTLE_MS)
+    }
+    expect(defs.children.length).toBeLessThanOrEqual(GLASS_FILTER_CACHE_SIZE)
+    expect(filterId()).not.toBe('')
     disposeGlassDocument(doc as never)
   })
 })

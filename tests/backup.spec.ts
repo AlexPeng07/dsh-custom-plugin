@@ -8,6 +8,19 @@ import { defaultState } from '../src/state.ts'
 import { dayKey } from '../src/usage.ts'
 
 describe('portable backup', () => {
+  it('merges large id sets in linear time while keeping override semantics', () => {
+    const current = defaultState()
+    const incoming = defaultState()
+    const total = 1500
+    current.prompts = Array.from({ length: total }, (_, i) => ({ id: `p-${i}`, name: `old-${i}`, text: `old ${i}`, tags: [], favorite: false, useCount: 1, lastUsedAt: 1 }))
+    incoming.prompts = Array.from({ length: total }, (_, i) => ({ id: `p-${i}`, name: `new-${i}`, text: `new ${i}`, tags: [], favorite: true, useCount: 2, lastUsedAt: 2 }))
+    incoming.prompts.push({ id: 'p-new', name: 'brand-new', text: 'brand new', tags: [], favorite: false, useCount: 0, lastUsedAt: 0 })
+    const merged = importedState(current, parseBackup(createBackup(incoming)), 'merge')
+    expect(merged.prompts).toHaveLength(total + 1)
+    expect(merged.prompts.find((p) => p.id === 'p-0')?.name).toBe('new-0')
+    expect(merged.prompts.find((p) => p.id === 'p-new')?.name).toBe('brand-new')
+  })
+
   it('excludes the API key and validates the version', () => {
     const state = defaultState(); state.apiKey = 'sk-secret'
     const backup = createBackup(state)

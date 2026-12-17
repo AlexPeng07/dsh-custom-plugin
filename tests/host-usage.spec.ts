@@ -64,6 +64,28 @@ describe('CustomPluginHost.usageScan', () => {
     expect(state.usage[dayKey(time)]['deepseek-v4-flash'].calls).toBe(records.length)
   })
 
+  it('counts every actually scanned session, including ones with no usage today', async () => {
+    const state = defaultState()
+    const time = Date.now()
+    const sessionQuery = {
+      listSessions: async () => [{ header: { id: 'with-usage' } }, { header: { id: 'empty' } }],
+      readSession: async (id: string) => ({
+        events: id === 'with-usage' ? [requestContext(time), usageEvent(time, 1)] : [requestContext(time)],
+      }),
+    }
+    const host = new CustomPluginHost({
+      sessionQuery: sessionQuery as never,
+      state,
+      statePath: () => 'custom-plugin-state.json',
+      saveNow: async () => {},
+      reportDiag: () => {},
+      diagReports: [],
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+    const result = await host.usageScan()
+    expect(result).toMatchObject({ ok: true, scannedSessions: 2 })
+  })
+
   it('preserves the existing ledger when any session read fails', async () => {
     const state = defaultState()
     const time = Date.now()

@@ -180,6 +180,17 @@ describe('STATIC_CSS invariants', () => {
     expect(STATIC_CSS).not.toContain('@media (prefers-color-scheme: dark)')
   })
 
+  it('keeps duplicate top-level selectors merged and the rim comment current', () => {
+    expect(STATIC_CSS).not.toContain('cyan / magenta')
+    const selectors = all.map((rule) => rule.selector)
+    expect(selectors.filter((s) => s === '.vx-settings-page')).toHaveLength(1)
+    expect(selectors.filter((s) => s === '.vx-header-btn')).toHaveLength(1)
+    expect(selectors.some((s) => s === '.vx-table th')).toBe(true)
+    expect(selectors.some((s) => s === '.vx-table td')).toBe(true)
+    expect(all.some((r) => /^\.vx-toast-action\s*,\s*\.vx-toast-close$/.test(r.selector))).toBe(false)
+    expect(all.some((r) => /^\.vx-table th\s*,\s*\.vx-table td$/.test(r.selector))).toBe(false)
+  })
+
   it('carries no retired class names', () => {
     expect(STATIC_CSS).not.toContain('vx-dots')
     expect(STATIC_CSS).not.toContain('vx-timeline')

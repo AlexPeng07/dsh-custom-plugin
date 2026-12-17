@@ -3,15 +3,16 @@
  *
  * One JSON document at `$DSH_HOME/custom-plugin-state.json` holds the
  * appearance configuration, folder tree, prompt library, starred timeline
- * nodes, the balance API key, and the per-day token usage ledger. Writes are
- * atomic (temp file + rename) and serialized (one in-flight write per path),
- * so a crash never truncates the document and concurrent saves never race
- * on the temp file.
+ * nodes, the per-day token usage ledger, and the legacy API key field kept
+ * only for old documents (balance comes from the DSH account service). Writes
+ * are atomic (temp file + rename), serialized (one in-flight write per path)
+ * and fenced across processes, so a crash never truncates the document and
+ * concurrent saves never race on the temp file.
  * @module @alexpeng/dsh-custom-plugin/state
  */
 
-import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { dshHome } from './dsh-home.ts'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, DEFAULT_CONFIG, type BgFxPreset, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap, type UsageMap, type UsageRow } from './protocol.ts'
 import { createUsageRow, normalizeUsageMap, ownValue, pruneUsage, setOwnValue } from './usage.ts'
@@ -77,6 +78,9 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
   // Ink strength is a closed set regardless of tier: it scales the same
   // per-theme delta both renderers use, so an unknown value is the default.
   if (cfg.bgStrength !== 'soft' && cfg.bgStrength !== 'standard' && cfg.bgStrength !== 'strong') cfg.bgStrength = 'standard'
+  // Weather FX is a closed enum too: an invalid value must not start an rAF
+  // loop that draws nothing.
+  if (cfg.weather !== 'none' && cfg.weather !== 'snow' && cfg.weather !== 'rain' && cfg.weather !== 'sakura') cfg.weather = 'none'
   // Background tunables are overrides, not absolute values: -1 means "follow
   // the preset". A negative or non-finite hand-edited value is that sentinel;
   // everything else stays as written and the renderer clamps it into the
@@ -245,6 +249,7 @@ export async function loadStateFile(
   retryDelays: readonly number[] = LOAD_RETRY_DELAYS,
 ): Promise<string> {
   const statePath = join(home, STATE_FILE)
+  await cleanupStaleTempFiles(statePath)
   let text: string | null = null
   let mtimeMs = 0
   let size = 0
@@ -369,6 +374,25 @@ const saveQueues = new Map<string, Promise<void>>()
  */
 export function tempPathFor(target: string, pid: number = process.pid): string {
   return `${target}.${pid}.tmp`
+}
+
+/** Remove pid-qualified temp files left behind by killed hosts. Only names
+ * matching this exact state file (`<state>.<pid>.tmp`) are considered, and a
+ * pid that is still alive is never touched, so a live host mid-save is safe. */
+export async function cleanupStaleTempFiles(statePath: string): Promise<void> {
+  const dir = dirname(statePath)
+  const base = basename(statePath)
+  const prefix = `${base}.`
+  const names = await readdir(dir).catch(() => [] as string[])
+  for (const name of names) {
+    if (!name.startsWith(prefix) || !name.endsWith('.tmp')) continue
+    const middle = name.slice(prefix.length, -4)
+    if (!/^\d+$/.test(middle)) continue
+    const pid = Number(middle)
+    if (!Number.isSafeInteger(pid) || pid <= 0 || pid === process.pid) continue
+    if (processAlive(pid)) continue
+    await rm(join(dir, name), { force: true, maxRetries: 5, retryDelay: 20 }).catch(() => { /* another cleanup won */ })
+  }
 }
 
 /** Windows can hold the destination open for a moment (a virus scanner or the
@@ -515,6 +539,7 @@ export function saveStateFile(state: CustomPluginState, home: string = dshHome()
       await mkdir(dirname(statePath), { recursive: true })
       const release = await acquireStateLock(statePath)
       try {
+        await cleanupStaleTempFiles(statePath)
         await mergeExternalChanges(state, statePath, options?.onDiag)
         const doc = JSON.stringify(state)
         const tmpPath = tempPathFor(statePath)

@@ -390,7 +390,8 @@ if (staticOnly) {
   const port = server.address().port
   let browser
   try {
-    browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: ['--no-first-run', '--disable-gpu'] })
+    const extraArgs = (process.env.SMOKE_ARGS ?? '').trim().split(/\s+/).filter((arg) => arg !== '')
+    browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: ['--no-first-run', '--disable-gpu', ...extraArgs] })
     const page = await browser.newPage()
     const pageErrors = []
     page.on('pageerror', (error) => { pageErrors.push(String(error)) })

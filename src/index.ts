@@ -12,6 +12,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dshHome } from './dsh-home.ts'
 import { mountOnce } from './mount-once.ts'
@@ -30,11 +31,44 @@ interface DeepSeekAccountLike {
   getBalance(client: { version: string; locale: string; timezoneOffsetSeconds: number }): Promise<AccountBalanceLike | null>
 }
 
+let cachedPackageVersion: string | null = null
+
+/** Read this package's own version at runtime; `src/index.ts` and the built
+ *  `lib/index.js` are both one directory below the package root. */
+export function packageVersion(): string {
+  if (cachedPackageVersion !== null) return cachedPackageVersion
+  try {
+    const parsed = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version?: unknown }
+    cachedPackageVersion = typeof parsed.version === 'string' && parsed.version !== '' ? parsed.version : '0.0.0'
+  } catch {
+    cachedPackageVersion = '0.0.0'
+  }
+  return cachedPackageVersion
+}
+
 /** Platform client version header. The desktop forwards its build version in
  *  `DSH_CLIENT_VERSION`; the plugin version is a truthful fallback. */
-function accountClientVersion(): string {
+export function accountClientVersion(): string {
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-  return env?.DSH_CLIENT_VERSION || '0.9.3'
+  return env?.DSH_CLIENT_VERSION || packageVersion()
+}
+
+/** Ceiling for usage buffered while the state document is still loading. */
+export const PENDING_USAGE_LIMIT = 4096
+
+/** Buffer one pre-load usage event; overflow drops the oldest entries so a
+ *  slow or stuck load cannot grow memory without bound. */
+export function enqueuePendingUsage<T>(
+  queue: T[],
+  item: T,
+  onOverflow?: (dropped: number) => void,
+  limit: number = PENDING_USAGE_LIMIT,
+): void {
+  queue.push(item)
+  if (queue.length <= limit) return
+  const dropped = queue.length - limit
+  queue.splice(0, dropped)
+  onOverflow?.(dropped)
 }
 
 export const apply = mountOnce('@alexpeng/dsh-custom-plugin', applyImpl)
@@ -156,8 +190,13 @@ function applyImpl(ctx: Context): void {
         sessionModels.set(sessionId, model)
         host.rememberModel(sessionId, model)
       } else if (event.type === 'assistant/message' && event.data.usage !== undefined) {
-        if (!stateLoaded) pendingUsage.push({ sessionId, usage: event.data.usage, time: event.time, model: sessionModels.get(sessionId) ?? null })
-        else {
+        if (!stateLoaded) {
+          enqueuePendingUsage(
+            pendingUsage,
+            { sessionId, usage: event.data.usage, time: event.time, model: sessionModels.get(sessionId) ?? null },
+            (dropped) => reportDiag(`pending usage queue overflow: dropped ${dropped} oldest event(s)`),
+          )
+        } else {
           host.foldUsage(sessionId, event.data.usage, event.time)
           saveSoon()
         }
@@ -189,7 +228,7 @@ function applyImpl(ctx: Context): void {
   // The status tool: appearance config, today's usage, balance, timeline sample.
   const disposeTool = ctx.tools.register(defineTool({
     name: 'custom_plugin_status',
-    description: '查看 Custom 便利套件（dsh-custom-plugin）运行状态：外观配置、今日 token 用量（按模型）、DeepSeek 余额（如已配置 API Key）、当前会话时间线样本、Mermaid 引擎加载情况、客户端注入诊断。',
+    description: '查看 Custom 便利套件（dsh-custom-plugin）运行状态：外观配置、今日 token 用量（按模型）、DeepSeek 余额（DSH 账号余额）、当前会话时间线样本、Mermaid 引擎加载情况、客户端注入诊断。',
     parameters: {},
     output: {
       schema: { type: 'object', additionalProperties: true },

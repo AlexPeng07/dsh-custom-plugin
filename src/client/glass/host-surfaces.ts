@@ -188,10 +188,12 @@ const BACKDROP_ROOT_WILL_CHANGE = /(^|[\s,])(filter|opacity|mask|mask-image|clip
  * `backdrop-filter` also establishes a root, but that is the glass-on-glass
  * case we deliberately keep (the child still refracts the parent pane).
  */
-export function backdropRootBlocked(el: HTMLElement, view: Window): boolean {
+export type ComputedStyleReader = (el: Element) => CSSStyleDeclaration
+
+export function backdropRootBlocked(el: HTMLElement, view: Window, styleOf: ComputedStyleReader = (node) => view.getComputedStyle(node)): boolean {
   let node: HTMLElement | null = el.parentElement
   while (node !== null) {
-    const style = view.getComputedStyle(node)
+    const style = styleOf(node)
     // An ancestor's own backdrop-filter isolates its subtree into a backdrop
     // root, so a child's filter would sample the parent's group instead of the
     // page and composite a noticeably darker pane (measured: the settings
@@ -217,6 +219,8 @@ export interface HostScanOptions {
   readonly fills: readonly Rgba[]
   /** Elements the scanner must ignore (plugin-owned subtrees and layers). */
   readonly ignore?: (el: Element) => boolean
+  /** Shared per-run computed-style cache (one style read per hit element). */
+  readonly styleOf?: ComputedStyleReader
 }
 
 /** Every glass surface currently in the document, floating ones included. */
@@ -225,6 +229,7 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
   const view = doc.defaultView
   if (view === null) return []
   const ignore = options.ignore ?? ((): boolean => false)
+  const styleOf: ComputedStyleReader = options.styleOf ?? ((el) => view.getComputedStyle(el))
   const accepted = new Map<HTMLElement, HostGlassTarget>()
 
   for (const { selector, kind } of HOST_FLOATING_SELECTORS) {
@@ -245,7 +250,7 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
         const y = ((row + 0.5) / HOST_SCAN_ROWS) * viewport.height
         for (const hit of doc.elementsFromPoint(x, y)) {
           if (!(hit instanceof HTMLElement) || ignore(hit)) continue
-          const color = parseCssColor(view.getComputedStyle(hit).backgroundColor)
+          const color = parseCssColor(styleOf(hit).backgroundColor)
           if (color === null || color.a < 0.04 || !matchesFill(color, fills)) continue
           const rect = hit.getBoundingClientRect()
           const kind = classifyContainer(rect, viewport, hit.querySelector("[role='textbox'], textarea, input[type='text']") !== null)
