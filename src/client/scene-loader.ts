@@ -86,8 +86,11 @@ export const SCENE_CHUNK_DEPS: Readonly<Record<ScenePreset, readonly string[]>> 
   servers: [CORE, AMBIENT],
 }
 
-/** Chunks the entry registration preloads on dsh 0.3 (default path only). */
-export const DEFAULT_SCENE_CHUNKS: readonly string[] = [CORE, sceneChunkFile('sharks')]
+/** Default scene chunk, requested at runtime after its shared preload. The
+ * entry registration deliberately carries no scene deps: dsh 0.3 would
+ * pre-arrive them before materializing the entry, so a blocked sharks chunk
+ * would stop the whole plugin from activating. */
+export const DEFAULT_SCENE_CHUNK = sceneChunkFile('sharks')
 
 /** Split build marker replaced by tsdown `define`; tests and the single-file
  * build keep it false, where the scene modules are inlined by the bundler. */

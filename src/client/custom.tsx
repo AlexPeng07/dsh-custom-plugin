@@ -784,6 +784,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       host,
       preset,
       params: asciiParamsFromCfg(S.cfg, preset),
+      resolveParams: (scene) => asciiParamsFromCfg(S.cfg, scene),
       tint: bgLayerTint(S.cfg.bg, S.dark === true),
       dark: S.dark === true,
       lagoonInk: S.cfg.bgLagoonInk === true,

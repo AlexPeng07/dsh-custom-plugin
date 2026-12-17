@@ -483,6 +483,10 @@ export interface SceneBackdropOptions {
   readonly dark: boolean
   /** 单色印刷 for lagoon paintings; ignored by ink/ambient scenes. */
   readonly lagoonInk?: boolean
+  /** Re-resolve panel params for a scene other than the configured one (used
+   * when a failed scene falls back to the default, so sharks keeps its own
+   * defaults instead of inheriting the failed scene's opacity/speed). */
+  readonly resolveParams?: (preset: ScenePreset) => SceneParams
   /** Diagnostic sink for chunk load / fallback failures. */
   readonly onDiag?: (message: string) => void
   /** Called when even the default scene cannot be loaded or created, so the
@@ -524,6 +528,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   let resolved = resolveSceneSpec(active, params)
   let rendered = active
   let renderedResolved = resolved
+  let renderedFallback = false
   let engine: SceneEngine | null = null
   let buildToken = 0
   let disposed = false
@@ -555,6 +560,11 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     if (typeof style.getPropertyValue !== 'function') return null
     const value = style.getPropertyValue('--vx-bg-tint')
     return value.trim() === '' ? null : value.trim()
+  }
+
+  function paramsForRendered(next: SceneParams = params): SceneParams {
+    if (!renderedFallback) return next
+    return options.resolveParams?.(rendered) ?? next
   }
 
   function currentExposure(): number {
@@ -600,21 +610,30 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     return raw as SceneEngine
   }
 
-  function installEngine(next: SceneEngine, scene: ScenePreset, state: SceneResolved): void {
+  function installEngine(next: SceneEngine, scene: ScenePreset, state: SceneResolved, fallback = false): void {
     const old = engine
     engine = next
     rendered = scene
     renderedResolved = state
+    renderedFallback = fallback
     active = scene
     resolved = state
     if (old !== null && old !== next) {
       try { old.destroy() } catch { /* already destroyed */ }
     }
-    if (mounted) {
-      next.resize()
-      applyLook()
-      applyMotion()
+    // Initial mount keeps the pre-split order: the engine is constructed on a
+    // detached canvas, then the canvas is attached and resized. Constructing
+    // it attached changes the first frame (observed as different ink/ambient
+    // pixels against the single-file build); host tint covers the page while
+    // the scene chunk loads, so nothing is blank or transparent in between.
+    if (!mounted) {
+      host.appendChild(canvas)
+      mounted = true
+      applyHostTint()
     }
+    next.resize()
+    applyLook()
+    applyMotion()
   }
 
   async function runBuild(token: number, target: ScenePreset): Promise<void> {
@@ -627,14 +646,17 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       return
     }
     if (disposed || token !== buildToken) return
-    const state = resolveSceneSpec(result.preset, params)
+    const stateParams = result.fallback
+      ? (options.resolveParams?.(result.preset) ?? params)
+      : params
+    const state = resolveSceneSpec(result.preset, stateParams)
     try {
       const next = createEngineFor(result.preset, result.module, state)
       if (disposed || token !== buildToken) {
         try { next.destroy() } catch { /* disposed mid-build */ }
         return
       }
-      installEngine(next, result.preset, state)
+      installEngine(next, result.preset, state, result.fallback)
       return
     } catch (error) {
       if (disposed || token !== buildToken) return
@@ -654,14 +676,15 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       return
     }
     if (disposed || token !== buildToken) return
-    const fallbackState = resolveSceneSpec(fallback.preset, params)
+    const fallbackParams = options.resolveParams?.(fallback.preset) ?? params
+    const fallbackState = resolveSceneSpec(fallback.preset, fallbackParams)
     try {
       const next = createEngineFor(fallback.preset, fallback.module, fallbackState)
       if (disposed || token !== buildToken) {
         try { next.destroy() } catch { /* disposed mid-build */ }
         return
       }
-      installEngine(next, fallback.preset, fallbackState)
+      installEngine(next, fallback.preset, fallbackState, true)
     } catch (error) {
       if (disposed || token !== buildToken) return
       options.onDiag?.(`scene create failed: ${fallback.preset} (${errorText(error)})`)
@@ -683,11 +706,12 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   }
 
   try {
-    // Probe synchronously so a missing 2D context still fails before the
-    // canvas or caller tint touches the host (the documented cleanup path).
-    if (canvas.getContext('2d') === null) throw new Error('2d canvas context unavailable')
-    host.appendChild(canvas)
-    mounted = true
+    // Probe on a throwaway canvas: calling getContext on the real canvas would
+    // lock its context attributes before ascii-things chooses them (ink scenes
+    // need 2D alpha:false, ambient scenes try WebGL first), changing pixels
+    // against the pre-split single-file build.
+    const probe = doc.createElement('canvas')
+    if (probe.getContext('2d') === null) throw new Error('2d canvas context unavailable')
     applyHostTint()
     applyLook()
     startBuild(active)
@@ -730,6 +754,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       preset = next
       const nextActive = scenePresetForTheme(preset, dark)
       if (nextActive === active && engine !== null) {
+        renderedFallback = false
         resolved = resolveSceneSpec(active, params)
         renderedResolved = resolveSceneSpec(rendered, params)
         applyLook()
@@ -740,12 +765,13 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     setParams(next: SceneParams): void {
       if (disposed) return
       const prev = resolved
-      const nextResolved = resolveSceneSpec(active, next)
+      const renderedParams = paramsForRendered(next)
+      const nextResolved = resolveSceneSpec(active, renderedFallback && active === rendered ? renderedParams : next)
       params = { ...next }
       if (sameSceneResolved(prev, nextResolved)) return
       const spec = SCENE_PRESETS[rendered]
       const prevRendered = renderedResolved
-      const nextRendered = resolveSceneSpec(rendered, next)
+      const nextRendered = resolveSceneSpec(rendered, renderedParams)
       const patch = sceneSetOptionsPatch(prevRendered, nextRendered, spec.kind, scenePalette(tint, dark, nextRendered.strength))
       resolved = nextResolved
       renderedResolved = nextRendered

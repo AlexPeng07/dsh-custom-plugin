@@ -142,15 +142,10 @@ if (declared.length === 0) {
     if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-lagoon.js') && chunkBodies.has('client.scene-ambient.js')) {
       ok('shared scene chunks emitted (core / lagoon / ambient)')
     }
-    const expectedDeps = ['./client.scene-core.js', './client.sharks.js']
-    if (JSON.stringify(entryHeader.deps) !== JSON.stringify(expectedDeps)) {
-      bad(`lib/client.js default deps must be exactly ${JSON.stringify(expectedDeps)} (got ${JSON.stringify(entryHeader.deps)})`)
+    if (entryHeader.deps.length > 0) {
+      bad(`lib/client.js entry deps must not include scene chunks (got ${JSON.stringify(entryHeader.deps)})`)
     } else {
-      ok(`lib/client.js preloads only the default path: ${entryHeader.deps.join(', ')}`)
-    }
-    for (const dep of entryHeader.deps) {
-      const name = dep.startsWith('./') ? dep.slice(2) : dep
-      if (!chunkBodies.has(name)) bad(`lib/client.js deps references missing chunk ${dep}`)
+      ok('lib/client.js entry declares no scene chunk deps (default scene loads at runtime)')
     }
     const asyncTargets = [...clientBody.matchAll(/require\.async\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\)/g)].map((m) => m[2])
     const expectedAsync = sceneIds.map((id) => `client.${id}.js`).sort()

@@ -16,7 +16,6 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { UserConfig } from 'tsdown'
-import { DEFAULT_SCENE_CHUNKS } from './src/client/scene-loader.ts'
 
 /** Strip CSS comments and collapse insignificant whitespace while keeping the
  *  single spaces meaningful to values such as `rgba(255, 255, 255, .62)`. */
@@ -90,14 +89,20 @@ const SCENE_CHUNK_GROUPS = [
   },
 ] as const
 
-/** Registration wrapper for one emitted client chunk (exported for tests). */
+/** Registration wrapper for one emitted client chunk (exported for tests).
+ *  The entry never declares scene chunks in `deps`: on dsh 0.3 the host
+ *  pre-arrives registration deps before materializing the entry, so a failed
+ *  scene chunk (sharks included) would otherwise prevent the whole plugin
+ *  from activating. Scene chunks still declare their shared-chunk deps for
+ *  the host prefetch; the runtime loader preloads them explicitly on hosts
+ *  that ignore `deps`. */
 export function chunkBanner(chunk: {
   readonly fileName: string
   readonly isEntry: boolean
   readonly imports: readonly string[]
-}, split: boolean): string {
+}): string {
   const deps = chunk.isEntry
-    ? (split ? DEFAULT_SCENE_CHUNKS : [])
+    ? []
     : chunk.imports
       .filter((file) => CHUNK_FILE.test(file) && file !== chunk.fileName)
       .map((file) => `./${file}`)
@@ -223,7 +228,7 @@ export default (): UserConfig[] => {
         chunkFileNames: 'client.[name].js',
         ...(split ? { codeSplitting: { groups: [...SCENE_CHUNK_GROUPS] } } : { codeSplitting: false }),
         banner: (chunk: { fileName: string; isEntry: boolean; imports: readonly string[] }) =>
-          chunkBanner(chunk, split),
+          chunkBanner(chunk),
         footer: 'return module.exports; } });',
       },
     })

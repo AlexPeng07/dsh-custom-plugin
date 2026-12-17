@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
-import { SCENE_PRESETS, createSceneBackdrop, type SceneHostLike } from '../src/client/bg-scene.ts'
+import { SCENE_PRESETS, createSceneBackdrop, type SceneHostLike, type ScenePreset } from '../src/client/bg-scene.ts'
 import {
-  DEFAULT_SCENE_CHUNKS,
+  DEFAULT_SCENE_CHUNK,
   SCENE_CHUNK_DEPS,
   SCENE_SHARED_CHUNKS,
   createSceneModuleLoader,
@@ -11,6 +12,8 @@ import {
   type SceneModule,
 } from '../src/client/scene-loader.ts'
 import tsdownConfig, { chunkBanner, rewriteChunkRequires } from '../tsdown.config.ts'
+// @ts-expect-error plain ESM packaging script without a declaration file
+import { verifyPackShape } from '../scripts/pack.mjs'
 
 const ENV_KEY = 'VX_CLIENT_SINGLE_FILE'
 const previousEnv = process.env[ENV_KEY]
@@ -49,13 +52,13 @@ describe('scene chunk manifest and registration', () => {
       if (kind === 'ambient') expect(SCENE_CHUNK_DEPS[id]).toContain(SCENE_SHARED_CHUNKS.ambient)
       if (kind === 'ink') expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core])
     }
-    expect(DEFAULT_SCENE_CHUNKS).toEqual([SCENE_SHARED_CHUNKS.core, './client.sharks.js'])
+    expect(DEFAULT_SCENE_CHUNK).toBe('./client.sharks.js')
   })
 
-  it('declares entry deps only for the default path and chunk deps from imports', () => {
-    const entry = chunkBanner({ fileName: 'client.js', isEntry: true, imports: [] }, true)
+  it('keeps scene chunks out of entry deps and declares chunk deps from imports', () => {
+    const entry = chunkBanner({ fileName: 'client.js', isEntry: true, imports: ['client.sharks.js'] })
     expect(entry).toContain('id: "@alexpeng/dsh-custom-plugin"')
-    expect(entry).toContain('deps: ["./client.scene-core.js","./client.sharks.js"]')
+    expect(entry).not.toContain('deps:')
     expect(entry).not.toContain('chunk:')
     expect(entry).toContain('factory: (require) => {')
 
@@ -63,7 +66,7 @@ describe('scene chunk manifest and registration', () => {
       fileName: 'client.sharks.js',
       isEntry: false,
       imports: ['client.scene-core.js'],
-    }, true)
+    })
     expect(sharks).toContain('chunk: "client.sharks.js"')
     expect(sharks).toContain('deps: ["./client.scene-core.js"]')
 
@@ -71,11 +74,29 @@ describe('scene chunk manifest and registration', () => {
       fileName: 'client.reef.js',
       isEntry: false,
       imports: ['client.scene-lagoon.js'],
-    }, true)
+    })
     expect(reef).toContain('deps: ["./client.scene-lagoon.js"]')
+  })
 
-    const single = chunkBanner({ fileName: 'client.js', isEntry: true, imports: [] }, false)
-    expect(single).not.toContain('deps:')
+  it('activates the entry even when the default sharks chunk fails to arrive', async () => {
+    const entry = chunkBanner({ fileName: 'client.js', isEntry: true, imports: ['client.sharks.js'] })
+    const head = entry.slice(0, entry.indexOf('factory:'))
+    const depsMatch = /deps:\s*(\[[^\]]*\])/.exec(head)
+    const entryDeps = depsMatch === null ? [] : JSON.parse(depsMatch[1]) as string[]
+    // dsh 0.3 pre-arrives registration deps before materializing the entry, so
+    // the entry must carry no scene chunk deps: a blocked sharks chunk can
+    // only fail the runtime scene load, never the plugin activation itself.
+    expect(entryDeps).toEqual([])
+    expect(entry).toContain('factory: (require) => {')
+
+    const diags: string[] = []
+    const loader = createSceneModuleLoader({
+      importScene: async () => { throw new Error('blocked sharks chunk') },
+      preload: async () => {},
+      diag: (line) => diags.push(line),
+    })
+    await expect(loader.load('sharks')).rejects.toThrow('blocked sharks chunk')
+    expect(diags.some((line) => line.includes('scene chunk failed: sharks'))).toBe(true)
   })
 
   it('rewrites dynamic imports to require.async and chunk requires to absolute chunk ids', () => {
@@ -103,7 +124,7 @@ describe('scene chunk manifest and registration', () => {
     expect(hasPlugin(splitClient, 'dsh-scene-chunks')).toBe(true)
     expect(splitClient!.define?.['process.env.VX_SCENE_SPLIT']).toBe('"1"')
     const splitBanner = splitOut.banner as (chunk: { fileName: string; isEntry: boolean; imports: string[] }) => string
-    expect(splitBanner({ fileName: 'client.js', isEntry: true, imports: [] })).toContain('deps:')
+    expect(splitBanner({ fileName: 'client.js', isEntry: true, imports: [] })).not.toContain('deps:')
 
     process.env[ENV_KEY] = '1'
     const singleClient = tsdownConfig().find((config) => String(config.name).endsWith('/client'))
@@ -207,6 +228,33 @@ describe('scene module loader', () => {
     expect(typeof reef.create).toBe('function')
     expect(typeof koi.create).toBe('function')
   })
+
+  it('ships explicit single-file and split packaging scripts', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      scripts: Record<string, string>
+    }
+    expect(pkg.scripts['pack:single']).toBe('node scripts/pack.mjs --single')
+    expect(pkg.scripts['pack:split']).toBe('node scripts/pack.mjs')
+  })
+
+  it('verifies the single-file tarball shape has no chunk and split packs require chunks', () => {
+    const single = verifyPackShape(['package/lib/client.js', 'package/lib/index.js'], true)
+    expect(single.ok).toBe(true)
+    expect(single.clientFiles).toEqual(['lib/client.js'])
+
+    const leaked = verifyPackShape(['package/lib/client.js', 'package/lib/client.sharks.js'], true)
+    expect(leaked.ok).toBe(false)
+    expect(leaked.error).toContain('contains chunks')
+
+    const sceneChunks = (Object.keys(SCENE_PRESETS) as string[]).map((id) => `package/lib/client.${id}.js`)
+    const split = verifyPackShape([
+      'package/lib/client.js',
+      'package/lib/client.scene-core.js',
+      ...sceneChunks,
+    ], false)
+    expect(split.ok).toBe(true)
+    expect(verifyPackShape(['package/lib/client.js'], false).ok).toBe(false)
+  })
 })
 
 describe('scene backdrop chunk fallback', () => {
@@ -267,6 +315,88 @@ describe('scene backdrop chunk fallback', () => {
     expect(diags.some((line) => line.includes('scene chunk failed: reef'))).toBe(true)
     handle.destroy()
     expect(host.style.background).toBe('')
+  })
+
+  it('resolves fallback scene params from the rendered scene instead of the failed scene', async () => {
+    const canvas = fakeCanvas()
+    const { host } = fakeHost()
+    const loader = createSceneModuleLoader({
+      importScene: async (id) => {
+        if (id === 'reef') throw new Error('chunk 404')
+        return sceneModule(id)
+      },
+      preload: async () => {},
+    })
+    const reefParams = { opacity: 0.55, speed: 2, density: 0.65, strength: 0.62 }
+    const sharksParams = { opacity: 0.7, speed: 1, density: 0.65, strength: 0.62 }
+    const handle = createSceneBackdrop({
+      doc: { createElement: () => canvas } as never,
+      host,
+      preset: 'reef',
+      params: reefParams,
+      resolveParams: (scene) => (scene === 'sharks' ? sharksParams : reefParams),
+      tint: '#ffffff',
+      dark: false,
+      loader,
+    })
+    await flush()
+    expect(canvas.style.opacity).toBe('0.7')
+    // A later appearance repaint passes the configured scene's params again.
+    handle.setParams(reefParams)
+    expect(canvas.style.opacity).toBe('0.7')
+    handle.destroy()
+  })
+
+  it('never acquires a context on the scene canvas before the engine does (all 17 scenes)', async () => {
+    for (const id of Object.keys(SCENE_PRESETS) as ScenePreset[]) {
+      const calls: Array<{ type: string; attrs?: unknown }> = []
+      let created = 0
+      const realCanvas = {
+        width: 0,
+        height: 0,
+        clientWidth: 0,
+        clientHeight: 0,
+        style: {} as Record<string, string>,
+        getContext(type: string, attrs?: unknown) { calls.push({ type, attrs }); return {} },
+        toDataURL() { return '' },
+        remove() {},
+      }
+      const probeCanvas = {
+        style: {} as Record<string, string>,
+        getContext() { return {} },
+        remove() {},
+      }
+      const host = {
+        style: {} as Record<string, string>,
+        appendChild(node: unknown) { return node },
+        getAttribute() { return null },
+      }
+      const kind = SCENE_PRESETS[id].kind
+      const module: SceneModule = {
+        create() {
+          expect(calls, id).toHaveLength(0)
+          if (kind === 'ink') realCanvas.getContext('2d', { alpha: false })
+          else if (kind === 'ambient') realCanvas.getContext('webgl', { alpha: true })
+          else realCanvas.getContext('2d')
+          return { resize() {}, setOptions() {}, pause() {}, resume() {}, destroy() {} }
+        },
+      }
+      const loader = createSceneModuleLoader({ importScene: async () => module, preload: async () => {} })
+      const handle = createSceneBackdrop({
+        doc: { createElement: () => (created++ === 0 ? realCanvas : probeCanvas) } as never,
+        host: host as never,
+        preset: id,
+        params: {},
+        tint: '#ffffff',
+        dark: true,
+        loader,
+      })
+      await flush()
+      expect(calls.length, id).toBeGreaterThan(0)
+      expect(calls[0]!.type, id).toBe(kind === 'ambient' ? 'webgl' : '2d')
+      if (kind === 'ink') expect((calls[0]!.attrs as { alpha?: boolean }).alpha, id).toBe(false)
+      handle.destroy()
+    }
   })
 
   it('reports a total failure when even the default scene cannot load', async () => {
