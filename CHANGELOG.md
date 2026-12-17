@@ -4,6 +4,48 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.13.3 — 2026-12-17
+
+#### 状态与数据安全
+
+- 状态文件写入增加跨进程锁与陈旧临时文件清理，保存时按 stat 基线做三方合并，
+  修复双宿主首次并发写互相覆盖、跨窗口陈旧覆盖与只读降级仍返回成功的问题。
+- 兼容缺失 section/数组根的文档；脏 folders/stars 按损坏隔离并在采用默认值前
+  备份；用量模型名防御原型链污染；凭证写入失败不再回退明文落盘。
+- 补充状态并发、文件系统钩子、跨进程同步、路由与用量计价回归测试。
+
+#### 客户端降级与显示
+
+- 背景渲染器降级时保持不透明页面；光影降级正确回退 `bgAsciiPreset`；修复
+  单色印刷依赖、余额/用量卡片不确定数据标注 `inexact`、凭证占位符与注释。
+- Mermaid 就地渲染支持 wrapper 分离恢复、在途请求保护、失败卡片清理，并限制
+  导出时的全局图片预算；修复文件夹搜索丢失子树。
+- 修复 Popover 小窗口越界、`/state` 类型校验、HTML `mediaType` 转义、
+  `/mermaid` 非 POST 返回 405、玻璃空 filter 悬空与 `dispose` 模式残留。
+- 非 Chromium 下液态玻璃回退改由能力探测结果决定，探测失败不再保留液态样式。
+
+#### 性能收敛
+
+- 玻璃引擎预计算排序、扫描与观察器节流、SDF 重建防抖及 LRU 缓存，并把填充色
+  纳入同步节流 key；`syncAntiScroll` 改用 MutationObserver 追踪后挂载容器。
+- 背景/光影锚点轮询收窄，shader 原子替换与参数 diff 避免重复上传与重建。
+- 收敛客户端组件 selector，减少流式更新触发的无关重渲染。
+- 样式在构建期压缩、去重，发布包排除 source map；备份 Set 合并、weather 枚举
+  校验、陈旧 `.pid.tmp` 清理、`scannedSessions` 与 `pendingUsage` 上限。
+
+#### CI / 依赖 / 文档
+
+- `@deepseek-ai/dsh-*` 开发依赖升级到 0.3.0-rc.3；`routes.ts` 抽取
+  `defineRoute` 统一 guard、方法检查、body 限额与错误映射，移除本地 auth
+  交叉类型；噪声纹理按 ownerDocument 创建并在销毁时释放。
+- CI 新增 PR 阶段 `compat-current`：打包当前工作树，对最新 dsh 与固定
+  0.2.1-rc.5 运行活体 canary，失败时列出具体探针；静态 smoke 保留快速失败，
+  浏览器阶段使用 `--browser-only` 避免重复静态检查。
+- `custom.tsx` 的余额重试、轮询、搜索/导出编排下沉到 `flow-model` 并补单测；
+  overlays 引入 jsdom 测试覆盖焦点陷阱、Escape 与退出定时器。
+- README 中英文兼容表与实测信息同步至 0.13.x，`bgFocus` 更新为 28% / 0px /
+  16px 及对应深色配方，并更新 `README.i18n.yaml` 哈希。
+
 ## 0.13.2 — 2026-12-17
 
 #### Fixed
