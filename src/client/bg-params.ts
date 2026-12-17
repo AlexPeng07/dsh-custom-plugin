@@ -263,11 +263,16 @@ export function setParamInCfg(cfg: CustomPluginConfig, tier: BgTier, preset: BgF
   return next
 }
 
-/** Clear every override so each preset's own defaults apply again. */
-export function resetBgParams(cfg: CustomPluginConfig): CustomPluginConfig {
+/** Drop every flat parameter override so each preset's own defaults apply. */
+export function clearBgParamOverrides(cfg: CustomPluginConfig): CustomPluginConfig {
   const next = { ...cfg }
   for (const meta of Object.values(BG_PARAM_META)) next[meta.cfgKey] = BG_PARAM_UNSET
   return next
+}
+
+/** Clear every override so each preset's own defaults apply again. */
+export function resetBgParams(cfg: CustomPluginConfig): CustomPluginConfig {
+  return clearBgParamOverrides(cfg)
 }
 
 /** Character-tier renderer overrides for the current config. */
@@ -277,6 +282,31 @@ export function asciiParamsFromCfg(cfg: CustomPluginConfig, preset: ScenePreset)
     speed: effectiveParam(cfg, 'ascii', preset, 'speed'),
     opacity: effectiveParam(cfg, 'ascii', preset, 'opacity'),
     strength: BG_STRENGTH_SCALE[strengthFromCfg(cfg)],
+  }
+}
+
+/**
+ * Renderer params for a scene rendered in place of the configured preset (a
+ * failed chunk falls back to the default scene). The flat override fields
+ * belong to the configured preset, so the fallback scene uses its own
+ * defaults; the global strength choice still applies.
+ */
+export function fallbackSceneParamsFromCfg(cfg: CustomPluginConfig, scene: ScenePreset): SceneParams {
+  return asciiParamsFromCfg(clearBgParamOverrides(cfg), scene)
+}
+
+/**
+ * Build the resolver the appearance painter hands to the scene backdrop.
+ * Only fallback scenes (different from the configured preset) ignore the flat
+ * overrides; the configured preset resolves exactly as the panel displays it.
+ */
+export function sceneParamsResolver(readCfg: () => CustomPluginConfig): (scene: ScenePreset) => SceneParams {
+  return (scene) => {
+    const cfg = readCfg()
+    const configured = activePresetForTier(cfg, 'ascii')
+    return scene === configured
+      ? asciiParamsFromCfg(cfg, scene)
+      : fallbackSceneParamsFromCfg(cfg, scene)
   }
 }
 

@@ -12,6 +12,8 @@ import {
   type SceneModule,
 } from '../src/client/scene-loader.ts'
 import tsdownConfig, { chunkBanner, rewriteChunkRequires } from '../tsdown.config.ts'
+import { asciiParamsFromCfg, sceneParamsResolver, setParamInCfg } from '../src/client/bg-params.ts'
+import { DEFAULT_CONFIG, type CustomPluginConfig } from '../src/protocol.ts'
 // @ts-expect-error plain ESM packaging script without a declaration file
 import { verifyPackShape } from '../scripts/pack.mjs'
 
@@ -317,9 +319,10 @@ describe('scene backdrop chunk fallback', () => {
     expect(host.style.background).toBe('')
   })
 
-  it('resolves fallback scene params from the rendered scene instead of the failed scene', async () => {
+  it('keeps sharks defaults when a fallback reef chunk is configured with a flat opacity override', async () => {
     const canvas = fakeCanvas()
     const { host } = fakeHost()
+    let cfg: CustomPluginConfig = { ...DEFAULT_CONFIG, bgFx: 'ascii', bgFxPreset: 'reef', bgOpacity: 0.55 }
     const loader = createSceneModuleLoader({
       importScene: async (id) => {
         if (id === 'reef') throw new Error('chunk 404')
@@ -327,22 +330,91 @@ describe('scene backdrop chunk fallback', () => {
       },
       preload: async () => {},
     })
-    const reefParams = { opacity: 0.55, speed: 2, density: 0.65, strength: 0.62 }
-    const sharksParams = { opacity: 0.7, speed: 1, density: 0.65, strength: 0.62 }
     const handle = createSceneBackdrop({
       doc: { createElement: () => canvas } as never,
       host,
       preset: 'reef',
-      params: reefParams,
-      resolveParams: (scene) => (scene === 'sharks' ? sharksParams : reefParams),
+      params: asciiParamsFromCfg(cfg, 'reef'),
+      resolveParams: sceneParamsResolver(() => cfg),
+      tint: '#ffffff',
+      dark: false,
+      loader,
+    })
+    await flush()
+    // Cold start: the flat 0.55 belongs to the failed reef preset, not sharks.
+    expect(canvas.style.opacity).toBe('0.7')
+    // A slider move writes the same flat field and repaints the configured scene.
+    cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.55)
+    handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
+    expect(canvas.style.opacity).toBe('0.7')
+    handle.destroy()
+  })
+
+  it('ignores live updates for the failed preset while fallback sharks is mounted', async () => {
+    const canvas = fakeCanvas()
+    const { host } = fakeHost()
+    let cfg: CustomPluginConfig = { ...DEFAULT_CONFIG, bgFx: 'ascii', bgFxPreset: 'sharks' }
+    const loader = createSceneModuleLoader({
+      importScene: async (id) => {
+        if (id === 'reef') throw new Error('chunk 404')
+        return sceneModule(id)
+      },
+      preload: async () => {},
+    })
+    const resolveParams = sceneParamsResolver(() => cfg)
+    const handle = createSceneBackdrop({
+      doc: { createElement: () => canvas } as never,
+      host,
+      preset: 'sharks',
+      params: asciiParamsFromCfg(cfg, 'sharks'),
+      resolveParams,
       tint: '#ffffff',
       dark: false,
       loader,
     })
     await flush()
     expect(canvas.style.opacity).toBe('0.7')
-    // A later appearance repaint passes the configured scene's params again.
-    handle.setParams(reefParams)
+    cfg = { ...cfg, bgFxPreset: 'reef' }
+    handle.setPreset('reef')
+    handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
+    await flush()
+    expect(canvas.style.opacity).toBe('0.7')
+    // The reef slider writes cfg.bgOpacity = 0.55; sharks must keep 0.7.
+    cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.55)
+    handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
+    expect(cfg.bgOpacity).toBe(0.55)
+    expect(canvas.style.opacity).toBe('0.7')
+    handle.destroy()
+  })
+
+  it('keeps normal slider updates and sharks defaults on a normal preset switch', async () => {
+    const canvas = fakeCanvas()
+    const { host } = fakeHost()
+    let cfg: CustomPluginConfig = { ...DEFAULT_CONFIG, bgFx: 'ascii', bgFxPreset: 'reef', bgOpacity: 0.55 }
+    const loader = createSceneModuleLoader({
+      importScene: async () => sceneModule('ok'),
+      preload: async () => {},
+    })
+    const handle = createSceneBackdrop({
+      doc: { createElement: () => canvas } as never,
+      host,
+      preset: 'reef',
+      params: asciiParamsFromCfg(cfg, 'reef'),
+      resolveParams: sceneParamsResolver(() => cfg),
+      tint: '#ffffff',
+      dark: false,
+      loader,
+    })
+    await flush()
+    expect(canvas.style.opacity).toBe('0.55')
+    cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.8)
+    handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
+    expect(canvas.style.opacity).toBe('0.8')
+    // Switching back to sharks with no override resolves sharks' own default.
+    cfg = { ...cfg, bgFxPreset: 'sharks', bgOpacity: -1 }
+    handle.setPreset('sharks')
+    handle.setParams(asciiParamsFromCfg(cfg, 'sharks'))
+    await flush()
     expect(canvas.style.opacity).toBe('0.7')
     handle.destroy()
   })

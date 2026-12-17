@@ -15,6 +15,7 @@ import {
   presetGroups,
   presetStillNote,
   resetBgParams,
+  sceneParamsResolver,
   selectAppearanceSlice,
   setParamInCfg,
   setStrengthInCfg,
@@ -154,6 +155,16 @@ describe('renderer params', () => {
     expect(asciiParamsFromCfg(cfg({ bgDensity: 0.8, bgSpeed: 0.4, bgOpacity: 0.5 }), 'sharks')).toEqual({
       density: 0.8, speed: 0.4, opacity: 0.5, strength: BG_STRENGTH_SCALE.standard,
     })
+  })
+
+  it('ignores flat overrides for a fallback scene but keeps them for the configured preset', () => {
+    const reefCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgOpacity: 0.55, bgSpeed: 0.2, bgStrength: 'strong' })
+    const resolve = sceneParamsResolver(() => reefCfg)
+    expect(resolve('reef')).toMatchObject({ opacity: 0.55, speed: 0.2, strength: BG_STRENGTH_SCALE.strong })
+    expect(resolve('sharks')).toMatchObject({ opacity: 0.7, speed: 0.9, strength: BG_STRENGTH_SCALE.strong })
+
+    const sharksCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'sharks', bgOpacity: 0.55 })
+    expect(sceneParamsResolver(() => sharksCfg)('sharks')).toMatchObject({ opacity: 0.55 })
   })
 
   it('maps cfg overrides into the shader params', () => {
