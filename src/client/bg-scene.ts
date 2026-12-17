@@ -20,18 +20,15 @@
  * @module @alexpeng/dsh-custom-plugin/client/bg-scene
  */
 
-import { createCity } from 'ascii-things/city'
-import { createDog } from 'ascii-things/dog'
-import { createFireflies } from 'ascii-things/fireflies'
-import { createJellyfish } from 'ascii-things/jellyfish'
-import { createKoi } from 'ascii-things/koi'
-import { createLagoon } from 'ascii-things/lagoon'
-import { createRobots } from 'ascii-things/robots'
-import { createServers } from 'ascii-things/servers'
-import { createSharks } from 'ascii-things/sharks'
-import { createStarlings } from 'ascii-things/starlings'
 import type { Palette } from 'ascii-things'
 import { hexToRgb, inkFor, isDarkSurface } from './palette.ts'
+import {
+  createSceneModuleLoader,
+  importSceneModule,
+  preloadSceneChunks,
+  type SceneModule,
+  type SceneModuleLoader,
+} from './scene-loader.ts'
 
 /** Scene ids the character tier can mount. */
 export type ScenePreset =
@@ -486,6 +483,13 @@ export interface SceneBackdropOptions {
   readonly dark: boolean
   /** 单色印刷 for lagoon paintings; ignored by ink/ambient scenes. */
   readonly lagoonInk?: boolean
+  /** Diagnostic sink for chunk load / fallback failures. */
+  readonly onDiag?: (message: string) => void
+  /** Called when even the default scene cannot be loaded or created, so the
+   * caller can restore the opaque page instead of leaving it transparent. */
+  readonly onFailure?: (message: string) => void
+  /** Test seam: replace the chunk loader. */
+  readonly loader?: SceneModuleLoader
 }
 
 /** The mounted scene renderer. */
@@ -502,7 +506,13 @@ export interface SceneBackdrop {
   destroy(): void
 }
 
-/** Create the scene canvas and mount the active ascii-things engine. */
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** Create the scene canvas and mount the active ascii-things engine. Scene
+ * modules are fetched on demand; the canvas sits over the opaque host tint
+ * while a chunk loads, so the page never turns blank or transparent. */
 export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdrop {
   const { doc, host } = options
   let preset = options.preset
@@ -512,9 +522,18 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   let lagoonInk = options.lagoonInk === true
   let active = scenePresetForTheme(preset, dark)
   let resolved = resolveSceneSpec(active, params)
+  let rendered = active
+  let renderedResolved = resolved
   let engine: SceneEngine | null = null
+  let buildToken = 0
   let disposed = false
   let mounted = false
+
+  const loader = options.loader ?? createSceneModuleLoader({
+    importScene: importSceneModule,
+    preload: preloadSceneChunks,
+    diag: (message) => { options.onDiag?.(message) },
+  })
 
   const canvas = doc.createElement('canvas')
   canvas.style.position = 'absolute'
@@ -539,11 +558,11 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   }
 
   function currentExposure(): number {
-    return sceneExposure(SCENE_PRESETS[active], tint, dark, resolved.opacity)
+    return sceneExposure(SCENE_PRESETS[rendered], tint, dark, renderedResolved.opacity)
   }
 
   function applyLook(): void {
-    const look = sceneLook(SCENE_PRESETS[active], dark, lagoonInk, resolved.opacity, currentExposure())
+    const look = sceneLook(SCENE_PRESETS[rendered], dark, lagoonInk, renderedResolved.opacity, currentExposure())
     canvas.style.opacity = String(look.opacity)
     canvas.style.mixBlendMode = look.blend
     canvas.style.filter = look.filter
@@ -554,100 +573,128 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     else engine?.pause()
   }
 
-  function createAmbientEngine(spec: SceneSpec, common: Record<string, unknown>): SceneEngine {
-    const cv = canvas as unknown as HTMLCanvasElement
-    switch (active) {
-      case 'koi': return createKoi(cv, common) as unknown as SceneEngine
-      case 'starlings': return createStarlings(cv, common) as unknown as SceneEngine
-      case 'fireflies': return createFireflies(cv, common) as unknown as SceneEngine
-      case 'city': return createCity(cv, common) as unknown as SceneEngine
-      case 'servers': return createServers(cv, common) as unknown as SceneEngine
-      default:
-        // Unreachable: only ambient-preset ids reach this branch. Keeping the
-        // lagoon fallback here would paint a second scene on top.
-        throw new Error('unknown ambient scene: ' + spec.kind)
-    }
-  }
-
-  function buildEngine(): SceneEngine {
-    const spec = SCENE_PRESETS[active]
-    const cv = canvas as unknown as HTMLCanvasElement
+  function sceneCreateOptions(scene: ScenePreset, state: SceneResolved): Record<string, unknown> {
+    const spec = SCENE_PRESETS[scene]
     const common = {
-      speed: resolved.speed,
-      columns: resolved.columns,
+      speed: state.speed,
+      columns: state.columns,
       maxDpr: spec.maxDpr,
       interactive: false,
       calm: false,
       seed: 11,
     }
     if (spec.kind === 'ink') {
-      if (active === 'jellyfish') {
-        return createJellyfish(cv, {
-          ...common,
-          palette: scenePalette(tint, dark, resolved.strength),
-        }) as unknown as SceneEngine
-      }
-      if (active === 'robots') {
-        return createRobots(cv, {
-          ...common,
-          count: 12,
-          scale: 1.25,
-          palette: scenePalette(tint, dark, resolved.strength),
-        }) as unknown as SceneEngine
-      }
-      if (active === 'dog') {
-        return createDog(cv, {
-          ...common,
-          count: 2,
-          palette: scenePalette(tint, dark, resolved.strength),
-        }) as unknown as SceneEngine
-      }
-      return createSharks(cv, {
-        ...common,
-        density: 1.2,
-        palette: scenePalette(tint, dark, resolved.strength),
-      }) as unknown as SceneEngine
+      const palette = scenePalette(tint, dark, state.strength)
+      if (scene === 'jellyfish') return { ...common, palette }
+      if (scene === 'robots') return { ...common, count: 12, scale: 1.25, palette }
+      if (scene === 'dog') return { ...common, count: 2, palette }
+      return { ...common, density: 1.2, palette }
     }
-    if (spec.kind === 'lagoon') {
-      return createLagoon(cv, {
-        ...common,
-        variant: spec.variant ?? 'reef',
-      }) as unknown as SceneEngine
-    }
-    return createAmbientEngine(spec, common)
+    if (spec.kind === 'lagoon') return { ...common, variant: spec.variant ?? 'reef' }
+    return { ...common }
   }
 
-  function disposeEngine(): void {
-    try { engine?.destroy() } catch { /* already destroyed */ }
-    engine = null
+  function createEngineFor(scene: ScenePreset, module: SceneModule, state: SceneResolved): SceneEngine {
+    const raw = module.create(canvas as unknown as HTMLCanvasElement, sceneCreateOptions(scene, state))
+    if (raw === null || typeof raw !== 'object') throw new Error(`scene ${scene} returned no engine`)
+    return raw as SceneEngine
   }
 
-  function build(): SceneEngine {
-    disposeEngine()
-    active = scenePresetForTheme(preset, dark)
-    resolved = resolveSceneSpec(active, params)
-    // Build before touching the host: a missing 2D context throws here, and a
-    // failure must leave no canvas behind and no caller tint applied.
-    const next = buildEngine()
+  function installEngine(next: SceneEngine, scene: ScenePreset, state: SceneResolved): void {
+    const old = engine
     engine = next
+    rendered = scene
+    renderedResolved = state
+    active = scene
+    resolved = state
+    if (old !== null && old !== next) {
+      try { old.destroy() } catch { /* already destroyed */ }
+    }
     if (mounted) {
       next.resize()
       applyLook()
       applyMotion()
     }
-    return next
+  }
+
+  async function runBuild(token: number, target: ScenePreset): Promise<void> {
+    let result
+    try {
+      result = await loader.load(target)
+    } catch (error) {
+      if (disposed || token !== buildToken) return
+      options.onFailure?.(`scene unavailable: ${errorText(error)}`)
+      return
+    }
+    if (disposed || token !== buildToken) return
+    const state = resolveSceneSpec(result.preset, params)
+    try {
+      const next = createEngineFor(result.preset, result.module, state)
+      if (disposed || token !== buildToken) {
+        try { next.destroy() } catch { /* disposed mid-build */ }
+        return
+      }
+      installEngine(next, result.preset, state)
+      return
+    } catch (error) {
+      if (disposed || token !== buildToken) return
+      options.onDiag?.(`scene create failed: ${result.preset} (${errorText(error)})`)
+      if (result.preset === DEFAULT_SCENE) {
+        options.onFailure?.(`scene unavailable: ${DEFAULT_SCENE}`)
+        return
+      }
+    }
+    // A failed engine build on a non-default scene also falls back to sharks.
+    let fallback
+    try {
+      fallback = await loader.load(DEFAULT_SCENE)
+    } catch (error) {
+      if (disposed || token !== buildToken) return
+      options.onFailure?.(`scene unavailable: ${DEFAULT_SCENE} (${errorText(error)})`)
+      return
+    }
+    if (disposed || token !== buildToken) return
+    const fallbackState = resolveSceneSpec(fallback.preset, params)
+    try {
+      const next = createEngineFor(fallback.preset, fallback.module, fallbackState)
+      if (disposed || token !== buildToken) {
+        try { next.destroy() } catch { /* disposed mid-build */ }
+        return
+      }
+      installEngine(next, fallback.preset, fallbackState)
+    } catch (error) {
+      if (disposed || token !== buildToken) return
+      options.onDiag?.(`scene create failed: ${fallback.preset} (${errorText(error)})`)
+      options.onFailure?.(`scene unavailable: ${fallback.preset}`)
+    }
+  }
+
+  function startBuild(target: ScenePreset): void {
+    const token = ++buildToken
+    active = target
+    resolved = resolveSceneSpec(active, params)
+    if (engine === null) {
+      rendered = active
+      renderedResolved = resolved
+    }
+    applyHostTint()
+    applyLook()
+    void runBuild(token, target)
   }
 
   try {
-    const first = build()
+    // Probe synchronously so a missing 2D context still fails before the
+    // canvas or caller tint touches the host (the documented cleanup path).
+    if (canvas.getContext('2d') === null) throw new Error('2d canvas context unavailable')
     host.appendChild(canvas)
     mounted = true
     applyHostTint()
-    first.resize()
     applyLook()
-    applyMotion()
+    startBuild(active)
   } catch (error) {
-    disposeEngine()
+    const mountedEngine = engine as SceneEngine | null
+    try { mountedEngine?.destroy() } catch { /* already destroyed */ }
+    engine = null
     try { canvas.remove() } catch { /* canvas never attached */ }
     try { host.style.background = '' } catch { /* host vanished */ }
     throw error
@@ -663,15 +710,14 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         if (nextDark !== dark) {
           dark = nextDark
           if (scenePresetForTheme(preset, dark) !== active) {
-            applyHostTint()
-            build()
+            startBuild(scenePresetForTheme(preset, dark))
             return
           }
         }
         applyHostTint()
         applyLook()
-        if (SCENE_PRESETS[active].kind === 'ink') {
-          engine?.setOptions({ palette: scenePalette(tint, dark, resolved.strength) })
+        if (SCENE_PRESETS[rendered].kind === 'ink') {
+          engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
         }
       }
       engine?.resize()
@@ -682,7 +728,14 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     setPreset(next: ScenePreset): void {
       if (disposed || next === preset) return
       preset = next
-      build()
+      const nextActive = scenePresetForTheme(preset, dark)
+      if (nextActive === active && engine !== null) {
+        resolved = resolveSceneSpec(active, params)
+        renderedResolved = resolveSceneSpec(rendered, params)
+        applyLook()
+        return
+      }
+      startBuild(nextActive)
     },
     setParams(next: SceneParams): void {
       if (disposed) return
@@ -690,9 +743,12 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       const nextResolved = resolveSceneSpec(active, next)
       params = { ...next }
       if (sameSceneResolved(prev, nextResolved)) return
-      const spec = SCENE_PRESETS[active]
-      const patch = sceneSetOptionsPatch(prev, nextResolved, spec.kind, scenePalette(tint, dark, nextResolved.strength))
+      const spec = SCENE_PRESETS[rendered]
+      const prevRendered = renderedResolved
+      const nextRendered = resolveSceneSpec(rendered, next)
+      const patch = sceneSetOptionsPatch(prevRendered, nextRendered, spec.kind, scenePalette(tint, dark, nextRendered.strength))
       resolved = nextResolved
+      renderedResolved = nextRendered
       applyLook()
       if (patch !== null) engine?.setOptions(patch)
     },
@@ -706,26 +762,28 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       tint = nextTint
       dark = nextDark
       applyHostTint()
-      if (scenePresetForTheme(preset, dark) !== active) {
-        build()
+      const nextActive = scenePresetForTheme(preset, dark)
+      if (nextActive !== active) {
+        startBuild(nextActive)
         return
       }
       applyLook()
-      if (SCENE_PRESETS[active].kind === 'ink') {
-        engine?.setOptions({ palette: scenePalette(tint, dark, resolved.strength) })
+      if (SCENE_PRESETS[rendered].kind === 'ink') {
+        engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
       }
     },
     veilBase(): string {
-      const spec = SCENE_PRESETS[active]
-      return sceneVeilBase(spec, tint, dark, resolved.opacity, currentExposure())
+      const spec = SCENE_PRESETS[rendered]
+      return sceneVeilBase(spec, tint, dark, renderedResolved.opacity, currentExposure())
     },
     veilLook(): SceneVeilLook {
-      return sceneVeilLook(SCENE_PRESETS[active].kind, dark)
+      return sceneVeilLook(SCENE_PRESETS[rendered].kind, dark)
     },
     destroy(): void {
       if (disposed) return
       disposed = true
-      engine?.destroy()
+      buildToken++
+      try { engine?.destroy() } catch { /* already destroyed */ }
       engine = null
       host.style.background = ''
       canvas.remove()

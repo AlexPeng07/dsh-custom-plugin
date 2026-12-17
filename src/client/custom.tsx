@@ -787,6 +787,18 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       tint: bgLayerTint(S.cfg.bg, S.dark === true),
       dark: S.dark === true,
       lagoonInk: S.cfg.bgLagoonInk === true,
+      onDiag: reportDiag,
+      onFailure: (message) => {
+        reportDiag(message)
+        if (disposed) return
+        bgFxCanvas2d = false
+        destroyBgRenderer()
+        const d = typeof document !== 'undefined' ? document : null
+        if (d !== null) unmountBgLayer(d as unknown as BgLayerDocLike)
+        setTimeout(() => {
+          if (!disposed) applyAppearance()
+        }, 0)
+      },
     })
   }
   // The context-loss callback runs after this renderer is dead; repaint from

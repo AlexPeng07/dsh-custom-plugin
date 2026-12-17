@@ -5,12 +5,18 @@
  * window.__ModuleLoader__.load({id, factory}) and resolves externals through
  * the loader's module table (react, cordis, ui-slots, ui-primitives); the
  * node half stays a plain ESM library.
+ *
+ * The 17 ascii-things background scenes are split into package-local chunks
+ * (`client.<scene>.js`) in the default build. `VX_CLIENT_SINGLE_FILE=1` keeps
+ * the pre-split single-file fallback (`codeSplitting: false`), inlining every
+ * scene into `client.js`.
  * @module dsh-custom-plugin/tsdown.config
  */
 
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { UserConfig } from 'tsdown'
+import { DEFAULT_SCENE_CHUNKS } from './src/client/scene-loader.ts'
 
 /** Strip CSS comments and collapse insignificant whitespace while keeping the
  *  single spaces meaningful to values such as `rgba(255, 255, 255, .62)`. */
@@ -65,6 +71,104 @@ const PLATFORM_MODULES = [
   '@deepseek-ai/dsh-client-ui-dockkit',
 ] as const
 
+const CHUNK_FILE = /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/
+
+/** Shared ascii-things chunks get stable names so the runtime preload manifest
+ *  (`SCENE_CHUNK_DEPS`) can address them on hosts that ignore `deps`. */
+const SCENE_CHUNK_GROUPS = [
+  {
+    name: 'scene-core',
+    test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-(?:5XGN7UAV|GCSJO7AD|H5HCARNL|4F2MKE5K)\.js$/,
+  },
+  {
+    name: 'scene-ambient',
+    test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-OPZHXEO7\.js$/,
+  },
+  {
+    name: 'scene-lagoon',
+    test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-BENX7EUO\.js$/,
+  },
+] as const
+
+/** Registration wrapper for one emitted client chunk (exported for tests). */
+export function chunkBanner(chunk: {
+  readonly fileName: string
+  readonly isEntry: boolean
+  readonly imports: readonly string[]
+}, split: boolean): string {
+  const deps = chunk.isEntry
+    ? (split ? DEFAULT_SCENE_CHUNKS : [])
+    : chunk.imports
+      .filter((file) => CHUNK_FILE.test(file) && file !== chunk.fileName)
+      .map((file) => `./${file}`)
+  const fields = [
+    `id: ${JSON.stringify(ID)}`,
+    ...(chunk.isEntry ? [] : [`chunk: ${JSON.stringify(chunk.fileName)}`]),
+    ...(deps.length > 0 ? [`deps: ${JSON.stringify(deps)}`] : []),
+  ]
+  return [
+    `window.__ModuleLoader__.load({ ${fields.join(', ')}, factory: (require) => {`,
+    'var module = { exports: {} }; var exports = module.exports; var __vxLoaderRequire = require;',
+  ].join('\n')
+}
+
+/**
+ * Rewrite the bundler's CJS dynamic-import helper to the host loader's
+ * `require.async('./client.<name>.js')`, and make chunk-to-chunk sync requires
+ * absolute chunk ids so hosts without relative sync resolution (0.2.1-rc.5)
+ * can resolve an already-preloaded shared chunk.
+ */
+export function rewriteChunkRequires(code: string, isEntry: boolean): string {
+  let next = code
+  next = next.replace(
+    /Promise\.resolve\(\)\.then\(\(\)\s*=>\s*require\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\)\)/g,
+    (_match, quote: string, file: string) => `require.async(${quote}./${file}${quote})`,
+  )
+  next = next.replace(
+    /Promise\.resolve\(\)\.then\(function\s*\(\)\s*\{\s*return\s+require\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\);?\s*\}\)/g,
+    (_match, quote: string, file: string) => `require.async(${quote}./${file}${quote})`,
+  )
+  next = next.replace(
+    /require\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\)/g,
+    (_match, quote: string, file: string) => {
+      if (isEntry) {
+        throw new Error(`entry chunk synchronously requires ${file}; shared modules must stay out of the entry`)
+      }
+      return `require(${quote}${ID}/${file}${quote})`
+    },
+  )
+  return next
+}
+
+function sceneChunkPlugin(): {
+  name: string
+  renderChunk(code: string, chunk: { fileName: string; isEntry: boolean }): { code: string; map: null } | null
+} {
+  return {
+    name: 'dsh-scene-chunks',
+    renderChunk(code, chunk) {
+      if (!chunk.fileName.endsWith('.js')) return null
+      const next = rewriteChunkRequires(code, chunk.isEntry)
+      return next === code ? null : { code: next, map: null }
+    },
+  }
+}
+
+/** Drop chunks from a previous build so switching to `VX_CLIENT_SINGLE_FILE=1`
+ *  (or removing a scene) cannot leave stale files for `files` to publish. */
+function cleanClientChunksPlugin(): { name: string; buildStart(): void } {
+  return {
+    name: 'dsh-clean-client-chunks',
+    buildStart() {
+      const dir = resolve(process.cwd(), 'lib')
+      if (!existsSync(dir)) return
+      for (const name of readdirSync(dir)) {
+        if (/^client\..+\.js(?:\.map)?$/.test(name)) rmSync(resolve(dir, name), { force: true })
+      }
+    },
+  }
+}
+
 /**
  * Build the standalone package configs: the node-half library plus the
  * browser client bundle.
@@ -89,6 +193,8 @@ export default (): UserConfig[] => {
   }]
 
   if (existsSync(resolve(process.cwd(), 'src/client/index.ts'))) {
+    const split = process.env.VX_CLIENT_SINGLE_FILE !== '1'
+    const nodeEnv = process.env.NODE_ENV ?? 'production'
     configs.push({
       name: `${ID}/client`,
       entry: { client: 'src/client/index.ts' },
@@ -99,23 +205,26 @@ export default (): UserConfig[] => {
       dts: false,
       sourcemap: true,
       clean: false,
-      plugins: [staticCssPlugin()],
+      plugins: [cleanClientChunksPlugin(), staticCssPlugin(), ...(split ? [sceneChunkPlugin()] : [])],
       deps: {
         neverBundle: [...PLATFORM_MODULES],
         alwaysBundle: (id: string) => (PLATFORM_MODULES.includes(id as never) ? undefined : true),
       },
       define: {
-        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-        'import.meta.env.MODE': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-        'import.meta.env': JSON.stringify({ MODE: process.env.NODE_ENV ?? 'production' }),
+        'process.env.NODE_ENV': JSON.stringify(nodeEnv),
+        'process.env.VX_SCENE_SPLIT': JSON.stringify(split ? '1' : '0'),
+        'import.meta.env.MODE': JSON.stringify(nodeEnv),
+        'import.meta.env': JSON.stringify({ MODE: nodeEnv }),
       },
       // tsdown auto-externalizes package dependencies; anything NOT in the
       // loader module table must inline instead (wire layers, zod, etc.).
       outputOptions: {
         entryFileNames: 'client.js',
-        banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(ID)}, factory: (require) => {`,
+        chunkFileNames: 'client.[name].js',
+        ...(split ? { codeSplitting: { groups: [...SCENE_CHUNK_GROUPS] } } : { codeSplitting: false }),
+        banner: (chunk: { fileName: string; isEntry: boolean; imports: readonly string[] }) =>
+          chunkBanner(chunk, split),
         footer: 'return module.exports; } });',
-        intro: 'var module = { exports: {} }; var exports = module.exports;',
       },
     })
   }

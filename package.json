@@ -97,6 +97,7 @@
   },
   "files": [
     "lib/*.js",
+    "lib/client*.js",
     "lib/types",
     "locale/*.json",
     "icon.svg",
