@@ -25,6 +25,7 @@ describe('build and publish configuration', () => {
   it('excludes sourcemaps from the published package and builds before publish', async () => {
     const pkg = JSON.parse(await source('../package.json')) as { files: string[]; scripts: Record<string, string> }
     expect(pkg.files).toContain('lib/*.js')
+    expect(pkg.files).toContain('lib/client*.js')
     expect(pkg.files).toContain('lib/types')
     expect(pkg.files.some((entry) => entry === 'lib' || entry.includes('.map'))).toBe(false)
     const pre = pkg.scripts.prepublishOnly

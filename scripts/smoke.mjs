@@ -52,8 +52,28 @@ const bad = (message) => { failures.push(message); console.error(`✗ ${message}
 // skips them when CI already ran the static half as a fast-fail step.
 const staticOnly = process.argv.includes('--static-only')
 const browserOnly = process.argv.includes('--browser-only')
+const singleFile = process.argv.includes('--single')
 const clientJs = await readFile(join(root, 'lib/client.js'), 'utf8')
 const localRequire = createRequire(join(root, 'lib/index.js'))
+const sceneLoaderSource = await readFile(join(root, 'src/client/scene-loader.ts'), 'utf8')
+const sceneIds = [...sceneLoaderSource.matchAll(/case '([a-z]+)': return import\('\.\/scenes\/[a-z]+\.ts'\)/g)].map((m) => m[1])
+const libDir = join(root, 'lib')
+const chunkFiles = readdirSync(libDir)
+  .filter((name) => /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.test(name))
+  .sort()
+const chunkBodies = new Map()
+for (const name of chunkFiles) chunkBodies.set(name, await readFile(join(libDir, name), 'utf8'))
+
+function parseRegistrationHeader(text) {
+  const head = text.slice(0, text.indexOf('factory:'))
+  const chunk = /chunk:\s*("(?:[^"\\]|\\.)*")/.exec(head)
+  const deps = /deps:\s*(\[[^\]]*\])/.exec(head)
+  return {
+    id: /id:\s*("(?:[^"\\]|\\.)*")/.exec(head)?.[1],
+    chunk: chunk === null ? undefined : JSON.parse(chunk[1]),
+    deps: deps === null ? [] : JSON.parse(deps[1]),
+  }
+}
 
 if (!browserOnly) {
 // ── static contract checks on the built artifacts ────────────────────────────
@@ -78,19 +98,106 @@ if (/return\s+module\.exports;\s*\}\s*\}\s*\)\s*;\s*$/.test(clientBody)) {
 // cross-checks the two: a require() the declaration does not cover fails at
 // runtime against the seed table and the bundle silently vanishes — the
 // breakage class only a live host would reveal.
-{
-  const tsdownSource = await readFile(join(root, 'tsdown.config.ts'), 'utf8')
-  const block = /const PLATFORM_MODULES = \[([^\]]+)\]/s.exec(tsdownSource)
-  const declared = block === null ? [] : [...block[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
-  if (declared.length === 0) {
-    bad('tsdown.config.ts: PLATFORM_MODULES could not be read — the externals cross-check is blind')
+const tsdownSource = await readFile(join(root, 'tsdown.config.ts'), 'utf8')
+const declaredBlock = /const PLATFORM_MODULES = \[([^\]]+)\]/s.exec(tsdownSource)
+const declared = declaredBlock === null ? [] : [...declaredBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
+if (declared.length === 0) {
+  bad('tsdown.config.ts: PLATFORM_MODULES could not be read — the externals cross-check is blind')
+} else {
+  const required = new Set([...clientBody.matchAll(/\brequire\((['"])([^'"]+)\1\)/g)].map((m) => m[2]))
+  const undeclared = [...required].filter((id) => !declared.includes(id))
+  if (undeclared.length > 0) {
+    bad(`lib/client.js requires ${undeclared.join(', ')} — outside PLATFORM_MODULES, so the shell seed table would be asked for a specifier it was never declared to answer`)
   } else {
-    const required = new Set([...clientBody.matchAll(/\brequire\((['"])([^'"]+)\1\)/g)].map((m) => m[2]))
-    const undeclared = [...required].filter((id) => !declared.includes(id))
-    if (undeclared.length > 0) {
-      bad(`lib/client.js requires ${undeclared.join(', ')} — outside PLATFORM_MODULES, so the shell seed table would be asked for a specifier it was never declared to answer`)
+    ok(`lib/client.js externals stay within PLATFORM_MODULES (requires: ${[...required].join(', ') || 'none'})`)
+  }
+}
+
+// ── scene chunk contract: entry + every chunk register with the host loader ──
+{
+  const entryHeader = parseRegistrationHeader(clientBody)
+  if (singleFile) {
+    if (chunkFiles.length > 0) bad(`single-file build left chunk files behind: ${chunkFiles.join(', ')}`)
+    if (entryHeader.deps.length > 0) bad(`single-file build entry must not declare chunk deps (got ${JSON.stringify(entryHeader.deps)})`)
+    if (clientBody.includes('require.async(')) bad('single-file build must not reference require.async')
+    if (/\brequire\((["'])\.\/client\./.test(clientBody)) bad('single-file build still contains relative chunk requires')
+    if (chunkFiles.length === 0 && entryHeader.deps.length === 0 && !clientBody.includes('require.async(')) {
+      ok('single-file fallback: entry registers alone, all scenes inlined')
+    }
+  } else {
+    if (sceneIds.length !== 17) {
+      bad(`scene-loader declares ${sceneIds.length} scene imports — expected 17`)
     } else {
-      ok(`lib/client.js externals stay within PLATFORM_MODULES (requires: ${[...required].join(', ') || 'none'})`)
+      ok(`scene-loader declares 17 scene chunk imports`)
+    }
+    const missingScenes = sceneIds.filter((id) => !chunkBodies.has(`client.${id}.js`))
+    if (missingScenes.length > 0) {
+      bad(`missing scene chunk files: ${missingScenes.map((id) => `client.${id}.js`).join(', ')}`)
+    } else if (sceneIds.length === 17) {
+      ok(`all 17 scene chunks emitted beside lib/client.js`)
+    }
+    for (const shared of ['client.scene-core.js', 'client.scene-lagoon.js', 'client.scene-ambient.js']) {
+      if (!chunkBodies.has(shared)) bad(`shared scene chunk missing: ${shared}`)
+    }
+    if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-lagoon.js') && chunkBodies.has('client.scene-ambient.js')) {
+      ok('shared scene chunks emitted (core / lagoon / ambient)')
+    }
+    const expectedDeps = ['./client.scene-core.js', './client.sharks.js']
+    if (JSON.stringify(entryHeader.deps) !== JSON.stringify(expectedDeps)) {
+      bad(`lib/client.js default deps must be exactly ${JSON.stringify(expectedDeps)} (got ${JSON.stringify(entryHeader.deps)})`)
+    } else {
+      ok(`lib/client.js preloads only the default path: ${entryHeader.deps.join(', ')}`)
+    }
+    for (const dep of entryHeader.deps) {
+      const name = dep.startsWith('./') ? dep.slice(2) : dep
+      if (!chunkBodies.has(name)) bad(`lib/client.js deps references missing chunk ${dep}`)
+    }
+    const asyncTargets = [...clientBody.matchAll(/require\.async\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\)/g)].map((m) => m[2])
+    const expectedAsync = sceneIds.map((id) => `client.${id}.js`).sort()
+    if (JSON.stringify([...new Set(asyncTargets)].sort()) !== JSON.stringify(expectedAsync)) {
+      bad(`lib/client.js require.async targets do not match the 17 scene chunks (got ${[...new Set(asyncTargets)].join(', ')})`)
+    } else {
+      ok('lib/client.js dynamically requests all 17 scene chunks via require.async')
+    }
+    for (const target of asyncTargets) {
+      if (!chunkBodies.has(target)) bad(`lib/client.js require.async references missing chunk ${target}`)
+    }
+    if (/\brequire\((["'])\.\/client\./.test(clientBody)) {
+      bad('lib/client.js still contains a synchronous relative chunk require — it would fail before chunks are registered')
+    }
+    const chunkErrors = []
+    for (const [name, text] of chunkBodies) {
+      const body = text.replace(/\n*(?:\/\/[#@]\s*sourceMappingURL=[^\n]*)?\s*$/, '')
+      const header = parseRegistrationHeader(body)
+      if (header.id !== JSON.stringify(ID)) chunkErrors.push(`${name}: id != ${ID}`)
+      if (header.chunk !== name) chunkErrors.push(`${name}: chunk field ${JSON.stringify(header.chunk)} != filename`)
+      if (!/return\s+module\.exports;\s*\}\s*\}\s*\)\s*;\s*$/.test(body)) chunkErrors.push(`${name}: factory footer missing`)
+      for (const dep of header.deps) {
+        const depName = dep.startsWith('./') ? dep.slice(2) : dep
+        if (!chunkBodies.has(depName)) chunkErrors.push(`${name}: dep ${dep} missing`)
+      }
+      const syncRequires = [...body.matchAll(/\brequire\((["'])([^"']+)\1\)/g)].map((m) => m[2])
+      for (const id of syncRequires) {
+        if (id.startsWith(`${ID}/client.`)) {
+          const file = id.slice(ID.length + 1)
+          if (!chunkBodies.has(file)) chunkErrors.push(`${name}: requires missing chunk ${file}`)
+          else if (!header.deps.includes(`./${file}`)) chunkErrors.push(`${name}: requires ${file} without declaring it in deps`)
+        } else if (!declared.includes(id)) {
+          chunkErrors.push(`${name}: requires undeclared external ${id}`)
+        }
+      }
+      if (/\brequire\((["'])\.\//.test(body)) chunkErrors.push(`${name}: contains a relative sync require`)
+    }
+    if (chunkErrors.length > 0) {
+      bad(`scene chunk registration/deps errors: ${chunkErrors.join(' | ').slice(0, 600)}`)
+    } else if (chunkBodies.size > 0) {
+      ok(`${chunkBodies.size} client chunks: registration id/chunk/footer/deps/requires valid`)
+    }
+    const pkgFiles = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).files ?? []
+    if (!pkgFiles.includes('lib/client*.js')) {
+      bad('package.json files: missing "lib/client*.js" (chunks must be publishable)')
+    } else {
+      ok('package.json files: includes "lib/client*.js"')
     }
   }
 }
@@ -380,6 +487,9 @@ if (staticOnly) {
     if (request.url === '/client.js') {
       response.writeHead(200, { 'content-type': 'application/javascript' })
       response.end(clientJs)
+    } else if (request.url !== undefined && chunkBodies.has(request.url.slice(1))) {
+      response.writeHead(200, { 'content-type': 'application/javascript' })
+      response.end(chunkBodies.get(request.url.slice(1)))
     } else if (request.url === '/mermaid.js') {
       response.writeHead(200, { 'content-type': 'application/javascript' })
       response.end(mermaidEngineJs)
@@ -407,23 +517,32 @@ if (staticOnly) {
     const page = await browser.newPage()
     const pageErrors = []
     page.on('pageerror', (error) => { pageErrors.push(String(error)) })
+    const chunkScripts = singleFile
+      ? ''
+      : chunkFiles.map((name) => `<script src="http://127.0.0.1:${port}/${name}"></script>`).join('')
     await page.setContent(`<!doctype html><html><body><script>
 window.__ModuleLoader__ = {
   mode: 'queue', pendingQueue: [], registrations: [],
   load(registration) { this.registrations.push(registration); window.__registered = registration },
   create() { throw new Error('smoke never materializes') },
 };
-</script><script src="http://127.0.0.1:${port}/client.js"></script></body></html>`, { waitUntil: 'networkidle0' })
+</script><script src="http://127.0.0.1:${port}/client.js"></script>${chunkScripts}</body></html>`, { waitUntil: 'networkidle0' })
     // Functions do not survive CDP serialization — assert types in the page.
-    const registration = await page.evaluate(() => {
-      const reg = window.__registered
-      if (reg === undefined || reg === null) return null
-      return { id: reg.id, factoryType: typeof reg.factory }
-    })
-    if (registration !== null && registration.id === ID && registration.factoryType === 'function') {
-      ok(`${browserPath.includes('msedge') ? 'headless Edge' : 'headless browser'}: bundle registered (id + factory), no materialization`)
+    const registrations = await page.evaluate(() => (window.__ModuleLoader__.registrations ?? []).map((reg) => ({
+      id: reg.id,
+      chunk: reg.chunk,
+      deps: reg.deps,
+      factoryType: typeof reg.factory,
+    })))
+    const entryRegistration = registrations.find((reg) => reg.chunk === undefined)
+    const chunkRegistrations = registrations.filter((reg) => reg.chunk !== undefined)
+    const expectedChunks = singleFile ? [] : chunkFiles
+    const registeredChunks = chunkRegistrations.map((reg) => reg.chunk).sort()
+    if (entryRegistration !== undefined && entryRegistration.id === ID && entryRegistration.factoryType === 'function'
+      && JSON.stringify(registeredChunks) === JSON.stringify(expectedChunks)) {
+      ok(`${browserPath.includes('msedge') ? 'headless Edge' : 'headless browser'}: entry + ${chunkRegistrations.length} chunk(s) registered (id/chunk/factory), no materialization`)
     } else {
-      bad(`registration handshake failed: ${JSON.stringify(registration)}`)
+      bad(`registration handshake failed: entry=${JSON.stringify(entryRegistration)} chunks=${JSON.stringify(registeredChunks)} expected=${JSON.stringify(expectedChunks)}`)
     }
     if (pageErrors.length === 0) {
       ok('no page errors during bundle script execution')
