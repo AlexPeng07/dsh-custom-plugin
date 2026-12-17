@@ -191,6 +191,24 @@ describe('STATIC_CSS invariants', () => {
     expect(all.some((r) => /^\.vx-table th\s*,\s*\.vx-table td$/.test(r.selector))).toBe(false)
   })
 
+  it('never ships a font shorthand without a family', () => {
+    // A `font:` shorthand that stops at the size (or omits the family) is
+    // invalid and breaks wherever it is fed to the CSSOM / document.fonts.
+    // Weight + size + optional line-height must be followed by a family.
+    for (const rule of all) {
+      for (const match of rule.body.matchAll(/(?:^|;)\s*font\s*:\s*([^;]+)/g)) {
+        const value = match[1].trim()
+        expect(value, `${rule.selector} { font: ${value} }`).not.toBe('')
+        const family = value
+          .replace(/^(?:italic|oblique|normal|small-caps|bold|bolder|lighter|[1-9]00)\s+/i, '')
+          .replace(/^(?:[1-9]00|normal)\s+/i, '')
+          .replace(/^[\d.]+(?:px|em|rem|pt|%)(?:\s*\/\s*[\d.]+(?:px|em|rem|pt|%)?)?\s*/i, '')
+          .trim()
+        expect(family, `${rule.selector} { font: ${value} }`).not.toBe('')
+      }
+    }
+  })
+
   it('carries no retired class names', () => {
     expect(STATIC_CSS).not.toContain('vx-dots')
     expect(STATIC_CSS).not.toContain('vx-timeline')

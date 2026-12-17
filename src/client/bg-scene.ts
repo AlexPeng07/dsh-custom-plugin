@@ -192,6 +192,18 @@ export const SCENE_PRESETS: Record<ScenePreset, SceneSpec> = {
 /** Scene id fallback for a stale preset in the character tier. */
 export const DEFAULT_SCENE: ScenePreset = 'sharks'
 
+/**
+ * Explicit canvas font family for every scene engine. ascii-things resolves
+ * `getComputedStyle(canvas).fontFamily` when its runtime is constructed and
+ * immediately calls `document.fonts.load('600 16px ' + family)`; our engine is
+ * built on a detached canvas (to keep first-frame parity), where computed
+ * style is empty, so the load rejects with `SyntaxError: Could not resolve
+ * '600 16px ' as a font.` and surfaces as an unhandled rejection. Passing the
+ * renderer's own monospace default explicitly keeps glyph drawing unchanged
+ * and gives the font-load shorthand a real family.
+ */
+export const SCENE_FONT_FAMILY = 'ui-monospace, Menlo, monospace'
+
 /** Resolve a stored id to a scene; unknown ids fall back to sharks. */
 export function resolveScenePreset(preset: string | undefined): ScenePreset {
   if (preset !== undefined && Object.prototype.hasOwnProperty.call(SCENE_PRESETS, preset)) {
@@ -592,6 +604,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       interactive: false,
       calm: false,
       seed: 11,
+      fontFamily: SCENE_FONT_FAMILY,
     }
     if (spec.kind === 'ink') {
       const palette = scenePalette(tint, dark, state.strength)

@@ -4,6 +4,7 @@ import {
   DARK_AMBIENT_BOOST,
   DARK_SCENE_TARGET_LUMA,
   DEFAULT_SCENE,
+  SCENE_FONT_FAMILY,
   SCENE_PRESETS,
   createSceneBackdrop,
   resolveScenePreset,
@@ -266,6 +267,62 @@ describe('shader tier ids', () => {
   it('keeps the shader registry and protocol in sync', async () => {
     const { SHADER_STYLES } = await import('../src/client/bg-shader.ts')
     expect(Object.keys(SHADER_STYLES).sort()).toEqual([...BG_FX_SHADER_STYLES].sort())
+  })
+})
+
+describe('createSceneBackdrop engine options', () => {
+  it('passes an explicit font family so document.fonts.load never receives 600 16px with an empty family', async () => {
+    const captured: { options: Record<string, unknown> | null } = { options: null }
+    const mkCanvas = () => ({
+      width: 0,
+      height: 0,
+      clientWidth: 1280,
+      clientHeight: 822,
+      style: {} as Record<string, string>,
+      getContext() { return {} },
+      toDataURL() { return '' },
+      remove() {},
+    })
+    const host = {
+      style: {} as Record<string, string>,
+      appendChild(node: unknown) { return node },
+    }
+    const doc = { createElement() { return mkCanvas() } }
+    const loader = {
+      cached() { return undefined },
+      async load(preset: 'sharks') {
+        return {
+          preset,
+          fallback: false,
+          module: {
+            create(_canvas: unknown, options: Record<string, unknown>) {
+              captured.options = options
+              return { setOptions() {}, resize() {}, pause() {}, resume() {}, destroy() {} }
+            },
+          },
+        }
+      },
+    }
+    const backdrop = createSceneBackdrop({
+      doc: doc as never,
+      host: host as never,
+      preset: 'sharks',
+      params: {},
+      tint: '#ffffff',
+      dark: false,
+      loader: loader as never,
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(captured.options).not.toBeNull()
+    const fontFamily = captured.options?.fontFamily
+    expect(fontFamily).toBe(SCENE_FONT_FAMILY)
+    expect(typeof fontFamily).toBe('string')
+    expect((fontFamily as string).trim().length).toBeGreaterThan(0)
+    // The exact shorthand ascii-things hands to document.fonts.load must carry
+    // a family: `font: 600 16px <family>` is invalid when <family> is empty.
+    expect(`600 16px ${fontFamily as string}`).toMatch(/^600 16px\s+\S+/)
+    expect(`600 16px ${fontFamily as string}`).not.toBe('600 16px ')
+    backdrop.destroy()
   })
 })
 
