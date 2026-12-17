@@ -1,7 +1,7 @@
 /** Unit tests for the DeepSeek cost-estimation helpers. */
 
 import { describe, expect, it } from 'vitest'
-import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, priceOf, usageCostBreakdown } from '../src/pricing.ts'
+import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, priceOf, summarizeUsageCost, usageCostBreakdown } from '../src/pricing.ts'
 
 const fullRow = {
   in: 1_000_000,
@@ -49,6 +49,24 @@ describe('DeepSeek pricing', () => {
     const breakdown = usageCostBreakdown(legacy, 'deepseek-v4-flash')
     expect(breakdown.exact).toBe(false)
     expect(breakdown.totalCostCny).toBeCloseTo(6.02, 8)
+  })
+
+  it('summarizeUsageCost excludes inexact rows and reports the inaccuracy', () => {
+    const exactRow = {
+      ...fullRow,
+      peakIn: 0, peakCacheIn: 0, peakCacheW: 0, peakOut: 0,
+      offPeakIn: fullRow.in, offPeakCacheIn: fullRow.cacheIn, offPeakCacheW: fullRow.cacheW, offPeakOut: fullRow.out,
+    }
+    const legacy = { ...fullRow }
+    delete (legacy as { peakSplitKnown?: boolean }).peakSplitKnown
+    const summary = summarizeUsageCost([
+      ['deepseek-v4-pro', exactRow],
+      ['deepseek-v4-flash', legacy],
+    ])
+    expect(summary.exact).toBe(false)
+    expect(summary.inexactRows).toBe(1)
+    expect(summary.costCny).toBeCloseTo(usageCostBreakdown(exactRow, 'deepseek-v4-pro').totalCostCny, 10)
+    expect(summarizeUsageCost([['deepseek-v4-pro', exactRow]])).toMatchObject({ exact: true, inexactRows: 0 })
   })
 
   it('does not trust an exact marker when peak counters are incomplete or impossible', () => {

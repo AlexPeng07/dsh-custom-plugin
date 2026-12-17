@@ -16,17 +16,18 @@ import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
 import { createUsageRow, dayKey, mergeUsageRow } from '../usage.ts'
-import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, usageCostBreakdown } from '../pricing.ts'
+import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL, summarizeUsageCost, usageCostBreakdown } from '../pricing.ts'
 import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
 import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from './bg-columns.ts'
-import { createSceneBackdrop, resolveScenePreset, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
+import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
 import { glassFillColors, glassTokenSet, type GlassFamily } from './glass/glass-tokens.ts'
 import { mountAmbient, unmountAmbient } from './glass/ambient.ts'
 import {
   BG_PARAM_SAVE_MS,
+  activePresetForTier,
   asciiParamsFromCfg,
   createDebouncedSaver,
   presetForTier,
@@ -662,18 +663,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // family surface exactly as before — that is the "turn it off and the page
     // fully reverts" contract. The verdict computed above is handed to the
     // layer so the CSS and the DOM can never disagree on whether it mounts.
-    let dyn = ''
-    if (entry !== null) {
-      // Dark mode derives the same family's dark variant; S.dark is kept in
-      // step with the GUI theme (applyDark) and re-runs this painter.
-      const surface = S.dark === true ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base
-      dyn += pageVerdict.mount
-        ? ' body { background-color: transparent !important; }'
-        : ` body { background-color: ${surface} !important; }`
-    } else if (pageVerdict.mount) {
-      dyn += ' body { background-color: transparent !important; }'
-    }
-    setDynCss(dyn)
+    // Paint the body CSS only after the layer actually mounted: if renderer
+    // construction throws, the fallback below restores the opaque family fill
+    // instead of leaving a transparent page.
+    const surface = entry !== null
+      ? (S.dark === true ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base)
+      : ''
     // The ambient layer is what gives glass something to blur and refract while
     // no page renderer supplies texture of its own; it exists only while glass
     // is on, so turning glass off reverts the page completely.
@@ -691,8 +686,15 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         disposeGlassDocument(d)
       }
     }
-    syncBackgroundLayer(pageVerdict)
-    if (pageVerdict.mount && d !== null && d.getElementById(BG_LAYER_ID) === null) {
+    const bgMounted = syncBackgroundLayer(pageVerdict)
+    let dyn = ''
+    if (pageVerdict.mount && bgMounted) {
+      dyn = ' body { background-color: transparent !important; }'
+    } else if (entry !== null) {
+      dyn = ` body { background-color: ${surface} !important; }`
+    }
+    setDynCss(dyn)
+    if (pageVerdict.mount && bgMounted && d !== null && d.getElementById(BG_LAYER_ID) === null) {
       healBackgroundLayer()
     }
   }
@@ -772,7 +774,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     bgRenderer = null
   }
   function createScene(host: Parameters<typeof createSceneBackdrop>[0]['host']): SceneBackdrop {
-    const preset = resolveScenePreset(S.cfg.bgFxPreset)
+    const preset = activePresetForTier(S.cfg, 'ascii')
     return createSceneBackdrop({
       doc: (typeof document !== 'undefined' ? document : null) as unknown as SceneDocLike,
       host,
@@ -901,11 +903,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     bgFocusObserved = null
   }
 
-  function syncBackgroundLayer(verdict: BgFxVerdict): void {
-    applyBackgroundLayer(verdict)
+  function syncBackgroundLayer(verdict: BgFxVerdict): boolean {
+    const mounted = applyBackgroundLayer(verdict)
     // A live renderer keeps a calm zone; without one there is nothing to mask.
-    if (verdict.mount) ensureBgFocusTracking()
+    if (verdict.mount && mounted) ensureBgFocusTracking()
     else stopBgFocusTracking()
+    return mounted
   }
 
   const SHADER_VEIL_LOOK_LIGHT: BgVeilLook = { alpha: '44%', blur: '15px', feather: '16px' }
@@ -928,30 +931,30 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     setBgVeilLook(doc, look)
   }
 
-  function applyBackgroundLayer(verdict: BgFxVerdict): void {
+  function applyBackgroundLayer(verdict: BgFxVerdict): boolean {
     const d = typeof document !== 'undefined' ? document : null
-    if (d === null) return
+    if (d === null) return true
     if (!verdict.mount) {
       // Tear the renderer down before the host node: it owns the canvas,
       // rAF handle, listeners, observer, atlas and level buffer.
       destroyBgRenderer()
       unmountBgLayer(d as unknown as BgLayerDocLike)
-      return
+      return true
     }
     const w = typeof window !== 'undefined' ? window : null
-    if (w === null) return
+    if (w === null) return false
     const host = mountBgLayer(d as unknown as BgLayerDocLike, verdict, bgLayerTint(S.cfg.bg, S.dark === true))
-    // The host already normalized the id against the closed tier list; these
-    // second lookups only guard a stale in-memory cfg from a newer host.
-    const preset = resolveScenePreset(S.cfg.bgFxPreset)
-    const style = resolveShaderStyle(S.cfg.bgFxPreset)
+    // The host already normalized the id against the closed tier list; the
+    // active-tier lookup still uses the remembered preset when a shader-tier
+    // request is degrading to its character renderer.
     if (verdict.tier === 'shader') {
+      const style = activePresetForTier(S.cfg, 'shader')
       if (bgRenderer !== null && bgRenderer.kind === 'shader') {
         if (bgRenderer.handle.setStyle(style)) {
           bgRenderer.handle.setParams(shaderParamsFromCfg(S.cfg, style))
           bgRenderer.handle.sync()
           syncVeilBase(d as unknown as BgLayerDocLike)
-          return
+          return true
         }
         // Compile failure on a style switch: keep the old frame alive and fall
         // through to the character build. `bgFxShaderBlocked` stops a retry loop.
@@ -959,20 +962,27 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         announceBgFallback(false)
       } else {
         const previous = bgRenderer?.handle ?? null
-        const handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () =>
-          createShaderBackdrop({
-            doc: d as unknown as ShaderDocLike,
-            win: w as unknown as ShaderWinLike,
-            host: host as unknown as ShaderHostLike,
-            style,
-            params: shaderParamsFromCfg(S.cfg, style),
-            onFallback: onShaderFallback,
-          }))
+        let handle: SceneBackdrop | ShaderBackdrop | null
+        try {
+          handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () =>
+            createShaderBackdrop({
+              doc: d as unknown as ShaderDocLike,
+              win: w as unknown as ShaderWinLike,
+              host: host as unknown as ShaderHostLike,
+              style,
+              params: shaderParamsFromCfg(S.cfg, style),
+              onFallback: onShaderFallback,
+            }))
+        } catch {
+          handle = previous
+          bgFxShaderBlocked = true
+          announceBgFallback(false)
+        }
         if (handle !== null && handle !== previous) {
           bgRenderer = { kind: 'shader', handle: handle as ShaderBackdrop }
           ;(handle as ShaderBackdrop).sync()
           syncVeilBase(d as unknown as BgLayerDocLike)
-          return
+          return true
         }
         if (handle === null && previous === null) {
           // Probe said WebGL was available but context creation still failed.
@@ -982,8 +992,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
           bgFxShaderBlocked = true
           announceBgFallback(false)
           destroyBgRenderer()
-          if (!disposed) applyAppearance()
-          return
+          if (!disposed) {
+            setTimeout(() => {
+              if (!disposed) applyAppearance()
+            }, 0)
+          }
+          return false
         }
         // Build failed but a renderer is still live (the character tier): keep it.
         bgFxShaderBlocked = true
@@ -995,19 +1009,37 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       announceBgFallback(false)
     }
 
+    const preset = activePresetForTier(S.cfg, 'ascii')
     if (bgRenderer !== null && bgRenderer.kind === 'scene') {
       bgRenderer.handle.setPreset(preset)
       bgRenderer.handle.setLagoonInk(S.cfg.bgLagoonInk === true)
       bgRenderer.handle.setParams(asciiParamsFromCfg(S.cfg, preset))
       bgRenderer.handle.sync()
       syncVeilBase(d as unknown as BgLayerDocLike)
-      return
+      return true
     }
     const previous = bgRenderer?.handle ?? null
-    const handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
+    let handle: SceneBackdrop | ShaderBackdrop | null
+    try {
+      handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
+    } catch {
+      // The 2D-context probe lied and engine construction threw. Stop trying
+      // this tier for the page lifetime, tear down the host node/canvas and
+      // let the caller restore the readable opaque body fill.
+      bgFxCanvas2d = false
+      destroyBgRenderer()
+      unmountBgLayer(d as unknown as BgLayerDocLike)
+      return false
+    }
+    if (handle === null) {
+      destroyBgRenderer()
+      unmountBgLayer(d as unknown as BgLayerDocLike)
+      return false
+    }
     bgRenderer = { kind: 'scene', handle: handle as SceneBackdrop }
     ;(handle as SceneBackdrop).sync()
     syncVeilBase(d as unknown as BgLayerDocLike)
+    return true
   }
 
   function syncAntiScroll(on: boolean): void {
@@ -1612,6 +1644,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     toast(ok ? `已复制 ${codes.length} 个 MathML（可粘贴到 Word）` : '复制失败', ok ? 'info' : 'error')
   }
   let mermaidState: { status: 'idle' | 'loading' | 'ready' | 'failed'; error?: string } = { status: 'idle' }
+  let mermaidScanningActive = false
   async function ensureMermaid(): Promise<boolean> {
     if (mermaidState.status === 'ready') return true
     if (mermaidState.status === 'loading') {
@@ -1653,7 +1686,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         // marker; now that it is ready, let them render on the next scan.
         if (d0 !== null) {
           for (const el of Array.from(d0.querySelectorAll<HTMLElement>('[data-vx-mmd-fail]'))) delete el.dataset.vxMmdFail
-          if (S.cfg.mermaid === true) void mermaidScanner.scan(S.dark)
+          // Only retry failed blocks while the in-place surface is still live;
+          // a restore/disable that completed while the engine loaded must not
+          // be undone by this late callback.
+          if (mermaidScanningActive && S.cfg.mermaid === true) void mermaidScanner.scan(S.dark)
         }
         return true
       }
@@ -2002,7 +2038,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }, [])
     const usageToday: Record<string, UsageRow> = usageRow ?? {}
     const calls = React.useMemo(() => Object.keys(usageToday).reduce((n, k) => n + (usageToday[k].calls ?? 0), 0), [usageToday])
-    const estimate = React.useMemo(() => Object.entries(usageToday).reduce((sum, [model, row]) => sum + estimateUsageCostCny(row, model), 0), [usageToday])
+    // Mirror the usage table/budget rule: pre-split legacy rows have no real
+    // tariff split, so exclude them from the money total and flag the estimate.
+    const todayCost = React.useMemo(() => summarizeUsageCost(Object.entries(usageToday)), [usageToday])
+    const estimate = todayCost.costCny
+    const estimateExact = todayCost.exact
     const bal = (b?.ok === true && b.balance !== null && b.balance !== undefined)
       ? b.balance as { currency?: string, total?: string }
       : null
@@ -2016,8 +2056,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // the fallback when signed out or while the account query settles.
     const balance = bal !== null
       ? ((bal.currency ?? 'CNY') === 'CNY' ? '¥' + (bal.total ?? '') : `${bal.total ?? ''} ${bal.currency ?? ''}`)
-      : (accountPending || b === null ? '额度…' : `≈¥${estimate.toFixed(2)}`)
-    const estimateTitle = `按本机 token 用量与官方价目表折算的估算值（${DEEPSEEK_PRICING_CHECKED_ON} 核对），非账号账单；登录 DSH 账号后显示官方余额`
+      : (accountPending || b === null ? '额度…' : `≈¥${estimate.toFixed(2)}${estimateExact ? '' : '（不精确）'}`)
+    const estimateTitle = `按本机 token 用量与官方价目表折算的估算值（${DEEPSEEK_PRICING_CHECKED_ON} 核对），非账号账单；登录 DSH 账号后显示官方余额${estimateExact ? '' : '；部分旧用量缺少峰闲时拆分，未计入费用合计，估算不精确'}`
     const pillTitle = bal !== null ? undefined
       : accountPending ? '账号余额加载中，稍后自动重试'
       : accountSignedOut ? 'DSH 账号未登录；登录后显示官方余额，当前为本机费用估算'
@@ -2139,7 +2179,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const models = Object.keys(day)
     const calls = models.reduce((n, model) => n + (day[model].calls ?? 0), 0)
     const tokens = models.reduce((n, model) => n + (day[model].in ?? 0) + (day[model].out ?? 0) + (day[model].cacheIn ?? 0) + (day[model].cacheW ?? 0), 0)
-    const cost = models.reduce((n, model) => n + estimateUsageCostCny(day[model], model), 0)
+    const todayCost = summarizeUsageCost(models.map((model) => [model, day[model]] as const))
+    const cost = todayCost.costCny
+    const costExact = todayCost.exact
     const b = s.balance
     const accountPending = (b as { accountPending?: unknown } | null)?.accountPending === true
     const accountSignedOut = (b as { accountSignedOut?: unknown } | null)?.accountSignedOut === true
@@ -2189,7 +2231,10 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         ? React.createElement('div', { className: 'vx-muted' }, '今日暂无 token 用量记录；会话产生用量后会自动累计，也可点「扫描日志」从本机会话补算。')
         : React.createElement(React.Fragment, null,
           React.createElement('div', { className: 'vx-pop-group' }, '今日用量'),
-          React.createElement('div', { className: 'vx-balance-totals' }, `${formatTokenCount(tokens)} token · ${calls} 次调用 · 估算 ¥${cost.toFixed(4)}`),
+          React.createElement('div', { className: 'vx-balance-totals' }, `${formatTokenCount(tokens)} token · ${calls} 次调用 · 估算 ¥${cost.toFixed(4)}${costExact ? '' : '（不精确）'}`),
+          costExact
+            ? null
+            : React.createElement('div', { className: 'vx-muted' }, '部分旧用量缺少峰闲时拆分，费用合计未计入；请先扫描今日会话日志。'),
           React.createElement(UsageTable, { compact: true }),
         ),
       React.createElement('div', { className: 'vx-pop-group' }, '本月预算'),
@@ -3560,14 +3605,19 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     )
     React.useEffect(() => {
       if (!enabled) {
+        mermaidScanningActive = false
         mermaidScanner.restore()
         return
       }
       const d = typeof document !== 'undefined' ? document : null
       const w = typeof window !== 'undefined' ? window : null
-      if (d === null || d.body === null || w === null || w.MutationObserver === undefined) return
+      if (d === null || d.body === null || w === null || w.MutationObserver === undefined) {
+        mermaidScanningActive = false
+        return
+      }
       let timer: ReturnType<typeof setTimeout> | null = null
       let stopped = false
+      mermaidScanningActive = true
       const scan = (): void => { if (!stopped) void mermaidScanner.scan(dark) }
       const schedule = (): void => {
         if (timer !== null) clearTimeout(timer)
@@ -3580,6 +3630,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       observer.observe(d.body, { childList: true, subtree: true, characterData: true })
       return () => {
         stopped = true
+        mermaidScanningActive = false
         observer.disconnect()
         if (timer !== null) { clearTimeout(timer); timer = null }
       }
@@ -4327,7 +4378,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       d.addEventListener('keydown', onKey)
       return () => d.removeEventListener('keydown', onKey)
     }, [])
-    React.useEffect(() => { if (booted) applyAppearance() }, [booted, cfg.bg, cfg.bgFx, cfg.bgFxPreset, cfg.bgStrength, cfg.bgDensity, cfg.bgSpeed, cfg.bgFps, cfg.bgFontPx, cfg.bgOpacity, cfg.bgIntensity, cfg.bgFocus, cfg.glass, cfg.glassMode, cfg.globalGlass, dark])
+    React.useEffect(() => { if (booted) applyAppearance() }, [booted, cfg.bg, cfg.bgFx, cfg.bgFxPreset, cfg.bgLagoonInk, cfg.bgStrength, cfg.bgDensity, cfg.bgSpeed, cfg.bgFps, cfg.bgFontPx, cfg.bgOpacity, cfg.bgIntensity, cfg.bgFocus, cfg.glass, cfg.glassMode, cfg.globalGlass, dark])
     React.useEffect(() => {
       syncAntiScroll(cfg.antiScroll === true)
       // Unmount/disable must restore scroll-behavior on every element this
@@ -4555,6 +4606,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // the plugin (the React effect cleanup does not run for entries the host
     // unmounts after this disposer).
     try { syncAntiScroll(false) } catch { /* best effort */ }
+    mermaidScanningActive = false
     try { mermaidScanner.restore() } catch { /* best effort */ }
     const d = typeof document !== 'undefined' ? document : null
     if (d !== null) {

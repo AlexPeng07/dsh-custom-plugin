@@ -78,4 +78,9 @@ describe('filterFolders', () => {
   it('returns the full forest for an empty query', () => {
     expect(filterFolders(tree, '  ').map((item) => item.id)).toEqual(['a', 'c'])
   })
+  it('keeps the full subtree when the parent itself matches', () => {
+    const matched = filterFolders(tree, '工作')
+    expect(matched.map((item) => item.id)).toEqual(['a'])
+    expect(matched[0].children.map((child) => child.id)).toEqual(['b'])
+  })
 })

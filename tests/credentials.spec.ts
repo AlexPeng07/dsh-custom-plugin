@@ -43,6 +43,24 @@ describe('parseCredentialsRefs', () => {
     expect(parseCredentialsRefs('')).toEqual({})
     expect(parseCredentialsRefs('no refs here')).toEqual({})
   })
+
+  it('strips inline comments and quotes', () => {
+    const refs = parseCredentialsRefs([
+      'refs: # credentials',
+      '  A: "sk-double" # trailing',
+      "  B: 'sk-single' # trailing",
+      '  C: sk-plain # trailing',
+      '  D: "sk-hash#inside" # outside',
+      '  E: sk-no#comment',
+      '  F: sk-empty #',
+    ].join('\n'))
+    expect(refs.A).toBe('sk-double')
+    expect(refs.B).toBe('sk-single')
+    expect(refs.C).toBe('sk-plain')
+    expect(refs.D).toBe('sk-hash#inside')
+    expect(refs.E).toBe('sk-no#comment')
+    expect(refs.F).toBe('sk-empty')
+  })
 })
 
 describe('readDeepSeekCredential', () => {
@@ -70,6 +88,28 @@ describe('readDeepSeekCredential', () => {
     const dir = await mkdtemp(join(tmpdir(), 'custom-plugin-credentials-'))
     try {
       expect(await readDeepSeekCredential(dir)).toBe('')
+    } finally {
+      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
+
+  it('validates each ref individually and skips placeholders or non-sk values', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'custom-plugin-credentials-'))
+    try {
+      await writeFile(join(dir, CREDENTIALS_FILE), [
+        'refs:',
+        '  DEEPSEEK_API_KEY: sk-... # placeholder',
+        '  DEEPSEEK_KEY: "sk-real-key" # real',
+      ].join('\n'))
+      expect(await readDeepSeekCredential(dir)).toBe('sk-real-key')
+
+      await writeFile(join(dir, CREDENTIALS_FILE), [
+        'refs:',
+        '  DEEPSEEK_API_KEY: not-a-key',
+        '  DEEPSEEK_KEY: sk-your-api-key',
+        '  DEEPSEEK_TOKEN: sk-token-only # valid',
+      ].join('\n'))
+      expect(await readDeepSeekCredential(dir)).toBe('sk-token-only')
     } finally {
       await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }

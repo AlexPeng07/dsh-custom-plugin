@@ -60,6 +60,12 @@ describe('keepsHostSurface', () => {
   it('keeps every surface in liquid mode, where the lens replaces the blur', () => {
     expect(keepsHostSurface(false, true, 'blur(40px) saturate(150%)')).toBe(true)
   })
+
+  it('re-evaluates an already tagged surface when the material switches liquid -> frost', () => {
+    expect(keepsHostSurface(true, false, 'blur(40px) saturate(150%)', true)).toBe(false)
+    expect(keepsHostSurface(true, false, 'none', true)).toBe(true)
+    expect(keepsHostSurface(true, true, 'blur(40px)', true)).toBe(true)
+  })
 })
 
 describe('nested surface suppression', () => {

@@ -5,6 +5,7 @@ import {
   DARK_SCENE_TARGET_LUMA,
   DEFAULT_SCENE,
   SCENE_PRESETS,
+  createSceneBackdrop,
   resolveScenePreset,
   resolveSceneSpec,
   sameSceneResolved,
@@ -265,5 +266,39 @@ describe('shader tier ids', () => {
   it('keeps the shader registry and protocol in sync', async () => {
     const { SHADER_STYLES } = await import('../src/client/bg-shader.ts')
     expect(Object.keys(SHADER_STYLES).sort()).toEqual([...BG_FX_SHADER_STYLES].sort())
+  })
+})
+
+describe('createSceneBackdrop failure cleanup', () => {
+  it('builds the engine before mounting and leaves no canvas/tint when the 2D context is unavailable', () => {
+    const appended: unknown[] = []
+    let removed = 0
+    const style: Record<string, string> = {}
+    const host = {
+      style,
+      appendChild(node: unknown) { appended.push(node); return node },
+    }
+    const canvas = {
+      width: 0,
+      height: 0,
+      clientWidth: 0,
+      clientHeight: 0,
+      style: {} as Record<string, string>,
+      getContext() { return null },
+      toDataURL() { return '' },
+      remove() { removed++ },
+    }
+    const doc = { createElement() { return canvas } }
+    expect(() => createSceneBackdrop({
+      doc: doc as never,
+      host: host as never,
+      preset: 'sharks',
+      params: {},
+      tint: '#ffffff',
+      dark: false,
+    })).toThrow()
+    expect(appended).toHaveLength(0)
+    expect(removed).toBeGreaterThanOrEqual(1)
+    expect(style.background ?? '').toBe('')
   })
 })

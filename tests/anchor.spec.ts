@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { anchorFrame, type AnchorRect } from '../src/client/ui/anchor.ts'
+import { popoverPanelStyle } from '../src/client/ui/overlays.tsx'
 
 function rect(left: number, top: number, width: number, height: number): AnchorRect {
   return { left, top, width, height, right: left + width, bottom: top + height }
@@ -43,6 +44,14 @@ describe('anchorFrame', () => {
       { align: 'end' },
     )
     expect(frame.left).toBe(1260 - 380)
+  })
+
+  it('uses the frame maxHeight instead of the design-time 560 cap in a short window', () => {
+    const frame = anchorFrame(rect(20, 60, 100, 20), { width: 380, height: 560 }, { width: 600, height: 260 })
+    expect(frame.maxHeight).toBeLessThan(560)
+    const style = popoverPanelStyle(frame, 380, 560, 8)
+    expect(style.maxHeight).toBe(frame.maxHeight)
+    expect(style.top).toBe(frame.top)
   })
 
   it('never leaves a negative top when the preferred side is above', () => {
