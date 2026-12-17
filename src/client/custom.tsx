@@ -18,7 +18,7 @@ import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type B
 import { dayKey } from '../usage.ts'
 import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
 import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
-import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from './bg-columns.ts'
+import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './features/bg-veil.ts'
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
@@ -743,64 +743,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   let bgFocusObserved: Element | null = null
   let bgFocusCache: { rect: BgVeilRect | null; element: Element | null } | null = null
 
-  /**
-   * The calm zone is a rectangle over the shell's centre column: the sidebar,
-   * logo band, titlebar and right panel stay outside it and keep the full
-   * texture. Covering the whole column (including the header and the hero's
-   * blank top area) avoids the old partial patch; the veil is one DOM box,
-   * observed together with the column so it follows every layout frame.
-   *
-   * The composer is used only as the anchor for the column measurement (the
-   * lowest visible wide editable box). When the shell has no side columns and
-   * no centre column can be measured, the whole viewport is the content area.
-   */
-  function measureContentZone(): { rect: BgVeilRect; element: Element | null } | null {
-    const d = typeof document !== 'undefined' ? document : null
-    const w = typeof window !== 'undefined' ? window : null
-    if (d === null || w === null) return null
-    const vh = w.innerHeight
-    let anchor: HTMLElement | null = null
-    let bottom = -Infinity
-    const boxes = d.querySelectorAll('[role="textbox"]')
-    for (let k = 0; k < boxes.length; k++) {
-      const el = boxes[k] as HTMLElement
-      const r = el.getBoundingClientRect()
-      // The composer is the lowest wide editable box; a dialog field and the
-      // command palette's search input are narrower and/or higher.
-      if (r.width < 300 || r.height < 16) continue
-      if (r.top < 0 || r.bottom > vh + 1) continue
-      if (r.bottom > bottom) {
-        anchor = el
-        bottom = r.bottom
-      }
-    }
-    if (anchor === null) return null
-    const center = findCenterColumnElement(
-      { body: d.body as unknown as ColumnNodeLike } as ColumnDocLike,
-      anchor as unknown as ColumnNodeLike,
-      w.innerWidth,
-      vh,
-    )
-    if (center !== null) {
-      const element = center as unknown as Element
-      const r = element.getBoundingClientRect()
-      return { rect: { x: r.left, y: r.top, w: r.width, h: r.height }, element }
-    }
-    return { rect: { x: 0, y: 0, w: w.innerWidth, h: vh }, element: d.documentElement }
-  }
-
-  function sameBgVeilRect(a: BgVeilRect | null, b: BgVeilRect | null): boolean {
-    if (a === null || b === null) return a === b
-    return Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01
-      && Math.abs(a.w - b.w) < 0.01 && Math.abs(a.h - b.h) < 0.01
-  }
-
-  function bgFocusRectFor(element: Element, d: Document, w: Window): BgVeilRect {
-    if (element === d.documentElement) return { x: 0, y: 0, w: w.innerWidth, h: w.innerHeight }
-    const r = element.getBoundingClientRect()
-    return { x: r.left, y: r.top, w: r.width, h: r.height }
-  }
-
   /** Cover the current content rectangle with the calm veil. The veil is a
    * single tinted DOM box; its geometry is applied directly whenever the
    * observed centre column reports a layout change, so it moves in lockstep
@@ -828,7 +770,8 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         return
       }
     }
-    const zone = measureContentZone()
+    const w = typeof window !== 'undefined' ? window : null
+    const zone = w !== null ? measureContentZone(d, w) : null
     bgFocusCache = zone !== null ? { rect: zone.rect, element: zone.element } : null
     applyBgVeil(d as unknown as BgLayerDocLike, zone?.rect ?? null, on)
     ensureBgFocusObserver(on ? zone?.element ?? null : null)
