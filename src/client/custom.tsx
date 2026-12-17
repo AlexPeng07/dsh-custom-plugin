@@ -57,7 +57,7 @@ import {
   apiTimelineGet,
   apiUsageScan,
 } from './api.ts'
-import { archiveBatch, budgetState, fillPromptTemplate, isCommandPaletteShortcut, normalizePromptItem, parsePromptsMarkdown, promptsMarkdown, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
+import { budgetState, fillPromptTemplate, isCommandPaletteShortcut, promptVariables, summarizeUsage, usageCsv } from '../productivity.ts'
 import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
 import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
@@ -68,11 +68,15 @@ import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
 import { Dialog, Popover, PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
 import { AppearanceControls } from './ui/appearance-controls.tsx'
-import { Badge, Button, Card, EmptyState, Field, IconButton, Kbd, Segmented, Spinner, Switch } from './ui/primitives.tsx'
-import { filterCommands, groupCommands, loadRecent, recentCommands, recordRecent, saveRecent, type CommandGroup, type PaletteCommand } from './ui/command-model.ts'
+import { Badge, Button, Card, EmptyState, Field, IconButton, Segmented, Spinner } from './ui/primitives.tsx'
+import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
-import { allTags, filterPrompts, mergePromptImport, normalizeTags, sortPrompts, validatePromptDraft, type PromptImportMode, type PromptSort } from './ui/prompt-model.ts'
+import { BatchModal as BatchModalView } from './features/batch-modal.tsx'
+import { CommandPalette as CommandPaletteView, CROSS_SEARCH_UNAVAILABLE, remoteErrorMessage } from './features/command-palette.tsx'
+import { PromptPopover as PromptPopoverView } from './features/prompt-popover.tsx'
+import { PromptsTab as PromptsTabView } from './features/prompts-tab.tsx'
+import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike, type WorkspaceRowLike } from './features/session-hooks.ts'
 import { addFolder as addFolderNode, cloneFolders, deleteFolder as deleteFolderNode, filterFolders, findFolder, folderCount, moveFolder as moveFolderNode, moveFolderOrder, renameFolder as renameFolderNode } from './ui/folders-model.ts'
 
 /** Minimal input-state face the input dock owner provides. */
@@ -83,40 +87,6 @@ interface InputStateLike {
 /** Minimal input-actions face the framework injects into input-region slots. */
 interface InputActionsLike {
   setDraft(text: string): void
-}
-
-/** Minimal workspace row face (official WorkspaceView carries workspaceId). */
-interface WorkspaceRowLike {
-  workspaceId: string
-  title?: string
-  path?: string
-}
-
-/**
- * The slot-prop data shapes below are declared locally on purpose: the harness
- * controller packages that own them rename and re-shape them across releases,
- * and importing their types would couple this bundle to modules it never loads
- * at runtime. Only the fields actually read are declared.
- */
-/** One Session row of the `useSessions()` list snapshot. */
-interface SessionRowLike {
-  readonly id: string
-  readonly displayTitle?: string
-  readonly title?: string
-  readonly running?: boolean
-}
-
-/** The `useSessions()` snapshot. `phase` is monotone: `ready` never steps back. */
-interface SessionListLike {
-  readonly ids: readonly string[]
-  readonly byId: Readonly<Record<string, SessionRowLike>>
-  readonly phase: 'pending' | 'ready'
-}
-
-/** The `useWorkspaces()` snapshot. */
-interface WorkspaceListLike {
-  readonly items?: readonly WorkspaceRowLike[]
-  readonly state: 'idle' | 'loading' | 'error'
 }
 
 /** Turn placement the Chat turnTail slot hands to its entries. */
@@ -141,13 +111,6 @@ interface WorkspaceNavLike {
   openSession(id: string): void
   connectWorkspace(id: string): Promise<string>
 }
-
-/**
- * dsh's shipped web profile configures the session index with `openAt: never`,
- * so cross-session full-text search can legitimately be unavailable. Say what
- * still works instead of leaving a bare error that reads as a broken palette.
- */
-const CROSS_SEARCH_UNAVAILABLE = '跨会话全文搜索不可用；下方结果仍按标题匹配会话与工作区。'
 
 function formatTokenCount(value: number): string {
   return Math.round(value).toLocaleString('zh-CN')
@@ -396,12 +359,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }, [])
     return reduced
   }
-  function useSessionsSafe(props: { useSessions: OverlayProps['useSessions'] }): SessionListLike | null {
-    try { return props.useSessions(st => st) } catch { return null }
-  }
-  function useWorkspacesSafe(props: { useWorkspaces: OverlayProps['useWorkspaces'] }): WorkspaceListLike | null {
-    try { return props.useWorkspaces(st => st) } catch { return null }
-  }
   const EMPTY_SESSION_INDEX: SessionListLike = { ids: [], byId: {}, phase: 'pending' }
   const EMPTY_WORKSPACE_INDEX: WorkspaceListLike = { items: [], state: 'idle' }
   /** Snapshot hooks backed by the overlay's mirrored indexes; safe to call
@@ -451,63 +408,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         }
       }
     }, [id])
-  }
-
-  const ICONS: Record<string, Array<[string, Record<string, unknown>]>> = {
-    sliders: [['line', { x1: 21, y1: 4, x2: 14, y2: 4 }], ['line', { x1: 10, y1: 4, x2: 3, y2: 4 }], ['line', { x1: 21, y1: 12, x2: 12, y2: 12 }], ['line', { x1: 8, y1: 12, x2: 3, y2: 12 }], ['line', { x1: 21, y1: 20, x2: 16, y2: 20 }], ['line', { x1: 12, y1: 20, x2: 3, y2: 20 }], ['line', { x1: 14, y1: 2, x2: 14, y2: 6 }], ['line', { x1: 8, y1: 10, x2: 8, y2: 14 }], ['line', { x1: 16, y1: 18, x2: 16, y2: 22 }]],
-    folder: [['path', { d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' }]],
-    folderPlus: [['path', { d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' }], ['line', { x1: 12, y1: 10, x2: 12, y2: 16 }], ['line', { x1: 9, y1: 13, x2: 15, y2: 13 }]],
-    zap: [['path', { d: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z' }]],
-    download: [['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }], ['polyline', { points: '7 10 12 15 17 10' }], ['line', { x1: 12, y1: 15, x2: 12, y2: 3 }]],
-    gitBranch: [['line', { x1: 6, y1: 3, x2: 6, y2: 15 }], ['circle', { cx: 18, cy: 6, r: 3 }], ['circle', { cx: 6, cy: 18, r: 3 }], ['path', { d: 'M18 9a9 9 0 0 1-9 9' }]],
-    wrench: [['path', { d: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' }]],
-    wallet: [['path', { d: 'M21 12V7H5a2 2 0 0 1 0-4h14v4' }], ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h16v-5' }], ['path', { d: 'M18 12a2 2 0 0 0 0 4h4v-4Z' }]],
-    info: [['circle', { cx: 12, cy: 12, r: 10 }], ['line', { x1: 12, y1: 16, x2: 12, y2: 12 }], ['line', { x1: 12, y1: 8, x2: 12.01, y2: 8 }]],
-    x: [['line', { x1: 18, y1: 6, x2: 6, y2: 18 }], ['line', { x1: 6, y1: 6, x2: 18, y2: 18 }]],
-    star: [['path', { d: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' }]],
-    copy: [['rect', { x: 9, y: 9, width: 13, height: 13, rx: 2 }], ['path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }]],
-    check: [['polyline', { points: '20 6 9 17 4 12' }]],
-    search: [['circle', { cx: 11, cy: 11, r: 8 }], ['line', { x1: 21, y1: 21, x2: 16.65, y2: 16.65 }]],
-    trash: [['polyline', { points: '3 6 5 6 21 6' }], ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }], ['line', { x1: 10, y1: 11, x2: 10, y2: 17 }], ['line', { x1: 14, y1: 11, x2: 14, y2: 17 }]],
-    plus: [['line', { x1: 12, y1: 5, x2: 12, y2: 19 }], ['line', { x1: 5, y1: 12, x2: 19, y2: 12 }]],
-    chevronDown: [['polyline', { points: '6 9 12 15 18 9' }]],
-    chevronRight: [['polyline', { points: '9 18 15 12 9 6' }]],
-    refresh: [['polyline', { points: '23 4 23 10 17 10' }], ['polyline', { points: '1 20 1 14 7 14' }], ['path', { d: 'M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15' }]],
-    briefcase: [['rect', { x: 2, y: 7, width: 20, height: 14, rx: 2 }], ['path', { d: 'M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16' }]],
-    message: [['path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }]],
-    snowflake: [['line', { x1: 2, y1: 12, x2: 22, y2: 12 }], ['line', { x1: 12, y1: 2, x2: 12, y2: 22 }], ['path', { d: 'm20 16-4-4 4-4' }], ['path', { d: 'm4 8 4 4-4 4' }], ['path', { d: 'm16 4-4 4-4-4' }], ['path', { d: 'm8 20 4-4 4 4' }]],
-    cloudRain: [['path', { d: 'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242' }], ['line', { x1: 16, y1: 14, x2: 16, y2: 20 }], ['line', { x1: 8, y1: 14, x2: 8, y2: 20 }], ['line', { x1: 12, y1: 16, x2: 12, y2: 22 }]],
-    flower: [['circle', { cx: 12, cy: 12, r: 3 }], ['circle', { cx: 12, cy: 4.5, r: 2.1 }], ['circle', { cx: 18.5, cy: 8.3, r: 2.1 }], ['circle', { cx: 16, cy: 15.7, r: 2.1 }], ['circle', { cx: 8, cy: 15.7, r: 2.1 }], ['circle', { cx: 5.5, cy: 8.3, r: 2.1 }]],
-    minimize: [['polyline', { points: '4 14 10 14 10 20' }], ['polyline', { points: '20 10 14 10 14 4' }], ['line', { x1: 14, y1: 10, x2: 21, y2: 3 }], ['line', { x1: 3, y1: 21, x2: 10, y2: 14 }]],
-    list: [['line', { x1: 8, y1: 6, x2: 21, y2: 6 }], ['line', { x1: 8, y1: 12, x2: 21, y2: 12 }], ['line', { x1: 8, y1: 18, x2: 21, y2: 18 }], ['line', { x1: 3, y1: 6, x2: 3.01, y2: 6 }], ['line', { x1: 3, y1: 12, x2: 3.01, y2: 12 }], ['line', { x1: 3, y1: 18, x2: 3.01, y2: 18 }]],
-    pencil: [['path', { d: 'M12 20h9' }], ['path', { d: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' }]],
-    arrowUp: [['line', { x1: 12, y1: 19, x2: 12, y2: 5 }], ['polyline', { points: '5 12 12 5 19 12' }]],
-    arrowDown: [['line', { x1: 12, y1: 5, x2: 12, y2: 19 }], ['polyline', { points: '5 12 12 19 19 12' }]],
-  }
-
-  function Icon(props: { n: string; size?: number; filled?: boolean; sw?: number; cls?: string; style?: React.CSSProperties }): React.ReactElement {
-    const defs = ICONS[props.n] ?? ICONS.info
-    const size = props.size ?? 14
-    return React.createElement('svg', {
-      viewBox: '0 0 24 24',
-      width: size,
-      height: size,
-      fill: props.filled === true ? 'currentColor' : 'none',
-      stroke: props.filled === true ? 'none' : 'currentColor',
-      strokeWidth: props.sw ?? 1.8,
-      strokeLinecap: 'round',
-      strokeLinejoin: 'round',
-      className: props.cls ?? '',
-      style: props.style ?? null,
-    }, defs.map((def, index) => {
-      const tag = def[0]
-      const attrs = def[1]
-      if (tag === 'circle') return React.createElement('circle', { key: index, ...attrs })
-      if (tag === 'line') return React.createElement('line', { key: index, ...attrs })
-      if (tag === 'rect') return React.createElement('rect', { key: index, ...attrs })
-      if (tag === 'polyline') return React.createElement('polyline', { key: index, ...attrs })
-      return React.createElement('path', { key: index, ...attrs })
-    }))
   }
 
   function toast(text: string, kind?: string, action?: { label: string; run: () => void } | null): void {
@@ -1885,18 +1785,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     return session as unknown as SessionRemoteLike
   }
 
-  /** Render a Remote failure envelope as one readable line. */
-  function remoteErrorMessage(error: unknown, fallback: string): string {
-    if (typeof error === 'string') return error
-    if (error !== null && typeof error === 'object') {
-      const code = String((error as { code?: unknown }).code ?? '')
-      const message = String((error as { message?: unknown }).message ?? '')
-      const joined = [code, message].filter((part) => part !== '').join(': ')
-      if (joined !== '') return joined
-    }
-    return fallback
-  }
-
   /**
    * Navigation moved to the Workspace browser's `uiWorkspace` service: the
    * Session Controller no longer opens or selects a Session for a caller.
@@ -1995,75 +1883,16 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       }),
       shallowEqual,
     )
-    const q = promptQuery.toLowerCase()
-    const list = prompts.filter((x) => q === '' || String(x.name ?? '').toLowerCase().includes(q) || String(x.text ?? '').toLowerCase().includes(q) || (x.tags ?? []).some((tag) => tag.toLowerCase().includes(q)))
-      .sort((a, b) => Number(b.favorite === true) - Number(a.favorite === true) || (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0))
-    const favorites = list.filter((item) => item.favorite === true)
-    const others = list.filter((item) => item.favorite !== true)
-    const row = (x: PromptItem): React.ReactElement => React.createElement('button', {
-      key: x.id,
-      type: 'button',
-      className: 'vx-prompt-row',
-      title: x.text,
-      onClick: () => insertPrompt(x),
-    },
-      React.createElement('span', { className: 'vx-prompt-row-name' }, x.name),
-      React.createElement('span', { className: 'vx-prompt-row-text' }, x.text),
-      (x.tags ?? []).length > 0
-        ? React.createElement('span', { className: 'vx-prompt-row-tags' }, (x.tags ?? []).map((tag) => `#${tag}`).join(' '))
-        : null,
-    )
-    const group = (label: string, items: PromptItem[]): React.ReactElement => React.createElement(React.Fragment, { key: label },
-      React.createElement('div', { className: 'vx-pop-group' }, label),
-      items.map(row),
-    )
-    return React.createElement(Popover, {
+    return React.createElement(PromptPopoverView, {
       open: promptOpen,
+      query: promptQuery,
+      prompts,
       anchor: promptAnchorRef,
       onClose: () => setS({ promptOpen: false }),
-      ariaLabel: '提示词库',
-      width: 340,
-      maxHeight: 460,
-      align: 'start',
-      className: 'vx-prompt-pop',
-      initialFocus: 'none',
-    },
-      React.createElement('div', { className: 'vx-pop-head' },
-        React.createElement(Icon, { n: 'zap', size: 13 }),
-        React.createElement('span', null, '提示词库'),
-        React.createElement('span', { className: 'vx-badge' }, String(list.length)),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement(IconButton, {
-          label: '关闭提示词面板',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'x', size: 12 }),
-          onClick: () => setS({ promptOpen: false }),
-        }),
-      ),
-      React.createElement('div', { className: 'vx-pop-search' },
-        React.createElement(Icon, { n: 'search', size: 13 }),
-        React.createElement('input', {
-          className: 'vx-input',
-          placeholder: '搜索名称、内容或标签…',
-          value: promptQuery,
-          autoFocus: true,
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setS({ promptQuery: event.target.value }),
-        }),
-      ),
-      React.createElement('div', { className: 'vx-pop-body' },
-        React.createElement('div', { className: 'vx-list vx-prompt-list' },
-          list.length === 0
-            ? React.createElement(EmptyState, { title: '暂无匹配提示词', hint: '在设置 → 提示词中新增，或换个关键词。' })
-            : React.createElement(React.Fragment, null,
-              favorites.length > 0 ? group('收藏', favorites) : null,
-              others.length > 0 ? group(favorites.length > 0 ? '最近使用' : '全部', others) : null,
-            ),
-        ),
-      ),
-      React.createElement('div', { className: 'vx-pop-foot' },
-        React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => { setS({ promptOpen: false, settingsSection: 'prompts' }); openHostSettings('提示词') } }, '管理提示词'),
-      ),
-    )
+      onQueryChange: (value: string) => setS({ promptQuery: value }),
+      onInsert: insertPrompt,
+      onManage: () => { setS({ promptOpen: false, settingsSection: 'prompts' }); openHostSettings('提示词') },
+    })
   }
 
   function HeaderBalance(props: SessionScopedProps): React.ReactElement {
@@ -2844,321 +2673,21 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     )
   }
 
-  function PromptEditorDialog(props: { open: boolean; item: PromptItem | null; onClose: () => void }): React.ReactElement {
-    const [name, setName] = React.useState('')
-    const [text, setText] = React.useState('')
-    const [tags, setTags] = React.useState('')
-    const [favorite, setFavorite] = React.useState(false)
-    const [errors, setErrors] = React.useState<string[]>([])
-    const [confirmDiscard, setConfirmDiscard] = React.useState(false)
-    React.useEffect(() => {
-      if (!props.open) return
-      setName(props.item?.name ?? '')
-      setText(props.item?.text ?? '')
-      setTags((props.item?.tags ?? []).join(', '))
-      setFavorite(props.item?.favorite === true)
-      setErrors([])
-      setConfirmDiscard(false)
-    }, [props.open, props.item?.id])
-    const baseline = {
-      name: props.item?.name ?? '',
-      text: props.item?.text ?? '',
-      tags: (props.item?.tags ?? []).join(', '),
-      favorite: props.item?.favorite === true,
-    }
-    const dirty = name !== baseline.name || text !== baseline.text || tags !== baseline.tags || favorite !== baseline.favorite
-    const requestClose = (): void => {
-      if (!dirty) { props.onClose(); return }
-      setConfirmDiscard(true)
-    }
-    const save = (): void => {
-      const draft = { name: name.trim(), text, tags: normalizeTags(tags) }
-      const issues = validatePromptDraft(draft)
-      if (issues.length > 0) { setErrors(issues); return }
-      const item: PromptItem = props.item === null
-        ? { id: 'p' + Date.now() + Math.floor(Math.random() * 9999), ...draft, favorite, useCount: 0 }
-        : { ...props.item, ...draft, favorite }
-      S.prompts = props.item === null
-        ? S.prompts.concat(item)
-        : S.prompts.map((old) => old.id === item.id ? item : old)
-      setS({ prompts: S.prompts })
-      saveCfg()
-      setConfirmDiscard(false)
-      props.onClose()
-    }
-    return React.createElement(Dialog, {
-      open: props.open,
-      onClose: requestClose,
-      title: props.item === null ? '新增提示词' : '编辑提示词',
-      description: '支持 {{变量}} 模板；插入时会要求填写。',
-      size: 'md',
-      footer: React.createElement(React.Fragment, null,
-        React.createElement(Button, { variant: 'ghost', onClick: requestClose }, '取消'),
-        React.createElement(Button, { variant: 'primary', onClick: save }, '保存'),
-      ),
-    },
-      confirmDiscard
-        ? React.createElement('div', { className: 'vx-discard-bar', role: 'alert' },
-          React.createElement('span', { className: 'vx-flex1' }, '有未保存的修改。'),
-          React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => setConfirmDiscard(false) }, '继续编辑'),
-          React.createElement(Button, { variant: 'danger', size: 'sm', onClick: () => { setConfirmDiscard(false); props.onClose() } }, '放弃修改'),
-        )
-        : null,
-      errors.length > 0 ? React.createElement('div', { className: 'vx-field-error', role: 'alert' }, errors.join('；')) : null,
-      React.createElement(Field, { label: '名称', htmlFor: 'vx-prompt-name' },
-        React.createElement('input', {
-          id: 'vx-prompt-name',
-          className: 'vx-input',
-          value: name,
-          autoFocus: true,
-          'data-autofocus': true,
-          placeholder: '例如：周报总结',
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setName(event.currentTarget.value),
-        }),
-      ),
-      React.createElement(Field, { label: '内容', htmlFor: 'vx-prompt-content' },
-        React.createElement('textarea', {
-          id: 'vx-prompt-content',
-          className: 'vx-input vx-textarea',
-          rows: 8,
-          value: text,
-          placeholder: '输入提示词正文；可用 {{主题}} 这样的变量。',
-          onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => setText(event.currentTarget.value),
-          onKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); save() }
-          },
-        }),
-      ),
-      React.createElement(Field, { label: '标签', hint: '用逗号分隔，例如：写作, 周报', htmlFor: 'vx-prompt-tags' },
-        React.createElement('input', {
-          id: 'vx-prompt-tags',
-          className: 'vx-input',
-          value: tags,
-          placeholder: '写作, 周报',
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setTags(event.currentTarget.value),
-        }),
-      ),
-      React.createElement(Switch, { label: '收藏', checked: favorite, onChange: setFavorite, hint: '收藏项会显示在快捷面板顶部。' }),
-    )
-  }
-
   function PromptsTab(): React.ReactElement {
     const prompts = useSSelector((state) => state.prompts)
-    const [query, setQuery] = React.useState('')
-    const [tag, setTag] = React.useState<string | null>(null)
-    const [favoritesOnly, setFavoritesOnly] = React.useState(false)
-    const [sort, setSort] = React.useState<PromptSort>('manual')
-    const [editor, setEditor] = React.useState<PromptItem | 'new' | null>(null)
-    const [importState, setImportState] = React.useState<{ fileName: string; incoming: PromptItem[]; invalid: number } | null>(null)
-    const [importMode, setImportMode] = React.useState<PromptImportMode>('merge')
-    const dragId = React.useRef<string | null>(null)
-    const tags = allTags(prompts)
-    const visible = sortPrompts(filterPrompts(prompts, { query, tag, favoritesOnly }), sort)
-    const savePrompts = (next: PromptItem[]): void => {
-      S.prompts = next
-      setS({ prompts: next })
-      saveCfg()
-    }
-    const delPrompt = (prompt: PromptItem): void => {
-      const index = S.prompts.findIndex((item) => item.id === prompt.id)
-      savePrompts(S.prompts.filter((item) => item.id !== prompt.id))
-      toast(`已删除「${prompt.name}」`, 'info', {
-        label: '撤销',
-        run: () => {
-          const next = S.prompts.slice()
-          next.splice(Math.max(0, Math.min(index, next.length)), 0, prompt)
-          savePrompts(next)
-        },
-      })
-    }
-    const toggleFavorite = (prompt: PromptItem): void => {
-      savePrompts(S.prompts.map((item) => item.id === prompt.id ? { ...item, favorite: item.favorite !== true } : item))
-    }
-    const parseImport = async (file: File): Promise<void> => {
-      try {
-        const text = await file.text()
-        let incoming: PromptItem[]
-        let invalid = 0
-        if (/\.md$/i.test(file.name)) incoming = parsePromptsMarkdown(text)
-        else {
-          const doc = JSON.parse(text) as { format?: unknown; version?: unknown; prompts?: unknown }
-          if (doc.format !== 'dsh-custom-plugin-prompts' || doc.version !== 1 || !Array.isArray(doc.prompts)) throw new Error('不支持的提示词文件')
-          incoming = doc.prompts.map(normalizePromptItem).filter((item): item is PromptItem => item !== null)
-          invalid = doc.prompts.length - incoming.length
-        }
-        // A portable file may repeat an id; keep the last occurrence once so
-        // the conflict result is deterministic.
-        incoming = [...new Map(incoming.map((item) => [item.id, item])).values()]
-        setImportMode('merge')
-        setImportState({ fileName: file.name, incoming, invalid })
-      } catch (error) {
-        toast('提示词导入失败: ' + String((error as Error)?.message ?? error), 'error')
-      }
-    }
-    const confirmImport = (): void => {
-      if (importState === null) return
-      const result = mergePromptImport(S.prompts, importState.incoming, importMode)
-      savePrompts(result.next)
-      setImportState(null)
-      toast(importMode === 'replace' ? `已替换为 ${result.next.length} 条提示词` : `已导入 ${result.added} 条、更新 ${result.updated} 条`, 'info')
-    }
-    const movePrompt = (fromId: string, toId: string): void => {
-      if (fromId === toId) return
-      const next = S.prompts.slice()
-      const oldIndex = next.findIndex((item) => item.id === fromId)
-      const newIndex = next.findIndex((item) => item.id === toId)
-      if (oldIndex < 0 || newIndex < 0) return
-      const moved = next.splice(oldIndex, 1)[0]
-      next.splice(newIndex, 0, moved)
-      savePrompts(next)
-    }
-    const card = (p: PromptItem): React.ReactElement => React.createElement('div', {
-      key: p.id,
-      className: 'vx-prompt-card',
-      draggable: sort === 'manual',
-      onDragStart: () => { dragId.current = p.id },
-      onDragOver: (event: React.DragEvent) => { if (sort === 'manual') event.preventDefault() },
-      onDrop: (event: React.DragEvent) => {
-        event.preventDefault()
-        if (sort !== 'manual' || dragId.current === null) return
-        movePrompt(dragId.current, p.id)
-        dragId.current = null
+    return React.createElement(PromptsTabView, {
+      prompts,
+      getPrompts: () => S.prompts,
+      savePrompts: (next: PromptItem[]) => {
+        S.prompts = next
+        setS({ prompts: next })
+        saveCfg()
       },
-    },
-      React.createElement('div', { className: 'vx-row' },
-        React.createElement(IconButton, {
-          label: p.favorite === true ? '取消收藏' : '收藏',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'star', size: 12, filled: p.favorite === true }),
-          onClick: () => toggleFavorite(p),
-        }),
-        React.createElement('span', { className: 'vx-prompt-title' }, p.name),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, `使用 ${p.useCount ?? 0} 次`),
-        React.createElement(Button, { variant: 'secondary', size: 'sm', onClick: () => insertPrompt(p) }, '插入'),
-        React.createElement(IconButton, {
-          label: '编辑',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'wrench', size: 12 }),
-          onClick: () => setEditor(p),
-        }),
-        React.createElement(IconButton, {
-          label: '复制',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'copy', size: 12 }),
-          onClick: () => { void copyText(p.text).then((ok) => toast(ok ? '已复制提示词' : '复制失败', ok ? 'info' : 'error')) },
-        }),
-        React.createElement(IconButton, {
-          label: '删除',
-          size: 'sm',
-          icon: React.createElement(Icon, { n: 'trash', size: 12 }),
-          onClick: () => delPrompt(p),
-        }),
-      ),
-      (p.tags ?? []).length > 0
-        ? React.createElement('div', { className: 'vx-prompt-tags' }, (p.tags ?? []).map((value) => React.createElement('span', { key: value, className: 'vx-badge' }, `#${value}`)))
-        : null,
-      React.createElement('div', { className: 'vx-prompt-body' }, p.text),
-    )
-    return React.createElement('div', { className: 'vx-col' },
-      React.createElement('div', { className: 'vx-toolbar' },
-        React.createElement('input', {
-          className: 'vx-input',
-          placeholder: '搜索名称、内容或标签…',
-          value: query,
-          onChange: (event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.currentTarget.value),
-        }),
-        React.createElement(Button, {
-          variant: favoritesOnly ? 'secondary' : 'ghost',
-          size: 'sm',
-          'aria-pressed': favoritesOnly,
-          onClick: () => setFavoritesOnly(!favoritesOnly),
-        }, '收藏'),
-        React.createElement('select', {
-          className: 'vx-input vx-select',
-          value: tag ?? '',
-          'aria-label': '按标签筛选',
-          onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setTag(event.currentTarget.value === '' ? null : event.currentTarget.value),
-        },
-          React.createElement('option', { value: '' }, '全部标签'),
-          tags.map((value) => React.createElement('option', { key: value, value }, value)),
-        ),
-        React.createElement('select', {
-          className: 'vx-input vx-select',
-          value: sort,
-          'aria-label': '排序方式',
-          onChange: (event: React.ChangeEvent<HTMLSelectElement>) => setSort(event.currentTarget.value as PromptSort),
-        },
-          React.createElement('option', { value: 'manual' }, '手动排序'),
-          React.createElement('option', { value: 'recent' }, '最近使用'),
-          React.createElement('option', { value: 'used' }, '使用次数'),
-          React.createElement('option', { value: 'name' }, '名称'),
-        ),
-        React.createElement(Button, { variant: 'primary', size: 'sm', onClick: () => setEditor('new') }, '新增'),
-      ),
-      visible.length === 0
-        ? React.createElement(EmptyState, {
-          title: prompts.length === 0 ? '还没有提示词' : '没有匹配的提示词',
-          hint: prompts.length === 0 ? '新增第一条，或从 JSON / Markdown 导入。' : '换个关键词、标签或关掉收藏筛选。',
-          action: React.createElement(Button, { variant: 'primary', size: 'sm', onClick: () => setEditor('new') }, '新增提示词'),
-        })
-        : React.createElement('div', { className: 'vx-prompt-grid' }, visible.map(card)),
-      React.createElement('div', { className: 'vx-row wrap vx-pad-sm' },
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          onClick: () => downloadText(JSON.stringify({ format: 'dsh-custom-plugin-prompts', version: 1, prompts: S.prompts }, null, 2), `custom-prompts-${dayKey()}.json`, 'application/json'),
-        }, '导出 JSON'),
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          onClick: () => downloadText(promptsMarkdown(S.prompts), `custom-prompts-${dayKey()}.md`, 'text/markdown'),
-        }, '导出 Markdown'),
-        React.createElement('label', { className: 'vx-button vx-button-ghost vx-button-sm' }, '导入文件',
-          React.createElement('input', {
-            type: 'file',
-            accept: '.json,.md,application/json,text/markdown',
-            style: { display: 'none' },
-            onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-              const file = event.currentTarget.files?.[0]
-              if (file !== undefined) void parseImport(file)
-              event.currentTarget.value = ''
-            },
-          }),
-        ),
-        React.createElement('span', { className: 'vx-flex1' }),
-        React.createElement('span', { className: 'vx-muted' }, `共 ${prompts.length} 条 · 当前显示 ${visible.length} 条`),
-      ),
-      React.createElement(PromptEditorDialog, {
-        open: editor !== null,
-        item: editor === 'new' || editor === null ? null : editor,
-        onClose: () => setEditor(null),
-      }),
-      React.createElement(Dialog, {
-        open: importState !== null,
-        onClose: () => setImportState(null),
-        title: '导入提示词',
-        description: importState?.fileName,
-        size: 'sm',
-        footer: React.createElement(React.Fragment, null,
-          React.createElement(Button, { variant: 'ghost', onClick: () => setImportState(null) }, '取消'),
-          React.createElement(Button, { variant: 'primary', onClick: confirmImport }, importMode === 'replace' ? '替换导入' : '合并导入'),
-        ),
-      },
-        importState === null ? null : React.createElement(React.Fragment, null,
-          React.createElement('div', { className: 'vx-muted' }, `有效 ${importState.incoming.length} 条，跳过 ${importState.invalid} 条无效记录；同 ID 的记录会被更新。`),
-          React.createElement(Segmented, {
-            value: importMode,
-            options: [{ value: 'merge', label: '合并' }, { value: 'replace', label: '替换现有' }],
-            onChange: (value) => setImportMode(value as PromptImportMode),
-            ariaLabel: '导入方式',
-          }),
-          React.createElement('div', { className: 'vx-muted' }, importMode === 'replace'
-            ? `替换后库中将有 ${importState.incoming.length} 条提示词，现有 ${S.prompts.length} 条会全部移除。`
-            : `合并后库中将有 ${mergePromptImport(S.prompts, importState.incoming, 'merge').next.length} 条提示词。`),
-        ),
-      ),
-    )
+      insertPrompt,
+      copyText,
+      downloadText,
+      toast,
+    })
   }
 
   function BackupControls(): React.ReactElement {
@@ -3772,211 +3301,41 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   function CommandPalette(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement | null {
     const commandOpen = useSSelector((state) => state.commandOpen === true)
-    const sessionsState = useSessionsSafe(props)
-    const workspacesState = useWorkspacesSafe(props)
-    // The session list snapshot intentionally exposes only the monotone
-    // `phase` (errors stay on the service's internal state axis), so a null
-    // hook result is the only reliable unavailable signal here.
-    const sessionsUnavailable = sessionsState === null
-    const workspacesUnavailable = workspacesState === null || workspacesState.state === 'error'
-    const [query, setQuery] = React.useState('')
-    const [index, setIndex] = React.useState(0)
-    const [remote, setRemote] = React.useState<Array<{ sessionId: string; snippet: string }>>([])
-    const [remoteStatus, setRemoteStatus] = React.useState('')
-    const [recent, setRecent] = React.useState<string[]>([])
-    React.useEffect(() => {
-      if (!commandOpen) return
-      const storage = typeof window === 'undefined' ? null : window.localStorage
-      setRecent(loadRecent(storage))
-      setQuery('')
-      setIndex(0)
-    }, [commandOpen])
-    React.useEffect(() => {
-      if (!commandOpen || query.trim().length < 2) { setRemote([]); setRemoteStatus(''); return }
-      const controller = new AbortController()
-      const timer = setTimeout(() => {
-        const sessionSearch = sessionRemote()
-        if (sessionSearch === undefined) { setRemoteStatus(CROSS_SEARCH_UNAVAILABLE); return }
-        setRemoteStatus('跨会话搜索中…')
-        try {
-          void sessionSearch.search({ query: query.trim() }, controller.signal).then((result) => {
-            if (controller.signal.aborted) return
-            if (result.ok) { setRemote(result.value.items); setRemoteStatus('') }
-            else {
-              setRemote([]); setRemoteStatus(remoteErrorMessage(result.error, CROSS_SEARCH_UNAVAILABLE))
-            }
-          }).catch(() => { if (!controller.signal.aborted) { setRemote([]); setRemoteStatus(CROSS_SEARCH_UNAVAILABLE) } })
-        } catch { if (!controller.signal.aborted) { setRemote([]); setRemoteStatus(CROSS_SEARCH_UNAVAILABLE) } }
-      }, 250)
-      return () => { clearTimeout(timer); controller.abort() }
-    }, [query, commandOpen])
-    const commands: PaletteCommand[] = [
-      { key: 'balance', label: '打开额度与用量', detail: '设置', group: '功能', run: () => { setS({ commandOpen: false, settingsSection: 'usage' }); openHostSettings('用量与额度') } },
-      { key: 'export', label: '导出当前会话', detail: S.sessionId === null ? '当前没有打开的会话' : 'Markdown', group: '功能', disabled: S.sessionId === null, run: () => { setS({ commandOpen: false }); void runExport('markdown') } },
-      { key: 'search-current', label: '搜索当前会话', detail: S.sessionId === null ? '当前没有打开的会话' : '设置', group: '功能', disabled: S.sessionId === null, run: () => { setS({ commandOpen: false, settingsSection: 'search' }); openHostSettings('搜索') } },
-      { key: 'folders', label: '打开项目文件夹', detail: '设置', group: '功能', run: () => { setS({ commandOpen: false, settingsSection: 'folders' }); openHostSettings('项目文件夹') } },
-      { key: 'prompts', label: '打开提示词库', detail: '设置', group: '功能', run: () => { setS({ commandOpen: false, settingsSection: 'prompts' }); openHostSettings('提示词') } },
-      { key: 'tools', label: '打开效率工具', detail: '设置', group: '功能', run: () => { setS({ commandOpen: false, settingsSection: 'extensions' }); openHostSettings('扩展') } },
-      ...(sessionsUnavailable ? [{ key: 'sessions-unavailable', label: '打开会话', detail: sessionsState === null ? '会话服务不可用' : '会话列表加载失败', group: '会话', disabled: true, run: () => {} }] : []),
-      ...(workspacesUnavailable ? [{ key: 'workspaces-unavailable', label: '打开工作区', detail: workspacesState === null ? '工作区服务不可用' : '工作区列表加载失败', group: '工作区', disabled: true, run: () => {} }] : []),
-      ...S.prompts.map((prompt) => ({ key: `prompt-${prompt.id}`, label: prompt.name, detail: S.insertDraft === null ? '当前没有可用输入框' : '提示词', group: '提示词', disabled: S.insertDraft === null, run: () => { setS({ commandOpen: false }); insertPrompt(prompt) } })),
-      ...(sessionsUnavailable ? [] : (sessionsState?.ids ?? []).map((id) => ({ key: `session-${id}`, label: sessionsState?.byId[id]?.displayTitle || sessionsState?.byId[id]?.title || id, detail: '会话', group: '会话', run: () => { setS({ commandOpen: false }); openSessionItem(id) } }))),
-      ...(workspacesUnavailable ? [] : (workspacesState?.items ?? []).map((workspace) => ({ key: `workspace-${workspace.workspaceId}`, label: workspace.title || workspace.path || workspace.workspaceId, detail: '工作区', group: '工作区', run: () => { setS({ commandOpen: false }); void openWorkspaceItem(workspace.workspaceId) } }))),
-      ...remote.map((item, index) => ({ key: `remote-${item.sessionId}-${index}`, label: item.snippet || item.sessionId, detail: '全文搜索结果', group: '全文搜索', run: () => { setS({ commandOpen: false }); openSessionItem(item.sessionId) } })),
-    ]
-    const visible = filterCommands(commands, query)
-    const recentItems = query.trim() === '' ? recentCommands(commands, recent).slice(0, 3) : []
-    const recentKeys = new Set(recentItems.map((item) => item.key))
-    const elsewhere = groupCommands(visible.filter((item) => !recentKeys.has(item.key)))
-    const groups: CommandGroup[] = recentItems.length > 0
-      ? [{ group: '最近', items: recentItems }, ...elsewhere]
-      : elsewhere
-    const flat = groups.flatMap((group) => group.items)
-    const chosen = Math.max(0, Math.min(index, flat.length - 1))
-    const runCommand = (command: PaletteCommand): void => {
-      if (command.disabled === true) return
-      const storage = typeof window === 'undefined' ? null : window.localStorage
-      const nextRecent = recordRecent(recent, command.key)
-      setRecent(nextRecent)
-      saveRecent(storage, nextRecent)
-      command.run()
-    }
-    React.useEffect(() => {
-      const node = document.getElementById(`vx-cmd-${chosen}`)
-      if (node !== null) node.scrollIntoView({ block: 'nearest' })
-    }, [chosen])
-    const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-      if (event.key === 'ArrowDown') { event.preventDefault(); setIndex(Math.min(flat.length - 1, chosen + 1)) }
-      else if (event.key === 'ArrowUp') { event.preventDefault(); setIndex(Math.max(0, chosen - 1)) }
-      else if (event.key === 'Home') { event.preventDefault(); setIndex(0) }
-      else if (event.key === 'End') { event.preventDefault(); setIndex(Math.max(0, flat.length - 1)) }
-      else if (event.key === 'Enter') {
-        event.preventDefault()
-        const command = flat[chosen]
-        if (command !== undefined) runCommand(command)
-      }
-    }
-    let flatIndex = -1
-    return React.createElement(Dialog, {
+    return React.createElement(CommandPaletteView, {
       open: commandOpen,
+      sessionId: S.sessionId,
+      prompts: S.prompts,
+      hasInsertDraft: S.insertDraft !== null,
+      useSessions: props.useSessions,
+      useWorkspaces: props.useWorkspaces,
+      getRemote: sessionRemote,
       onClose: () => setS({ commandOpen: false }),
-      title: '快捷面板',
-      description: '搜索会话、工作区、提示词或功能',
-      size: 'lg',
-      className: 'vx-command-dialog',
-      footer: React.createElement('div', { className: 'vx-command-foot' },
-        React.createElement('span', null, React.createElement(Kbd, null, '↑'), React.createElement(Kbd, null, '↓'), ' 选择'),
-        React.createElement('span', null, React.createElement(Kbd, null, 'Enter'), ' 打开'),
-        React.createElement('span', null, React.createElement(Kbd, null, 'Esc'), ' 关闭'),
-      ),
-    },
-      React.createElement('input', {
-        className: 'vx-input vx-command-input',
-        autoFocus: true,
-        'data-autofocus': true,
-        placeholder: '搜索会话、工作区、提示词或功能…',
-        value: query,
-        onChange: (event: React.ChangeEvent<HTMLInputElement>) => { setQuery(event.currentTarget.value); setIndex(0) },
-        onKeyDown,
-        role: 'combobox',
-        'aria-expanded': flat.length > 0,
-        'aria-controls': 'vx-command-list',
-        'aria-activedescendant': flat.length > 0 ? `vx-cmd-${chosen}` : undefined,
-      }),
-      React.createElement('div', { className: 'vx-list vx-command-list', id: 'vx-command-list', role: 'listbox', 'aria-label': '命令列表' },
-        groups.map((group) => React.createElement(React.Fragment, { key: group.group },
-          React.createElement('div', { className: 'vx-pop-group' }, group.group),
-          group.items.map((command) => {
-            flatIndex++
-            const itemIndex = flatIndex
-            return React.createElement('button', {
-              key: command.key,
-              id: `vx-cmd-${itemIndex}`,
-              type: 'button',
-              role: 'option',
-              'aria-selected': itemIndex === chosen,
-              className: 'vx-list-item vx-command-item' + (itemIndex === chosen ? ' on' : ''),
-              disabled: command.disabled === true,
-              onMouseEnter: () => setIndex(itemIndex),
-              onClick: () => runCommand(command),
-            },
-              React.createElement('span', { className: 'vx-command-label' }, command.label),
-              React.createElement('span', { className: 'vx-muted' }, command.detail),
-            )
-          }),
-        )),
-      ),
-      remoteStatus !== '' ? React.createElement('div', { className: 'vx-muted' }, remoteStatus) : null,
-      flat.length === 0 ? React.createElement(EmptyState, { title: '没有匹配项', hint: '换个关键词，或直接输入功能名称。' }) : null,
-    )
+      onOpenSettings: (section: 'usage' | 'search' | 'folders' | 'prompts' | 'extensions', label: string) => {
+        setS({ commandOpen: false, settingsSection: section })
+        openHostSettings(label)
+      },
+      onExport: () => { void runExport('markdown') },
+      onInsertPrompt: insertPrompt,
+      onOpenSession: openSessionItem,
+      onOpenWorkspace: openWorkspaceItem,
+    })
   }
 
   function BatchModal(props: { useSessions: OverlayProps['useSessions'] }): React.ReactElement | null {
     const batchModal = useSSelector((state) => state.batchModal === true)
-    const [sel, setSel] = React.useState<Record<string, boolean>>({})
-    const [q, setQ] = React.useState('')
-    const sessions = useSessionsSafe(props)
-    const ids = sessions !== null ? (sessions.ids ?? []) : []
-    const byId = sessions !== null ? (sessions.byId as unknown as Record<string, { displayTitle?: string; title?: string; running?: boolean }>) : {}
-    const filtered = ids.filter((id) => {
-      const sum = byId[id]
-      if (sum === undefined) return false
-      if (q !== '') {
-        const t = String(sum.displayTitle || sum.title || id).toLowerCase()
-        if (!t.includes(q.toLowerCase())) return false
-      }
-      return true
-    })
-    const selCount = Object.keys(sel).length
-    const batchArchive = async (targetIds: string[]): Promise<void> => {
-      const workspaces = C.get('workspaces') as { archiveSession(id: string): Promise<void> } | undefined
-      if (workspaces === undefined || typeof workspaces.archiveSession !== 'function') { toast('归档服务不可用', 'error'); return }
-      const running = new Set(Object.keys(byId).filter((id) => byId[id]?.running === true))
-      const { succeeded, failed, results } = await archiveBatch(targetIds, running, (id) => workspaces.archiveSession(id))
-      setS({ batchModal: false })
-      if (failed === 0) toast(`已归档 ${succeeded} 个会话`, 'info')
-      else {
-        const details = results.filter((item) => !item.ok).slice(0, 3).map((item) => `${item.id}: ${item.error ?? '失败'}`).join('；')
-        toast(`归档完成：成功 ${succeeded}，失败 ${failed}${details === '' ? '' : `；${details}`}`, 'error')
-      }
-    }
-    return React.createElement(Dialog, {
+    return React.createElement(BatchModalView, {
       open: batchModal,
+      useSessions: props.useSessions,
+      getArchiveSession: () => {
+        const workspaces = C.get('workspaces') as { archiveSession(id: string): Promise<void> } | undefined
+        return workspaces === undefined || typeof workspaces.archiveSession !== 'function'
+          ? undefined
+          : (id: string) => workspaces.archiveSession(id)
+      },
       onClose: () => setS({ batchModal: false }),
-      title: '批量归档会话',
-      description: '运行中的会话不可选；DSH 当前未公开恢复接口，本插件不提供恢复入口。',
-      size: 'lg',
-      footer: React.createElement(React.Fragment, null,
-        React.createElement(Button, { variant: 'ghost', onClick: () => setS({ batchModal: false }) }, '取消'),
-        React.createElement(Button, {
-          variant: 'danger',
-          disabled: selCount === 0,
-          onClick: () => askConfirm(`确认归档选中的 ${selCount} 个会话？`, (ok) => { if (ok) void batchArchive(Object.keys(sel)) }),
-        }, `归档选中 (${selCount})`),
-      ),
-    },
-      React.createElement('div', { className: 'vx-toolbar' },
-        React.createElement(Icon, { n: 'search', size: 13 }),
-        React.createElement('input', { className: 'vx-input', placeholder: '搜索会话…', value: q, 'data-autofocus': true, onChange: (event: React.ChangeEvent<HTMLInputElement>) => setQ(event.currentTarget.value) }),
-        React.createElement(Button, {
-          variant: 'ghost',
-          size: 'sm',
-          onClick: () => { const all: Record<string, boolean> = {}; for (const id of filtered) if (byId[id]?.running !== true) all[id] = true; setSel(all) },
-        }, '全选可归档'),
-        React.createElement(Button, { variant: 'ghost', size: 'sm', onClick: () => setSel({}) }, '清空'),
-      ),
-      React.createElement('div', { className: 'vx-list' },
-        filtered.map((id) => {
-          const sum = byId[id]
-          const running = sum?.running === true
-          return React.createElement('label', { key: id, className: 'vx-check-row' },
-            React.createElement('input', { type: 'checkbox', disabled: running, checked: sel[id] === true, onChange: (event: React.ChangeEvent<HTMLInputElement>) => { const next = { ...sel }; if (event.target.checked) next[id] = true; else delete next[id]; setSel(next) } }),
-            React.createElement('span', { className: 'vx-check-title' }, sum !== undefined ? (sum.displayTitle || sum.title || id) : id),
-            running ? React.createElement(Badge, { tone: 'neutral' }, '运行中，不可归档') : null,
-          )
-        }),
-      ),
-    )
+      onAskConfirm: askConfirm,
+      onToast: toast,
+    })
   }
 
   /** Anchor of the header quick panel; the click handler stores the button.
