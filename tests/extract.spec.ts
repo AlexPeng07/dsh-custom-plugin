@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionEvent, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildExportRows, buildMarkdown, eventSearchText, extractTurns, flagsOf, messageText, searchKindOf, snippetAround } from '../src/extract.ts'
+import { buildExportRows, buildMarkdown, buildPdfHtml, collectImages, eventSearchText, extractTurns, flagsOf, messageText, searchKindOf, snippetAround } from '../src/extract.ts'
 
 /**
  * Session ids and sequence numbers are branded at compile time but plain
@@ -205,6 +205,112 @@ describe('buildExportRows', () => {
     expect(rows.every((row) => row.kind === 'context')).toBe(true)
     expect(rows[0].text).toContain('你是助手')
     expect(rows[1].text).toContain('启用工具 web_search')
+  })
+
+  it('shares one 30-image / 12MB budget across every message in the export', async () => {
+    const imageEvent = (seq: number, count: number, prefix: string): SessionEvent => asSessionEvent({
+      type: 'user/message',
+      seq: seqOf(seq),
+      time: 1000 + seq,
+      data: {
+        role: 'user',
+        id: `img${seq}`,
+        content: Array.from({ length: count }, (_, i) => ({
+          type: 'image',
+          attachment: {
+            attachmentId: `${prefix}${i}`,
+            mediaType: 'image/png',
+            bytes: 10,
+            width: 2,
+            height: 2,
+            name: `${prefix}${i}.png`,
+          },
+        })),
+        source: { kind: 'user', id: `img${seq}` },
+      },
+    })
+    const snapshot = { session: { id: 's1' as never, createdAt: 1 }, events: [imageEvent(1, 20, 'a'), imageEvent(2, 20, 'b')] } as never
+    let reads = 0
+    const rows = await buildExportRows(snapshot, 'pdf', async () => {
+      reads++
+      return { data: new Uint8Array(10) } as never
+    })
+    const images = rows.flatMap((row) => row.images ?? [])
+    expect(images).toHaveLength(40)
+    expect(images.filter((image) => image.dataUrl !== undefined)).toHaveLength(30)
+    expect(reads).toBe(30)
+    expect(images.slice(30).every((image) => image.skipped === '超出导出预算')).toBe(true)
+
+    const byteRows = await buildExportRows({
+      session: { id: 's1' as never, createdAt: 1 },
+      events: [imageEvent(3, 3, 'c'), imageEvent(4, 6, 'd')],
+    } as never, 'pdf', async () => ({ data: new Uint8Array(3 * 1024 * 1024) }) as never)
+    const byteImages = byteRows.flatMap((row) => row.images ?? [])
+    expect(byteImages.filter((image) => image.dataUrl !== undefined)).toHaveLength(4)
+    expect(byteImages.filter((image) => image.skipped === '超出导出预算')).toHaveLength(5)
+  })
+
+  it('does not read attachments of rows dropped by the 3000-row window', async () => {
+    const oldImage = asSessionEvent({
+      type: 'user/message',
+      seq: seqOf(1),
+      time: 1001,
+      data: {
+        role: 'user',
+        id: 'old',
+        content: [{ type: 'image', attachment: { attachmentId: 'old-img', mediaType: 'image/png', bytes: 10, width: 2, height: 2 } }],
+        source: { kind: 'user', id: 'old' },
+      },
+    })
+    const events = [oldImage]
+    for (let i = 0; i < 3000; i++) events.push(assistantEvent(2 + i, `reply ${i}`))
+    let reads = 0
+    const rows = await buildExportRows({ session: { id: 's1' as never, createdAt: 1 }, events } as never, 'pdf', async () => {
+      reads++
+      return { data: new Uint8Array(1) } as never
+    })
+    expect(rows).toHaveLength(3000)
+    expect(rows.some((row) => row.kind === 'user')).toBe(false)
+    expect(reads).toBe(0)
+  })
+})
+
+describe('HTML export escaping', () => {
+  it('escapes image attributes and descriptive text against injection', async () => {
+    const html = buildPdfHtml([{
+      seq: seqOf(1),
+      time: 1000,
+      kind: 'user',
+      text: 'hi',
+      images: [
+        {
+          name: 'a" onerror="n1',
+          mediaType: 'image/png" onerror="n2',
+          bytes: 1,
+          width: 2,
+          height: 3,
+          dataUrl: 'data:image/png;base64,AA" onerror="n3',
+        },
+        {
+          name: 'b" onerror="n4',
+          mediaType: 'image/svg+xml" onerror="n5',
+          bytes: 1,
+          width: 2,
+          height: 3,
+          skipped: 'budget" onerror="n6',
+        },
+      ],
+    }], 's<1>')
+    expect(html).not.toContain('onerror="')
+    expect(html).toContain('&quot; onerror=&quot;')
+    expect(html).toContain('s&lt;1&gt;')
+
+    const meta = await collectImages(
+      [{ type: 'image', attachment: { attachmentId: 'x', mediaType: 'image/png" onerror="boom', bytes: 1, width: 1, height: 1 } }] as never,
+      true,
+      async () => ({ data: new Uint8Array([1]) }) as never,
+    )
+    expect(meta?.[0].dataUrl).toBe('data:image/png;base64,AQ==')
   })
 })
 

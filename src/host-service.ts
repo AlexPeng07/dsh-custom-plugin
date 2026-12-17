@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { buildExportRows, buildMarkdown, buildPdfHtml, eventSearchText, extractTurns, searchKindOf, snippetAround } from './extract.ts'
-import { readDeepSeekCredential } from './credentials.ts'
+import { isUsableDeepSeekCredential, readDeepSeekCredential } from './credentials.ts'
 import { SystemCredentialStore, type CredentialStore } from './system-credentials.ts'
 import type { BackupImportMode, BalanceInfo, ConversationSearchItem, ConversationSearchKind, ConversationSearchResult, CredentialStorage, CustomPluginBackupV1, CustomPluginPublicState, CustomPluginState, TimelineItem, UsageRow } from './protocol.ts'
 import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour, mergeUsageRow, ownValue, pruneUsage, setOwnValue, type UsageRecord } from './usage.ts'
@@ -549,20 +549,20 @@ export class CustomPluginHost {
   private async resolveApiKeyWithSource(): Promise<{ key: string; source: CredentialStorage }> {
     try {
       const system = (await this.credentialStore.get()).trim()
-      if (/^sk-/.test(system)) return { key: system, source: 'system' }
+      if (isUsableDeepSeekCredential(system)) return { key: system, source: 'system' }
     } catch {
       // OS credential store unavailable — continue through compatibility tiers.
     }
     const key = (this.state.apiKey ?? '').trim()
-    if (/^sk-/.test(key)) return { key, source: 'legacy-state' }
+    if (isUsableDeepSeekCredential(key)) return { key, source: 'legacy-state' }
     try {
       const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-      // First valid candidate wins: an unset, empty, or non-sk value for one
-      // name must not shadow the next name (mirrors the credential-file tier,
-      // where each ref is checked individually).
+      // First valid candidate wins: an unset, empty, non-sk or placeholder
+      // value for one name must not shadow the next name (mirrors the
+      // credential-file tier, where each ref is checked individually).
       for (const name of ['DEEPSEEK_API_KEY', 'DEEPSEEK_KEY', 'DEEPSEEK_TOKEN']) {
         const value = env?.[name]
-        if (typeof value === 'string' && /^sk-/.test(value.trim())) return { key: value.trim(), source: 'environment' }
+        if (typeof value === 'string' && isUsableDeepSeekCredential(value)) return { key: value.trim(), source: 'environment' }
       }
     } catch {
       // environment unavailable
@@ -572,7 +572,7 @@ export class CustomPluginHost {
       // them to the process environment; reuse the same file so a key
       // configured once in DSH is picked up automatically here.
       const candidate = await this.readCredential()
-      if (/^sk-/.test(candidate)) return { key: candidate.trim(), source: 'dsh' }
+      if (isUsableDeepSeekCredential(candidate)) return { key: candidate.trim(), source: 'dsh' }
     } catch {
       // credential refs unavailable
     }

@@ -216,6 +216,18 @@ describe('custom plugin routes error surface', () => {
     return found
   }
 
+  it('answers 405 for a non-GET mermaid script request', async () => {
+    let called = 0
+    const scriptHost = { mermaidScript: () => { called++; return '/* engine */' } } as unknown as CustomPluginHost
+    const scriptRoute = makeCustomPluginRoutes(scriptHost).find((item) => item.path === MERMAID_SCRIPT_PATH)!
+    for (const method of ['POST', 'PUT', 'DELETE', 'HEAD']) {
+      const out = response()
+      await scriptRoute.handler(request({}, method, '/x'), out.res)
+      expect(out.status, method).toBe(405)
+    }
+    expect(called).toBe(0)
+  })
+
   it('answers 405 for every wrong method', async () => {
     const cases: Array<[method: string, path: string]> = [
       ['PUT', '/state'],
@@ -337,6 +349,35 @@ describe('custom plugin routes error surface', () => {
     await scriptRoute.handler(request({}, 'GET', '/x'), res)
     expect(out.status).toBe(503)
     expect(out.text).toBe('mermaid bundle not ready')
+  })
+
+  it('rejects wrong section types with 400 instead of silently dropping them', async () => {
+    let called = 0
+    const stateHost = {
+      applyEdit: async () => { called++ },
+      persistWhenIdle: async () => {},
+    } as unknown as CustomPluginHost
+    const stateRoute = makeCustomPluginRoutes(stateHost).find((item) => item.path === `${CUSTOM_PLUGIN_API_PREFIX}/state`)!
+    const cases: Array<[body: Record<string, unknown>, error: string]> = [
+      [{ cfg: [] }, '配置数据无效'],
+      [{ cfg: 'x' }, '配置数据无效'],
+      [{ cfg: null }, '配置数据无效'],
+      [{ folders: {} }, '文件夹数据无效'],
+      [{ folders: 'x' }, '文件夹数据无效'],
+      [{ folders: null }, '文件夹数据无效'],
+      [{ prompts: {} }, '提示词数据无效'],
+      [{ prompts: null }, '提示词数据无效'],
+      [{ stars: [] }, '星标数据无效'],
+      [{ stars: 'x' }, '星标数据无效'],
+      [{ stars: null }, '星标数据无效'],
+    ]
+    for (const [body, error] of cases) {
+      const out = response()
+      await stateRoute.handler(request(body, 'POST', '/state'), out.res)
+      expect(out.status, JSON.stringify(body)).toBe(400)
+      expect((out.body as { error: string }).error, JSON.stringify(body)).toBe(error)
+    }
+    expect(called).toBe(0)
   })
 
   it('rejects malformed folder and star shapes with 400 before persisting', async () => {

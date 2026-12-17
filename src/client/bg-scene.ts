@@ -514,6 +514,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   let resolved = resolveSceneSpec(active, params)
   let engine: SceneEngine | null = null
   let disposed = false
+  let mounted = false
 
   const canvas = doc.createElement('canvas')
   canvas.style.position = 'absolute'
@@ -522,8 +523,6 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   canvas.style.height = '100%'
   canvas.style.display = 'block'
   canvas.style.pointerEvents = 'none'
-  host.appendChild(canvas)
-  applyHostTint()
 
   function applyHostTint(): void {
     host.style.background = tint
@@ -618,18 +617,41 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     return createAmbientEngine(spec, common)
   }
 
-  function build(): void {
-    engine?.destroy()
+  function disposeEngine(): void {
+    try { engine?.destroy() } catch { /* already destroyed */ }
     engine = null
-    active = scenePresetForTheme(preset, dark)
-    resolved = resolveSceneSpec(active, params)
-    engine = buildEngine()
-    engine.resize()
-    applyLook()
-    applyMotion()
   }
 
-  build()
+  function build(): SceneEngine {
+    disposeEngine()
+    active = scenePresetForTheme(preset, dark)
+    resolved = resolveSceneSpec(active, params)
+    // Build before touching the host: a missing 2D context throws here, and a
+    // failure must leave no canvas behind and no caller tint applied.
+    const next = buildEngine()
+    engine = next
+    if (mounted) {
+      next.resize()
+      applyLook()
+      applyMotion()
+    }
+    return next
+  }
+
+  try {
+    const first = build()
+    host.appendChild(canvas)
+    mounted = true
+    applyHostTint()
+    first.resize()
+    applyLook()
+    applyMotion()
+  } catch (error) {
+    disposeEngine()
+    try { canvas.remove() } catch { /* canvas never attached */ }
+    try { host.style.background = '' } catch { /* host vanished */ }
+    throw error
+  }
 
   return {
     sync(): void {

@@ -1,0 +1,313 @@
+/**
+ * Behaviour tests for glass engine cleanup and material switching using a
+ * compact fake DOM (vitest runs these modules in node).
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { disposeGlassDocument, syncGlassDocument } from '../src/client/glass/glass-engine.ts'
+
+class GlassStyle {
+  readonly props = new Map<string, string>()
+  getPropertyValue(name: string): string { return this.props.get(name) ?? '' }
+  setProperty(name: string, value: string): void { this.props.set(name, value) }
+  removeProperty(name: string): void { this.props.delete(name) }
+}
+
+class GlassElement {
+  readonly attrs = new Map<string, string>()
+  readonly classes = new Set<string>()
+  readonly style = new GlassStyle()
+  readonly children: GlassElement[] = []
+  parentElement: GlassElement | null = null
+  connected = false
+  ownBackdrop = 'none'
+  backgroundColor = 'rgba(0, 0, 0, 0)'
+  positioned = 'relative'
+  rect = { left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }
+  innerHTML = ''
+  firstElementChild: GlassElement | null = null
+  private context: { createImageData(width: number, height: number): { data: Uint8ClampedArray }; putImageData(): void } | null = null
+
+  constructor(readonly ownerDocument: GlassDocument, readonly tagName: string) {
+    ownerDocument.all.push(this)
+  }
+
+  get id(): string { return this.attrs.get('id') ?? '' }
+
+  get isConnected(): boolean { return this.connected }
+
+  addClass(...names: string[]): this {
+    for (const name of names) this.classes.add(name)
+    return this
+  }
+
+  setRect(width: number, height: number, left = 0, top = 0): void {
+    this.rect = { left, top, width, height, right: left + width, bottom: top + height }
+  }
+
+  getBoundingClientRect(): { left: number; top: number; width: number; height: number; right: number; bottom: number } {
+    return { ...this.rect }
+  }
+
+  getAttribute(name: string): string | null { return this.attrs.has(name) ? this.attrs.get(name)! : null }
+  hasAttribute(name: string): boolean { return this.attrs.has(name) }
+  setAttribute(name: string, value: string): void { this.attrs.set(name, value) }
+  removeAttribute(name: string): void { this.attrs.delete(name) }
+
+  matches(selector: string): boolean {
+    return selector.split(',').some((part) => {
+      const text = part.trim()
+      if (text === '') return false
+      for (const match of text.matchAll(/\.([A-Za-z0-9_-]+)/g)) {
+        if (!this.classes.has(match[1])) return false
+      }
+      for (const match of text.matchAll(/\[([^\]]+)\]/g)) {
+        const attr = /^([A-Za-z0-9_-]+)(?:=['"]?([^'"\]]*)['"]?)?$/.exec(match[1])
+        if (attr === null) return false
+        if (!this.attrs.has(attr[1])) return false
+        if (attr[2] !== undefined && this.attrs.get(attr[1]) !== attr[2]) return false
+      }
+      const tag = /^([A-Za-z][A-Za-z0-9-]*)/.exec(text)?.[1]
+      if (tag !== undefined && this.tagName.toLowerCase() !== tag.toLowerCase()) return false
+      return true
+    })
+  }
+
+  closest(selector: string): GlassElement | null {
+    let node: GlassElement | null = this
+    while (node !== null) {
+      if (node.matches(selector)) return node
+      node = node.parentElement
+    }
+    return null
+  }
+
+  contains(other: GlassElement | null): boolean {
+    let node = other
+    while (node !== null) {
+      if (node === this) return true
+      node = node.parentElement
+    }
+    return false
+  }
+
+  appendChild(child: GlassElement): GlassElement {
+    child.parentElement = this
+    child.connected = true
+    this.children.push(child)
+    return child
+  }
+
+  remove(): void {
+    if (this.parentElement !== null) {
+      const index = this.parentElement.children.indexOf(this)
+      if (index >= 0) this.parentElement.children.splice(index, 1)
+    }
+    this.parentElement = null
+    this.connected = false
+  }
+
+  querySelector(selector: string): GlassElement | null {
+    const idMatch = /^\[id="([^"]+)"\]$/.exec(selector)
+    if (idMatch !== null) {
+      const queue = [...this.children]
+      while (queue.length > 0) {
+        const node = queue.shift()!
+        if (node.getAttribute('id') === idMatch[1]) return node
+        queue.push(...node.children)
+      }
+    }
+    return null
+  }
+
+  // Minimal 2D canvas surface used by buildLiquidMap.
+  getContext(): unknown {
+    if (this.context === null) {
+      this.context = {
+        createImageData: (width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+        putImageData: () => {},
+      }
+    }
+    return this.context
+  }
+
+  toDataURL(): string { return 'data:image/png;base64,fake' }
+}
+
+class GlassDocument {
+  readonly all: GlassElement[] = []
+  readonly documentElement = new GlassElement(this, 'html')
+  readonly body: GlassElement
+  hidden = false
+  hitStack: GlassElement[] = []
+  readonly listeners = new Map<string, unknown[]>()
+  readonly defaultView: {
+    innerWidth: number
+    innerHeight: number
+    getComputedStyle(el: GlassElement, pseudo?: string): Record<string, unknown>
+    requestAnimationFrame(cb: () => void): number
+    cancelAnimationFrame(id: number): void
+  }
+
+  constructor() {
+    this.documentElement.connected = true
+    this.body = new GlassElement(this, 'body')
+    this.body.connected = true
+    const view = {
+      innerWidth: 1280,
+      innerHeight: 800,
+      getComputedStyle: (el: GlassElement, pseudo?: string): Record<string, unknown> => {
+        if (pseudo !== undefined) return { content: 'none' }
+        const tagged = el.hasAttribute('data-vx-glass') || el.hasAttribute('data-vx-glass-float')
+        return {
+          backdropFilter: tagged ? 'blur(30px) saturate(1.4)' : el.ownBackdrop,
+          filter: 'none',
+          opacity: '1',
+          maskImage: 'none',
+          clipPath: 'none',
+          mixBlendMode: 'normal',
+          willChange: 'auto',
+          backgroundColor: el.backgroundColor,
+          position: el.positioned,
+          zIndex: 'auto',
+          borderTopLeftRadius: '16px',
+          content: 'none',
+          getPropertyValue: (name: string): string => (name === '-webkit-mask-image' ? 'none' : ''),
+        }
+      },
+      requestAnimationFrame: () => 0,
+      cancelAnimationFrame: () => {},
+    }
+    this.defaultView = view
+  }
+
+  createElement(tagName: string): GlassElement {
+    const el = new GlassElement(this, tagName)
+    if (tagName === 'canvas') {
+      Object.defineProperty(el, 'width', { value: 0, writable: true })
+      Object.defineProperty(el, 'height', { value: 0, writable: true })
+    }
+    return el
+  }
+
+  createElementNS(_ns: string, tagName: string): GlassElement {
+    const el = new GlassElement(this, tagName)
+    if (tagName === 'svg') {
+      Object.defineProperty(el, 'innerHTML', {
+        get: () => '',
+        set: (value: string) => {
+          const id = /<filter[^>]+id="([^"]+)"/.exec(value)?.[1]
+          if (id !== undefined) {
+            const filter = new GlassElement(this, 'filter')
+            filter.setAttribute('id', id)
+            filter.connected = true
+            el.firstElementChild = filter
+          }
+        },
+      })
+    }
+    return el
+  }
+
+  getElementById(id: string): GlassElement | null {
+    return this.all.find((el) => el.isConnected && el.getAttribute('id') === id) ?? null
+  }
+
+  querySelectorAll(selector: string): GlassElement[] {
+    return this.all.filter((el) => el.isConnected && el.matches(selector))
+  }
+
+  querySelector(selector: string): GlassElement | null {
+    return this.querySelectorAll(selector)[0] ?? null
+  }
+
+  elementsFromPoint(): GlassElement[] {
+    return this.hitStack
+  }
+
+  addEventListener(type: string, listener: unknown): void {
+    const list = this.listeners.get(type) ?? []
+    list.push(listener)
+    this.listeners.set(type, list)
+  }
+
+  removeEventListener(type: string, listener: unknown): void {
+    const list = this.listeners.get(type) ?? []
+    this.listeners.set(type, list.filter((item) => item !== listener))
+  }
+}
+
+const previousElement = (globalThis as { HTMLElement?: unknown }).HTMLElement
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  ;(globalThis as { HTMLElement?: unknown }).HTMLElement = previousElement
+})
+
+function installHTMLElement(): void {
+  ;(globalThis as unknown as { HTMLElement: typeof GlassElement }).HTMLElement = GlassElement
+}
+
+describe('glass engine cleanup', () => {
+  it('clears inline filter and mode attributes when a lensed surface collapses below 8px', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const surface = new GlassElement(doc, 'div').addClass('vx-popover')
+    surface.setRect(200, 160, 100, 100)
+    doc.body.appendChild(surface)
+    doc.hitStack = [surface]
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    syncGlassDocument(doc as never, { liquid: true, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.style.getPropertyValue('backdrop-filter')).toContain('url(#')
+    expect(surface.getAttribute('data-vx-glass-mode')).toBe('liquid')
+
+    surface.setRect(4, 4, 100, 100)
+    now.mockReturnValue(2000)
+    syncGlassDocument(doc as never, { liquid: true, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(surface.style.getPropertyValue('-webkit-backdrop-filter')).toBe('')
+    expect(surface.hasAttribute('data-vx-glass-mode')).toBe(false)
+    expect(doc.getElementById('vx-glass-defs')?.children ?? []).toHaveLength(0)
+
+    disposeGlassDocument(doc as never)
+  })
+
+  it('removes data-vx-glass-mode from plugin surfaces on dispose', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const surface = new GlassElement(doc, 'div').addClass('vx-popover')
+    surface.setRect(200, 160, 100, 100)
+    doc.body.appendChild(surface)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    syncGlassDocument(doc as never, { liquid: false, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.getAttribute('data-vx-glass-mode')).toBe('frost')
+
+    disposeGlassDocument(doc as never)
+    expect(surface.hasAttribute('data-vx-glass-mode')).toBe(false)
+  })
+
+  it('re-evaluates host surfaces with their own blur when switching liquid -> frost', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const host = new GlassElement(doc, 'div').addClass('host-card')
+    host.ownBackdrop = 'blur(40px) saturate(150%)'
+    host.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    host.setRect(160, 120, 200, 200)
+    doc.body.appendChild(host)
+    doc.hitStack = [host]
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
+
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+    expect(host.getAttribute('data-vx-glass-mode')).toBe('liquid-blur')
+
+    syncGlassDocument(doc as never, { liquid: false, fills, dark: false, hostSurfaces: true })
+    expect(host.hasAttribute('data-vx-glass')).toBe(false)
+    expect(host.hasAttribute('data-vx-glass-rim')).toBe(false)
+    expect(host.hasAttribute('data-vx-glass-mode')).toBe(false)
+
+    disposeGlassDocument(doc as never)
+  })
+})

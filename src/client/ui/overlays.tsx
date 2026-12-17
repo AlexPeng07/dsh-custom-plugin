@@ -93,6 +93,31 @@ function firstFocusable(node: HTMLElement): HTMLElement | null {
   return items[0] ?? null
 }
 
+/**
+ * Inline style for an anchored popover panel. Pure so tests can pin the
+ * small-window contract: the frame's computed `top` / `maxHeight` must win
+ * over the caller's design-time `maxHeight` (default 560).
+ */
+export function popoverPanelStyle(
+  frame: AnchorFrame | null,
+  width: number,
+  maxHeight: number,
+  margin: number,
+): React.CSSProperties {
+  return {
+    left: frame?.left ?? -9999,
+    top: frame?.top ?? -9999,
+    width,
+    maxHeight: frame === null ? maxHeight : frame.maxHeight,
+    transformOrigin: frame?.origin ?? 'left top',
+    maxWidth: frame === null ? undefined : `calc(100vw - ${margin * 2}px)`,
+    visibility: frame === null ? 'hidden' : undefined,
+    // Enter from the trigger's side: a card below its button starts a few
+    // pixels high (toward the button), one above starts low.
+    '--vx-pop-shift': frame === null ? '6px' : frame.placement === 'bottom' ? '-6px' : '6px',
+  } as React.CSSProperties
+}
+
 export interface PopoverProps {
   open: boolean
   anchor: React.RefObject<HTMLElement | null>
@@ -214,18 +239,7 @@ export function Popover(props: PopoverProps): React.ReactElement | null {
     'aria-modal': 'false',
     'aria-label': ariaLabel,
     tabIndex: -1,
-    style: {
-      left: frame?.left ?? -9999,
-      top: frame?.top ?? -9999,
-      width,
-      maxHeight,
-      transformOrigin: frame?.origin ?? 'left top',
-      maxWidth: frame === null ? undefined : `calc(100vw - ${margin * 2}px)`,
-      visibility: frame === null ? 'hidden' : undefined,
-      // Enter from the trigger's side: a card below its button starts a few
-      // pixels high (toward the button), one above starts low.
-      '--vx-pop-shift': frame === null ? '6px' : frame.placement === 'bottom' ? '-6px' : '6px',
-    } as React.CSSProperties,
+    style: popoverPanelStyle(frame, width, maxHeight, margin),
   }, props.children)
 }
 

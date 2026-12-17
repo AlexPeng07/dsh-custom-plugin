@@ -4,6 +4,7 @@ import {
   BG_PARAM_UNSET,
   BG_SHADER_PARAM_KEYS,
   BG_STRENGTH_SCALE,
+  activePresetForTier,
   asciiParamsFromCfg,
   createDebouncedSaver,
   effectiveParam,
@@ -192,5 +193,18 @@ describe('selectAppearanceSlice', () => {
   it('returns only cfg and dark', () => {
     const state = { cfg: cfg(), dark: false, turns: [], toasts: [], usage: {} }
     expect(selectAppearanceSlice(state)).toEqual({ cfg: state.cfg, dark: false })
+  })
+})
+
+describe('activePresetForTier', () => {
+  it('uses the remembered character preset when a shader tier is degrading to ascii', () => {
+    const shaderCfg = cfg({ bgFx: 'shader', bgFxPreset: 'mesh', bgAsciiPreset: 'turtle', bgShaderPreset: 'smoke' })
+    expect(activePresetForTier(shaderCfg, 'ascii')).toBe('turtle')
+    expect(activePresetForTier(shaderCfg, 'shader')).toBe('mesh')
+  })
+
+  it('keeps a valid active preset for the mounted tier and falls back to its memory', () => {
+    expect(activePresetForTier(cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgAsciiPreset: 'sharks' }), 'ascii')).toBe('reef')
+    expect(activePresetForTier(cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgAsciiPreset: 'jellyfish', bgShaderPreset: 'smoke' }), 'shader')).toBe('smoke')
   })
 })

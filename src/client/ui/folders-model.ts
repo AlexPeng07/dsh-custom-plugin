@@ -146,7 +146,8 @@ export function filterFolders(nodes: readonly FolderNode[], query: string): Fold
       const children = walk(node.children ?? [])
       const refs = [...(node.sessionIds ?? []), ...(node.workspaceIds ?? []), ...(node.prompts ?? [])]
       const selfMatch = node.name.toLowerCase().includes(q) || refs.some((ref) => String(ref).toLowerCase().includes(q))
-      if (selfMatch || children.length > 0) out.push({ ...node, children })
+      if (selfMatch) out.push({ ...node, children: node.children ?? [] })
+      else if (children.length > 0) out.push({ ...node, children })
     }
     return out
   }

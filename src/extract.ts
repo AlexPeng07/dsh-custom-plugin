@@ -181,16 +181,34 @@ export interface ExportRow {
 }
 
 const IMAGE_BUDGET = 12 * 1024 * 1024
+/** Whole-export image cap: 30 embedded images and 12 MiB of image bytes. */
+export const EXPORT_IMAGE_MAX_COUNT = 30
+export const EXPORT_IMAGE_MAX_BYTES = IMAGE_BUDGET
+
+/** Mutable whole-export image budget shared across every message row. */
+export interface ExportImageBudget {
+  images: number
+  bytes: number
+}
+
+export function createExportImageBudget(): ExportImageBudget {
+  return { images: 0, bytes: EXPORT_IMAGE_MAX_BYTES }
+}
+
+function safeMediaType(value: string | undefined): string {
+  const raw = String(value ?? '').trim()
+  return /^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*\/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$/.test(raw) ? raw : 'image/png'
+}
 
 /** Embed user-message images as data URLs when the attachment reader is available. */
 export async function collectImages(
   content: readonly ContentBlock[] | undefined | null,
   embed: boolean,
   readImage?: (ref: ImageAttachmentRef) => Promise<StoredImageAttachment>,
+  budget: ExportImageBudget = createExportImageBudget(),
 ): Promise<ExportRow['images']> {
   const out: NonNullable<ExportRow['images']> = []
   if (!Array.isArray(content)) return out
-  let budget = IMAGE_BUDGET
   for (const block of content) {
     if (block === undefined || block === null || block.type !== 'image') continue
     const ref = block.attachment
@@ -202,17 +220,22 @@ export async function collectImages(
       width: ref.width ?? 0,
       height: ref.height ?? 0,
     }
-    if (embed && readImage !== undefined && out.length < 30 && budget > 0) {
-      try {
-        const stored = await readImage(ref)
-        if (stored !== undefined && stored.data !== undefined && stored.data.length <= 4 * 1024 * 1024 && stored.data.length <= budget) {
-          budget -= stored.data.length
-          meta.dataUrl = `data:${ref.mediaType ?? 'image/png'};base64,${bytesToBase64(stored.data)}`
-        } else if (stored !== undefined && stored.data !== undefined) {
-          meta.skipped = '超出导出预算'
+    if (embed && readImage !== undefined) {
+      if (budget.images >= EXPORT_IMAGE_MAX_COUNT || budget.bytes <= 0) {
+        meta.skipped = '超出导出预算'
+      } else {
+        budget.images++
+        try {
+          const stored = await readImage(ref)
+          if (stored !== undefined && stored.data !== undefined && stored.data.length <= 4 * 1024 * 1024 && stored.data.length <= budget.bytes) {
+            budget.bytes -= stored.data.length
+            meta.dataUrl = `data:${safeMediaType(ref.mediaType)};base64,${bytesToBase64(stored.data)}`
+          } else if (stored !== undefined && stored.data !== undefined) {
+            meta.skipped = '超出导出预算'
+          }
+        } catch {
+          // Unreadable image: the row keeps its metadata only.
         }
-      } catch {
-        // Unreadable image: the row keeps its metadata only.
       }
     }
     out.push(meta)
@@ -226,7 +249,9 @@ export async function buildExportRows(
   format: 'json' | 'markdown' | 'pdf',
   readImage?: (ref: ImageAttachmentRef) => Promise<StoredImageAttachment>,
 ): Promise<ExportRow[]> {
-  const rows: ExportRow[] = []
+  // Pass 1: shape every row without touching attachments. Only the rows that
+  // survive the 3000-row window may read or embed images.
+  const staged: Array<{ row: ExportRow; content?: readonly ContentBlock[] | null }> = []
   // tool/result events carry only the ToolResultMessage (whose source holds the
   // callId) — the producing tool's name has to be remembered from the paired
   // tool/call event while walking the log in order.
@@ -236,36 +261,43 @@ export async function buildExportRows(
     if (event.type === 'user/message') {
       const message = event.data
       const text = messageText(message.content)
-      const images = await collectImages(message.content, format === 'pdf', readImage)
       if (message.source.kind === 'user') {
-        rows.push({ seq: event.seq, time: event.time, kind: 'user', text, images })
+        staged.push({ row: { seq: event.seq, time: event.time, kind: 'user', text, images: [] }, content: message.content })
       } else {
-        rows.push({ seq: event.seq, time: event.time, kind: 'context', text: text.slice(0, 2000), images: [] })
+        staged.push({ row: { seq: event.seq, time: event.time, kind: 'context', text: text.slice(0, 2000), images: [] } })
       }
     } else if (event.type === 'system/message' || event.type === 'developer/message') {
       // The rendered system prompt and incremental tool changes are part of the
       // model-visible history; an export that dropped them misrepresents the run.
-      rows.push({ seq: event.seq, time: event.time, kind: 'context', text: messageText(event.data.message.content).slice(0, 2000), images: [] })
+      staged.push({ row: { seq: event.seq, time: event.time, kind: 'context', text: messageText(event.data.message.content).slice(0, 2000), images: [] } })
     } else if (event.type === 'assistant/message') {
       const message = event.data.message
-      rows.push({ seq: event.seq, time: event.time, kind: 'assistant', text: messageText(message.content) })
+      staged.push({ row: { seq: event.seq, time: event.time, kind: 'assistant', text: messageText(message.content) } })
     } else if (event.type === 'tool/call') {
       if (event.data.callId !== undefined) callNames.set(String(event.data.callId), event.data.name ?? '')
-      rows.push({ seq: event.seq, time: event.time, kind: 'tool-call', text: '', toolName: event.data.name ?? '', toolArgs: event.data.arguments ?? '' })
+      staged.push({ row: { seq: event.seq, time: event.time, kind: 'tool-call', text: '', toolName: event.data.name ?? '', toolArgs: event.data.arguments ?? '' } })
     } else if (event.type === 'tool/result') {
       // 0.1.7 moved call correlation onto the message itself; older logs carry
       // it only on the source.
       const callId = event.data.message?.toolCallId ?? event.data.message?.source?.callId
-      rows.push({
-        seq: event.seq,
-        time: event.time,
-        kind: 'tool-result',
-        toolName: (callId !== undefined ? callNames.get(String(callId)) : undefined) ?? '',
-        text: messageText(event.data.message?.content).slice(0, 3000),
+      staged.push({
+        row: {
+          seq: event.seq,
+          time: event.time,
+          kind: 'tool-result',
+          toolName: (callId !== undefined ? callNames.get(String(callId)) : undefined) ?? '',
+          text: messageText(event.data.message?.content).slice(0, 3000),
+        },
       })
     }
   }
-  return rows.slice(-3000)
+  const kept = staged.slice(-3000)
+  const budget = createExportImageBudget()
+  for (const item of kept) {
+    if (item.content === undefined) continue
+    item.row.images = await collectImages(item.content, format === 'pdf', readImage, budget)
+  }
+  return kept.map((item) => item.row)
 }
 
 function fmtTime(time: number): string {
@@ -274,12 +306,13 @@ function fmtTime(time: number): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function escapeHtml(value: string): string {
+function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 /** Build the Markdown export document. */
@@ -323,8 +356,8 @@ export function buildPdfHtml(rows: readonly ExportRow[], sessionId: string): str
       out.push(`<div class="m user"><span class="role">用户</span> <span class="time">${fmtTime(row.time)}</span>`)
       if (row.text) out.push(`<div>${escapeHtml(row.text).replace(/\n/g, '<br/>')}</div>`)
       for (const image of row.images ?? []) {
-        if (image.dataUrl !== undefined) out.push(`<img src="${image.dataUrl}" alt="图片"/>`)
-        else out.push(`<div class="time">图片${image.name ? ` ${escapeHtml(image.name)}` : ''} (${image.mediaType}, ${image.width}x${image.height}${image.skipped ? `, ${image.skipped}` : ''})</div>`)
+        if (image.dataUrl !== undefined) out.push(`<img src="${escapeHtml(image.dataUrl)}" alt="图片"/>`)
+        else out.push(`<div class="time">图片${image.name ? ` ${escapeHtml(image.name)}` : ''} (${escapeHtml(image.mediaType)}, ${escapeHtml(image.width)}x${escapeHtml(image.height)}${image.skipped ? `, ${escapeHtml(image.skipped)}` : ''})</div>`)
       }
       out.push('</div>')
     } else if (row.kind === 'assistant') {

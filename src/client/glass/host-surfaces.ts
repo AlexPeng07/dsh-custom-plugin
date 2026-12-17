@@ -114,8 +114,14 @@ export function matchesFill(color: Rgba, fills: readonly Rgba[]): boolean {
  * would classify it as "host-provided" and untag it again. That exact
  * re-scan flipped the sidebar and centre panel off 250 ms after they came on.
  */
-export function keepsHostSurface(alreadyTagged: boolean, liquid: boolean, selfBackdropFilter: string): boolean {
-  if (liquid || alreadyTagged) return true
+export function keepsHostSurface(alreadyTagged: boolean, liquid: boolean, selfBackdropFilter: string, reevaluate = false): boolean {
+  if (liquid) return true
+  // Keep an already-tagged surface on ordinary re-scans: its computed filter is
+  // our own stylesheet blur, not a host-provided one. When the material tier
+  // changed (liquid -> frost), the engine reads the host's own filter with our
+  // attributes temporarily removed and passes `reevaluate`, so the frost rule
+  // gets a fresh verdict instead of unconditionally keeping the surface.
+  if (alreadyTagged && !reevaluate) return true
   return selfBackdropFilter === 'none' || selfBackdropFilter === ''
 }
 

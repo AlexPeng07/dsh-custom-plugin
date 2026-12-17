@@ -71,6 +71,8 @@ interface EngineState {
   options: GlassSyncOptions | null
   tagged: Set<HTMLElement>
   inlined: Set<HTMLElement>
+  /** Every surface carrying our `data-vx-glass-mode` (plugin surfaces too). */
+  modeMarked: Set<HTMLElement>
   resize: ResizeObserver | null
   mutation: MutationObserver | null
   onPointer: ((event: PointerEvent) => void) | null
@@ -81,6 +83,8 @@ interface EngineState {
   raf: number
   lastOptionsKey: string
   lastRunAt: number
+  /** Previous material tier, to detect a liquid -> frost switch. */
+  lastLiquid: boolean | null
 }
 
 const engines = new WeakMap<Document, EngineState>()
@@ -145,6 +149,7 @@ function untag(el: HTMLElement, state: EngineState): void {
   el.removeAttribute('data-vx-glass-rim')
   el.removeAttribute('data-vx-glass-float')
   el.removeAttribute('data-vx-glass-mode')
+  state.modeMarked.delete(el)
   if (state.inlined.delete(el)) clearInline(el)
   clearLight(el)
   state.resize?.unobserve(el)
@@ -196,7 +201,7 @@ function rectsIntersect(a: DOMRect, b: DOMRect): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 }
 
-function runSync(state: EngineState, force = false): void {
+function runSync(state: EngineState, force = false, reevaluateHosts = false): void {
   const options = state.options
   const doc = state.doc
   const view = doc.defaultView
@@ -214,8 +219,20 @@ function runSync(state: EngineState, force = false): void {
   const next = new Set<HTMLElement>()
   for (const target of targets) {
     const alreadyTagged = target.el.hasAttribute('data-vx-glass')
-    const selfBlur = alreadyTagged ? 'none' : view.getComputedStyle(target.el).backdropFilter
-    if (!keepsHostSurface(alreadyTagged, options.liquid, selfBlur)) continue
+    let selfBlur: string
+    if (alreadyTagged && reevaluateHosts) {
+      // Read the host's own filter without our tagged stylesheet rule active.
+      const savedKind = target.el.getAttribute('data-vx-glass')
+      const savedFloat = target.el.getAttribute('data-vx-glass-float')
+      target.el.removeAttribute('data-vx-glass')
+      target.el.removeAttribute('data-vx-glass-float')
+      selfBlur = view.getComputedStyle(target.el).backdropFilter
+      if (savedKind !== null) target.el.setAttribute('data-vx-glass', savedKind)
+      if (savedFloat !== null) target.el.setAttribute('data-vx-glass-float', savedFloat)
+    } else {
+      selfBlur = alreadyTagged ? 'none' : view.getComputedStyle(target.el).backdropFilter
+    }
+    if (!keepsHostSurface(alreadyTagged, options.liquid, selfBlur, reevaluateHosts)) continue
     next.add(target.el)
     if (target.el.getAttribute('data-vx-glass') !== target.kind) target.el.setAttribute('data-vx-glass', target.kind)
     // Floating layers may blur what is behind them (conversation, other
@@ -262,9 +279,15 @@ function runSync(state: EngineState, force = false): void {
   const matched = new Set<HTMLElement>()
   for (const el of doc.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
     if (!el.isConnected) continue
-    matched.add(el)
     const rect = el.getBoundingClientRect()
-    if (rect.width < 8 || rect.height < 8) continue
+    if (rect.width < 8 || rect.height < 8) {
+      // A collapsed surface must not keep a lens inline style whose filter
+      // definition is about to be dropped from the defs node.
+      untag(el, state)
+      state.tagged.delete(el)
+      continue
+    }
+    matched.add(el)
     entries.push({ el, rect, area: rect.width * rect.height, kind: el.getAttribute('data-vx-glass') })
   }
   // A surface that was lensed and has since been removed from the document
@@ -275,8 +298,14 @@ function runSync(state: EngineState, force = false): void {
     clearInline(stale)
     clearLight(stale)
     stale.removeAttribute('data-vx-glass-mode')
+    state.modeMarked.delete(stale)
     state.resize?.unobserve(stale)
     state.inlined.delete(stale)
+  }
+  for (const marked of Array.from(state.modeMarked)) {
+    if (marked.isConnected) continue
+    marked.removeAttribute('data-vx-glass-mode')
+    state.modeMarked.delete(marked)
   }
   entries.sort((a, b) => paintOrderOf(a.el, a.rect, doc, view) - paintOrderOf(b.el, b.rect, doc, view))
   const claimed: DOMRect[] = []
@@ -318,11 +347,13 @@ function runSync(state: EngineState, force = false): void {
         }
         state.inlined.add(el)
         if (el.getAttribute('data-vx-glass-mode') !== 'liquid') el.setAttribute('data-vx-glass-mode', 'liquid')
+        state.modeMarked.add(el)
       }
     } else {
       if (state.inlined.delete(el)) clearInline(el)
       const mode = options.liquid ? 'liquid-blur' : 'frost'
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
+      state.modeMarked.add(el)
     }
     state.resize?.observe(el)
   }
@@ -365,6 +396,7 @@ function createState(doc: Document): EngineState {
     options: null,
     tagged: new Set(),
     inlined: new Set(),
+    modeMarked: new Set(),
     resize: null,
     mutation: null,
     onPointer: null,
@@ -375,6 +407,7 @@ function createState(doc: Document): EngineState {
     raf: 0,
     lastOptionsKey: '',
     lastRunAt: 0,
+    lastLiquid: null,
   }
   if (typeof ResizeObserver === 'function') {
     state.resize = new ResizeObserver(() => schedule(state))
@@ -439,14 +472,16 @@ export function syncGlassDocument(doc: Document, options: GlassSyncOptions): voi
   const key = `${options.liquid ? 1 : 0}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${options.fills.length}`
   const now = Date.now()
   const unchanged = key === state.lastOptionsKey && now - state.lastRunAt < SYNC_THROTTLE_MS
+  const materialChanged = state.lastLiquid !== null && state.lastLiquid !== options.liquid
   state.options = options
   state.lastOptionsKey = key
+  state.lastLiquid = options.liquid
   if (unchanged) {
     schedule(state)
     return
   }
   state.lastRunAt = now
-  runSync(state, true)
+  runSync(state, true, materialChanged)
 }
 
 /** Revert every page-global effect this engine installed in `doc`. */
@@ -475,9 +510,19 @@ export function disposeGlassDocument(doc: Document): void {
     clearInline(el)
     clearLight(el)
     el.removeAttribute('data-vx-glass-mode')
+    state.modeMarked.delete(el)
+  }
+  for (const el of Array.from(state.modeMarked)) {
+    el.removeAttribute('data-vx-glass-mode')
+    clearLight(el)
+  }
+  // Also sweep any marked plugin surface a previous pass tracked indirectly.
+  for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[data-vx-glass-mode]'))) {
+    el.removeAttribute('data-vx-glass-mode')
   }
   state.tagged.clear()
   state.inlined.clear()
+  state.modeMarked.clear()
   try { state.defs?.remove() } catch { /* node already gone */ }
   state.defs = null
 }

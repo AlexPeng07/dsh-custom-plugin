@@ -93,3 +93,33 @@ export function usageCostBreakdown(row: UsageRow, model: string): UsageCostBreak
 export function estimateUsageCostCny(row: UsageRow, model: string): number {
   return usageCostBreakdown(row, model).totalCostCny
 }
+
+export interface UsageCostTotals {
+  /** Sum of exact rows only; pre-split rows cannot be assigned a real tariff. */
+  readonly costCny: number
+  /** False when at least one row lacks a verifiable peak/off-peak split. */
+  readonly exact: boolean
+  readonly inexactRows: number
+}
+
+/**
+ * Sum a day's/month's rows for display, matching the usage table and monthly
+ * budget: inexact legacy rows are excluded from the money total and reported
+ * through `exact` so the caller can show the "不精确" hint instead of a
+ * number that looks authoritative.
+ */
+export function summarizeUsageCost(entries: Iterable<readonly [model: string, row: UsageRow]>): UsageCostTotals {
+  let costCny = 0
+  let exact = true
+  let inexactRows = 0
+  for (const [model, row] of entries) {
+    const breakdown = usageCostBreakdown(row, model)
+    if (!breakdown.exact) {
+      exact = false
+      inexactRows++
+      continue
+    }
+    costCny += breakdown.totalCostCny
+  }
+  return { costCny, exact, inexactRows }
+}

@@ -155,6 +155,38 @@ export function presetForTier(tier: BgTier, preset: string | undefined): BgFxPre
   return resolveScenePreset(preset)
 }
 
+/**
+ * Pick the preset that matches the renderer tier actually mounted. When the
+ * shader tier loses WebGL and falls back to the character tier, the stored
+ * `bgFx` is still `'shader'` and `bgFxPreset` still holds a shader style; the
+ * scene must use that tier's remembered character preset instead of resolving
+ * the shader id to the default scene.
+ */
+export function activePresetForTier(
+  cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>,
+  tier: 'ascii',
+): ScenePreset
+export function activePresetForTier(
+  cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>,
+  tier: 'shader',
+): ShaderStyle
+export function activePresetForTier(
+  cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>,
+  tier: 'ascii' | 'shader',
+): BgFxPreset {
+  if (tier === 'shader') {
+    if (cfg.bgFx === 'shader') {
+      const current = cfg.bgFxPreset
+      if (typeof current === 'string' && (BG_FX_SHADER_STYLES as readonly string[]).includes(current)) return resolveShaderStyle(current)
+    }
+    return resolveShaderStyle(cfg.bgShaderPreset)
+  }
+  if (cfg.bgFx === 'shader') return resolveScenePreset(cfg.bgAsciiPreset)
+  const current = cfg.bgFxPreset
+  if (typeof current === 'string' && (BG_FX_ASCII_PRESETS as readonly string[]).includes(current)) return resolveScenePreset(current)
+  return resolveScenePreset(cfg.bgAsciiPreset)
+}
+
 /** Inclusive slider bounds for one knob, or null when the tier has no such
  * knob. Reads the active preset's own `ranges` — never a local copy. */
 export function paramRange(tier: BgTier, preset: BgFxPreset, key: BgParamKey): { min: number, max: number } | null {

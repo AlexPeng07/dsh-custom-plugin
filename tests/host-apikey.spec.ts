@@ -150,6 +150,21 @@ describe('resolveApiKey three-tier chain', () => {
     expect(await resolve()).toBe('sk-key-value')
   })
 
+  it('skips environment placeholders instead of letting them shadow the next candidate', async () => {
+    stubEmptyEnv()
+    vi.stubEnv('DEEPSEEK_API_KEY', 'sk-...')
+    vi.stubEnv('DEEPSEEK_KEY', 'sk-your-api-key')
+    vi.stubEnv('DEEPSEEK_TOKEN', 'sk-token-value')
+    expect(await makeHost().resolve()).toBe('sk-token-value')
+  })
+
+  it('ignores placeholder or non-sk values from the credentials seam', async () => {
+    stubEmptyEnv()
+    expect(await makeHost({ credential: 'sk-placeholder' }).resolve()).toBe('')
+    expect(await makeHost({ credential: 'sk-...' }).resolve()).toBe('')
+    expect(await makeHost({ credential: 'plain-text' }).resolve()).toBe('')
+  })
+
   it('the DSH credentials seam answers when state and environment are empty', async () => {
     stubEmptyEnv()
     const { resolve } = makeHost({ credential: 'sk-cred-file' })

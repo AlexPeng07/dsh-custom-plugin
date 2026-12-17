@@ -97,6 +97,23 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
           return
         }
         const body = rawBody as Record<string, unknown>
+        const has = (key: string): boolean => Object.prototype.hasOwnProperty.call(body, key)
+        if (has('cfg') && (body.cfg === null || typeof body.cfg !== 'object' || Array.isArray(body.cfg))) {
+          json(res, 400, { ok: false, error: '配置数据无效' })
+          return
+        }
+        if (has('folders') && !Array.isArray(body.folders)) {
+          json(res, 400, { ok: false, error: '文件夹数据无效' })
+          return
+        }
+        if (has('prompts') && !Array.isArray(body.prompts)) {
+          json(res, 400, { ok: false, error: '提示词数据无效' })
+          return
+        }
+        if (has('stars') && (body.stars === null || typeof body.stars !== 'object' || Array.isArray(body.stars))) {
+          json(res, 400, { ok: false, error: '星标数据无效' })
+          return
+        }
         await host.applyEdit({
           cfg: body.cfg as never,
           folders: Array.isArray(body.folders) ? (body.folders as never) : undefined,
@@ -304,6 +321,7 @@ export function makeCustomPluginRoutes(host: CustomPluginHost, ready: Promise<vo
       // passes (web pages send sec-fetch-site: same-origin; dsh Desktop's
       // shell forwards the load without markers), a cross-site page does not.
       if (!guard(req, res)) return
+      if (!isMethod(req, 'GET', res)) return
       const script = host.mermaidScript()
       if (script === '') {
         res.statusCode = 503

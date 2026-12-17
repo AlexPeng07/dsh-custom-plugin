@@ -1,0 +1,34 @@
+/**
+ * Wiring regressions for React effect dependencies and lifecycle guards in
+ * custom.tsx that cannot be exercised without mounting the whole shell.
+ */
+import { describe, expect, it } from 'vitest'
+import { readFile } from 'node:fs/promises'
+
+async function source(): Promise<string> {
+  return readFile(new URL('../src/client/custom.tsx', import.meta.url), 'utf8')
+}
+
+describe('appearance and mermaid wiring', () => {
+  it('re-runs the appearance painter when the lagoon ink switch flips', async () => {
+    const text = await source()
+    const match = /React\.useEffect\(\(\) => \{ if \(booted\) applyAppearance\(\) \}, \[([^\]]+)\]\)/.exec(text)
+    expect(match).not.toBeNull()
+    expect(match![1]).toContain('cfg.bgLagoonInk')
+  })
+
+  it('guards the late engine-ready scan and the disabled/cleanup paths', async () => {
+    const text = await source()
+    expect(text).toContain('if (mermaidScanningActive && S.cfg.mermaid === true) void mermaidScanner.scan(S.dark)')
+    expect(text).toMatch(/if \(!enabled\) \{\s*mermaidScanningActive = false\s*mermaidScanner\.restore\(\)/)
+    expect(text).toMatch(/stopped = true\s*mermaidScanningActive = false\s*observer\.disconnect\(\)/)
+  })
+
+  it('uses the exact-cost summary in both balance surfaces and the active-tier preset', async () => {
+    const text = await source()
+    expect(text).toContain('summarizeUsageCost(Object.entries(usageToday))')
+    expect(text).toContain('summarizeUsageCost(models.map((model) => [model, day[model]] as const))')
+    expect(text).not.toContain('estimateUsageCostCny')
+    expect(text).toContain("activePresetForTier(S.cfg, 'ascii')")
+  })
+})
