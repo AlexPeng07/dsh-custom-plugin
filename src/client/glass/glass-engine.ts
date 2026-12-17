@@ -607,7 +607,8 @@ export function syncGlassDocument(doc: Document, options: GlassSyncOptions): voi
     state = createState(doc)
     engines.set(doc, state)
   }
-  const key = `${options.liquid ? 1 : 0}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${options.fills.length}`
+  const fillsKey = options.fills.map((fill) => `${fill.r},${fill.g},${fill.b},${fill.a}`).join(';')
+  const key = `${options.liquid ? 1 : 0}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${fillsKey}`
   const now = Date.now()
   const unchanged = key === state.lastOptionsKey && now - state.lastRunAt < SYNC_THROTTLE_MS
   const materialChanged = state.lastLiquid !== null && state.lastLiquid !== options.liquid

@@ -25,7 +25,6 @@ import {
   defaultPatternSizing,
   ditheringFragmentShader,
   getShaderColorFromString,
-  getShaderNoiseTexture,
   godRaysFragmentShader,
   grainGradientFragmentShader,
   meshGradientFragmentShader,
@@ -39,6 +38,7 @@ import {
 } from '@paper-design/shaders'
 import type { ShaderMountUniforms } from '@paper-design/shaders'
 import { hexToRgb, inkFor, isDarkSurface } from './palette.ts'
+import { SHADER_NOISE_SRC } from './noise-texture.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
  * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'rays' | 'dither' | 'grain' | 'warp' | 'swirl'
@@ -251,28 +251,42 @@ const FRAGMENT: Record<ShaderStyle, string> = {
   neuro: neuroNoiseFragmentShader,
 }
 
-let noiseTexture: HTMLImageElement | undefined
-let noiseRequested = false
+function readyNoise(texture: HTMLImageElement | undefined): HTMLImageElement | undefined {
+  return texture !== undefined && texture.complete === true ? texture : undefined
+}
 
-/** The noise texture Paper's shaders sample. It is a data URL, so `complete`
- * turns true shortly after the first call; uniforms that need it are omitted
- * until then and `build()` remounts once the image is ready (a later
- * `setUniforms` cannot add the sampler because uniform locations are cached
- * at construction). */
-function noise(): HTMLImageElement | undefined {
-  if (!noiseRequested) {
-    noiseRequested = true
-    noiseTexture = getShaderNoiseTexture()
-  }
-  return noiseTexture !== undefined && noiseTexture.complete ? noiseTexture : undefined
+/** Create the noise image in the surface's own document/window instead of a
+ * module-global singleton. The caller owns it and releases it in destroy(). */
+function createNoiseTexture(doc: ShaderDocLike | undefined, win: ShaderWinLike | undefined): HTMLImageElement | undefined {
+  try {
+    const view = win ?? (doc as { defaultView?: ShaderWinLike } | undefined)?.defaultView
+    if (doc !== undefined && typeof doc.createElement === 'function') {
+      const img = doc.createElement('img') as unknown as HTMLImageElement
+      if (img !== undefined && img !== null) {
+        img.src = SHADER_NOISE_SRC
+        return img
+      }
+    }
+    if (view !== undefined && typeof view.Image === 'function') {
+      const img = new view.Image()
+      img.src = SHADER_NOISE_SRC
+      return img
+    }
+  } catch { /* image unavailable in this host */ }
+  return undefined
 }
 
 /** Build one style's uniform set. Exported so a test can pin the mapping
  * between the panel's 强度 knob and each shader's own parameter. */
-export function shaderUniformsFor(style: ShaderStyle, palette: ShaderPalette, intensity: number): ShaderMountUniforms {
+export function shaderUniformsFor(
+  style: ShaderStyle,
+  palette: ShaderPalette,
+  intensity: number,
+  noiseTexture?: HTMLImageElement,
+): ShaderMountUniforms {
   const color = getShaderColorFromString
   const i = clamp(intensity, 0, 1)
-  const texture = noise()
+  const texture = readyNoise(noiseTexture)
   switch (style) {
     case 'mesh':
       return {
@@ -444,6 +458,8 @@ export interface ShaderDocLike {
  * access, so only the pixel ratio is read here. */
 export interface ShaderWinLike {
   readonly devicePixelRatio?: number
+  readonly Image?: new () => HTMLImageElement
+  readonly matchMedia?: (query: string) => MediaQueryList
 }
 
 /** Backing-store pixel cap for the shader tier. A page background does not
@@ -533,11 +549,23 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     level: 0, width: 0, height: 0, frames: 0, alive: true, contextLost: false, style, renderer: null,
   }
   // A reduced-motion flip while the page is open has to stop the loop now, not
-  // on the next appearance repaint.
-  const motionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  // on the next appearance repaint. Use the injected window/owner document,
+  // never the module's ambient global.
+  const motionWindow = options.win ?? (doc as { defaultView?: ShaderWinLike }).defaultView
+  const motionQuery = motionWindow !== undefined && typeof motionWindow.matchMedia === 'function'
+    ? motionWindow.matchMedia('(prefers-reduced-motion: reduce)')
     : null
   const onMotionChange = (): void => { applyLook() }
+  let noiseRequested = false
+  let noiseImage: HTMLImageElement | undefined
+  let noiseLoadHandler: (() => void) | null = null
+  function noise(): HTMLImageElement | undefined {
+    if (!noiseRequested) {
+      noiseRequested = true
+      noiseImage = createNoiseTexture(doc, options.win ?? motionWindow)
+    }
+    return readyNoise(noiseImage)
+  }
 
   function createWrapper(): ShaderElementLike {
     const next = doc.createElement('div')
@@ -577,7 +605,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   }
 
   function uniforms(): ShaderMountUniforms {
-    return shaderUniformsFor(style, shaderPalette(tint, dark, resolved.strength), resolved.intensity)
+    const texture = SHADER_NOISE_STYLES.has(style) ? noise() : undefined
+    return shaderUniformsFor(style, shaderPalette(tint, dark, resolved.strength), resolved.intensity, texture)
   }
 
   function refreshUniforms(): void {
@@ -636,13 +665,17 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     // the listener registration.
     if (SHADER_NOISE_STYLES.has(style)
       && !Object.prototype.hasOwnProperty.call(builtUniforms, 'u_noiseTexture')) {
-      const texture = noiseTexture
+      const texture = noiseImage
       if (texture !== undefined) {
         const retry = (): void => {
+          noiseLoadHandler = null
           if (!disposed) build()
         }
         if (texture.complete) setTimeout(retry, 0)
-        else texture.addEventListener('load', retry, { once: true })
+        else if (noiseLoadHandler === null && typeof texture.addEventListener === 'function') {
+          noiseLoadHandler = retry
+          texture.addEventListener('load', retry, { once: true })
+        }
       }
     }
     return true
@@ -699,6 +732,14 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       motionQuery?.removeEventListener('change', onMotionChange)
       detachLoss?.()
       detachLoss = null
+      if (noiseImage !== undefined) {
+        if (noiseLoadHandler !== null) {
+          try { noiseImage.removeEventListener?.('load', noiseLoadHandler) } catch { /* image gone */ }
+          noiseLoadHandler = null
+        }
+        try { noiseImage.src = '' } catch { /* image gone */ }
+        noiseImage = undefined
+      }
       mount?.dispose()
       mount = null
       wrapper?.remove()

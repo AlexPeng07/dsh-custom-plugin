@@ -37,6 +37,57 @@ jobs:
           sudo chmod 4755 "$sandbox"
           ls -l "$sandbox"
       - name: Registration handshake (headless Chromium)
-        run: node scripts/smoke.mjs
+        run: node scripts/smoke.mjs --browser-only
         env:
           SMOKE_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+
+  compat-current:
+    name: compat-current (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: latest
+            dsh: ''
+          - label: 0.2.1-rc.5
+            dsh: 0.2.1-rc.5
+    env:
+      DSH_VERSION: ${{ matrix.dsh }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # The canary installs a host release through npm in a scratch directory;
+      # keeping ~/.npm warm avoids re-downloading the same tarballs per PR.
+      - name: Cache npm packages for the canary host install
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-compat-current-${{ runner.os }}-${{ matrix.label }}
+          restore-keys: |
+            npm-compat-current-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Build the tree under test
+        run: pnpm build
+      - name: Pack the working tree (not the published package)
+        run: |
+          mkdir -p "$RUNNER_TEMP/tree-pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/tree-pack"
+          ls -lh "$RUNNER_TEMP/tree-pack"
+      - name: Live canary on dsh ${{ matrix.label }}
+        timeout-minutes: 10
+        run: |
+          tgz="$(ls "$RUNNER_TEMP/tree-pack"/*.tgz | head -n 1)"
+          echo "canary target: dsh=${DSH_VERSION:-latest} plugin=$tgz"
+          if [ -n "$DSH_VERSION" ]; then
+            node scripts/compat-canary.mjs "$DSH_VERSION" --plugin "$tgz"
+          else
+            node scripts/compat-canary.mjs --plugin "$tgz"
+          fi

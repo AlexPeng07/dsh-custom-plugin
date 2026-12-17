@@ -163,11 +163,26 @@ try {
   })
   if (cookie.status !== 0) throw new Error(`curl could not seed the boot cookie: ${cookie.stderr}`)
 
+  // Capture the probe output so a failure can name the probes that failed,
+  // then echo it verbatim (the same text a reader would see with inherit).
   const live = spawnSync('bash', [join(root, 'scripts', 'live-dsh-check.sh')], {
     env: { ...process.env, DSH_HOME: home, DSH_PORT: String(port), COOKIE_JAR: jar },
-    stdio: 'inherit',
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
   })
-  if (live.status !== 0) throw new Error(`live-dsh-check.sh exited ${live.status} on dsh ${dshVersion}`)
+  if (live.stdout !== null && live.stdout !== '') process.stdout.write(live.stdout)
+  if (live.stderr !== null && live.stderr !== '') process.stderr.write(live.stderr)
+  if (live.error !== undefined) throw live.error
+  if (live.status !== 0) {
+    const failedProbes = (live.stdout ?? '')
+      .split(/\r?\n/)
+      .map((line) => /^\s*FAIL\s+(.+?)\s*$/.exec(line)?.[1])
+      .filter((name) => typeof name === 'string' && name !== '')
+    const detail = failedProbes.length > 0
+      ? `failed probes (${failedProbes.length}): ${failedProbes.join(' | ')}`
+      : 'no FAIL probe lines were reported'
+    throw new Error(`live-dsh-check.sh exited ${live.status} on dsh ${dshVersion} — ${detail}`)
+  }
   verdict = 'PASS'
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error))

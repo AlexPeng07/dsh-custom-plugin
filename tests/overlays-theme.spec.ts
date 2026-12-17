@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { applyDocumentTheme } from '../src/client/ui/overlays.tsx'
+// @vitest-environment jsdom
+import * as React from 'react'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyDocumentTheme, Dialog, ToastStack, usePresence } from '../src/client/ui/overlays.tsx'
 
 function fakeDoc(): { doc: Document; classes: Set<string> } {
   const classes = new Set<string>()
@@ -30,5 +34,108 @@ describe('applyDocumentTheme', () => {
   it('is a no-op when the surface has no owner document', () => {
     expect(() => applyDocumentTheme(null, true)).not.toThrow()
     expect(() => applyDocumentTheme(undefined, false)).not.toThrow()
+  })
+})
+
+function useStubRects(): () => void {
+  const original = HTMLElement.prototype.getClientRects
+  HTMLElement.prototype.getClientRects = function getClientRects() {
+    return [{
+      x: 0, y: 0, width: 20, height: 20, top: 0, left: 0, right: 20, bottom: 20,
+      toJSON() { return this },
+    }] as unknown as DOMRectList
+  }
+  return () => { HTMLElement.prototype.getClientRects = original }
+}
+
+function mount(render: () => React.ReactElement): { container: HTMLDivElement; root: Root; rerender: (next: React.ReactElement) => void } {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const root = createRoot(container)
+  act(() => { root.render(render()) })
+  return {
+    container,
+    root,
+    rerender: (next: React.ReactElement) => { act(() => { root.render(next) }) },
+  }
+}
+
+describe('Dialog interaction contract', () => {
+  let restoreRects: () => void
+  beforeEach(() => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    restoreRects = useStubRects()
+  })
+  afterEach(() => {
+    restoreRects()
+    document.body.innerHTML = ''
+  })
+
+  it('traps Tab focus and closes on Escape', () => {
+    const onClose = vi.fn()
+    const view = mount(() => React.createElement(Dialog, { open: true, onClose, title: '确认' },
+      React.createElement('button', { id: 'body-a' }, 'A'),
+      React.createElement('button', { id: 'body-b' }, 'B'),
+    ))
+    const focusables = Array.from(view.container.querySelectorAll<HTMLElement>('button'))
+    expect(focusables.length).toBeGreaterThanOrEqual(2)
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    expect(document.activeElement).toBe(first)
+
+    last.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }))
+    expect(document.activeElement).toBe(first)
+
+    first.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }))
+    expect(document.activeElement).toBe(last)
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    act(() => { view.root.unmount() })
+  })
+})
+
+function PresenceProbe({ open }: { open: boolean }): React.ReactElement | null {
+  const { mounted, state } = usePresence(open, 160)
+  if (!mounted) return null
+  return React.createElement('div', { id: 'presence', 'data-state': state }, 'shown')
+}
+
+describe('usePresence and ToastStack exit timers', () => {
+  beforeEach(() => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    document.body.innerHTML = ''
+  })
+
+  it('keeps usePresence mounted through the exit window, then unmounts', () => {
+    const view = mount(() => React.createElement(PresenceProbe, { open: true }))
+    expect(view.container.querySelector('#presence')?.getAttribute('data-state')).toBe('open')
+    view.rerender(React.createElement(PresenceProbe, { open: false }))
+    const node = view.container.querySelector('#presence')
+    expect(node?.getAttribute('data-state')).toBe('closed')
+    act(() => { vi.advanceTimersByTime(159) })
+    expect(view.container.querySelector('#presence')).not.toBeNull()
+    act(() => { vi.advanceTimersByTime(1) })
+    expect(view.container.querySelector('#presence')).toBeNull()
+    act(() => { view.root.unmount() })
+  })
+
+  it('keeps dismissed toasts mounted for their exit timer', () => {
+    const onDismiss = vi.fn()
+    const first = { id: 1, text: '已保存', kind: 'info', action: null }
+    const view = mount(() => React.createElement(ToastStack, { items: [first], onDismiss }))
+    expect(view.container.querySelectorAll('.vx-toast')).toHaveLength(1)
+    view.rerender(React.createElement(ToastStack, { items: [], onDismiss }))
+    const leaving = view.container.querySelector('.vx-toast')
+    expect(leaving?.getAttribute('data-state')).toBe('closed')
+    act(() => { vi.advanceTimersByTime(160) })
+    expect(view.container.querySelectorAll('.vx-toast')).toHaveLength(0)
+    act(() => { view.root.unmount() })
   })
 })
