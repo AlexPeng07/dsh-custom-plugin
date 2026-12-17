@@ -14,7 +14,7 @@ import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/prom
 import { dirname, join } from 'node:path'
 import { dshHome } from './dsh-home.ts'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, DEFAULT_CONFIG, type BgFxPreset, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap, type UsageMap, type UsageRow } from './protocol.ts'
-import { createUsageRow, normalizeUsageMap, pruneUsage } from './usage.ts'
+import { createUsageRow, normalizeUsageMap, ownValue, pruneUsage, setOwnValue } from './usage.ts'
 
 /** State file name of this plugin. */
 export const STATE_FILE = 'custom-plugin-state.json'
@@ -245,9 +245,10 @@ export async function loadStateFile(
   retryDelays: readonly number[] = LOAD_RETRY_DELAYS,
 ): Promise<string> {
   const statePath = join(home, STATE_FILE)
-  let text: string
+  let text: string | null = null
   let mtimeMs = 0
   let size = 0
+  let needsSave = false
   for (let attempt = 0; ; attempt++) {
     try {
       // One handle for fstat + read: the baseline identity and the merged
@@ -265,26 +266,32 @@ export async function loadStateFile(
       break
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
-        syncBaselines.set(statePath, null)
-        return statePath
+        // Fresh install: keep the default snapshot as the three-way base so a
+        // host that writes first while we boot is not overwritten by our
+        // untouched defaults.
+        needsSave = false
+        break
       }
       if (attempt < retryDelays.length) {
         await new Promise((resolve) => { setTimeout(resolve, retryDelays[attempt]) })
         continue
       }
       await quarantineStateFile(statePath, error)
-      syncBaselines.set(statePath, null)
-      return statePath
+      needsSave = true
+      break
     }
   }
-  let raw: unknown
-  try {
-    raw = JSON.parse(text)
-  } catch (error) {
-    // Unrecoverable in place; keep the bytes aside and start from defaults.
-    await quarantineStateFile(statePath, error)
-    syncBaselines.set(statePath, null)
-    raw = null
+  let raw: unknown = null
+  if (text !== null) {
+    try {
+      raw = JSON.parse(text)
+    } catch (error) {
+      // Unrecoverable in place; keep the bytes aside and start from defaults.
+      await quarantineStateFile(statePath, error)
+      needsSave = true
+      text = null
+      raw = null
+    }
   }
   if (raw !== null) {
     const shapeError = validateLoadedShape(raw)
@@ -294,19 +301,39 @@ export async function loadStateFile(
       // future folds. Preserve the bytes aside exactly like a parse failure
       // instead of adopting a document whose next save throws forever.
       await quarantineStateFile(statePath, new Error(shapeError))
-      syncBaselines.set(statePath, null)
+      needsSave = true
+      text = null
       raw = null
     }
   }
-  if (raw !== null) {
-    mergeState(state, raw)
-    syncBaselines.set(statePath, { mtimeMs, size, doc: text })
-  }
+  if (raw !== null && text !== null) mergeState(state, raw)
   // Keep the JSON document bounded even when the user has not opened the
-  // usage panel for a long time. The loader saves the normalized state after
-  // this function resolves.
+  // usage panel for a long time.
   pruneUsage(state.usage)
+  const normalizedDoc = JSON.stringify(state)
+  if (raw !== null && text !== null) {
+    syncBaselines.set(state, { mtimeMs, size, doc: normalizedDoc })
+    needsSave = normalizedDoc !== text
+  } else {
+    // No on-disk document was adopted: the baseline still carries the state we
+    // actually loaded so a later external write is merged section-by-section
+    // instead of being mistaken for a dirty-local overwrite.
+    syncBaselines.set(state, { mtimeMs: -1, size: -1, doc: normalizedDoc })
+  }
+  bootSaveNeeded.set(state, needsSave)
   return statePath
+}
+
+/** Whether the last load for a state produced a document that should be
+ * written back immediately (normalization, prune, quarantine). A fresh
+ * install resolves false: an unconditional boot save races another host that
+ * wrote first on an empty home. */
+const bootSaveNeeded = new WeakMap<CustomPluginState, boolean>()
+
+export function takeBootSaveNeeded(state: CustomPluginState): boolean {
+  const needed = bootSaveNeeded.get(state) === true
+  bootSaveNeeded.delete(state)
+  return needed
 }
 
 /**
@@ -351,12 +378,30 @@ export function tempPathFor(target: string, pid: number = process.pid): string {
  * small document in place so the user's change is not lost. */
 const RENAME_RETRY_MS = [30, 60, 120, 240, 480, 800] as const
 
-async function replaceStateFile(tmpPath: string, statePath: string, doc: string): Promise<void> {
+interface FileIdentity { mtimeMs: number; size: number }
+interface SyncBaseline {
+  /** Last-seen stat identity of the document; -1 marks "was absent at load". */
+  mtimeMs: number
+  size: number
+  /** Serialized state snapshot this process last loaded or wrote. */
+  doc: string
+}
+
+async function fileIdentity(path: string): Promise<FileIdentity | null> {
+  const st = await stat(path).catch(() => null)
+  return st !== null ? { mtimeMs: st.mtimeMs, size: st.size } : null
+}
+
+async function replaceStateFile(tmpPath: string, statePath: string, doc: string): Promise<FileIdentity | null> {
+  // Capture the temp identity before the rename. Renaming preserves it, and
+  // stating the destination afterwards could observe a later external write
+  // (or fail) and record a baseline that claims another file's version.
+  const tmpStat = await fileIdentity(tmpPath)
   let lastError: unknown = null
   for (let attempt = 0; attempt <= RENAME_RETRY_MS.length; attempt++) {
     try {
       await rename(tmpPath, statePath)
-      return
+      return tmpStat ?? await fileIdentity(statePath)
     } catch (error) {
       lastError = error
       const code = (error as NodeJS.ErrnoException).code
@@ -371,37 +416,127 @@ async function replaceStateFile(tmpPath: string, statePath: string, doc: string)
     await writeFile(statePath, doc, 'utf8')
     if (await readFile(statePath, 'utf8') !== doc) throw lastError
     await rm(tmpPath, { force: true }).catch(() => { /* nothing left to clean */ })
+    return await fileIdentity(statePath) ?? tmpStat
   } catch (error) {
     throw lastError ?? error
   }
 }
 
+/** Cross-process lock around read-merge-write. `$DSH_HOME` is shared by dsh
+ * Web and Desktop hosts, so the per-process queue alone cannot stop two hosts
+ * from reading the same baseline and overwriting each other's updates. */
+const LOCK_SUFFIX = '.lock'
+const LOCK_STALE_MS = 30_000
+const LOCK_TIMEOUT_MS = 30_000
+const LOCK_RETRY_BASE_MS = 2
+const LOCK_RETRY_CAP_MS = 30
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => { setTimeout(resolve, ms) })
+}
+
+function parseLockOwner(text: string): number | null {
+  try {
+    const parsed = JSON.parse(text) as { pid?: unknown }
+    return typeof parsed?.pid === 'number' && Number.isInteger(parsed.pid) && parsed.pid > 0 ? parsed.pid : null
+  } catch {
+    return null
+  }
+}
+
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException)?.code === 'EPERM'
+  }
+}
+
+async function acquireStateLock(statePath: string): Promise<() => Promise<void>> {
+  const lockPath = `${statePath}${LOCK_SUFFIX}`
+  const deadline = Date.now() + LOCK_TIMEOUT_MS
+  for (;;) {
+    let handle
+    try {
+      handle = await open(lockPath, 'wx')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code !== 'EEXIST') throw error
+      const st = await stat(lockPath).catch(() => null)
+      if (st !== null) {
+        let stale = Date.now() - st.mtimeMs > LOCK_STALE_MS
+        if (!stale) {
+          const owner = parseLockOwner(await readFile(lockPath, 'utf8').catch(() => ''))
+          if (owner !== null && !processAlive(owner)) stale = true
+        }
+        if (stale) {
+          await rm(lockPath, { force: true, maxRetries: 5, retryDelay: 20 }).catch(() => {})
+          continue
+        }
+      }
+      if (Date.now() >= deadline) throw new Error(`timed out waiting for state lock: ${lockPath}`)
+      const delay = Math.min(LOCK_RETRY_CAP_MS, LOCK_RETRY_BASE_MS + Math.floor(Math.random() * (LOCK_RETRY_CAP_MS / 2)))
+      await sleep(delay)
+      continue
+    }
+    try {
+      await handle.writeFile(JSON.stringify({ pid: process.pid, at: Date.now() }), 'utf8')
+    } catch (error) {
+      await handle.close().catch(() => {})
+      await rm(lockPath, { force: true, maxRetries: 5, retryDelay: 20 }).catch(() => {})
+      throw error
+    }
+    await handle.close().catch(() => {})
+    let released = false
+    return async () => {
+      if (released) return
+      released = true
+      await rm(lockPath, { force: true, maxRetries: 5, retryDelay: 20 }).catch(() => {})
+    }
+  }
+}
+
+export interface SaveStateOptions {
+  /** Diagnostic sink for an external document that could not be merged. */
+  onDiag?: (message: string) => void
+}
+
 /** Atomically persist the state document. Saves to the same path are
  * serialized: a caller awaits its own turn's completion, a failed turn never
- * poisons the queue behind it. Before writing, another host's changes since
- * this process last loaded or saved the file are merged back in (see
+ * poisons the queue behind it. A cross-process lock makes the
+ * read-merge-write cycle atomic across hosts; before writing, another host's
+ * changes since this process last loaded or saved are merged back in (see
  * `mergeExternalChanges`). */
-export function saveStateFile(state: CustomPluginState, home: string = dshHome()): Promise<void> {
+export function saveStateFile(state: CustomPluginState, home: string = dshHome(), options?: SaveStateOptions): Promise<void> {
   const statePath = join(home, STATE_FILE)
   const turn = (saveQueues.get(statePath) ?? Promise.resolve())
     .catch(() => {})
     .then(async () => {
-      await mergeExternalChanges(state, statePath)
       await mkdir(dirname(statePath), { recursive: true })
-      const doc = JSON.stringify(state)
-      const tmpPath = tempPathFor(statePath)
+      const release = await acquireStateLock(statePath)
       try {
-        await writeFile(tmpPath, doc, 'utf8')
-        await replaceStateFile(tmpPath, statePath, doc)
-      } catch (error) {
-        // A pid-qualified temp would otherwise survive a failed turn and accumulate.
-        await rm(tmpPath, { force: true }).catch(() => { /* the rename may have landed; nothing left to clean */ })
-        throw error
+        await mergeExternalChanges(state, statePath, options?.onDiag)
+        const doc = JSON.stringify(state)
+        const tmpPath = tempPathFor(statePath)
+        let identity: FileIdentity | null
+        try {
+          await writeFile(tmpPath, doc, 'utf8')
+          identity = await replaceStateFile(tmpPath, statePath, doc)
+        } catch (error) {
+          // A pid-qualified temp would otherwise survive a failed turn and accumulate.
+          await rm(tmpPath, { force: true }).catch(() => { /* the rename may have landed; nothing left to clean */ })
+          throw error
+        }
+        // Record what this process just made the file look like, so the next
+        // turn can tell its own writes from another host's. If the identity
+        // cannot be observed, use a never-matching stat instead of `null` and
+        // keep the doc snapshot: the next save must still merge against it.
+        syncBaselines.set(state, identity !== null
+          ? { mtimeMs: identity.mtimeMs, size: identity.size, doc }
+          : { mtimeMs: -1, size: -1, doc })
+      } finally {
+        await release()
       }
-      // Record what this process just made the file look like, so the next
-      // turn can tell its own writes from another host's.
-      const st = await stat(statePath).catch(() => null)
-      syncBaselines.set(statePath, st !== null ? { mtimeMs: st.mtimeMs, size: st.size, doc } : null)
     })
   saveQueues.set(statePath, turn)
   return turn.finally(() => {
@@ -409,13 +544,14 @@ export function saveStateFile(state: CustomPluginState, home: string = dshHome()
   })
 }
 
-/** Per-path view of the on-disk document this process last saw: its stat
- * identity and its serialized bytes. `$DSH_HOME` is shared by every dsh host
- * under it (Web + Desktop), so a save must first notice whether another host
- * wrote the file since. `null` marks "believed absent"; no entry at all marks
- * "never loaded through this module", where a direct save keeps the plain
- * last-writer-wins behavior. */
-const syncBaselines = new Map<string, { mtimeMs: number; size: number; doc: string } | null>()
+/** Per-state-object view of the on-disk document this process last saw: its
+ * stat identity and its serialized bytes. `$DSH_HOME` is shared by every dsh
+ * host under it (Web + Desktop), so a save must first notice whether another
+ * host wrote the file since. Keying by the state object keeps two in-process
+ * host instances (tests, plugin reload) from sharing one baseline. No entry
+ * at all marks "never loaded through this module", where a direct save keeps
+ * the plain last-writer-wins behavior. */
+const syncBaselines = new WeakMap<CustomPluginState, SyncBaseline>()
 
 /**
  * Fold another host's writes back in before this process saves over them.
@@ -434,22 +570,30 @@ const syncBaselines = new Map<string, { mtimeMs: number; size: number; doc: stri
  * the plain overwrite — the boot-time quarantine remains the backstop for
  * the destructive case.
  */
-async function mergeExternalChanges(state: CustomPluginState, statePath: string): Promise<void> {
-  const baseline = syncBaselines.get(statePath)
+async function mergeExternalChanges(state: CustomPluginState, statePath: string, onDiag?: (message: string) => void): Promise<void> {
+  const baseline = syncBaselines.get(state)
   if (baseline === undefined) return
   const st = await stat(statePath).catch(() => null)
   if (st === null) return // absent (or vanishing mid-check): nothing to merge
-  if (baseline !== null && st.mtimeMs === baseline.mtimeMs && st.size === baseline.size) return
+  if (baseline.mtimeMs >= 0 && st.mtimeMs === baseline.mtimeMs && st.size === baseline.size) return
   const text = await readFile(statePath, 'utf8').catch(() => null)
   if (text === null) return
   let theirs: unknown
   try {
     theirs = JSON.parse(text)
   } catch {
-    return // an undecodable external document has nothing mergeable
+    onDiag?.('external state document is not valid JSON; merge skipped')
+    return
   }
-  if (theirs === null || typeof theirs !== 'object') return
-  mergeThreeWay(state, baseline !== null ? safeParse(baseline.doc) : null, theirs as Record<string, unknown>)
+  if (theirs === null || typeof theirs !== 'object') {
+    onDiag?.('external state root is not an object; merge skipped')
+    return
+  }
+  if (Array.isArray(theirs)) {
+    onDiag?.('external state root is an array; merge skipped')
+    return
+  }
+  mergeThreeWay(state, safeParse(baseline.doc), theirs as Record<string, unknown>, onDiag)
 }
 
 function safeParse(text: string): CustomPluginState | null {
@@ -464,15 +608,59 @@ function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-function mergeThreeWay(state: CustomPluginState, base: CustomPluginState | null, theirs: Record<string, unknown>): void {
-  const t = theirs as Partial<CustomPluginState>
-  const b = (base ?? {}) as Partial<CustomPluginState>
-  if (sameJson(state.cfg, b.cfg)) state.cfg = normalizeCfg(t.cfg)
-  if (sameJson(state.folders, b.folders) && Array.isArray(t.folders)) state.folders = t.folders as FolderNode[]
-  if (sameJson(state.prompts, b.prompts) && Array.isArray(t.prompts)) state.prompts = t.prompts.map(normalizePrompt).filter((item): item is PromptItem => item !== null)
-  if (sameJson(state.stars, b.stars) && t.stars !== null && typeof t.stars === 'object' && !Array.isArray(t.stars)) state.stars = t.stars as StarsMap
-  if (sameJson(state.apiKey, b.apiKey) && typeof t.apiKey === 'string') state.apiKey = t.apiKey
-  state.usage = mergeUsageThreeWay(state.usage, base?.usage ?? {}, t.usage)
+function mergeThreeWay(
+  state: CustomPluginState,
+  base: CustomPluginState | null,
+  theirs: Record<string, unknown>,
+  onDiag?: (message: string) => void,
+): void {
+  const b = base ?? null
+  // Missing sections keep the local value. A partial external document (or a
+  // non-object root) must never reset cfg to defaults or fold usage as zero.
+  if (Object.prototype.hasOwnProperty.call(theirs, 'cfg') && theirs.cfg !== undefined) {
+    if (theirs.cfg === null || typeof theirs.cfg !== 'object' || Array.isArray(theirs.cfg)) {
+      onDiag?.('external state cfg is invalid; kept local cfg')
+    } else if (b !== null && sameJson(state.cfg, b.cfg)) {
+      state.cfg = normalizeCfg(theirs.cfg)
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(theirs, 'folders') && theirs.folders !== undefined) {
+    if (!Array.isArray(theirs.folders)) {
+      onDiag?.('external state folders are invalid; kept local folders')
+    } else {
+      const folders = normalizeFolders(theirs.folders)
+      if (folders === null) {
+        onDiag?.('external state folders fail the shape gate; kept local folders')
+      } else if (b !== null && sameJson(state.folders, b.folders)) {
+        state.folders = folders
+      }
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(theirs, 'prompts') && theirs.prompts !== undefined) {
+    if (!Array.isArray(theirs.prompts)) {
+      onDiag?.('external state prompts are invalid; kept local prompts')
+    } else if (b !== null && sameJson(state.prompts, b.prompts)) {
+      state.prompts = theirs.prompts.map(normalizePrompt).filter((item): item is PromptItem => item !== null)
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(theirs, 'stars') && theirs.stars !== undefined) {
+    const stars = normalizeStars(theirs.stars)
+    if (stars === null) {
+      onDiag?.('external state stars fail the shape gate; kept local stars')
+    } else if (b !== null && sameJson(state.stars, b.stars)) {
+      state.stars = stars
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(theirs, 'apiKey') && typeof theirs.apiKey === 'string' && b !== null && sameJson(state.apiKey, b.apiKey)) {
+    state.apiKey = theirs.apiKey
+  }
+  if (Object.prototype.hasOwnProperty.call(theirs, 'usage') && theirs.usage !== undefined) {
+    if (theirs.usage === null || typeof theirs.usage !== 'object' || Array.isArray(theirs.usage)) {
+      onDiag?.('external state usage is invalid; kept local usage')
+    } else {
+      state.usage = mergeUsageThreeWay(state.usage, b?.usage ?? {}, theirs.usage)
+    }
+  }
 }
 
 const USAGE_COUNTER_KEYS = ['in', 'out', 'cacheIn', 'cacheW', 'reason', 'calls', 'peakIn', 'peakCacheIn', 'peakCacheW', 'peakOut'] as const
@@ -492,20 +680,23 @@ function mergeUsageThreeWay(ours: UsageMap, base: UsageMap, theirsRaw: unknown):
   const merged: UsageMap = {}
   for (const day of new Set([...Object.keys(ours), ...Object.keys(theirs)])) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue
+    const oursDay = ownValue(ours, day)
+    const theirsDay = ownValue(theirs, day)
+    const baseDay = ownValue(base, day)
     const mergedDay: Record<string, UsageRow> = {}
-    for (const model of new Set([...Object.keys(ours[day] ?? {}), ...Object.keys(theirs[day] ?? {})])) {
-      if (model === '__proto__' || model === 'constructor' || model === 'prototype') continue
-      const om = ours[day]?.[model]
-      const tm = theirs[day]?.[model]
+    for (const model of new Set([...Object.keys(oursDay ?? {}), ...Object.keys(theirsDay ?? {})])) {
+      const om = ownValue(oursDay, model)
+      const tm = ownValue(theirsDay, model)
       if (om === undefined && tm === undefined) continue
+      const bm = ownValue(baseDay, model)
       const row = createUsageRow()
       for (const key of USAGE_COUNTER_KEYS) {
-        ;(row as unknown as Record<string, number>)[key] = Math.max(0, counterOf(tm, key) + counterOf(om, key) - counterOf(base[day]?.[model], key))
+        ;(row as unknown as Record<string, number>)[key] = Math.max(0, counterOf(tm, key) + counterOf(om, key) - counterOf(bm, key))
       }
       row.peakSplitKnown = !(om?.peakSplitKnown === false || tm?.peakSplitKnown === false)
-      mergedDay[model] = row
+      setOwnValue(mergedDay, model, row)
     }
-    if (Object.keys(mergedDay).length > 0) merged[day] = mergedDay
+    if (Object.keys(mergedDay).length > 0) setOwnValue(merged, day, mergedDay)
   }
   pruneUsage(merged)
   return merged

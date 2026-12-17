@@ -431,6 +431,121 @@ describe('saveStateFile cross-host sync', () => {
       await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }
   })
+
+  it('does not let a host that booted from an empty home overwrite the first writer', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-boot-'))
+    try {
+      const f1 = { id: 'f1', name: '工作', children: [], sessionIds: [], workspaceIds: [], prompts: [] }
+      const p1 = { id: 'p1', name: '周报', text: '写周报' }
+      // Both hosts boot while the home is still empty (the dual-host startup race).
+      const hostA = defaultState()
+      const hostB = defaultState()
+      await loadStateFile(hostA, home, [])
+      await loadStateFile(hostB, home, [])
+      hostA.cfg.bg = '雾蓝'
+      hostA.folders = [f1]
+      hostA.prompts = [p1]
+      await saveStateFile(hostA, home)
+      // B has not edited anything; saving its untouched defaults must adopt A's data.
+      await saveStateFile(hostB, home)
+      const saved = JSON.parse(await readFile(join(home, STATE_FILE), 'utf8')) as {
+        cfg?: { bg?: string }
+        folders?: Array<{ id: string }>
+        prompts?: Array<{ id: string }>
+      }
+      expect(saved.cfg?.bg).toBe('雾蓝')
+      expect(saved.folders?.map((f) => f.id)).toEqual(['f1'])
+      expect(saved.prompts?.map((p) => p.id)).toEqual(['p1'])
+      expect(hostB.cfg.bg).toBe('雾蓝')
+      expect(hostB.folders.map((f) => f.id)).toEqual(['f1'])
+      expect(hostB.prompts.map((p) => p.id)).toEqual(['p1'])
+    } finally {
+      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
+
+  it('keeps local cfg and usage when an external document omits those sections', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-missing-'))
+    try {
+      const statePath = join(home, STATE_FILE)
+      const today = dayKey()
+      await writeFile(statePath, JSON.stringify({
+        cfg: { bg: '雾蓝' },
+        usage: { [today]: { 'deepseek-chat': fullRow({ in: 9, calls: 1 }) } },
+      }), 'utf8')
+      const state = defaultState()
+      await loadStateFile(state, home, [])
+      // Another host writes a partial document with only a folder section.
+      const f2 = { id: 'f2', name: '桌面', children: [], sessionIds: [], workspaceIds: [], prompts: [] }
+      await writeFile(statePath, JSON.stringify({ folders: [f2], marker: 'external-doc' }), 'utf8')
+      await saveStateFile(state, home)
+      const saved = JSON.parse(await readFile(statePath, 'utf8')) as {
+        cfg?: { bg?: string }
+        folders?: Array<{ id: string }>
+        usage?: Record<string, Record<string, UsageRow>>
+      }
+      expect(saved.cfg?.bg).toBe('雾蓝')
+      expect(saved.usage?.[today]?.['deepseek-chat']?.in).toBe(9)
+      expect(saved.folders?.map((f) => f.id)).toEqual(['f2'])
+    } finally {
+      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
+
+  it('rejects an external document with a non-object root and reports a diagnostic', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-root-'))
+    try {
+      const statePath = join(home, STATE_FILE)
+      const today = dayKey()
+      await writeFile(statePath, JSON.stringify({
+        cfg: { bg: '雾蓝' },
+        usage: { [today]: { 'deepseek-chat': fullRow({ in: 5, calls: 1 }) } },
+      }), 'utf8')
+      const state = defaultState()
+      await loadStateFile(state, home, [])
+      await writeFile(statePath, '[]', 'utf8')
+      const diags: string[] = []
+      await saveStateFile(state, home, { onDiag: (line) => diags.push(line) })
+      expect(diags.some((line) => line.includes('array') || line.includes('root'))).toBe(true)
+      expect(state.cfg.bg).toBe('雾蓝')
+      expect(state.usage[today]['deepseek-chat'].in).toBe(5)
+      const saved = JSON.parse(await readFile(statePath, 'utf8')) as { cfg?: { bg?: string }; usage?: Record<string, Record<string, UsageRow>> }
+      expect(saved.cfg?.bg).toBe('雾蓝')
+      expect(saved.usage?.[today]?.['deepseek-chat']?.in).toBe(5)
+    } finally {
+      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
+
+  it('validates external folders and stars before merging them into memory', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-dirty-'))
+    try {
+      const statePath = join(home, STATE_FILE)
+      const f1 = { id: 'f1', name: '工作', children: [], sessionIds: [], workspaceIds: [], prompts: [] }
+      await writeFile(statePath, JSON.stringify({ folders: [f1], stars: { s1: { 1: true } } }), 'utf8')
+      const state = defaultState()
+      await loadStateFile(state, home, [])
+      await writeFile(statePath, JSON.stringify({
+        folders: [{ id: 'bad', name: 42 }],
+        stars: { s1: { bad: true } },
+        marker: 'dirty-external',
+      }), 'utf8')
+      const diags: string[] = []
+      await saveStateFile(state, home, { onDiag: (line) => diags.push(line) })
+      expect(state.folders).toEqual([f1])
+      expect(state.stars).toEqual({ s1: { 1: true } })
+      expect(diags.some((line) => line.includes('folders'))).toBe(true)
+      expect(diags.some((line) => line.includes('stars'))).toBe(true)
+      // The merged memory state stays loadable: a restart must not quarantine
+      // the whole document because of dirty external collections.
+      const reloaded = defaultState()
+      await loadStateFile(reloaded, home, [])
+      expect(reloaded.folders).toEqual([f1])
+      expect(reloaded.stars).toEqual({ s1: { 1: true } })
+    } finally {
+      await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+    }
+  })
 })
 
 describe('normalizeFolders / normalizeStars (browser edit gate)', () => {

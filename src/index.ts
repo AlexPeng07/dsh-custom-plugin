@@ -15,8 +15,8 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import { join } from 'node:path'
 import { dshHome } from './dsh-home.ts'
 import { mountOnce } from './mount-once.ts'
-import { defaultState, loadStateFile, saveStateFile, STATE_FILE } from './state.ts'
-import { CustomPluginHost, type AccountBalanceLike, type AccountBalanceOutcome } from './host-service.ts'
+import { defaultState, loadStateFile, saveStateFile, STATE_FILE, takeBootSaveNeeded } from './state.ts'
+import { CustomPluginHost, StateReadOnlyError, type AccountBalanceLike, type AccountBalanceOutcome } from './host-service.ts'
 import { makeCustomPluginRoutes } from './routes.ts'
 import { dayKey } from './usage.ts'
 
@@ -41,9 +41,10 @@ export const apply = mountOnce('@alexpeng/dsh-custom-plugin', applyImpl)
 
 function applyImpl(ctx: Context): void {
   const state = defaultState()
+  const home = dshHome()
   // Keep diagnostics truthful even before the asynchronous load resolves.
   // `dshHome()` is a directory; the state path is its sibling file.
-  let statePath = join(dshHome(), STATE_FILE)
+  let statePath = join(home, STATE_FILE)
   let stateLoaded = false
   // Flipped only when the state file could be neither read nor quarantined
   // aside: every save path funnels through `saveNow`/`saveSoon`, so gating
@@ -77,7 +78,11 @@ function applyImpl(ctx: Context): void {
     sessionQuery: ctx.sessionQuery,
     state,
     statePath: () => statePath,
-    saveNow: () => (stateWritable ? saveStateFile(state) : Promise.resolve()),
+    saveNow: () => {
+      if (!stateWritable) return Promise.reject(new StateReadOnlyError())
+      return saveStateFile(state, home, { onDiag: reportDiag })
+    },
+    isReadOnly: () => !stateWritable,
     reportDiag,
     diagReports,
     attachments: ctx.get('attachments'),
@@ -112,13 +117,19 @@ function applyImpl(ctx: Context): void {
     },
   })
 
-  const stateReady = loadStateFile(state).then(async (path) => {
+  const stateReady = loadStateFile(state, home).then(async (path) => {
     statePath = path
-    if (await host.migrateLegacyApiKey()) reportDiag('legacy API key migrated to system credentials')
+    const migrated = await host.migrateLegacyApiKey()
+    if (migrated) reportDiag('legacy API key migrated to system credentials')
     stateLoaded = true
+    const hadPending = pendingUsage.length > 0
     for (const item of pendingUsage.splice(0)) host.foldUsage(item.sessionId, item.usage, item.time, item.model ?? undefined)
+    // Only normalize when the loaded document actually changed (or a fresh
+    // install has buffered events/migrations). An unconditional boot save on
+    // an empty home can overwrite another host that wrote first.
+    if (!takeBootSaveNeeded(state) && !hadPending && !migrated) return
     try {
-      await saveStateFile(state)
+      await saveStateFile(state, home, { onDiag: reportDiag })
     } catch (error) {
       // The load itself succeeded; a failed normalization save (full disk,
       // read-only home) must not flip the host read-only — later saves retry.

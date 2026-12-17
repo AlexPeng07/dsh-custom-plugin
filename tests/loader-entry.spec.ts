@@ -10,6 +10,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { apply } from '../src/index.ts'
 import { STATE_FILE } from '../src/state.ts'
 import { dayKey } from '../src/usage.ts'
@@ -24,6 +26,7 @@ interface FakeCtx {
   ctx: Ctx
   fire(event: string, ...args: unknown[]): void
   routePaths: string[]
+  routes: Map<string, (req: IncomingMessage, res: ServerResponse) => unknown>
   routesDisposed: number
   tool: { execute(args: unknown, exec: unknown): Promise<Record<string, unknown>> } | null
   toolDisposed: boolean
@@ -34,6 +37,7 @@ function makeFakeCtx(): FakeCtx {
   const handlers = new Map<string, Array<(a: unknown, b: unknown) => void>>()
   const effects: Array<() => void> = []
   const routePaths: string[] = []
+  const routes = new Map<string, (req: IncomingMessage, res: ServerResponse) => unknown>()
   const state = { routesDisposed: 0, tool: null as FakeCtx['tool'], toolDisposed: false }
   const ctx = {
     sessionQuery: {},
@@ -51,8 +55,9 @@ function makeFakeCtx(): FakeCtx {
       return undefined
     },
     webServer: {
-      register(route: { path: string }): () => void {
+      register(route: { path: string; handler: (req: IncomingMessage, res: ServerResponse) => unknown }): () => void {
         routePaths.push(route.path)
+        routes.set(route.path, route.handler)
         return () => { state.routesDisposed++ }
       },
     },
@@ -69,6 +74,7 @@ function makeFakeCtx(): FakeCtx {
       for (const handler of handlers.get(event) ?? []) handler(args[0], args[1])
     },
     get routePaths() { return routePaths },
+    get routes() { return routes },
     get routesDisposed() { return state.routesDisposed },
     get tool() { return state.tool },
     get toolDisposed() { return state.toolDisposed },
@@ -109,6 +115,31 @@ async function waitForState(home: string, probe: (doc: Record<string, unknown>) 
 function resetMount(): void {
   const mounted = (globalThis as unknown as { [key: symbol]: Set<string> | undefined })[MOUNT_KEY]
   mounted?.delete('@alexpeng/dsh-custom-plugin')
+}
+
+function stateRequest(body: unknown): IncomingMessage {
+  return Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), {
+    method: 'POST',
+    url: `${CUSTOM_PLUGIN_API_PREFIX}/state`,
+    headers: { host: '127.0.0.1:3000', 'sec-fetch-site': 'same-origin' },
+    socket: { remoteAddress: '127.0.0.1' },
+  }) as unknown as IncomingMessage
+}
+
+function captureResponse(): { res: ServerResponse; status: () => number; body: () => unknown } {
+  const out = { status: 0, body: undefined as unknown }
+  const res = {
+    statusCode: 0,
+    writeHead(status: number): void { out.status = status },
+    setHeader(): void { /* ignored */ },
+    end(value?: unknown): void {
+      if (out.status === 0) out.status = res.statusCode
+      if (value !== undefined) {
+        try { out.body = JSON.parse(String(value)) } catch { out.body = String(value) }
+      }
+    },
+  }
+  return { res: res as unknown as ServerResponse, status: () => out.status, body: () => out.body }
 }
 
 const EXPECTED_ROUTE_PATHS = new Set([
@@ -173,6 +204,29 @@ describe('loader entry', () => {
       expect(saved.cfg?.bg).toBe('雾蓝')
       // No temp/quarantine residue from an uneventful boot.
       expect((await readdir(home)).filter((name) => name !== STATE_FILE)).toEqual([])
+    } finally {
+      await rmHome(home)
+    }
+  })
+
+  it('does not write a fresh home on boot so a first writer is not overwritten', async () => {
+    const home = await tempHome('custom-plugin-fresh-')
+    try {
+      const fake = makeFakeCtx()
+      apply(fake.ctx)
+      const status = await fake.tool!.execute({}, undefined)
+      expect(status.statePath).toBe(join(home, STATE_FILE))
+      // No unconditional boot save on an empty home.
+      expect(await readdir(home)).toEqual([])
+      // A first writer's document lands and a later save still merges it
+      // instead of overwriting it with this host's untouched defaults.
+      await writeFile(join(home, STATE_FILE), JSON.stringify({ cfg: { bg: '雾蓝' } }), 'utf8')
+      const route = fake.routes.get(`${CUSTOM_PLUGIN_API_PREFIX}/state`)!
+      const out = captureResponse()
+      await route(stateRequest({}), out.res)
+      expect(out.status()).toBe(200)
+      const saved = JSON.parse(await readFile(join(home, STATE_FILE), 'utf8')) as { cfg?: { bg?: string } }
+      expect(saved.cfg?.bg).toBe('雾蓝')
     } finally {
       await rmHome(home)
     }
@@ -290,6 +344,14 @@ describe('loader entry', () => {
       // A fresh snapshot: the probe's predates the usage event just fired.
       const fresh = await fake.tool!.execute({}, undefined)
       expect(fresh.usageToday).toMatchObject({ unknown: { in: 5 } })
+      // A save in read-only mode must fail with an unsaved/read-only envelope
+      // instead of claiming success while only mutating memory.
+      const route = fake.routes.get(`${CUSTOM_PLUGIN_API_PREFIX}/state`)!
+      const out = captureResponse()
+      await route(stateRequest({ cfg: { antiScroll: true } }), out.res)
+      expect(out.status()).toBe(409)
+      expect(out.body()).toMatchObject({ ok: false, readOnly: true })
+      expect((out.body() as { error: string }).error).toContain('未保存')
     } finally {
       vi.useRealTimers()
       await rmHome(home)

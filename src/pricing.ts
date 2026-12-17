@@ -54,7 +54,7 @@ const PEAK_PRICES: Readonly<Record<string, DeepSeekUnitPrice>> = {
 /** Resolve a model's peak price. Exact ids first; any other `*pro*` id uses
  *  Pro pricing, and everything else falls back to Flash (the shipped default). */
 export function priceOf(model: string): DeepSeekUnitPrice {
-  const exact = PEAK_PRICES[model]
+  const exact = Object.prototype.hasOwnProperty.call(PEAK_PRICES, model) ? PEAK_PRICES[model] : undefined
   if (exact !== undefined) return exact
   if (/pro/i.test(model)) return PRO_PRICE
   return FLASH_PRICE

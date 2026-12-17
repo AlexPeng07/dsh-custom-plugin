@@ -366,4 +366,45 @@ describe('custom plugin routes error surface', () => {
     expect(good.status).toBe(200)
     expect((await realHost.stateView()).folders).toHaveLength(1)
   })
+
+  it('reports read-only saves as a failure instead of ok:true', async () => {
+    const state = defaultState()
+    const realHost = new CustomPluginHost({
+      sessionQuery: {} as never,
+      state,
+      statePath: () => 'state.json',
+      saveNow: async () => {},
+      reportDiag: () => {},
+      diagReports: [],
+      isReadOnly: () => true,
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+    expect((await realHost.stateView()).readOnly).toBe(true)
+    const route = makeCustomPluginRoutes(realHost).find((item) => item.path === `${CUSTOM_PLUGIN_API_PREFIX}/state`)!
+    const out = response()
+    await route.handler(request({ cfg: { antiScroll: true } }, 'POST', '/state'), out.res)
+    expect(out.status).toBe(409)
+    expect(out.body).toMatchObject({ ok: false, readOnly: true })
+    expect((out.body as { error: string }).error).toContain('未保存')
+    // The edit was rejected before mutating memory.
+    expect(state.cfg.antiScroll).toBe(false)
+  })
+
+  it('returns failure with an unsaved hint when persistence itself fails', async () => {
+    const realHost = new CustomPluginHost({
+      sessionQuery: {} as never,
+      state: defaultState(),
+      statePath: () => 'state.json',
+      saveNow: async () => { throw new Error('disk full') },
+      reportDiag: () => {},
+      diagReports: [],
+      credentialStore: { available: false, get: async () => '', set: async () => false, clear: async () => false },
+    })
+    const route = makeCustomPluginRoutes(realHost).find((item) => item.path === `${CUSTOM_PLUGIN_API_PREFIX}/state`)!
+    const out = response()
+    await route.handler(request({ cfg: { antiScroll: true } }, 'POST', '/state'), out.res)
+    expect(out.status).toBe(500)
+    expect(out.body).toMatchObject({ ok: false })
+    expect((out.body as { error: string }).error).toContain('未保存')
+  })
 })

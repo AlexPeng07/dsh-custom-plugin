@@ -37,13 +37,29 @@ function counterOf(value: unknown): number {
   return isCounter(value) ? value : 0
 }
 
+/** Read an own property without consulting the prototype chain. Model names
+ *  like `constructor` or `toString` otherwise resolve to `Object.prototype`
+ *  members when a row is absent. */
+export function ownValue<T>(record: Record<string, T> | null | undefined, key: string): T | undefined {
+  if (record === null || record === undefined) return undefined
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined
+}
+
+/** Define an own enumerable property. Safe for names such as `__proto__`
+ *  where a plain assignment would mutate the prototype instead of adding a
+ *  row. */
+export function setOwnValue<T>(record: Record<string, T>, key: string, value: T): T {
+  Object.defineProperty(record, key, { value, enumerable: true, writable: true, configurable: true })
+  return value
+}
+
 /**
  * Rebuild a persisted usage ledger from untrusted JSON: keep day buckets and
  * model rows that are objects, coerce every counter to a finite non-negative
- * number, and drop prototype-polluting model keys. This is the load-side
- * counterpart of the browser shape gates; without it a hand-edited or
- * half-written document could make later folds throw (or concatenate a string
- * into a counter) while every save kept succeeding.
+ * number, and keep prototype-named model keys as ordinary own properties. This
+ * is the load-side counterpart of the browser shape gates; without it a
+ * hand-edited or half-written document could make later folds throw (or
+ * concatenate a string into a counter) while every save kept succeeding.
  */
 export function normalizeUsageMap(raw: unknown): UsageMap {
   const out: UsageMap = {}
@@ -53,15 +69,14 @@ export function normalizeUsageMap(raw: unknown): UsageMap {
     if (modelsRaw === null || typeof modelsRaw !== 'object' || Array.isArray(modelsRaw)) continue
     const clean: Record<string, UsageRow> = {}
     for (const [model, rowRaw] of Object.entries(modelsRaw as Record<string, unknown>)) {
-      if (model === '__proto__' || model === 'constructor' || model === 'prototype') continue
       if (rowRaw === null || typeof rowRaw !== 'object' || Array.isArray(rowRaw)) continue
       const src = rowRaw as Record<string, unknown>
       const row = createUsageRow()
-      for (const key of COUNTER_KEYS) (row as unknown as Record<string, number>)[key] = counterOf(src[key])
-      row.peakSplitKnown = src.peakSplitKnown !== false
-      clean[model] = row
+      for (const key of COUNTER_KEYS) (row as unknown as Record<string, number>)[key] = counterOf(ownValue(src, key))
+      row.peakSplitKnown = ownValue(src, 'peakSplitKnown') !== false
+      setOwnValue(clean, model, row)
     }
-    if (Object.keys(clean).length > 0) out[day] = clean
+    if (Object.keys(clean).length > 0) setOwnValue(out, day, clean)
   }
   return out
 }
@@ -222,7 +237,7 @@ export function aggregateDayUsage(events: readonly SessionEvent[], day: string, 
       model = event.data.model ?? null
     } else if (event.type === 'assistant/message' && event.data.usage !== undefined && dayKey(event.time) === day) {
       const key = model ?? 'unknown'
-      const row = agg[key] ?? (agg[key] = createUsageRow())
+      const row = ownValue(agg, key) ?? setOwnValue(agg, key, createUsageRow())
       foldUsageRecord(row, event.data.usage, isPeakHour(event.time))
     }
   }
