@@ -16,6 +16,7 @@
  */
 
 import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, hexToRgb, type GlassMode } from '../palette.ts'
+import { rgba, shade } from '../shared/color.ts'
 
 export type { GlassMode }
 
@@ -162,16 +163,7 @@ export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
   liquid: 'blur(8px) saturate(1.1)',
 }
 
-export function shade(hex: string, factor: number): string {
-  const c = hexToRgb(hex)
-  const mix = (v: number): number => Math.max(0, Math.min(255, Math.round(v * factor)))
-  return '#' + [mix(c[0]), mix(c[1]), mix(c[2])].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
-
-export function rgba(hex: string, alpha: number): string {
-  const c = hexToRgb(hex)
-  return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`
-}
+export { rgba, shade } from '../shared/color.ts'
 
 /**
  * The token override a repaint installs while glass is on, or `null` when glass

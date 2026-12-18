@@ -13,6 +13,7 @@
 import { SCENE_PRESETS, resolveScenePreset, type SceneParams, type ScenePreset } from './bg-scene.ts'
 import { SHADER_STYLES, resolveShaderStyle, type ShaderParams, type ShaderStyle } from './bg-shader.ts'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, BG_STRENGTHS, type BgFxPreset, type BgStrength, type CustomPluginConfig } from '../protocol.ts'
+import { clamp } from './shared/color.ts'
 
 /** Stored value meaning "follow the active preset's own default". */
 export const BG_PARAM_UNSET = -1
@@ -241,8 +242,7 @@ export function effectiveParam(cfg: CustomPluginConfig, tier: BgTier, preset: Bg
 /** Clamp a number into an inclusive band. Non-finite values take the minimum,
  * which is the conservative choice for every knob here. */
 export function clampInto(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min
-  return value < min ? min : value > max ? max : value
+  return clamp(value, min, max)
 }
 
 /**

@@ -48,9 +48,7 @@ export const LIQUID_MAP_MAX_PIXELS = 240_000
 export const LIQUID_BEVEL_MIN = 8
 export const LIQUID_BEVEL_MAX = 26
 
-function clamp(value: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, value))
-}
+import { clamp } from '../shared/color.ts'
 
 /**
  * Size-adaptive geometry: a larger surface is a thicker material with a

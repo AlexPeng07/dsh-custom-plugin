@@ -21,7 +21,9 @@
  */
 
 import type { Palette } from 'ascii-things'
-import { hexToRgb, inkFor, isDarkSurface } from './palette.ts'
+import { inkFor, isDarkSurface } from './palette.ts'
+import { clamp, hexToRgb, lumaOf, mixHex, scaleHex } from './shared/color.ts'
+import type { BgVeilLook } from './bg-layer.ts'
 import {
   createSceneModuleLoader,
   importSceneModule,
@@ -251,11 +253,6 @@ export function resolveSceneSpec(preset: ScenePreset, params: SceneParams): Scen
   }
 }
 
-function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min
-  return value < min ? min : value > max ? max : value
-}
-
 /** True when two resolved scene states would render identically, so a slider
  * event that lands on the same quantised value does not touch the engine. */
 export function sameSceneResolved(a: SceneResolved, b: SceneResolved): boolean {
@@ -340,36 +337,13 @@ export function sceneLook(spec: SceneSpec, dark: boolean, lagoonInk: boolean, op
  * and the tint does the calming. Only the painted lagoons, whose texture is
  * much larger than a glyph, keep a small softening pass. The dark ambient
  * scenes get the lightest tint so fireflies and other small lights survive. */
-export interface SceneVeilLook {
-  readonly alpha: string
-  readonly blur: string
-  readonly feather: string
-}
+export type SceneVeilLook = BgVeilLook
 
 export function sceneVeilLook(kind: SceneKind, dark: boolean): SceneVeilLook {
   if (!dark) return { alpha: '28%', blur: '0px', feather: '16px' }
   if (kind === 'ambient') return { alpha: '18%', blur: '0px', feather: '28px' }
   if (kind === 'ink') return { alpha: '34%', blur: '0px', feather: '24px' }
   return { alpha: '40%', blur: '3px', feather: '28px' }
-}
-
-function lumaOf(hex: string): number {
-  const [r, g, b] = hexToRgb(hex)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function scaleHex(hex: string, factor: number): string {
-  const [r, g, b] = hexToRgb(hex)
-  const scale = (v: number): number => Math.max(0, Math.min(255, Math.round(v * factor)))
-  return '#' + [scale(r), scale(g), scale(b)].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
-
-function mixHex(a: string, b: string, t: number): string {
-  const ca = hexToRgb(a)
-  const cb = hexToRgb(b)
-  const k = Math.max(0, Math.min(1, t))
-  const mix = (i: number): number => Math.round(ca[i] * (1 - k) + cb[i] * k)
-  return '#' + [mix(0), mix(1), mix(2)].map((v) => v.toString(16).padStart(2, '0')).join('')
 }
 
 /**

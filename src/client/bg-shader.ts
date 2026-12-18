@@ -37,7 +37,8 @@ import {
   warpFragmentShader,
 } from '@paper-design/shaders'
 import type { ShaderMountUniforms } from '@paper-design/shaders'
-import { hexToRgb, inkFor, isDarkSurface } from './palette.ts'
+import { inkFor, isDarkSurface } from './palette.ts'
+import { clamp, hexToRgb, mixHex } from './shared/color.ts'
 import { SHADER_NOISE_SRC } from './noise-texture.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
@@ -164,11 +165,6 @@ export function sameShaderResolved(a: ShaderResolved, b: ShaderResolved): boolea
     && a.opacity === b.opacity && a.strength === b.strength
 }
 
-function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min
-  return value < min ? min : value > max ? max : value
-}
-
 /** The colour set one shader field is built from. All colours are derived from
  * the page tint and the theme's ink, so the palette never turns neon. */
 export interface ShaderPalette {
@@ -182,13 +178,7 @@ export interface ShaderPalette {
   readonly deep: string
 }
 
-/** Blend two `#rrggbb` colours; `t = 0` is `a`, `t = 1` is `b`. */
-export function mixHex(a: string, b: string, t: number): string {
-  const [ar, ag, ab] = hexToRgb(a)
-  const [br, bg, bb] = hexToRgb(b)
-  const mix = (x: number, y: number): number => Math.round(x + (y - x) * clamp(t, 0, 1))
-  return '#' + [mix(ar, br), mix(ag, bg), mix(ab, bb)].map((v) => v.toString(16).padStart(2, '0')).join('')
-}
+export { mixHex } from './shared/color.ts'
 
 /** Same colour with alpha, for shaders that take a front colour. */
 function inkWithAlpha(hex: string, alpha: number): string {

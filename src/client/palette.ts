@@ -10,6 +10,8 @@
  * @module @alexpeng/dsh-custom-plugin/client/palette
  */
 
+import { hexToRgb } from './shared/color.ts'
+
 /** Palette of 20 muted low-saturation backgrounds (with matching tab colors).
  * 天青灰 leads the list: it is the install default and renders first among
  * the palette swatches, right after 无颜色. */
@@ -42,14 +44,7 @@ export function isDarkSurface(hex: string): boolean {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 96
 }
 
-/** Parse a #rrggbb (or bare rrggbb) hex color; malformed input yields the
- * palette's neutral gray rather than throwing. */
-export function hexToRgb(hex: string): [number, number, number] {
-  const match = /^#?([0-9a-f]{6})$/i.exec(String(hex ?? '').trim())
-  if (match === null) return [235, 238, 242]
-  const value = parseInt(match[1], 16)
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-}
+export { hexToRgb } from './shared/color.ts'
 
 function rgbToHsl(rgb: [number, number, number]): [number, number, number] {
   const [r0, g0, b0] = rgb.map((v) => v / 255) as [number, number, number]
