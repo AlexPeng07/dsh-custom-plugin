@@ -42,7 +42,7 @@ const ROUTE_PATHS = {
   debug: `${CUSTOM_PLUGIN_API_PREFIX}/debug`,
 } as const
 
-export { STATE_BODY_LIMIT } from './route-kit.ts'
+export { defineRoute, STATE_BODY_LIMIT } from './route-kit.ts'
 export type { RouteContext, DefineRouteOptions } from './route-kit.ts'
 
 /** Build the plugin's route set. */
