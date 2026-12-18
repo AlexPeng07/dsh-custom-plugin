@@ -4,37 +4,14 @@
  * feature views, and neutral modules stay neutral.
  */
 import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, normalize, relative, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { listSourceFiles, relativeImportsOf } from './source-graph.ts'
 
 const CLIENT = resolve(dirname(fileURLToPath(import.meta.url)), '../src/client')
 
-function listFiles(dir: string): string[] {
-  const out: string[] = []
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) out.push(...listFiles(full))
-    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full)
-  }
-  return out
-}
-
-/** Every relative import/re-export target of a source file, resolved to a path
- * relative to `src/client` with forward slashes. */
-function importsOf(file: string): string[] {
-  const text = readFileSync(file, 'utf8')
-  const specs: string[] = []
-  for (const match of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    const spec = match[1]
-    if (!spec.startsWith('.')) continue
-    const target = normalize(relative(CLIENT, resolve(dirname(file), spec))).replaceAll('\\', '/')
-    specs.push(target)
-  }
-  return specs
-}
-
-const files = listFiles(CLIENT).map((full) => ({
+const files = listSourceFiles(CLIENT).map((full) => ({
   rel: relative(CLIENT, full).replaceAll('\\', '/'),
   full,
 }))
@@ -42,7 +19,7 @@ const files = listFiles(CLIENT).map((full) => ({
 function graphFor(prefixes: string[]): Map<string, string[]> {
   const map = new Map<string, string[]>()
   for (const file of files) {
-    if (prefixes.some((prefix) => file.rel.startsWith(prefix))) map.set(file.rel, importsOf(file.full))
+    if (prefixes.some((prefix) => file.rel.startsWith(prefix))) map.set(file.rel, relativeImportsOf(file.full, CLIENT))
   }
   return map
 }

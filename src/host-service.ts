@@ -21,7 +21,6 @@ import { SessionService } from './session-service.ts'
 
 export { balanceFromAccountWallets, type AccountWalletLike, type AccountBalanceLike, type AccountLinksLike, type AccountBalanceOutcome } from './account-balance.ts'
 export { defaultLocalMermaidPath } from './mermaid-service.ts'
-export { StateReadOnlyError, isStateReadOnlyError } from './host-errors.ts'
 
 const USAGE_SCAN_CONCURRENCY = 4
 

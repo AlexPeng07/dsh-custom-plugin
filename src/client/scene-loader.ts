@@ -19,7 +19,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/scene-loader
  */
 
-import type { ScenePreset } from './bg-scene.ts'
+import type { ScenePreset } from '../protocol.ts'
 
 /** Runtime shape every scene chunk module exports. */
 export interface SceneModule {
@@ -142,7 +142,7 @@ export function importSceneModule(preset: ScenePreset): Promise<SceneModule> {
   }
 }
 
-function errorText(error: unknown): string {
+export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 

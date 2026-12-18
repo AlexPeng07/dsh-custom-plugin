@@ -44,8 +44,6 @@ export function isDarkSurface(hex: string): boolean {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 96
 }
 
-export { hexToRgb } from './shared/color.ts'
-
 function rgbToHsl(rgb: [number, number, number]): [number, number, number] {
   const [r0, g0, b0] = rgb.map((v) => v / 255) as [number, number, number]
   const max = Math.max(r0, g0, b0)

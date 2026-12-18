@@ -27,9 +27,12 @@ export const BG_FX_ASCII_PRESETS = [
  * Keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
 export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi', 'spiral', 'neuro'] as const
 
+/** Character-tier scene id; the client scene registry keys match this union. */
+export type ScenePreset = (typeof BG_FX_ASCII_PRESETS)[number]
+
 /** The `bgFxPreset` value space: one flat string across both renderer tiers.
  * `normalizeCfg` narrows it to the set that matches the active `bgFx` mode. */
-export type BgFxPreset = (typeof BG_FX_ASCII_PRESETS)[number] | (typeof BG_FX_SHADER_STYLES)[number]
+export type BgFxPreset = ScenePreset | (typeof BG_FX_SHADER_STYLES)[number]
 
 /** Background ink-strength choices, soft → standard → strong. This is the
  * intuitive "it looks too faint / too loud" outlet; it only scales the ink's

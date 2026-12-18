@@ -1,0 +1,395 @@
+/**
+ * Whole-repository architecture guard for the host + client import graph.
+ *
+ * The three decoupling phases (rendering, host, client features) have their
+ * own narrow boundary specs; this one pins the full layering:
+ *
+ *  - protocol/neutral helpers stay independent;
+ *  - host subsystems and client subsystems (background, glass, weather,
+ *    mermaid) never import the coordination layer or an entry;
+ *  - background / glass / weather are three-way isolated (scenes belong to the
+ *    background subsystem), and mermaid stays isolated from them;
+ *  - host subsystems only use the dependency directions already agreed by the
+ *    host conventions (a documented allowlist);
+ *  - UI (features/*, ui/*, styles) may use subsystems and coordination, but no
+ *    subsystem may import UI back and no UI module may import an entry;
+ *  - only the coordination layer may directly depend on both background and
+ *    glass;
+ *  - the whole relative import graph (import type, re-exports and dynamic
+ *    imports included) is acyclic and every relative target resolves.
+ *
+ * Violations are always reported as `importer -> target` lines so a failure
+ * names the exact file and offending module, never just a count.
+ */
+import { describe, expect, it } from 'vitest'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { listSourceFiles, relativeImportsOf } from './source-graph.ts'
+
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
+
+type Layer = 'neutral' | 'host-subsystem' | 'client-subsystem' | 'coordination' | 'ui' | 'entry'
+type ClientSubsystem = 'background' | 'glass' | 'weather' | 'mermaid'
+type HostSubsystem = 'state' | 'backup' | 'credentials' | 'usage' | 'extract' | 'account' | 'mermaid-service'
+
+interface FileInfo {
+  readonly layer: Layer
+  readonly subsystem?: string
+  readonly side?: 'host' | 'client'
+}
+
+const ENTRY_FILES = new Set([
+  'index.ts',
+  'routes.ts',
+  'route-kit.ts',
+  'client/index.ts',
+  'client/custom.tsx',
+])
+
+const COORDINATION_HOST = new Set([
+  'host-service.ts',
+  'route-handlers.ts',
+  'status-tool.ts',
+])
+
+const HOST_SUBSYSTEM_OF: Readonly<Record<string, HostSubsystem>> = {
+  'state.ts': 'state',
+  'state-model.ts': 'state',
+  'state-merge.ts': 'state',
+  'state-file.ts': 'state',
+  'backup.ts': 'backup',
+  'credentials.ts': 'credentials',
+  'credential-service.ts': 'credentials',
+  'system-credentials.ts': 'credentials',
+  'usage.ts': 'usage',
+  'pricing.ts': 'usage',
+  'productivity.ts': 'usage',
+  'extract.ts': 'extract',
+  'session-service.ts': 'extract',
+  'account-balance.ts': 'account',
+  'mermaid-service.ts': 'mermaid-service',
+}
+
+const NEUTRAL_FILES: Readonly<Record<string, 'host' | 'client'>> = {
+  'protocol.ts': 'host',
+  'loopback.ts': 'host',
+  'dsh-home.ts': 'host',
+  'mount-once.ts': 'host',
+  'temp-path.ts': 'host',
+  'host-errors.ts': 'host',
+  'package-version.ts': 'host',
+  'pending-usage.ts': 'host',
+  'client/shared/color.ts': 'client',
+  'client/palette.ts': 'client',
+  'client/api.ts': 'client',
+  'client/state-sync.ts': 'client',
+  'client/timeline-diff.ts': 'client',
+  'client/anti-scroll.ts': 'client',
+}
+
+const CLIENT_SUBSYSTEM_FILES: Readonly<Record<string, ClientSubsystem>> = {
+  'client/mermaid-code.ts': 'mermaid',
+  'client/mermaid-render.ts': 'mermaid',
+  'client/mermaid-scan.ts': 'mermaid',
+  'client/mermaid-url.ts': 'mermaid',
+}
+
+/**
+ * Cross-subsystem host edges that existed before the subsystem split and are
+ * part of the agreed host conventions (`host-boundaries.spec.ts`). Any new
+ * cross-subsystem edge must be added here deliberately.
+ */
+const HOST_ALLOWED_CROSS_EDGES = new Set([
+  'backup->state',
+  'backup->usage',
+  'extract->usage',
+  'state->usage',
+])
+
+function classify(file: string): FileInfo | null {
+  if (ENTRY_FILES.has(file)) return { layer: 'entry' }
+  if (
+    COORDINATION_HOST.has(file)
+    || file.startsWith('client/appearance/')
+    || file === 'client/glass/glass-coordination.ts'
+  ) {
+    return { layer: 'coordination' }
+  }
+  const hostSubsystem = HOST_SUBSYSTEM_OF[file]
+  if (hostSubsystem !== undefined) return { layer: 'host-subsystem', subsystem: hostSubsystem, side: 'host' }
+  const neutralSide = NEUTRAL_FILES[file]
+  if (neutralSide !== undefined) return { layer: 'neutral', side: neutralSide }
+  if (file.startsWith('client/features/') || file.startsWith('client/ui/') || file === 'client/styles.ts') {
+    return { layer: 'ui' }
+  }
+  if (
+    file.startsWith('client/bg-')
+    || file === 'client/scene-loader.ts'
+    || file.startsWith('client/scenes/')
+    || file === 'client/noise-texture.ts'
+  ) {
+    return { layer: 'client-subsystem', subsystem: 'background' }
+  }
+  if (file.startsWith('client/glass/')) return { layer: 'client-subsystem', subsystem: 'glass' }
+  if (file.startsWith('client/weather/')) return { layer: 'client-subsystem', subsystem: 'weather' }
+  const clientSubsystem = CLIENT_SUBSYSTEM_FILES[file]
+  if (clientSubsystem !== undefined) return { layer: 'client-subsystem', subsystem: clientSubsystem }
+  return null
+}
+
+const files = listSourceFiles(SRC)
+  .map((full) => relative(SRC, full).replaceAll('\\', '/'))
+  .sort()
+const fileSet = new Set(files)
+
+const info = new Map<string, FileInfo>()
+const unclassified: string[] = []
+for (const file of files) {
+  const result = classify(file)
+  if (result === null) unclassified.push(file)
+  else info.set(file, result)
+}
+
+/** Raw relative targets (including unresolved ones), for the resolution test. */
+const rawEdges = new Map(files.map((file) => [file, relativeImportsOf(join(SRC, file), SRC)]))
+/** Resolved in-repository edges used by the layering and cycle rules. */
+const graph = new Map(files.map((file) => [file, (rawEdges.get(file) ?? []).filter((target) => fileSet.has(target))]))
+
+function depsOf(file: string): readonly string[] {
+  return graph.get(file) ?? []
+}
+
+function infoOf(file: string): FileInfo {
+  const value = info.get(file)
+  if (value === undefined) throw new Error(`unclassified target: ${file}`)
+  return value
+}
+
+function label(file: string): string {
+  const value = info.get(file)
+  if (value === undefined) return file
+  const kind = value.subsystem === undefined ? value.layer : `${value.layer}:${value.subsystem}`
+  return `${file} [${kind}]`
+}
+
+function expectNoViolations(violations: string[], rule: string): void {
+  if (violations.length > 0) {
+    throw new Error(`${rule} (${violations.length} violation(s)):\n${violations.join('\n')}`)
+  }
+  expect(violations).toEqual([])
+}
+
+function findCycles(edges: Map<string, string[]>): string[] {
+  const mark = new Map<string, 0 | 1 | 2>()
+  const stack: string[] = []
+  const cycles: string[] = []
+  const seen = new Set<string>()
+  const visit = (node: string): void => {
+    mark.set(node, 1)
+    stack.push(node)
+    for (const dep of edges.get(node) ?? []) {
+      if (!fileSet.has(dep)) continue
+      const state = mark.get(dep) ?? 0
+      if (state === 1) {
+        const cycle = [...stack.slice(stack.indexOf(dep)), dep].join(' -> ')
+        if (!seen.has(cycle)) {
+          seen.add(cycle)
+          cycles.push(cycle)
+        }
+      } else if (state === 0) {
+        visit(dep)
+      }
+    }
+    stack.pop()
+    mark.set(node, 2)
+  }
+  for (const file of files) {
+    if ((mark.get(file) ?? 0) === 0) visit(file)
+  }
+  return cycles
+}
+
+describe('whole-repository architecture', () => {
+  it('classifies every source file into one declared layer', () => {
+    expect(files.length).toBeGreaterThan(150)
+    expect(unclassified).toEqual([])
+    const count = (layer: Layer): number => files.filter((file) => infoOf(file).layer === layer).length
+    expect(count('entry')).toBe(ENTRY_FILES.size)
+    expect(count('coordination')).toBeGreaterThan(5)
+    expect(count('host-subsystem')).toBeGreaterThan(10)
+    expect(count('client-subsystem')).toBeGreaterThan(20)
+    expect(count('ui')).toBeGreaterThan(50)
+    expect(count('neutral')).toBeGreaterThan(10)
+  })
+
+  it('resolves every relative import to a source file', () => {
+    const unresolved = files.flatMap((file) =>
+      (rawEdges.get(file) ?? [])
+        .filter((target) => !fileSet.has(target))
+        .map((target) => `${file} -> ${target}`),
+    )
+    expectNoViolations(unresolved, 'unresolved relative imports')
+  })
+
+  it('includes import type, re-export and dynamic import edges in the graph', () => {
+    const loader = depsOf('client/scene-loader.ts')
+    // Dynamic import of a scene chunk.
+    expect(loader).toContain('client/scenes/sharks.ts')
+    // Type-only import of the shared scene id union.
+    expect(loader).toContain('protocol.ts')
+    // Re-export chains are resolved too.
+    expect(depsOf('state.ts')).toContain('state-model.ts')
+  })
+
+  it('keeps the whole src import graph acyclic', () => {
+    expectNoViolations(findCycles(graph), 'import cycles')
+  })
+
+  it('keeps every subsystem off the coordination layer and entry files', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'host-subsystem' && from.layer !== 'client-subsystem') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer === 'coordination' || to.layer === 'entry') {
+          violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+      }
+    }
+    expectNoViolations(violations, 'subsystem -> coordination/entry dependencies')
+  })
+
+  it('keeps the background, glass and weather subsystems three-way isolated', () => {
+    const render = new Set(['background', 'glass', 'weather'])
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'client-subsystem' || from.subsystem === undefined || !render.has(from.subsystem)) continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer === 'client-subsystem' && to.subsystem !== undefined && render.has(to.subsystem) && to.subsystem !== from.subsystem) {
+          violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+      }
+    }
+    expectNoViolations(violations, 'background/glass/weather cross-subsystem dependencies')
+  })
+
+  it('keeps the mermaid subsystem isolated from the other client subsystems', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'client-subsystem') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer !== 'client-subsystem') continue
+        if (from.subsystem === 'mermaid' && to.subsystem !== 'mermaid') {
+          violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+        if (to.subsystem === 'mermaid' && from.subsystem !== 'mermaid') {
+          violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+      }
+    }
+    expectNoViolations(violations, 'mermaid cross-subsystem dependencies')
+  })
+
+  it('keeps host subsystems on the documented dependency allowlist and off client files', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'host-subsystem') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer === 'neutral') continue
+        if (to.layer === 'host-subsystem') {
+          if (to.subsystem === from.subsystem) continue
+          if (HOST_ALLOWED_CROSS_EDGES.has(`${from.subsystem}->${to.subsystem}`)) continue
+        }
+        violations.push(`${label(file)} -> ${label(dep)}`)
+      }
+    }
+    expectNoViolations(violations, 'host subsystem dependency allowlist violations')
+  })
+
+  it('keeps client subsystems free of host subsystems and vice versa', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer === 'client-subsystem') {
+        for (const dep of depsOf(file)) {
+          const to = infoOf(dep)
+          if (to.layer === 'host-subsystem') violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+      }
+      if (from.layer === 'host-subsystem') {
+        for (const dep of depsOf(file)) {
+          const to = infoOf(dep)
+          if (to.layer === 'client-subsystem') violations.push(`${label(file)} -> ${label(dep)}`)
+        }
+      }
+    }
+    expectNoViolations(violations, 'client <-> host subsystem dependencies')
+  })
+
+  it('allows UI to depend on subsystems but forbids subsystems from importing UI back', () => {
+    const violations: string[] = []
+    let uiToSubsystem = 0
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer === 'ui') {
+        for (const dep of depsOf(file)) {
+          const to = infoOf(dep)
+          if (to.layer === 'entry') violations.push(`${label(file)} -> ${label(dep)}`)
+          if (to.layer === 'client-subsystem' || to.layer === 'host-subsystem') uiToSubsystem++
+        }
+        continue
+      }
+      if (from.layer !== 'host-subsystem' && from.layer !== 'client-subsystem') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer === 'ui') violations.push(`${label(file)} -> ${label(dep)}`)
+      }
+    }
+    expect(uiToSubsystem).toBeGreaterThan(0)
+    expectNoViolations(violations, 'UI reverse dependency / UI -> entry violations')
+  })
+
+  it('keeps neutral modules independent of every other layer', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'neutral') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.layer !== 'neutral') violations.push(`${label(file)} -> ${label(dep)}`)
+      }
+    }
+    expectNoViolations(violations, 'neutral-layer dependencies')
+  })
+
+  it('allows only the coordination layer to depend on both background and glass', () => {
+    const violations: string[] = []
+    const coordinators: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      const background = depsOf(file).filter((dep) => {
+        const to = infoOf(dep)
+        return to.layer === 'client-subsystem' && to.subsystem === 'background'
+      })
+      const glass = depsOf(file).filter((dep) => {
+        const to = infoOf(dep)
+        return to.layer === 'client-subsystem' && to.subsystem === 'glass'
+      })
+      if (background.length === 0 || glass.length === 0) continue
+      if (from.layer === 'coordination') {
+        coordinators.push(file)
+      } else {
+        violations.push(`${label(file)} -> background:[${background.join(', ')}] glass:[${glass.join(', ')}]`)
+      }
+    }
+    expect(coordinators.length).toBeGreaterThan(0)
+    expectNoViolations(violations, 'non-coordination modules depending on both background and glass')
+  })
+})

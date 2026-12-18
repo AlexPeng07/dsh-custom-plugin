@@ -234,15 +234,9 @@ export function effectiveParam(cfg: CustomPluginConfig, tier: BgTier, preset: Bg
   if (range === null) return 0
   const value = cfg[BG_PARAM_META[key].cfgKey]
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    return clampInto(paramDefault(tier, preset, key), range.min, range.max)
+    return clamp(paramDefault(tier, preset, key), range.min, range.max)
   }
-  return clampInto(value, range.min, range.max)
-}
-
-/** Clamp a number into an inclusive band. Non-finite values take the minimum,
- * which is the conservative choice for every knob here. */
-export function clampInto(value: number, min: number, max: number): number {
-  return clamp(value, min, max)
+  return clamp(value, range.min, range.max)
 }
 
 /**
@@ -253,7 +247,7 @@ export function clampInto(value: number, min: number, max: number): number {
 export function setParamInCfg(cfg: CustomPluginConfig, tier: BgTier, preset: BgFxPreset, key: BgParamKey, value: number): CustomPluginConfig {
   const range = paramRange(tier, preset, key)
   const next = { ...cfg }
-  next[BG_PARAM_META[key].cfgKey] = range === null ? BG_PARAM_UNSET : clampInto(value, range.min, range.max)
+  next[BG_PARAM_META[key].cfgKey] = range === null ? BG_PARAM_UNSET : clamp(value, range.min, range.max)
   return next
 }
 

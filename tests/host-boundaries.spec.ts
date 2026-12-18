@@ -4,28 +4,21 @@
  * stays independent, and no subsystem may import the entry or the route layer.
  */
 import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, normalize, relative, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { listSourceFiles, relativeImportsOf } from './source-graph.ts'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 
-const files = readdirSync(SRC, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
-  .map((entry) => entry.name)
+const files = listSourceFiles(SRC, false)
+  .map((file) => relative(SRC, file).replaceAll('\\', '/'))
+  .filter((name) => name.endsWith('.ts'))
 
 /** Every relative import/re-export target of a top-level host module, resolved
  * to the sibling file name (`x.ts`). */
 function importsOf(name: string): string[] {
-  const text = readFileSync(join(SRC, name), 'utf8')
-  const out: string[] = []
-  for (const match of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    const spec = match[1]
-    if (!spec.startsWith('.')) continue
-    const target = normalize(relative(SRC, resolve(SRC, dirname(name), spec))).replaceAll('\\', '/')
-    out.push(target)
-  }
-  return [...new Set(out)]
+  return relativeImportsOf(join(SRC, name), SRC)
 }
 
 const graph = new Map<string, string[]>(files.map((name) => [name, importsOf(name)]))

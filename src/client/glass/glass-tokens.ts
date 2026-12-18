@@ -15,8 +15,8 @@
  * @module @alexpeng/dsh-custom-plugin/client/glass/glass-tokens
  */
 
-import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, hexToRgb, type GlassMode } from '../palette.ts'
-import { parseLegacyRgba, rgba, shade, type Rgba } from '../shared/color.ts'
+import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, type GlassMode } from '../palette.ts'
+import { hexToRgb, parseLegacyRgba, rgba, shade, type Rgba } from '../shared/color.ts'
 
 export type { GlassMode }
 
@@ -157,8 +157,6 @@ export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
   frost: 'blur(16px) saturate(1.15)',
   liquid: 'blur(8px) saturate(1.1)',
 }
-
-export { rgba, shade } from '../shared/color.ts'
 
 /**
  * The token override a repaint installs while glass is on, or `null` when glass

@@ -48,8 +48,6 @@ const SURFACE_SELECTOR = `${PLUGIN_SURFACE_SELECTOR}, ${HOST_SURFACE_SELECTOR}`
 /** DOM id of the owned filter host. */
 export const GLASS_DEFS_ID = 'vx-glass-defs'
 
-export { GLASS_MAX_LIQUID_PIXELS, GLASS_MAX_LIQUID_SURFACES } from './glass-policy.ts'
-
 /** Re-scan throttle: the shell mutates the DOM constantly while streaming. */
 const SYNC_THROTTLE_MS = 250
 /** Longer coalescing window once mutations arrive continuously (streaming). */

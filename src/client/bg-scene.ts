@@ -21,36 +21,20 @@
  */
 
 import type { Palette } from 'ascii-things'
+import type { ScenePreset } from '../protocol.ts'
 import { inkFor, isDarkSurface } from './palette.ts'
 import { clamp, hexToRgb, lumaOf, mixHex, scaleHex } from './shared/color.ts'
 import type { BgVeilLook } from './bg-layer.ts'
 import {
   createSceneModuleLoader,
+  errorText,
   importSceneModule,
   preloadSceneChunks,
   type SceneModule,
   type SceneModuleLoader,
 } from './scene-loader.ts'
 
-/** Scene ids the character tier can mount. */
-export type ScenePreset =
-  | 'sharks'
-  | 'jellyfish'
-  | 'robots'
-  | 'dog'
-  | 'reef'
-  | 'night'
-  | 'turtle'
-  | 'manta'
-  | 'dolphin'
-  | 'seahorse'
-  | 'hammerhead'
-  | 'tang'
-  | 'koi'
-  | 'starlings'
-  | 'fireflies'
-  | 'city'
-  | 'servers'
+export type { ScenePreset }
 
 /** Scene family: palette-driven ink, a full-colour lagoon painting, or a dark
  * ambient scene (koi pond, starlings, city…). */
@@ -494,10 +478,6 @@ export interface SceneBackdrop {
   /** Per-family veil recipe for the current theme (see {@link sceneVeilLook}). */
   veilLook(): SceneVeilLook
   destroy(): void
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** Create the scene canvas and mount the active ascii-things engine. Scene
