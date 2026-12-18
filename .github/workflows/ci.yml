@@ -51,6 +51,8 @@ jobs:
         include:
           - label: latest
             dsh: ''
+          - label: 0.3.0-rc.4
+            dsh: 0.3.0-rc.4
           - label: 0.2.1-rc.5
             dsh: 0.2.1-rc.5
     env:

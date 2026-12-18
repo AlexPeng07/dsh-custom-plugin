@@ -3,6 +3,12 @@
 # manifest field) over dsh-base; activate with
 # `dsh plugin --profile <name> add github:AlexPeng07/dsh-custom-plugin`.
 #
+# Git installs pull sources and rely on the package's `prepare` script to build
+# lib/ on the installing machine; pnpm >=10 asks for approval once, so the
+# profile's pnpm-workspace.yaml must list the package key under `allowBuilds`
+# before re-running the add (the npm tarball route ships prebuilt output and
+# skips this prerequisite).
+#
 # The row is a bare plugin by package name: the node half (exports ".") runs
 # in the host process (state store, /api/custom-plugin routes, the
 # custom_plugin_status agent tool), and the `dsh.client` declaration in

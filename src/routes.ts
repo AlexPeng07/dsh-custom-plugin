@@ -1,10 +1,10 @@
 /**
  * HTTP routes for dsh-custom-plugin.
  *
- * Every route sits behind the loopback trust fence (shared `loopback.ts`,
- * semantics aligned with the platform's own request fence); the browser talks
- * to these handlers with plain fetch. The mermaid engine script is served at
- * its own non-API path because the browser loads it as a `<script src>`.
+ * Every route sits behind the plugin's own loopback trust fence (shared
+ * `loopback.ts`, narrower than the platform fence); the browser talks to these
+ * handlers with plain fetch. The mermaid engine script is served at its own
+ * non-API path because the browser loads it as a `<script src>`.
  * @module @alexpeng/dsh-custom-plugin/routes
  */
 
@@ -33,9 +33,10 @@ function json(res: ServerResponse, status: number, body: unknown): void {
  * that is absent or matches the Host authority. Absent markers are *accepted*
  * — that is the exact header shape dsh Desktop's shell produces when it
  * forwards renderer requests to its own Host (it deletes `host`, `origin`,
- * `sec-fetch-site` and `cookie` first), and the same shape the platform fence
- * treats as trusted. A foreign origin, a cross-site marker, or a non-loopback
- * peer is rejected.
+ * `sec-fetch-site` and `cookie` first). A foreign origin, a cross-site marker,
+ * or a non-loopback peer is rejected. This is the plugin's own local-only
+ * fence, narrower than the platform's (which also accepts bindHost /
+ * trustedHosts).
  */
 function guard(req: IncomingMessage, res: ServerResponse): boolean {
   if (isLoopbackRequest(req)) return true
@@ -89,6 +90,10 @@ export interface DefineRouteOptions {
 export function defineRoute(options: DefineRouteOptions): WebRoute {
   return {
     kind: 'exact',
+    // dsh 0.3 defaults WebRoute.auth to 'required' and would reject the
+    // unmarked loopback requests dsh Desktop's shell forwards before our
+    // handler runs. 'anonymous' opts out of host auth only; authorization is
+    // still enforced by the local guard above (isLoopbackRequest).
     auth: 'anonymous',
     path: options.path,
     handler: async (req: IncomingMessage, res: ServerResponse): Promise<void> => {

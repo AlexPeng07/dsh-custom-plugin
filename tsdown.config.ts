@@ -55,7 +55,7 @@ function staticCssPlugin(): { name: string; transform(code: string, id: string):
 /** Plugin id (package name), stamped into the __ModuleLoader__.load handoff. */
 const ID = '@alexpeng/dsh-custom-plugin'
 
-/** Browser platform modules the loader module table answers (dsh 0.3.0 shell seed table, unchanged since 0.2.1). */
+/** Browser platform modules the loader module table answers (dsh 0.3.0-rc.4 shell seed table, unchanged since 0.2.1). */
 const PLATFORM_MODULES = [
   'react',
   'react/jsx-runtime',
