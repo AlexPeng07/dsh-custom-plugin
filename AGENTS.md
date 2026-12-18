@@ -526,18 +526,15 @@ daily token usage.
   `role="dialog"` / `aria-modal`, focus entry, a Tab trap, Escape and focus
   restore; icon-only buttons need `aria-label`.
 - The personalization popover is deliberately **non-modal**: placement is pure
-  geometry in `src/client/panel-bounds.ts` (`pickComposerTop` picks the lowest
-  plausible `[role="textbox"]` on the page, `panelFrame` clamps into the viewport
-  and caps height at `composerTop − COMPOSER_CLEARANCE`), so it never covers the
-  composer; at 1280×822 that yields `x774..1204, y74..692` against a composer at
-  y702. It closes on `Escape` (keydown on the panel node) and on an outside
-  `mousedown`, and the cleanup returns focus to
-  `.vx-header-btn[title="个性化中心"]` — both synchronously and once more on the
-  next task, because the browser's default mousedown focus lands on `<body>`
-  after the handler runs. It is `role="dialog"` + `aria-modal="false"` with
+  geometry in `src/client/ui/anchor.ts` (`anchorFrame` opens the surface on the
+  trigger's side when it fits, flips to the other side otherwise, caps
+  `maxHeight` to the available space and clamps horizontally into the viewport),
+  rendered by `Popover` in `src/client/ui/overlays.tsx` (380px wide, maxHeight
+  620, `align: 'end'`). It closes on `Escape` and on an outside `mousedown` (a
+  press inside `.vx-dialog-mask` is ignored), and returns focus to the trigger
+  it opened from. It is `role="dialog"` + `aria-modal="false"` with
   `tabIndex=-1`: no Tab trap, so the tab order stays in the panel only as long
-  as the user keeps tabbing. Drag measures the environment once per gesture
-  (never per `mousemove`) and only writes `panelPos` on mouseup.
+  as the user keeps tabbing.
 - The plugin's modal mask must stay at the shell's own dialog dim,
   `rgba(8, 10, 16, .25)` in `src/client/styles.ts`. Measured on Desktop
   1280×822: a native confirm dims the page to 0.764 of its background luma and
