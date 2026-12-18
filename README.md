@@ -262,6 +262,7 @@ Appearance and feature toggles (the `cfg` field, all with defaults):
 ## Security model
 
 - The browser talks to the host only through loopback `/api/custom-plugin` routes; every route checks a loopback socket address, a loopback Host header, and browser same-origin markers (`sec-fetch-site` / `Origin`). `X-Forwarded-For` is never trusted.
+- **Local-only by design**: the plugin's HTTP routes serve only a local browser on loopback and dsh Desktop's own loopback forwarding. dsh bound to `0.0.0.0` or a LAN IP, reverse proxies, the platform's `trustedHosts` configuration, and public remote access are intentionally unsupported — the plugin's own loopback fence rejects them with `403`, which is a boundary rejection rather than a fault in the plugin's routes.
 - The browser never receives DeepSeek credentials. Balance is read by the host through DSH's own account service (`deepseekAccount` — the same recharge + bonus wallet query Settings → 账号与余额 renders), and the browser receives only the wallet amounts and the account page links. The balance module accepts no API key, ships no key form and performs no key lookup of its own.
 - Older state documents may still carry a legacy `apiKey` field from versions before this change. It is never used as a balance source, is never sent to the browser and never enters a backup; the balance module works without it.
 - Conversation exports and timeline data stay on the local host.

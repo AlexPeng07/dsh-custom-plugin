@@ -11,7 +11,9 @@
  * cross-site` rejects, and a present Origin must match the Host authority.
  * Absent markers are trusted: that is the header shape dsh Desktop's shell
  * produces when it forwards renderer requests to its Host (it deletes
- * `origin`, `sec-fetch-site` and `cookie` first).
+ * `origin`, `sec-fetch-site` and `cookie` first). Local-only by design:
+ * `0.0.0.0` binds, LAN IPs, reverse proxies and platform `trustedHosts`
+ * are intentionally out of scope and rejected with 403 here.
  * @module @alexpeng/dsh-custom-plugin/loopback
  */
 
