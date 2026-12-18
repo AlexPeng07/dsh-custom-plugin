@@ -187,7 +187,7 @@ export function Spinner(props: { label?: string }): React.ReactElement {
 
 export interface BadgeProps {
   children?: React.ReactNode
-  tone?: 'neutral' | 'accent' | 'danger' | 'success'
+  tone?: 'neutral' | 'danger'
 }
 
 /** Small count/status pill. */

@@ -738,9 +738,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
   color: var(--dsw-alias-label-tertiary, #979da6);
 }
-.vx-badge-accent { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 14%, transparent); color: var(--dsw-alias-state-business-primary, #4176e6); }
 .vx-badge-danger { background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ec1313) 12%, transparent); color: var(--dsw-alias-state-error-primary, #ec1313); }
-.vx-badge-success { background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #22c55e) 14%, transparent); color: var(--dsw-alias-state-success-primary, #22c55e); }
 .vx-kbd {
   display: inline-flex;
   align-items: center;
