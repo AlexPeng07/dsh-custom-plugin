@@ -1,0 +1,87 @@
+/**
+ * Glass appearance application: the material plan (mode, token set, ambient
+ * layer, engine options) and the DOM writes that apply it. The plan is pure;
+ * the apply helpers take an explicit document so the coordinator can keep
+ * glass free of background and store imports.
+ * @module @alexpeng/dsh-custom-plugin/client/glass/glass-apply
+ */
+
+import { appearanceTokenKey, paletteFamily, paletteTint, type GlassMode, type PaletteFamily } from '../palette.ts'
+import { glassFillColors, glassTokenSet, type GlassTokenSet, type Rgba } from './glass-tokens.ts'
+import { disposeGlassDocument, syncGlassDocument } from './glass-engine.ts'
+import { mountAmbient, unmountAmbient } from './ambient.ts'
+
+/** Inputs the appearance coordinator resolves for one repaint. */
+export interface GlassAppearanceInput {
+  readonly mode: GlassMode
+  readonly glassOn: boolean
+  readonly globalGlass: boolean
+  readonly bg: string | undefined
+  readonly dark: boolean
+  /** A page renderer is mounted behind the surfaces. */
+  readonly backdrop: boolean
+}
+
+/** Pure material decision for one repaint. */
+export interface GlassAppearancePlan {
+  readonly mode: GlassMode
+  readonly glassOn: boolean
+  readonly hostGlass: boolean
+  readonly family: PaletteFamily | null
+  readonly tokens: GlassTokenSet | null
+  readonly tokenKey: string
+  readonly ambient: { readonly mount: boolean; readonly base: string; readonly dark: boolean }
+  readonly engine: { readonly liquid: boolean; readonly fills: Rgba[]; readonly dark: boolean; readonly hostSurfaces: boolean }
+}
+
+export function planGlassAppearance(input: GlassAppearanceInput): GlassAppearancePlan {
+  const hostGlass = input.glassOn && input.globalGlass
+  const family = paletteFamily(input.bg)
+  const tokens = glassTokenSet({ mode: input.mode, family, backdrop: input.backdrop, hostSurfaces: hostGlass })
+  const tokenKey = appearanceTokenKey(input.bg, input.mode, input.backdrop) + (hostGlass ? '|host:1' : '|host:0')
+  const fills = hostGlass ? glassFillColors(tokens, input.dark) : []
+  return {
+    mode: input.mode,
+    glassOn: input.glassOn,
+    hostGlass,
+    family,
+    tokens,
+    tokenKey,
+    ambient: {
+      mount: input.glassOn && !input.backdrop,
+      base: paletteTint(input.bg, input.dark),
+      dark: input.dark,
+    },
+    engine: {
+      liquid: input.mode === 'liquid',
+      fills,
+      dark: input.dark,
+      hostSurfaces: hostGlass,
+    },
+  }
+}
+
+/** Toggle the root material classes on the document element. */
+export function applyGlassRootClasses(root: Element | null, plan: GlassAppearancePlan): void {
+  if (root === null) return
+  try { root.classList.toggle('vx-glass-on', plan.glassOn) } catch { /* classList unavailable */ }
+  try { root.classList.toggle('vx-liquid', plan.mode === 'liquid') } catch { /* classList unavailable */ }
+  try { root.classList.toggle('vx-glass-off', !plan.glassOn) } catch { /* classList unavailable */ }
+}
+
+/** Apply the ambient layer and the glass engine to one document. */
+export function applyGlassDocument(doc: Document, plan: GlassAppearancePlan, ignoreIds?: readonly string[]): void {
+  if (plan.ambient.mount) mountAmbient(doc, plan.ambient.base, plan.ambient.dark)
+  else unmountAmbient(doc)
+  if (plan.glassOn) {
+    syncGlassDocument(doc, {
+      liquid: plan.engine.liquid,
+      fills: plan.engine.fills,
+      dark: plan.engine.dark,
+      hostSurfaces: plan.engine.hostSurfaces,
+      ignoreIds,
+    })
+  } else {
+    disposeGlassDocument(doc)
+  }
+}

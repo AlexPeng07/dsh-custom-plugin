@@ -10,7 +10,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/palette
  */
 
-import { hexToRgb } from './shared/color.ts'
+import { hexToRgb, shade } from './shared/color.ts'
 
 /** Palette of 20 muted low-saturation backgrounds (with matching tab colors).
  * 天青灰 leads the list: it is the install default and renders first among
@@ -217,6 +217,39 @@ export const BACKDROP_ALPHA_SIDEBAR = 0.27
  * name it without an import cycle.
  */
 export type GlassMode = 'off' | 'frost' | 'liquid'
+
+/** One palette family's light and dark-ramp values. */
+export interface PaletteFamily {
+  readonly base: string
+  readonly tab: string
+  readonly darkBase: string
+  readonly darkTab: string
+}
+
+/** Resolve the selected palette family, or null for the neutral `default`. */
+export function paletteFamily(bg: string | undefined): PaletteFamily | null {
+  const entry = bg !== undefined && bg !== 'default' ? (PALETTE.find((p) => p[0] === bg) ?? PALETTE[0]) : null
+  if (entry === null) return null
+  const base = entry[1]
+  const tab = entry[2] ?? shade(base, 0.94)
+  return {
+    base,
+    tab,
+    // Dark variants are derived onto the same hue family's dark ramp (the light
+    // pastels themselves would glare on a dark canvas).
+    darkBase: toDarkRamp(base, 0.14),
+    darkTab: toDarkRamp(tab, 0.18),
+  }
+}
+
+/** The canvas tint for a palette selection and theme. The neutral tint equals
+ * the shell's own no-palette base fill so a backdrop override never shifts the
+ * page hue. */
+export function paletteTint(bg: string | undefined, dark: boolean): string {
+  if (bg === undefined || bg === 'default') return dark ? '#0f1117' : '#f8f9fb'
+  const base = (PALETTE.find((entry) => entry[0] === bg) ?? PALETTE[0])[1]
+  return dark ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base
+}
 
 /**
  * Identity of the theme-token override an appearance repaint would install.

@@ -18,7 +18,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/bg-layer
  */
 
-import { DARK_CANVAS_LIGHTNESS, PALETTE, toDarkRamp } from './palette.ts'
+import { paletteTint } from './palette.ts'
 
 /** DOM id of the owned background layer. */
 export const BG_LAYER_ID = 'vx-bg'
@@ -114,9 +114,7 @@ export function decideBgLayer(enabled: boolean, caps: BgLayerCaps): BgLayerVerdi
  * on/off difference purely ink.
  */
 export function bgLayerTint(bg: string | undefined, dark: boolean): string {
-  if (bg === undefined || bg === 'default') return dark ? '#0f1117' : '#f8f9fb'
-  const base = (PALETTE.find((entry) => entry[0] === bg) ?? PALETTE[0])[1]
-  return dark ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base
+  return paletteTint(bg, dark)
 }
 
 /** The slice of a DOM element this layer owns (kept structural for tests). */

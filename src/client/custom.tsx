@@ -16,15 +16,16 @@ import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
 import { dayKey } from '../usage.ts'
-import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
+import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from './palette.ts'
 import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './features/bg-veil.ts'
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
-import { glassFillColors, glassTokenSet, resolveGlassMode, rgba, shade, type GlassFamily } from './glass/glass-tokens.ts'
+import { applyGlassDocument, applyGlassRootClasses, planGlassAppearance } from './glass/glass-apply.ts'
+import { resolveGlassMode, rgba, shade } from './glass/glass-tokens.ts'
 import { syncAntiScroll as syncAntiScrollTree } from './anti-scroll.ts'
-import { mountAmbient, unmountAmbient } from './glass/ambient.ts'
+import { unmountAmbient } from './glass/ambient.ts'
 import {
   BG_PARAM_SAVE_MS,
   activePresetForTier,
@@ -471,15 +472,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     const dEl = d !== null ? d.documentElement : null
     const glassOn = cfg.glass === true
     const mode: GlassMode = resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())
-    // The host's own surfaces join the material only while both switches are
-    // on; `glass` alone still lowers the three content tokens, which is what
-    // lets the ambient layer (or a page renderer) reach the eye at all.
-    const hostGlass = glassOn && cfg.globalGlass === true
-    if (dEl !== null) {
-      try { dEl.classList.toggle('vx-glass-on', glassOn) } catch { /* classList unavailable */ }
-      try { dEl.classList.toggle('vx-liquid', mode === 'liquid') } catch { /* classList unavailable */ }
-      try { dEl.classList.toggle('vx-glass-off', !glassOn) } catch { /* classList unavailable */ }
-    }
     const theme = C.get('theme') as ThemeRuntime | undefined
     // The layer verdict is computed before the token override: a layer behind
     // the shell's stacked translucent surfaces only transmits ~10% of its ink,
@@ -501,19 +493,25 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // backdrop token set is what makes the layer visible at all — with or
     // without glass. `glass` only matters when no renderer is mounted.
     const backdrop = pageVerdict.mount
-    const entry = cfg.bg !== undefined && cfg.bg !== 'default' ? (PALETTE.find((p) => p[0] === cfg.bg) ?? PALETTE[0]) : null
-    const base = entry === null ? '' : entry[1]
-    const tab = entry === null ? '' : (entry[2] ?? shade(base, 0.94))
-    // Dark variants are derived onto the same hue family's dark ramp (the light
-    // pastels themselves would glare on a dark canvas).
-    const darkBase = entry === null ? '' : toDarkRamp(base, 0.14)
-    const darkTab = entry === null ? '' : toDarkRamp(tab, 0.18)
-    const family: GlassFamily | null = entry === null ? null : { base, tab, darkBase, darkTab }
-    const glassTokens = glassTokenSet({ mode, family, backdrop, hostSurfaces: hostGlass })
+    const glassPlan = planGlassAppearance({
+      mode,
+      glassOn,
+      globalGlass: cfg.globalGlass === true,
+      bg: cfg.bg,
+      dark: S.dark === true,
+      backdrop,
+    })
+    applyGlassRootClasses(dEl, glassPlan)
+    const family = glassPlan.family
+    const base = family?.base ?? ''
+    const tab = family?.tab ?? ''
+    const darkBase = family?.darkBase ?? ''
+    const darkTab = family?.darkTab ?? ''
+    const glassTokens = glassPlan.tokens
     // Slider ticks repaint the appearance dozens of times with an unchanged
     // palette + material; re-registering identical tokens would re-apply the
     // shell's variables and force a full-document recalc each time.
-    const tokenKey = appearanceTokenKey(cfg.bg, mode, backdrop) + (hostGlass ? '|host:1' : '|host:0')
+    const tokenKey = glassPlan.tokenKey
     const themeUsable = theme !== undefined && typeof theme.overrideTokens === 'function'
     if (themeUsable && (tokenKey !== lastTokenKey || theme !== lastTokenTheme)) {
       if (tokenDisposer !== null) {
@@ -526,12 +524,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         // The three tokens the shell stacks over the layer, lowered to the
         // backdrop alphas but keeping the family RGB, so the page colour is
         // unchanged while the ink becomes reachable.
-        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', entry === null ? NEUTRAL_BACKDROP_TOKENS : {
+        tokenDisposer = theme.overrideTokens('custom-plugin-appearance', family === null ? NEUTRAL_BACKDROP_TOKENS : {
           '--dsw-alias-bg-base': { light: rgba(base, BACKDROP_ALPHA_BASE), dark: rgba(darkBase, BACKDROP_ALPHA_BASE) },
           '--dsw-alias-bg-layer-1': { light: rgba(tab, BACKDROP_ALPHA_LAYER1), dark: rgba(darkTab, BACKDROP_ALPHA_LAYER1) },
           '--dsw-specific-sidebar-fill': { light: rgba(tab, BACKDROP_ALPHA_SIDEBAR), dark: rgba(darkTab, BACKDROP_ALPHA_SIDEBAR) },
         })
-      } else if (entry !== null) {
+      } else if (family !== null) {
         tokenDisposer = theme.overrideTokens('custom-plugin-appearance', {
           '--dsw-alias-bg-base': { light: base, dark: darkBase },
           '--dsw-alias-bg-layer-1': { light: tab, dark: darkTab },
@@ -556,31 +554,18 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     // Paint the body CSS only after the layer actually mounted: if renderer
     // construction throws, the fallback below restores the opaque family fill
     // instead of leaving a transparent page.
-    const surface = entry !== null
+    const surface = family !== null
       ? (S.dark === true ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base)
       : ''
     // The ambient layer is what gives glass something to blur and refract while
     // no page renderer supplies texture of its own; it exists only while glass
     // is on, so turning glass off reverts the page completely.
-    if (d !== null) {
-      if (glassOn && !pageVerdict.mount) mountAmbient(d, bgLayerTint(cfg.bg, S.dark === true), S.dark === true)
-      else unmountAmbient(d)
-      if (glassOn) {
-        syncGlassDocument(d, {
-          liquid: mode === 'liquid' && liquidUrlSupportedNow(),
-          fills: hostGlass ? glassFillColors(glassTokens, S.dark === true) : [],
-          dark: S.dark === true,
-          hostSurfaces: hostGlass,
-        })
-      } else {
-        disposeGlassDocument(d)
-      }
-    }
+    if (d !== null) applyGlassDocument(d, glassPlan, [BG_LAYER_ID])
     const bgMounted = syncBackgroundLayer(pageVerdict)
     let dyn = ''
     if (pageVerdict.mount && bgMounted) {
       dyn = ' body { background-color: transparent !important; }'
-    } else if (entry !== null) {
+    } else if (family !== null) {
       dyn = ` body { background-color: ${surface} !important; }`
     }
     setDynCss(dyn)

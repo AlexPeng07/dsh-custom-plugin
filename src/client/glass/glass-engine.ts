@@ -24,6 +24,7 @@
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
 import { backdropRootBlocked, keepsHostSurface, scanHostSurfaces, type HostGlassTarget } from './host-surfaces.ts'
+import { liquidBlurForArea, liquidFilterChain, lensEligible, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
 export interface GlassSyncOptions {
@@ -34,6 +35,9 @@ export interface GlassSyncOptions {
   readonly dark: boolean
   /** Whether the host's own surfaces join the material at all. */
   readonly hostSurfaces: boolean
+  /** Extra decorative node ids the host scan must ignore (for example a
+   * page-background layer owned by another subsystem). */
+  readonly ignoreIds?: readonly string[]
 }
 
 /** Plugin-owned surfaces that take the material directly. */
@@ -44,21 +48,7 @@ const SURFACE_SELECTOR = `${PLUGIN_SURFACE_SELECTOR}, ${HOST_SURFACE_SELECTOR}`
 /** DOM id of the owned filter host. */
 export const GLASS_DEFS_ID = 'vx-glass-defs'
 
-/** Above this area a surface keeps the frost blur instead of a lens. */
-export const GLASS_MAX_LIQUID_PIXELS = 1_200_000
-
-/**
- * How many surfaces may carry a displacement filter at the same time.
- *
- * Measured in headless Edge: two SVG-filtered backdrops composite fine, a third
- * one stops frame production outright — and the cost is per filter surface, not
- * per pixel, so a small menu on top of a small popover is already too much.
- * That is also Apple's own rule: the lens belongs on floating navigation and
- * overlays, never on a stack of panes. Persistent surfaces (sidebar, panels,
- * cards, inputs) therefore keep the liquid body, blur, rim and pointer
- * highlight and only lose the displacement.
- */
-export const GLASS_MAX_LIQUID_SURFACES = 2
+export { GLASS_MAX_LIQUID_PIXELS, GLASS_MAX_LIQUID_SURFACES } from './glass-policy.ts'
 
 /** Re-scan throttle: the shell mutates the DOM constantly while streaming. */
 const SYNC_THROTTLE_MS = 250
@@ -182,12 +172,12 @@ function untag(el: HTMLElement, state: EngineState): void {
   watchGeometry(state, el, false)
 }
 
-function isPluginOwned(el: Element): boolean {
+function isPluginOwned(el: Element, ignoreIds: readonly string[]): boolean {
   return el.closest('.vx-root') !== null
     // The settings sheet and the dialogs it owns render from inside the host
     // settings overlay, outside `.vx-root`.
     || el.closest('.vx-settings-page, .vx-dialog-mask, .vx-popover, .vx-dialog, .vx-toast') !== null
-    || el.id === 'vx-bg'
+    || ignoreIds.includes(el.id)
     || el.id === 'vx-ambient'
     || el.id === GLASS_DEFS_ID
 }
@@ -273,8 +263,9 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
 
   // 1. host surfaces
   const viewport = { width: view.innerWidth || 1280, height: view.innerHeight || 800 }
+  const ignoreIds = options.ignoreIds ?? []
   const targets: HostGlassTarget[] = options.hostSurfaces && options.fills.length > 0
-    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: isPluginOwned, styleOf })
+    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: (el) => isPluginOwned(el, ignoreIds), styleOf })
     : []
   const next = new Set<HTMLElement>()
   for (const target of targets) {
@@ -316,7 +307,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       const content = pseudoContent(target.el, pseudo)
       return content === 'none' || content === 'normal' || content === '""'
     }
-    const rim = !positioned ? 'none' : free('::after') ? 'after' : free('::before') ? 'before' : 'none'
+    const rim = rimPseudoFor(positioned, free('::after'), free('::before'))
     if (rim !== 'none') {
       if (target.el.getAttribute('data-vx-glass-rim') !== rim) target.el.setAttribute('data-vx-glass-rim', rim)
     } else if (target.el.hasAttribute('data-vx-glass-rim')) {
@@ -386,14 +377,16 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     const nested = hasGlassAncestor(el) && (!floating || el.matches('.vx-settings-page'))
     const blocked = backdropRootBlocked(el, view, styleOf)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
-    const wantLiquid = options.liquid
-      && floating
-      && !blocked
-      && !nested
-      && !overlaps
-      && kind !== 'surface'
-      && area <= GLASS_MAX_LIQUID_PIXELS
-      && claimed.length < GLASS_MAX_LIQUID_SURFACES
+    const wantLiquid = lensEligible({
+      liquid: options.liquid,
+      floating,
+      blocked,
+      nested,
+      overlaps,
+      kind,
+      area,
+      claimedCount: claimed.length,
+    })
     if (wantLiquid) {
       const radius = parseFloat(styleOf(el).borderTopLeftRadius) || 0
       const geometry = liquidGeometry(rect.width, rect.height, radius)
@@ -405,8 +398,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
         // mask already blurs the page; a second double-digit lens blur made the
         // settings panel read as fog (live report). Small floating panels sit
         // directly over content and keep the blur that keeps their copy legible.
-        const blur = area > 400_000 ? 2 : 10
-        const chain = `url(#${id}) blur(${blur}px) saturate(1.6) brightness(1.05)`
+        const chain = liquidFilterChain(id, liquidBlurForArea(area))
         // Writing an identical inline value still invalidates style for the
         // subtree, and this runs on every DOM mutation while a turn streams.
         if (el.style.getPropertyValue('backdrop-filter') !== chain) {
@@ -414,19 +406,20 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
           el.style.setProperty('-webkit-backdrop-filter', chain)
         }
         state.inlined.add(el)
-        if (el.getAttribute('data-vx-glass-mode') !== 'liquid') el.setAttribute('data-vx-glass-mode', 'liquid')
+        const mode = surfaceMode(options.liquid, true)
+        if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
         state.modeMarked.add(el)
       }
     } else {
       if (state.inlined.delete(el)) clearInline(el)
-      const mode = options.liquid ? 'liquid-blur' : 'frost'
+      const mode = surfaceMode(options.liquid, false)
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
       state.modeMarked.add(el)
     }
     // Only lens candidates (or a surface still carrying an inline lens) take
     // part in displacement geometry decisions; static shells and frost-only
     // cards do not need a ResizeObserver.
-    watchGeometry(state, el, options.liquid && floating && kind !== 'surface' && !blocked && !nested)
+    watchGeometry(state, el, watchesGeometry({ liquid: options.liquid, floating, kind, blocked, nested }))
   }
   for (const el of Array.from(state.observed)) {
     if (!matched.has(el) || !el.isConnected) watchGeometry(state, el, false)
