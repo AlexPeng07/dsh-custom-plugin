@@ -223,12 +223,6 @@ export function paramDefault(tier: BgTier, preset: BgFxPreset, key: BgParamKey):
   return 0
 }
 
-/** True when the stored value is a real override (anything but the sentinel). */
-export function paramConfigured(cfg: CustomPluginConfig, key: BgParamKey): boolean {
-  const raw = cfg[BG_PARAM_META[key].cfgKey]
-  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0
-}
-
 /**
  * The value a slider should display: the stored override clamped into the
  * current preset's range, or that preset's default when unset. An unknown

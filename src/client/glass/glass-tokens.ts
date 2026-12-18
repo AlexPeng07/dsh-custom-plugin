@@ -162,13 +162,13 @@ export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
   liquid: 'blur(8px) saturate(1.1)',
 }
 
-function shade(hex: string, factor: number): string {
+export function shade(hex: string, factor: number): string {
   const c = hexToRgb(hex)
   const mix = (v: number): number => Math.max(0, Math.min(255, Math.round(v * factor)))
   return '#' + [mix(c[0]), mix(c[1]), mix(c[2])].map((v) => v.toString(16).padStart(2, '0')).join('')
 }
 
-function rgba(hex: string, alpha: number): string {
+export function rgba(hex: string, alpha: number): string {
   const c = hexToRgb(hex)
   return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`
 }

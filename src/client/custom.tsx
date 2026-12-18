@@ -16,13 +16,13 @@ import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
 import { dayKey } from '../usage.ts'
-import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, hexToRgb, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
+import { appearanceTokenKey, BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, PALETTE, toDarkRamp, type GlassMode } from './palette.ts'
 import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './features/bg-veil.ts'
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
-import { createShaderBackdrop, resolveShaderStyle, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
+import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
-import { glassFillColors, glassTokenSet, resolveGlassMode, type GlassFamily } from './glass/glass-tokens.ts'
+import { glassFillColors, glassTokenSet, resolveGlassMode, rgba, shade, type GlassFamily } from './glass/glass-tokens.ts'
 import { syncAntiScroll as syncAntiScrollTree } from './anti-scroll.ts'
 import { mountAmbient, unmountAmbient } from './glass/ambient.ts'
 import {
@@ -58,14 +58,13 @@ import {
 } from './api.ts'
 import { isCommandPaletteShortcut, promptVariables, usageCsv } from '../productivity.ts'
 import { MERMAID_SCRIPT_PATH } from '../protocol.ts'
-import { isGenericInfostring, isMermaidCode, normalizeMermaidText } from './mermaid-code.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from './state-sync.ts'
 import { mermaidLiveUrl } from './mermaid-url.ts'
-import { findTurnTailItem, mermaidCodeKey, reuseTimelineItems, turnNumberOf } from './timeline-diff.ts'
+import { findTurnTailItem, reuseTimelineItems, turnNumberOf } from './timeline-diff.ts'
 import { renderMermaid } from './mermaid-render.ts'
 import { createMermaidScanner } from './mermaid-scan.ts'
 import { STATIC_CSS } from './styles.ts'
-import { PluginThemeContext, ToastStack, applyDocumentTheme } from './ui/overlays.tsx'
+import { PluginThemeContext, ToastStack, applyDocumentTheme, useReducedMotion } from './ui/overlays.tsx'
 import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
@@ -312,14 +311,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       try { listener() } catch { /* listener errors never take the GUI down */ }
     }
   }
-  function useS(): Store {
-    const [, force] = React.useReducer((x: number) => x + 1, 0)
-    React.useEffect(() => {
-      listeners.push(force)
-      return () => { listeners = listeners.filter((l) => l !== force) }
-    }, [])
-    return S
-  }
   /** Shallow object equality for selector results. */
   function shallowEqual<T extends object>(a: T, b: T): boolean {
     if (a === b) return true
@@ -361,23 +352,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       return () => { listeners = listeners.filter((l) => l !== listener) }
     }, [])
     return current
-  }
-  /** Follow the OS "reduce motion" preference; weather FX is decorative. */
-  function useReducedMotion(): boolean {
-    const query = (): MediaQueryList | null => {
-      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null
-      return window.matchMedia('(prefers-reduced-motion: reduce)')
-    }
-    const [reduced, setReduced] = React.useState(() => query()?.matches === true)
-    React.useEffect(() => {
-      const mq = query()
-      if (mq === null) return
-      const onChange = (): void => setReduced(mq.matches)
-      setReduced(mq.matches)
-      mq.addEventListener?.('change', onChange)
-      return () => { mq.removeEventListener?.('change', onChange) }
-    }, [])
-    return reduced
   }
   const EMPTY_SESSION_INDEX: SessionListLike = { ids: [], byId: {}, phase: 'pending' }
   const EMPTY_WORKSPACE_INDEX: WorkspaceListLike = { items: [], state: 'idle' }
@@ -448,16 +422,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   }
   function askConfirm(message: string, cb: (ok: boolean) => void): void {
     setS({ confirmAsk: { message, cb } })
-  }
-
-  function rgbaOf(hex: string, alpha: number): string {
-    const c = hexToRgb(hex)
-    return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`
-  }
-  function shade(hex: string, factor: number): string {
-    const c = hexToRgb(hex)
-    const mix = (v: number): number => Math.max(0, Math.min(255, Math.round(v * factor)))
-    return '#' + [mix(c[0]), mix(c[1]), mix(c[2])].map((v) => v.toString(16).padStart(2, '0')).join('')
   }
 
   let tokenDisposer: (() => void) | null = null
@@ -560,9 +524,9 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
         // backdrop alphas but keeping the family RGB, so the page colour is
         // unchanged while the ink becomes reachable.
         tokenDisposer = theme.overrideTokens('custom-plugin-appearance', entry === null ? NEUTRAL_BACKDROP_TOKENS : {
-          '--dsw-alias-bg-base': { light: rgbaOf(base, BACKDROP_ALPHA_BASE), dark: rgbaOf(darkBase, BACKDROP_ALPHA_BASE) },
-          '--dsw-alias-bg-layer-1': { light: rgbaOf(tab, BACKDROP_ALPHA_LAYER1), dark: rgbaOf(darkTab, BACKDROP_ALPHA_LAYER1) },
-          '--dsw-specific-sidebar-fill': { light: rgbaOf(tab, BACKDROP_ALPHA_SIDEBAR), dark: rgbaOf(darkTab, BACKDROP_ALPHA_SIDEBAR) },
+          '--dsw-alias-bg-base': { light: rgba(base, BACKDROP_ALPHA_BASE), dark: rgba(darkBase, BACKDROP_ALPHA_BASE) },
+          '--dsw-alias-bg-layer-1': { light: rgba(tab, BACKDROP_ALPHA_LAYER1), dark: rgba(darkTab, BACKDROP_ALPHA_LAYER1) },
+          '--dsw-specific-sidebar-fill': { light: rgba(tab, BACKDROP_ALPHA_SIDEBAR), dark: rgba(darkTab, BACKDROP_ALPHA_SIDEBAR) },
         })
       } else if (entry !== null) {
         tokenDisposer = theme.overrideTokens('custom-plugin-appearance', {

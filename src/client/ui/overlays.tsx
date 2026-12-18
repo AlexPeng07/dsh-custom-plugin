@@ -139,7 +139,7 @@ export interface PopoverProps {
  * focus to the trigger it opened from.
  */
 export function Popover(props: PopoverProps): React.ReactElement | null {
-  const { open, anchor, onClose, ariaLabel, width = 380, maxHeight = 560, className, align = 'start', gap = 8, margin = 8, initialFocus = 'first' } = props
+  const { open, anchor, onClose, ariaLabel, width = 380, maxHeight = 560, align = 'start', gap = 8, margin = 8, initialFocus = 'first' } = props
   const panelRef = React.useRef<HTMLDivElement>(null)
   const [frame, setFrame] = React.useState<AnchorFrame | null>(null)
   const { mounted, state } = usePresence(open)
