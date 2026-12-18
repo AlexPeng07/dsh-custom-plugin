@@ -18,7 +18,7 @@ import { SystemCredentialStore, type CredentialStore } from './system-credential
 import type { BackupImportMode, BalanceInfo, ConversationSearchItem, ConversationSearchKind, ConversationSearchResult, CredentialStorage, CustomPluginBackupV1, CustomPluginPublicState, CustomPluginState, TimelineItem, UsageRow } from './protocol.ts'
 import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour, mergeUsageRow, ownValue, pruneUsage, setOwnValue, type UsageRecord } from './usage.ts'
 import { backupPreview, createBackup, importedState, parseBackup, writeRecoveryBackup } from './backup.ts'
-import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state.ts'
+import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state-model.ts'
 
 const USAGE_SCAN_CONCURRENCY = 4
 
