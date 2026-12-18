@@ -14,12 +14,14 @@ import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour,
 import { backupPreview, createBackup, importedState, parseBackup, writeRecoveryBackup } from './backup.ts'
 import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state-model.ts'
 import { balanceResultFromOutcome, type AccountBalanceOutcome, type AccountBalanceResult } from './account-balance.ts'
+import { StateReadOnlyError } from './host-errors.ts'
 import { CredentialService } from './credential-service.ts'
 import { MermaidService, defaultLocalMermaidPath, type MermaidFetchResult } from './mermaid-service.ts'
 import { SessionService } from './session-service.ts'
 
 export { balanceFromAccountWallets, type AccountWalletLike, type AccountBalanceLike, type AccountLinksLike, type AccountBalanceOutcome } from './account-balance.ts'
 export { defaultLocalMermaidPath } from './mermaid-service.ts'
+export { StateReadOnlyError, isStateReadOnlyError } from './host-errors.ts'
 
 const USAGE_SCAN_CONCURRENCY = 4
 
@@ -75,23 +77,6 @@ export interface CustomPluginHostOptions {
   /** Whether the host is running read-only (the state document could not be
    *  read or quarantined). Edits are rejected before mutating memory. */
   isReadOnly?: () => boolean
-}
-
-/** Error thrown when an edit is attempted while state persistence is
- *  unavailable. The routes map it to a read-only failure envelope. */
-export class StateReadOnlyError extends Error {
-  readonly code = 'STATE_READ_ONLY'
-  readonly readOnly = true
-  constructor(message = '状态文件只读，本次修改未保存') {
-    super(message)
-    this.name = 'StateReadOnlyError'
-  }
-}
-
-export function isStateReadOnlyError(error: unknown): error is StateReadOnlyError {
-  if (error instanceof StateReadOnlyError) return true
-  const candidate = error as { code?: unknown; readOnly?: unknown } | null
-  return candidate !== null && candidate !== undefined && (candidate.code === 'STATE_READ_ONLY' || candidate.readOnly === true)
 }
 
 /** Host capabilities behind the routes and the agent tool. */
