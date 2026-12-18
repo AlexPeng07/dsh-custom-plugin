@@ -329,6 +329,24 @@ function diffTrees(a, b, path = '', out = []) {
 
 const sleep = (ms) => new Promise((resolveTimeout) => setTimeout(resolveTimeout, ms))
 
+/** Remove the scratch workspace; transient filesystem errors (for example
+ * EAGAIN under resource pressure) are retried and never fail the comparison. */
+async function removeWorkspace(dir) {
+  const retryDelays = [120, 300, 800]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      rmSync(dir, { recursive: true, force: true })
+      return
+    } catch (error) {
+      if (attempt >= retryDelays.length) {
+        console.warn(`warning: could not remove scratch workspace ${dir}: ${error instanceof Error ? error.message : String(error)}`)
+        return
+      }
+      await sleep(retryDelays[attempt])
+    }
+  }
+}
+
 async function main() {
   const browserPath = resolveBrowser()
   const { hostDir, dshBin } = ensureDsh(dshVersion)
@@ -674,7 +692,7 @@ async function main() {
       await Promise.race([exited, sleep(5000)])
       if (server.exitCode === null) server.kill('SIGKILL')
     }
-    if (!keep) rmSync(workspace, { recursive: true, force: true })
+    if (!keep) await removeWorkspace(workspace)
     else console.log(`kept workspace: ${workspace}`)
   }
 
