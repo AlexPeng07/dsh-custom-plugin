@@ -240,6 +240,7 @@ dsh plugin --profile web add link:F:/dsh-plugin-dev
 ## 安全模型
 
 - 浏览器仅通过回环地址上的 `/api/custom-plugin` 路由与宿主通信；每条路由同时校验回环 socket 地址、回环 Host 头与浏览器同源标记（`sec-fetch-site` / `Origin`），`X-Forwarded-For` 永不信任。
+- **仅限本机**：插件的 HTTP 接口只支持本机浏览器与 dsh Desktop 的回环转发；不支持 dsh 绑定 `0.0.0.0` / 局域网 IP、反向代理、平台 `trustedHosts` 配置或公网远程访问。这些场景会被插件自己的回环栅栏拒绝并返回 `403`，属于边界设计，不是插件接口故障。
 - 浏览器不会收到任何 DeepSeek 凭据。余额仅由宿主通过 DSH 自带的账号服务读取（`deepseekAccount`，与「设置 → 账号与余额」同源的充值 + 赠送钱包查询），浏览器只拿到钱包金额与账号页链接。余额模块不再接受 API Key、不提供 Key 表单，也不做自己的 Key 查询。
 - 旧版本写下的状态文档里可能还留着 `apiKey` 字段；它不再作为余额来源，不会发送给浏览器，也不会进入备份。余额模块在没有它时照常工作。
 - 会话导出与时间线数据全部停留在本机。
