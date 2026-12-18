@@ -12,6 +12,11 @@ async function source(): Promise<string> {
     '../src/client/bg-runtime.ts',
     '../src/client/features/usage-model.ts',
     '../src/client/features/balance-model.ts',
+    '../src/client/features/timeline-controller.ts',
+    '../src/client/features/turn-tail-wiring.tsx',
+    '../src/client/features/mermaid-controller.ts',
+    '../src/client/features/mermaid-wiring.tsx',
+    '../src/client/features/overlay-root.tsx',
   ]
   return (await Promise.all(files.map((file) => readFile(new URL(file, import.meta.url), 'utf8')))).join('\n')
 }
@@ -27,8 +32,8 @@ describe('appearance and mermaid wiring', () => {
   it('guards the late engine-ready scan and the disabled/cleanup paths', async () => {
     const text = await source()
     expect(text).toContain('if (mermaidScanningActive && S.cfg.mermaid === true) void mermaidScanner.scan(S.dark)')
-    expect(text).toMatch(/if \(!enabled\) \{\s*mermaidScanningActive = false\s*mermaidScanner\.restore\(\)/)
-    expect(text).toMatch(/stopped = true\s*mermaidScanningActive = false\s*observer\.disconnect\(\)/)
+    expect(text).toMatch(/if \(!enabled\) \{\s*mermaid\.setScanningActive\(false\)\s*mermaid\.restore\(\)/)
+    expect(text).toMatch(/stopped = true\s*mermaid\.setScanningActive\(false\)\s*observer\.disconnect\(\)/)
   })
 
   it('uses the exact-cost summary in both balance surfaces and the active-tier preset', async () => {

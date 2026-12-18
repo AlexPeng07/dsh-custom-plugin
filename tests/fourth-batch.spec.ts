@@ -78,9 +78,11 @@ describe('client wiring for fourth batch', () => {
   it('uses capability-resolved liquid classes on both document roots and observer anti-scroll', () => {
     const source = readFileSync(new URL('../src/client/custom.tsx', import.meta.url), 'utf8')
       + '\n' + readFileSync(new URL('../src/client/appearance/painter.ts', import.meta.url), 'utf8')
+      + '\n' + readFileSync(new URL('../src/client/appearance/controller.ts', import.meta.url), 'utf8')
+      + '\n' + readFileSync(new URL('../src/client/glass/glass-coordination.ts', import.meta.url), 'utf8')
     expect(source).toContain('resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())')
     expect(source).toContain('resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow())')
-    expect(source).toContain("from './anti-scroll.ts'")
+    expect(source).toContain("from '../anti-scroll.ts'")
     expect(source).not.toContain("const liquid = useSSelector((state) => state.cfg.glass === true && state.cfg.glassMode === 'liquid')")
   })
 })
