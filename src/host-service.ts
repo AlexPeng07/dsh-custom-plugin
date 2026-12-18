@@ -6,90 +6,24 @@
  */
 
 import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { SessionEventSearchRequest, SessionLogSnapshot, SessionQueryEngine } from '@deepseek-ai/dsh-session-query'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { createRequire } from 'node:module'
-import { readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
-import { buildExportRows, buildMarkdown, buildPdfHtml, eventSearchText, extractTurns, searchKindOf, snippetAround } from './extract.ts'
-import { isUsableDeepSeekCredential, readDeepSeekCredential } from './credentials.ts'
+import type { SessionQueryEngine } from '@deepseek-ai/dsh-session-query'
+import { readDeepSeekCredential } from './credentials.ts'
 import { SystemCredentialStore, type CredentialStore } from './system-credentials.ts'
-import type { BackupImportMode, BalanceInfo, ConversationSearchItem, ConversationSearchKind, ConversationSearchResult, CredentialStorage, CustomPluginBackupV1, CustomPluginPublicState, CustomPluginState, TimelineItem, UsageRow } from './protocol.ts'
+import type { BackupImportMode, ConversationSearchKind, ConversationSearchResult, CustomPluginBackupV1, CustomPluginPublicState, CustomPluginState, TimelineItem, UsageRow } from './protocol.ts'
 import { aggregateDayUsage, createUsageRow, dayKey, foldUsageRecord, isPeakHour, mergeUsageRow, ownValue, pruneUsage, setOwnValue, type UsageRecord } from './usage.ts'
 import { backupPreview, createBackup, importedState, parseBackup, writeRecoveryBackup } from './backup.ts'
 import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state-model.ts'
+import { balanceResultFromOutcome, type AccountBalanceOutcome, type AccountBalanceResult } from './account-balance.ts'
+import { CredentialService } from './credential-service.ts'
+import { MermaidService, defaultLocalMermaidPath, type MermaidFetchResult } from './mermaid-service.ts'
+import { SessionService } from './session-service.ts'
+
+export { balanceFromAccountWallets, type AccountWalletLike, type AccountBalanceLike, type AccountLinksLike, type AccountBalanceOutcome } from './account-balance.ts'
+export { defaultLocalMermaidPath } from './mermaid-service.ts'
 
 const USAGE_SCAN_CONCURRENCY = 4
 
-/** CDN fallback version: the exact package this build ships. A hardcoded
- * `mermaid@11.6.0` while the local dependency resolved 11.17.x made the
- * offline and fallback engines diverge in behavior. */
-const MERMAID_CDN_VERSION = resolveMermaidVersion()
-
-function resolveMermaidVersion(): string {
-  try {
-    const require = createRequire(import.meta.url)
-    const pkg = JSON.parse(readFileSync(require.resolve('mermaid/package.json'), 'utf8')) as { version?: unknown }
-    if (typeof pkg.version === 'string' && /^\d+\.\d+\.\d+/.test(pkg.version)) return pkg.version
-  } catch {
-    // dependency absent (e.g. an installed package missing the optional tree)
-  }
-  return '11.6.0'
-}
-
 type UsageScanResult = { ok: true; day: string; usageToday: unknown; scannedSessions: number } | { ok: false; error: string }
-type MermaidFetchResult = { ok: true; bytes: number } | { ok: false; error: string }
-
-/** Minimal wallet face of the DSH account service (Settings → 账号与余额). */
-export interface AccountWalletLike {
-  readonly currency: string
-  readonly balance: string
-}
-
-/** The account service's balance outcome, mirrored locally so the plugin does
- *  not take a hard dependency on `@deepseek-ai/dsh-deepseek-account`. */
-export type AccountBalanceLike =
-  | { readonly status: 'ready'; readonly value: readonly AccountWalletLike[]; readonly bonusWallets: readonly AccountWalletLike[] }
-  | { readonly status: 'failed' }
-
-/** Platform links the account service exposes for the balance rows. */
-export interface AccountLinksLike {
-  readonly usageUrl: string
-  readonly topUpUrl: string
-}
-
-/** Wrapper used by the host entry: `pending` means the account is signed in
- *  but the wallet query has not settled (a startup grant race), so the caller
- *  must retry instead of showing an error. */
-export type AccountBalanceOutcome =
-  | { readonly status: 'ready'; readonly value: readonly AccountWalletLike[]; readonly bonusWallets: readonly AccountWalletLike[]; readonly links?: AccountLinksLike }
-  | { readonly status: 'failed'; readonly links?: AccountLinksLike }
-  | { readonly status: 'signed-out'; readonly links?: AccountLinksLike }
-  | { readonly status: 'pending'; readonly links?: AccountLinksLike }
-
-/**
- * Sum the account's normal (recharge) and bonus wallets into the balance shape
- * the header card renders. CNY wins when both currencies exist, matching the
- * balance endpoint's own preference; decimal strings are summed as numbers and
- * re-quantized to two decimals for display.
- */
-export function balanceFromAccountWallets(normal: readonly AccountWalletLike[], bonus: readonly AccountWalletLike[]): BalanceInfo | null {
-  const currencies = [...normal, ...bonus].map((wallet) => wallet.currency)
-  const currency = currencies.includes('CNY') ? 'CNY' : currencies.includes('USD') ? 'USD' : ''
-  if (currency === '') return null
-  const sum = (wallets: readonly AccountWalletLike[]): number => wallets
-    .filter((wallet) => wallet.currency === currency)
-    .reduce((total, wallet) => total + (Number.isFinite(Number(wallet.balance)) ? Number(wallet.balance) : 0), 0)
-  const toppedUp = sum(normal)
-  const granted = sum(bonus)
-  return {
-    currency,
-    total: (toppedUp + granted).toFixed(2),
-    granted: granted.toFixed(2),
-    toppedUp: toppedUp.toFixed(2),
-  }
-}
 
 interface ScanEntry {
   readable: boolean
@@ -167,8 +101,10 @@ export class CustomPluginHost {
   private readonly statePath: () => string
   private readonly persistNow: () => Promise<void>
   private readonly diagReports: string[]
-  private readonly attachments: AttachmentStore | undefined
   private readonly credentialStore: CredentialStore
+  private readonly credentials: CredentialService
+  private readonly sessions: SessionService
+  private readonly mermaid: MermaidService
   private readonly accountBalance: (() => Promise<AccountBalanceOutcome | undefined>) | undefined
   private readonly readOnlyCheck: (() => boolean) | undefined
   private readonly sessionModel = new Map<string, string | null>()
@@ -185,20 +121,6 @@ export class CustomPluginHost {
   private usageScanPromise: Promise<UsageScanResult> | null = null
   private usageRevision = 0
   private lastUsagePruneDay = ''
-  private mermaidFetchPromise: Promise<MermaidFetchResult> | null = null
-  private mermaidBytesValue = 0
-  private mermaidJs = ''
-  private mermaidSource = ''
-  private mermaidEtagValue = ''
-  private localMermaidPath: () => string | null
-  private readCredential: () => Promise<string>
-  // The credential resolution hits the OS keychain plus a file read; both
-  // /state GET and every save response report it, so the *source* verdict
-  // (never the key) is cached briefly. applyEdit and the legacy migration
-  // invalidate, which keeps a save response truthful about the edit just
-  // applied.
-  private credentialCache: { at: number; status: Pick<CustomPluginPublicState, 'apiKeyConfigured' | 'credentialStorage'> } | null = null
-  private static readonly CREDENTIAL_CACHE_TTL_MS = 5000
 
   constructor(options: CustomPluginHostOptions) {
     this.sessionQuery = options.sessionQuery
@@ -206,12 +128,16 @@ export class CustomPluginHost {
     this.statePath = options.statePath
     this.persistNow = options.saveNow
     this.diagReports = options.diagReports
-    this.attachments = options.attachments
     this.credentialStore = options.credentialStore ?? new SystemCredentialStore()
+    this.credentials = new CredentialService({
+      credentialStore: this.credentialStore,
+      readCredential: options.readCredential ?? readDeepSeekCredential,
+      stateApiKey: () => this.state.apiKey,
+    })
+    this.sessions = new SessionService({ sessionQuery: options.sessionQuery, attachments: options.attachments })
+    this.mermaid = new MermaidService(options.localMermaidPath ?? defaultLocalMermaidPath)
     this.accountBalance = options.accountBalance
     this.readOnlyCheck = options.isReadOnly
-    this.localMermaidPath = options.localMermaidPath ?? defaultLocalMermaidPath
-    this.readCredential = options.readCredential ?? readDeepSeekCredential
   }
 
   /** Whether the host cannot persist state (running in read-only fallback). */
@@ -223,33 +149,6 @@ export class CustomPluginHost {
   async persist(): Promise<void> {
     if (this.isReadOnly()) throw new StateReadOnlyError()
     await this.persistNow()
-  }
-
-  /** Read one complete session log snapshot. `readSession` replay-validates
-   * through a snapshot-mode constructor that rejects any seeded (forked or
-   * resumed) session whose log outgrew its seed boundary — newer dsh builds
-   * then fail every read with "seeded session constructor seed must equal its
-   * inherited prefix". `observeSession` serves the same log through its
-   * live/restore paths without that constructor, so fall back to it before
-   * surfacing the error. */
-  private async readSessionLog(sessionId: string): Promise<SessionLogSnapshot> {
-    const id = sessionId as SessionId
-    try {
-      return await this.sessionQuery.readSession(id)
-    } catch (error) {
-      // The guard stays on purpose: a host without this observation API must
-      // still surface readSession's own error, not a TypeError about a method.
-      const { observeSession } = this.sessionQuery
-      if (typeof observeSession !== 'function') throw error
-      const lease = await observeSession.call(this.sessionQuery, id, { projectionMode: 'none' })
-      const events = [...lease.events]
-      const disposeSymbol = (Symbol as { dispose?: symbol }).dispose
-      if (disposeSymbol !== undefined) {
-        const dispose = (lease as unknown as Record<symbol, unknown>)[disposeSymbol]
-        if (typeof dispose === 'function') (dispose as () => void).call(lease)
-      }
-      return { session: lease.header, events } as unknown as SessionLogSnapshot
-    }
   }
 
   /** Persist after all queued state mutations have reached a stable point. */
@@ -351,7 +250,7 @@ export class CustomPluginHost {
   /** Apply a browser-side state edit (config, folders, prompts, stars, api key). */
   async applyEdit(edit: { cfg?: Partial<CustomPluginState['cfg']>; folders?: CustomPluginState['folders']; prompts?: CustomPluginState['prompts']; stars?: CustomPluginState['stars']; apiKey?: string }): Promise<void> {
     if (this.isReadOnly()) throw new StateReadOnlyError()
-    this.credentialCache = null
+    this.credentials.invalidate()
     await this.runStateOperation(async () => {
       // Only the edited sections can change, and every setter replaces its
       // section wholesale. A shallow snapshot is therefore a complete rollback
@@ -451,7 +350,7 @@ export class CustomPluginHost {
 
   /** Move a legacy plaintext state key into the OS store when available. */
   async migrateLegacyApiKey(): Promise<boolean> {
-    this.credentialCache = null
+    this.credentials.invalidate()
     const key = (this.state.apiKey ?? '').trim()
     if (!/^sk-/.test(key) || !this.credentialStore.available) return false
     let existing = ''
@@ -479,187 +378,26 @@ export class CustomPluginHost {
    * bounds the payload (each item carries up to 4k of preview text); 400 keeps
    * dots available when the GUI deep-loads history. */
   async timelineGet(sessionId: string): Promise<{ ok: true; sessionId: string; items: TimelineItem[] } | { ok: false; error: string }> {
-    try {
-      const snapshot = await this.readSessionLog(sessionId)
-      return { ok: true, sessionId, items: extractTurns(snapshot.events).slice(-400) }
-    } catch (error) {
-      return { ok: false, error: String((error as Error)?.message ?? error) }
-    }
+    return await this.sessions.timelineGet(sessionId)
   }
 
   /** Export one session as JSON / Markdown / print-ready HTML. */
   async exportRun(sessionId: string, format: string): Promise<{ ok: true; content: string; fileName: string; mime: string } | { ok: false; error: string }> {
-    let snapshot
-    try {
-      snapshot = await this.readSessionLog(sessionId)
-    } catch (error) {
-      return { ok: false, error: `读取会话失败: ${String((error as Error)?.message ?? error)}` }
-    }
-    let title = ''
-    try {
-      const titleSnapshot = await this.sessionQuery.readTitle(sessionId as SessionId)
-      if (titleSnapshot !== undefined) title = String((titleSnapshot as { title?: unknown }).title ?? '')
-    } catch {
-      title = ''
-    }
-    const readImage = this.attachments !== undefined
-      ? (ref: Parameters<AttachmentStore['readImage']>[0]) => this.attachments!.readImage(ref)
-      : undefined
-    try {
-      const rows = await buildExportRows(snapshot, format === 'pdf' ? 'pdf' : format === 'json' ? 'json' : 'markdown', readImage)
-      const stamp = `${dayKey()}-${String(Date.now() % 86400000)}`
-      if (format === 'json') {
-        const messages = rows.map((row) => {
-          if (row.kind === 'user') {
-            return { role: 'user', content: row.text, images: (row.images ?? []).map((image) => ({ name: image.name, mediaType: image.mediaType, width: image.width, height: image.height, bytes: image.bytes })) }
-          }
-          if (row.kind === 'assistant') return { role: 'assistant', content: row.text }
-          if (row.kind === 'tool-call') return { role: 'tool', name: row.toolName, arguments: row.toolArgs, content: '' }
-          if (row.kind === 'tool-result') return { role: 'tool', name: row.toolName ?? '', content: row.text }
-          return { role: 'system', content: row.text }
-        })
-        const doc = {
-          meta: {
-            exporter: 'dsh-custom-plugin',
-            version: 1,
-            id: sessionId,
-            title,
-            createdAt: snapshot.session.createdAt ?? null,
-            cwd: snapshot.session.cwd ?? null,
-            exportedAt: new Date().toISOString(),
-            count: messages.length,
-          },
-          messages,
-        }
-        return { ok: true, content: JSON.stringify(doc, null, 2), fileName: `custom-conversation-${stamp}.json`, mime: 'application/json' }
-      }
-      if (format === 'markdown') {
-        return { ok: true, content: buildMarkdown(rows, sessionId), fileName: `custom-conversation-${stamp}.md`, mime: 'text/markdown' }
-      }
-      if (format === 'pdf') {
-        return { ok: true, content: buildPdfHtml(rows, sessionId), fileName: `custom-conversation-${stamp}.html`, mime: 'text/html' }
-      }
-      return { ok: false, error: 'unknown format' }
-    } catch (error) {
-      return { ok: false, error: `构建导出失败: ${String((error as Error)?.message ?? error)}` }
-    }
+    return await this.sessions.exportRun(sessionId, format)
   }
 
-  /** Resolve the key and its source without returning either value to the browser. */
-  private async resolveApiKeyWithSource(): Promise<{ key: string; source: CredentialStorage }> {
-    try {
-      const system = (await this.credentialStore.get()).trim()
-      if (isUsableDeepSeekCredential(system)) return { key: system, source: 'system' }
-    } catch {
-      // OS credential store unavailable — continue through compatibility tiers.
-    }
-    const key = (this.state.apiKey ?? '').trim()
-    if (isUsableDeepSeekCredential(key)) return { key, source: 'legacy-state' }
-    try {
-      const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-      // First valid candidate wins: an unset, empty, non-sk or placeholder
-      // value for one name must not shadow the next name (mirrors the
-      // credential-file tier, where each ref is checked individually).
-      for (const name of ['DEEPSEEK_API_KEY', 'DEEPSEEK_KEY', 'DEEPSEEK_TOKEN']) {
-        const value = env?.[name]
-        if (typeof value === 'string' && isUsableDeepSeekCredential(value)) return { key: value.trim(), source: 'environment' }
-      }
-    } catch {
-      // environment unavailable
-    }
-    try {
-      // DSH keeps model keys in $DSH_HOME/.credentials.yaml and never exports
-      // them to the process environment; reuse the same file so a key
-      // configured once in DSH is picked up automatically here.
-      const candidate = await this.readCredential()
-      if (isUsableDeepSeekCredential(candidate)) return { key: candidate.trim(), source: 'dsh' }
-    } catch {
-      // credential refs unavailable
-    }
-    return { key: '', source: 'none' }
-  }
-
-  /** Search one session and bind hits to a user-turn anchor.
-   *
-   * DSH's indexed event search is the preferred path, but its shipped web
-   * profile composes `session-query-sqlite` with `openAt: never`, so the index
-   * is absent by default and `searchEvents()` rejects. The full log is read for
-   * the anchor map anyway, so a rejected index degrades to a literal scan of
-   * that log instead of failing the whole feature. */
+  /** Search one session and bind hits to a user-turn anchor. */
   async conversationSearch(sessionId: string, query: string, kinds: readonly ConversationSearchKind[]): Promise<{ ok: true; } & ConversationSearchResult | { ok: false; error: string }> {
-    const wanted = new Set(kinds.length > 0 ? kinds : ['user', 'assistant', 'tool'])
-    const eventTypes: Array<SessionEvent['type']> = kinds.length > 0
-      ? kinds.flatMap((kind): Array<SessionEvent['type']> =>
-        kind === 'user' ? ['user/message'] : kind === 'assistant' ? ['assistant/message'] : ['tool/call', 'tool/result'])
-      : []
-    // Typed request, and a synchronous throw must degrade the same way a
-    // rejection does: an engine without the index can fail on the call itself
-    // rather than returning a rejected promise.
-    const request: SessionEventSearchRequest = {
-      sessionId: sessionId as SessionId,
-      query,
-      limit: 100,
-      ...(eventTypes.length > 0 ? { filters: [{ kind: 'type', values: eventTypes }] } : {}),
-    }
-    const indexRead = Promise.resolve()
-      .then(() => this.sessionQuery.searchEvents(request))
-      .then((page) => page, () => null)
-    let snapshot: SessionLogSnapshot
-    let page: Awaited<typeof indexRead>
-    try {
-      const both = await Promise.all([this.readSessionLog(sessionId), indexRead])
-      snapshot = both[0]
-      page = both[1]
-    } catch (error) {
-      return { ok: false, error: String((error as Error)?.message ?? error) }
-    }
-    const anchors = new Map<number, number>()
-    let anchor: number | undefined
-    for (const event of snapshot.events) {
-      if (event.type === 'user/message') anchor = event.seq
-      if (anchor !== undefined) anchors.set(event.seq, anchor)
-    }
-    const items: ConversationSearchItem[] = []
-    if (page !== null) {
-      for (const hit of page.items) {
-        const kind = searchKindOf(hit.type)
-        if (kind === null || !wanted.has(kind)) continue
-        const anchorSeq = anchors.get(hit.seq)
-        if (anchorSeq === undefined) continue
-        items.push({ sessionId, seq: hit.seq, anchorSeq, kind, time: hit.time, snippet: hit.snippet.slice(0, 500) })
-      }
-      return { ok: true, items, hasMore: page.nextCursor !== undefined, source: 'index' }
-    }
-    const needle = query.toLowerCase()
-    let truncated = false
-    for (const event of snapshot.events) {
-      const kind = searchKindOf(event.type)
-      if (kind === null || !wanted.has(kind)) continue
-      const anchorSeq = anchors.get(event.seq)
-      if (anchorSeq === undefined) continue
-      const text = eventSearchText(event)
-      const at = text.toLowerCase().indexOf(needle)
-      if (at < 0) continue
-      // Fill to the cap, and only claim there is more once a match shows up
-      // past it — a log with exactly 100 hits must not report hasMore.
-      if (items.length >= 100) { truncated = true; break }
-      items.push({ sessionId, seq: event.seq, anchorSeq, kind, time: event.time, snippet: snippetAround(text, at, needle.length, 500) })
-    }
-    return { ok: true, items, hasMore: truncated, source: 'scan' }
+    return await this.sessions.conversationSearch(sessionId, query, kinds)
   }
 
   private async resolveApiKey(): Promise<string> {
-    return (await this.resolveApiKeyWithSource()).key
+    return (await this.credentials.resolve()).key
   }
 
   /** Browser-safe credential status used by state and save responses. */
   async credentialStatus(): Promise<Pick<CustomPluginPublicState, 'apiKeyConfigured' | 'credentialStorage'>> {
-    const now = Date.now()
-    if (this.credentialCache !== null && now - this.credentialCache.at < CustomPluginHost.CREDENTIAL_CACHE_TTL_MS) return this.credentialCache.status
-    const resolved = await this.resolveApiKeyWithSource()
-    const status = { apiKeyConfigured: resolved.key !== '', credentialStorage: resolved.source }
-    this.credentialCache = { at: now, status }
-    return status
+    return await this.credentials.status()
   }
 
   /**
@@ -669,39 +407,11 @@ export class CustomPluginHost {
    * The result distinguishes signed-out / pending / failed so the UI can show
    * the right hint instead of a generic failure.
    */
-  async balanceGet(): Promise<{
-    ok: boolean
-    balance?: BalanceInfo | null
-    links?: AccountLinksLike
-    usageToday?: unknown
-    error?: string | null
-    source?: 'account'
-    accountError?: string | null
-    accountSignedOut?: boolean
-    accountPending?: boolean
-    accountUnavailable?: boolean
-  }> {
+  async balanceGet(): Promise<AccountBalanceResult> {
     const usageToday = this.state.usage[dayKey()] ?? {}
-    const unavailable = (): { ok: false; accountUnavailable: true; error: string; usageToday: unknown } =>
-      ({ ok: false, accountUnavailable: true, error: '当前环境没有 DSH 账号余额服务', usageToday })
-    if (this.accountBalance === undefined) return unavailable()
+    if (this.accountBalance === undefined) return balanceResultFromOutcome(undefined, usageToday)
     try {
-      const account = await this.accountBalance()
-      if (account === undefined) return unavailable()
-      if (account.status === 'signed-out') {
-        return { ok: false, accountSignedOut: true, links: account.links, error: 'DSH 账号未登录', usageToday }
-      }
-      if (account.status === 'pending') {
-        return { ok: false, accountPending: true, links: account.links, error: '账号余额加载中，正在重试', usageToday }
-      }
-      if (account.status === 'failed') {
-        return { ok: false, accountError: '账号余额读取失败', links: account.links, error: '账号余额读取失败', usageToday }
-      }
-      const mapped = balanceFromAccountWallets(account.value, account.bonusWallets)
-      if (mapped === null) {
-        return { ok: false, accountError: '账号没有可用的余额信息', links: account.links, error: '账号没有可用的余额信息', usageToday }
-      }
-      return { ok: true, source: 'account', balance: mapped, links: account.links, error: null, usageToday }
+      return balanceResultFromOutcome(await this.accountBalance(), usageToday)
     } catch (error) {
       const message = String((error as Error)?.message ?? error)
       return { ok: false, accountError: message, error: message, usageToday }
@@ -741,7 +451,7 @@ export class CustomPluginHost {
       // where a streaming conversation invites rescan retries.
       if (this.usageRevision !== revisionAtStart) return { readable: false, stale: true, usage: {} }
       try {
-        const snapshot = await this.readSessionLog(record.header.id)
+        const snapshot = await this.sessions.readLog(record.header.id)
         const dayUsage = aggregateDayUsage(snapshot.events, today, this.lastKnownModel)
         return { readable: true, usage: dayUsage }
       } catch {
@@ -794,85 +504,27 @@ export class CustomPluginHost {
    * first (no runtime network), CDN mirrors only as a fallback (cached for
    * the host lifetime). */
   async mermaidFetch(): Promise<MermaidFetchResult> {
-    if (this.mermaidBytesValue > 0) return { ok: true, bytes: this.mermaidBytesValue }
-    if (this.mermaidFetchPromise !== null) return await this.mermaidFetchPromise
-    const run = this.mermaidFetchImpl()
-    this.mermaidFetchPromise = run
-    try {
-      return await run
-    } finally {
-      if (this.mermaidFetchPromise === run) this.mermaidFetchPromise = null
-    }
-  }
-
-  private async mermaidFetchImpl(): Promise<MermaidFetchResult> {
-    const localPath = this.localMermaidPath()
-    if (localPath !== null && localPath !== '') {
-      try {
-        // Async read: the bundled engine is ~3.5 MB, and a synchronous read
-        // here stalls every Host request behind it during boot.
-        const text = await readFile(localPath, 'utf8')
-        if (text.length > 0) {
-          this.cacheMermaid(text, 'local')
-          return { ok: true, bytes: this.mermaidBytesValue }
-        }
-      } catch {
-        // unreadable local bundle: fall through to the CDN mirrors
-      }
-    }
-    const urls = [
-      `https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_CDN_VERSION}/dist/mermaid.min.js`,
-      `https://fastly.jsdelivr.net/npm/mermaid@${MERMAID_CDN_VERSION}/dist/mermaid.min.js`,
-      `https://unpkg.com/mermaid@${MERMAID_CDN_VERSION}/dist/mermaid.min.js`,
-    ]
-    let text = ''
-    let lastError = ''
-    for (const url of urls) {
-      try {
-        const result = await this.httpText(url)
-        if (result.ok) {
-          if (looksLikeMermaidBundle(result.text)) { text = result.text; break }
-          lastError = `镜像返回了非脚本内容 (${result.text.length} bytes)`
-          continue
-        }
-        lastError = result.error ?? ''
-      } catch (error) {
-        lastError = String((error as Error)?.message ?? error)
-      }
-    }
-    if (text === '') return { ok: false, error: `无法获取 Mermaid 引擎: ${lastError}` }
-    this.cacheMermaid(text, 'cdn')
-    return { ok: true, bytes: this.mermaidBytesValue }
-  }
-
-  /** Cache the engine and its validators. `bytes` is UTF-8 length, not the
-   * JavaScript string length: the status/debug payloads call it bytes, and a
-   * non-ASCII bundle would otherwise under-report the transfer size. */
-  private cacheMermaid(text: string, source: 'local' | 'cdn'): void {
-    this.mermaidJs = text
-    this.mermaidBytesValue = Buffer.byteLength(text, 'utf8')
-    this.mermaidSource = source
-    this.mermaidEtagValue = createHash('sha256').update(text).digest('hex').slice(0, 32)
+    return await this.mermaid.fetch()
   }
 
   /** The cached Mermaid engine script (served at the script path). */
   mermaidScript(): string {
-    return this.mermaidJs
+    return this.mermaid.script()
   }
 
   /** Mermaid engine byte count for diagnostics. */
   mermaidBytes(): number {
-    return this.mermaidBytesValue
+    return this.mermaid.bytes()
   }
 
   /** Cache validator for the engine script ('' while unloaded). */
   mermaidEtag(): string {
-    return this.mermaidEtagValue
+    return this.mermaid.etag()
   }
 
   /** Where the engine came from: 'local', 'cdn', or '' while unloaded. */
   mermaidLoadedSource(): string {
-    return this.mermaidSource
+    return this.mermaid.loadedSource()
   }
 
   /** Whether any DeepSeek key source resolves (state, environment, credential
@@ -880,7 +532,7 @@ export class CustomPluginHost {
    * Goes through the 5s source cache: the status tool and About tab call this
    * independently of `/state`, and each miss hits the OS keychain plus a file. */
   async hasApiKey(): Promise<boolean> {
-    return (await this.credentialStatus()).apiKeyConfigured
+    return await this.credentials.hasKey()
   }
 
   /** Diagnostics snapshot for the status tool and the About tab. */
@@ -889,44 +541,10 @@ export class CustomPluginHost {
       statePath: this.statePath(),
       today: dayKey(),
       usageToday: this.state.usage[dayKey()] ?? {},
-      mermaidBytes: this.mermaidBytesValue,
-      mermaidSource: this.mermaidSource,
+      mermaidBytes: this.mermaid.bytes(),
+      mermaidSource: this.mermaid.loadedSource(),
       apiKeySet: await this.hasApiKey(),
       diagReports: [...this.diagReports],
     }
-  }
-
-  private async httpText(url: string): Promise<{ ok: true; text: string } | { ok: false; error?: string }> {
-    try {
-      const response = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(15000) })
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) return { ok: false, error: `认证失败 (HTTP ${response.status})` }
-        return { ok: false, error: `HTTP ${response.status}` }
-      }
-      return { ok: true, text: await response.text() }
-    } catch (error) {
-      return { ok: false, error: String((error as Error)?.message ?? error) }
-    }
-  }
-}
-
-/** A 200 from a mirror is not proof of the engine: captive portals and
- * misconfigured mirrors happily serve an HTML interstitial with status 200.
- * The real bundle is a multi-megabyte script that never starts with a
- * document tag; anything else must not poison the host-lifetime cache. */
-function looksLikeMermaidBundle(text: string): boolean {
-  const head = text.slice(0, 64).replace(/^\uFEFF/, '').trimStart()
-  return text.length >= 1000 && !head.startsWith('<')
-}
-
-/** Resolve `mermaid/dist/mermaid.min.js` from the package's own dependency
- * tree (works for `link:` checkouts and registry installs alike); null when
- * the dependency is absent, which falls mermaidFetch back to the CDN. */
-export function defaultLocalMermaidPath(): string | null {
-  try {
-    const require = createRequire(import.meta.url)
-    return require.resolve('mermaid/dist/mermaid.min.js')
-  } catch {
-    return null
   }
 }

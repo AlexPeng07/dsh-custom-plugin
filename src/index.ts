@@ -11,66 +11,22 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dshHome } from './dsh-home.ts'
 import { mountOnce } from './mount-once.ts'
 import { defaultState } from './state-model.ts'
 import { loadStateFile, saveStateFile, STATE_FILE, takeBootSaveNeeded } from './state-file.ts'
-import { CustomPluginHost, StateReadOnlyError, type AccountBalanceLike, type AccountBalanceOutcome } from './host-service.ts'
+import { CustomPluginHost, StateReadOnlyError } from './host-service.ts'
 import { makeCustomPluginRoutes } from './routes.ts'
-import { dayKey } from './usage.ts'
+import { readAccountBalance, type DeepSeekAccountLike } from './account-balance.ts'
+import { accountClientVersion } from './package-version.ts'
+import { enqueuePendingUsage } from './pending-usage.ts'
+import { createStatusTool } from './status-tool.ts'
+
+export { accountClientVersion, packageVersion } from './package-version.ts'
+export { enqueuePendingUsage, PENDING_USAGE_LIMIT } from './pending-usage.ts'
 
 export const inject = ['webServer', 'tools', 'sessionQuery']
-
-/** Minimal face of the host's DeepSeek account service (Settings → 账号与余额).
- *  Declared locally so the plugin does not hard-depend on the account bundle;
- *  the service is looked up lazily and may be absent on the web profile. */
-interface DeepSeekAccountLike {
-  getState(): Promise<{ status: 'signed-out' | 'credential-stored'; links?: { usageUrl: string; topUpUrl: string } }>
-  getBalance(client: { version: string; locale: string; timezoneOffsetSeconds: number }): Promise<AccountBalanceLike | null>
-}
-
-let cachedPackageVersion: string | null = null
-
-/** Read this package's own version at runtime; `src/index.ts` and the built
- *  `lib/index.js` are both one directory below the package root. */
-export function packageVersion(): string {
-  if (cachedPackageVersion !== null) return cachedPackageVersion
-  try {
-    const parsed = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version?: unknown }
-    cachedPackageVersion = typeof parsed.version === 'string' && parsed.version !== '' ? parsed.version : '0.0.0'
-  } catch {
-    cachedPackageVersion = '0.0.0'
-  }
-  return cachedPackageVersion
-}
-
-/** Platform client version header. The desktop forwards its build version in
- *  `DSH_CLIENT_VERSION`; the plugin version is a truthful fallback. */
-export function accountClientVersion(): string {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-  return env?.DSH_CLIENT_VERSION || packageVersion()
-}
-
-/** Ceiling for usage buffered while the state document is still loading. */
-export const PENDING_USAGE_LIMIT = 4096
-
-/** Buffer one pre-load usage event; overflow drops the oldest entries so a
- *  slow or stuck load cannot grow memory without bound. */
-export function enqueuePendingUsage<T>(
-  queue: T[],
-  item: T,
-  onOverflow?: (dropped: number) => void,
-  limit: number = PENDING_USAGE_LIMIT,
-): void {
-  queue.push(item)
-  if (queue.length <= limit) return
-  const dropped = queue.length - limit
-  queue.splice(0, dropped)
-  onOverflow?.(dropped)
-}
 
 export const apply = mountOnce('@alexpeng/dsh-custom-plugin', applyImpl)
 
@@ -123,33 +79,7 @@ function applyImpl(ctx: Context): void {
     attachments: ctx.get('attachments'),
     // Reuse the host account service the Settings 「账号与余额」 page renders:
     // recharge + bonus wallets, no sk- API key needed for a signed-in desktop.
-    accountBalance: async (): Promise<AccountBalanceOutcome | undefined> => {
-      const account = ctx.get('deepseekAccount') as DeepSeekAccountLike | undefined
-      if (account === undefined || typeof account.getBalance !== 'function') return undefined
-      let links: { usageUrl: string; topUpUrl: string } | undefined
-      try {
-        if (typeof account.getState === 'function') {
-          const state = await account.getState()
-          links = state.links
-          if (state.status === 'signed-out') return { status: 'signed-out', links }
-        }
-      } catch {
-        return { status: 'failed' }
-      }
-      const client = {
-        version: accountClientVersion(),
-        locale: 'zh-CN',
-        timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60,
-      }
-      let balance = await account.getBalance(client)
-      if (balance === null) {
-        // The grant can still be settling right after launch; one short retry
-        // closes that race without showing a false "not signed in" state.
-        await new Promise((resolve) => setTimeout(resolve, 800))
-        balance = await account.getBalance(client)
-      }
-      return balance === null ? { status: 'pending', links } : { ...balance, links }
-    },
+    accountBalance: async () => readAccountBalance(ctx.get('deepseekAccount') as DeepSeekAccountLike | undefined, accountClientVersion),
   })
 
   const stateReady = loadStateFile(state, home).then(async (path) => {
@@ -227,55 +157,13 @@ function applyImpl(ctx: Context): void {
   })
 
   // The status tool: appearance config, today's usage, balance, timeline sample.
-  const disposeTool = ctx.tools.register(defineTool({
-    name: 'custom_plugin_status',
-    description: '查看 Custom 便利套件（dsh-custom-plugin）运行状态：外观配置、今日 token 用量（按模型）、DeepSeek 余额（DSH 账号余额）、当前会话时间线样本、Mermaid 引擎加载情况、客户端注入诊断。',
-    parameters: {},
-    output: {
-      schema: { type: 'object', additionalProperties: true },
-      render: (_args, value) => {
-        const v = (value ?? {}) as Record<string, unknown>
-        const lines: string[] = []
-        lines.push(`Custom 便利套件状态 (今日 ${String(v.today ?? '?')})`)
-        lines.push(`外观配置: ${JSON.stringify(v.cfg ?? {})}`)
-        lines.push(`今日用量: ${JSON.stringify(v.usageToday ?? {})}`)
-        if (v.balance !== undefined && v.balance !== null) {
-          const balance = v.balance as { currency?: string; total?: string }
-          lines.push(`余额: ${String(balance.currency ?? '')} ${String(balance.total ?? '')}`)
-        }
-        if (typeof v.balanceError === 'string' && v.balanceError !== '') lines.push(`余额错误: ${v.balanceError}`)
-        if (Array.isArray(v.timelineSample)) lines.push(`时间线样本: ${JSON.stringify(v.timelineSample)}`)
-        lines.push(`Mermaid 引擎: ${String(v.mermaidBytes ?? 0)} bytes; 状态文件: ${String(v.statePath ?? '')}`)
-        if (Array.isArray(v.diagReports) && v.diagReports.length > 0) lines.push(`客户端诊断: ${v.diagReports.join(' | ')}`)
-        return [{ type: 'text', text: lines.join('\n') }]
-      },
-    },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async execute(): Promise<Record<string, any>> {
-      await stateReady
-      const out: Record<string, unknown> = {
-        today: dayKey(),
-        cfg: state.cfg,
-        usageToday: state.usage[dayKey()] ?? {},
-        mermaidBytes: host.mermaidBytes(),
-        statePath,
-        apiKeyConfigured: await host.hasApiKey(),
-        diagReports: [...diagReports],
-      }
-      const agents = ctx.get('agents') as { currentInitiator?(): { id: unknown } } | undefined
-      const agent = agents !== undefined && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : null
-      const sessionId = agent !== null && agent !== undefined ? String(agent.id) : null
-      if (sessionId !== null) {
-        const timeline = await host.timelineGet(sessionId)
-        out.timelineSample = timeline.ok
-          ? (timeline.items ?? []).slice(0, 2).map((item) => ({ seq: item.seq, time: item.time, text: item.text.slice(0, 120) }))
-          : timeline.error
-      }
-      const balance = await host.balanceGet()
-      out.balance = balance.ok ? balance.balance : null
-      out.balanceError = balance.ok ? null : balance.error
-      return out
-    },
+  const disposeTool = ctx.tools.register(createStatusTool({
+    host,
+    state,
+    statePath: () => statePath,
+    diagReports,
+    stateReady,
+    getAgents: () => ctx.get('agents') as { currentInitiator?(): { id: unknown } } | undefined,
   }))
 
   ctx.effect(() => {
