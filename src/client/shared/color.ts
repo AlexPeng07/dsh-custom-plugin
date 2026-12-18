@@ -51,3 +51,26 @@ export function rgba(hex: string, alpha: number): string {
   const c = hexToRgb(hex)
   return `rgba(${c[0]},${c[1]},${c[2]},${alpha})`
 }
+
+/** One resolved colour channel set, used to recognise glass surfaces. */
+export interface Rgba {
+  readonly r: number
+  readonly g: number
+  readonly b: number
+  readonly a: number
+}
+
+/** Parse the legacy `rgb()` / `rgba()` forms (comma or whitespace/slash
+ * separated, channels/alpha possibly percentages). */
+export function parseLegacyRgba(value: string): Rgba | null {
+  const match = /^rgba?\(([^)]+)\)$/.exec(String(value ?? '').trim().toLowerCase())
+  if (match === null) return null
+  const parts = match[1].split(/[,\s/]+/).filter((part) => part !== '')
+  if (parts.length < 3) return null
+  const channel = (raw: string): number => (raw.endsWith('%') ? parseFloat(raw) * 2.55 : parseFloat(raw))
+  const alphaRaw = parts.length > 3 ? parts[3] : '1'
+  const a = alphaRaw.endsWith('%') ? parseFloat(alphaRaw) / 100 : parseFloat(alphaRaw)
+  const out = { r: channel(parts[0]), g: channel(parts[1]), b: channel(parts[2]), a }
+  if (!Number.isFinite(out.r) || !Number.isFinite(out.g) || !Number.isFinite(out.b) || !Number.isFinite(out.a)) return null
+  return out
+}

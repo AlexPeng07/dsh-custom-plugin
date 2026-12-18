@@ -13,7 +13,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/glass/host-surfaces
  */
 
-import type { Rgba } from './glass-tokens.ts'
+import { parseLegacyRgba, type Rgba } from '../shared/color.ts'
 
 /** What a tagged surface is, which decides its blur budget and optics. */
 export type HostGlassKind =
@@ -66,20 +66,7 @@ export function parseCssColor(value: string): Rgba | null {
   const raw = String(value ?? '').trim().toLowerCase()
   if (raw === '') return null
   if (raw === 'transparent') return { r: 0, g: 0, b: 0, a: 0 }
-  const legacy = /^rgba?\(([^)]*)\)$/.exec(raw)
-  if (legacy !== null) {
-    const parts = legacy[1].split(/[\s,/]+/).filter((part) => part !== '')
-    if (parts.length < 3) return null
-    const channel = (raw2: string): number => (raw2.endsWith('%') ? (parseFloat(raw2) / 100) * 255 : parseFloat(raw2))
-    const alphaRaw = parts.length > 3 ? parts[3] : '1'
-    const out = {
-      r: channel(parts[0]),
-      g: channel(parts[1]),
-      b: channel(parts[2]),
-      a: alphaRaw.endsWith('%') ? parseFloat(alphaRaw) / 100 : parseFloat(alphaRaw),
-    }
-    return Number.isFinite(out.r) && Number.isFinite(out.g) && Number.isFinite(out.b) && Number.isFinite(out.a) ? out : null
-  }
+  if (/^rgba?\(/.test(raw)) return parseLegacyRgba(raw)
   const srgb = /^color\(srgb\s+([^)]*)\)$/.exec(raw)
   if (srgb !== null) {
     const parts = srgb[1].split(/[\s,/]+/).filter((part) => part !== '')

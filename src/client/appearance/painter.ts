@@ -10,11 +10,8 @@ import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { CustomPluginConfig } from '../../protocol.ts'
 import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from '../palette.ts'
 import { rgba, shade } from '../shared/color.ts'
-import { applyBgVeil, BG_LAYER_ID, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from '../bg-layer.ts'
-import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from '../bg-veil.ts'
-import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from '../bg-scene.ts'
-import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from '../bg-shader.ts'
-import { activePresetForTier, asciiParamsFromCfg, sceneParamsResolver, shaderParamsFromCfg } from '../bg-params.ts'
+import { BG_LAYER_ID, type BgFxVerdict } from '../bg-layer.ts'
+import { createBgRuntime } from '../bg-runtime.ts'
 import { disposeGlassDocument } from '../glass/glass-engine.ts'
 import { applyGlassDocument, applyGlassRootClasses, liquidUrlSupportedNow, planGlassAppearance } from '../glass/glass-apply.ts'
 import { resolveGlassMode } from '../glass/glass-tokens.ts'
@@ -86,354 +83,14 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
       healBackgroundLayer()
     }, 160 * bgLayerHealAttempts)
   }
+  const bgRuntime = createBgRuntime({
+    readCfg: deps.readCfg,
+    isDark: deps.isDark,
+    reportDiag: deps.reportDiag,
+    announce: deps.announce,
+    requestRepaint: () => { if (!disposed) apply() },
+  })
 
-  // The 2D-canvas and WebGL probes create throwaway contexts; cache the
-  // verdicts because probing on every appearance repaint would burn the
-  // browser's live-context budget for no gain, and a failed probe is final for
-  // the page lifetime.
-  let bgFxCanvas2d: boolean | null = null
-  let bgFxWebgl: boolean | null = null
-  // A lost context or a failed program compile is final for this page: never
-  // retry the shader tier on every repaint, and never re-toast the fallback.
-  let bgFxShaderBlocked = false
-  let bgFxShaderFailedStyle: string | null = null
-  let bgFxFallbackNotice = false
-  function bgFxWebglAvailable(): boolean {
-    if (bgFxShaderBlocked) return false
-    if (bgFxWebgl !== null) return bgFxWebgl
-    const d = typeof document !== 'undefined' ? document : null
-    try {
-      const probe = d !== null ? d.createElement('canvas') : null
-      const gl = probe !== null ? probe.getContext('webgl2') : null
-      bgFxWebgl = gl !== null
-      // Release the probe immediately so it cannot consume one of the page's
-      // live contexts once the real renderer creates its own.
-      if (gl !== null) {
-        const ext = gl.getExtension('WEBGL_lose_context')
-        if (ext !== null) ext.loseContext()
-      }
-    } catch {
-      bgFxWebgl = false
-    }
-    return bgFxWebgl === true
-  }
-  function bgFxCaps(webgl: boolean): BgFxCaps {
-    const w = typeof window !== 'undefined' ? window : null
-    const d = typeof document !== 'undefined' ? document : null
-    if (bgFxCanvas2d === null) {
-      try {
-        const probe = d !== null ? d.createElement('canvas') : null
-        bgFxCanvas2d = probe !== null && probe.getContext('2d') !== null
-      } catch {
-        bgFxCanvas2d = false
-      }
-    }
-    const reducedMotion = w !== null && typeof w.matchMedia === 'function'
-      && w.matchMedia('(prefers-reduced-motion: reduce)').matches
-    return {
-      canvas2d: bgFxCanvas2d === true,
-      webgl: webgl && bgFxWebglAvailable(),
-      reducedMotion,
-      hidden: d !== null && d.hidden === true,
-    }
-  }
-  function announceBgFallback(contextLost: boolean): void {
-    if (bgFxFallbackNotice) return
-    bgFxFallbackNotice = true
-    deps.announce(contextLost
-      ? '光影档的背景连接已断开，已回退到字符动效。'
-      : '当前环境不支持光影档背景，已回退到字符动效。')
-  }
-
-  /**
-   * Keep the decorative page-background layer in step with the config, the
-   * theme and the degradation gates. Off by default: an untouched install
-   * never creates the node, so the feature ships inert. The layer is appended
-   * to <body>, never inside `.vx-root` — the overlay slot's ancestor is the
-   * shell's z-index:20 layer, so a negative z-index there would still paint
-   * above the content it has to stay behind.
-   */
-  type LiveBgRenderer =
-    | { kind: 'scene'; handle: SceneBackdrop }
-    | { kind: 'shader'; handle: ShaderBackdrop }
-  let bgRenderer: LiveBgRenderer | null = null
-  function destroyBgRenderer(): void {
-    if (bgRenderer === null) return
-    try { bgRenderer.handle.destroy() } catch { /* canvas already detached */ }
-    bgRenderer = null
-    bgFxShaderFailedStyle = null
-  }
-  function createScene(host: Parameters<typeof createSceneBackdrop>[0]['host']): SceneBackdrop {
-    const cfg = deps.readCfg()
-    const dark = deps.isDark()
-    const preset = activePresetForTier(cfg, 'ascii')
-    return createSceneBackdrop({
-      doc: (typeof document !== 'undefined' ? document : null) as unknown as SceneDocLike,
-      host,
-      preset,
-      params: asciiParamsFromCfg(cfg, preset),
-      resolveParams: sceneParamsResolver(() => deps.readCfg()),
-      tint: bgLayerTint(cfg.bg, dark),
-      dark,
-      lagoonInk: cfg.bgLagoonInk === true,
-      onDiag: deps.reportDiag,
-      onFailure: (message) => {
-        deps.reportDiag(message)
-        if (disposed) return
-        bgFxCanvas2d = false
-        destroyBgRenderer()
-        const d = typeof document !== 'undefined' ? document : null
-        if (d !== null) unmountBgLayer(d as unknown as BgLayerDocLike)
-        setTimeout(() => {
-          if (!disposed) apply()
-        }, 0)
-      },
-    })
-  }
-  // The context-loss callback runs after this renderer is dead; repaint from
-  // the gate (now that `bgFxShaderBlocked` is set) on the next task so the
-  // canvas node list is not mutated while the browser is dispatching.
-  const onShaderFallback = (): void => {
-    bgFxShaderBlocked = true
-    announceBgFallback(true)
-    setTimeout(() => {
-      if (!disposed) apply()
-    }, 0)
-  }
-
-  /** Poll interval for re-anchoring the veil, ms. The geometry itself is
-   * driven by a `ResizeObserver` on the centre column; the poll only catches a
-   * panel switch or a replaced column element. */
-  const BG_FOCUS_POLL_MS = 300
-  let bgFocusTimer: ReturnType<typeof setInterval> | null = null
-  let bgFocusObserver: ResizeObserver | null = null
-  let bgFocusObserved: Element | null = null
-  let bgFocusCache: { rect: BgVeilRect | null; element: Element | null } | null = null
-
-  /** Cover the current content rectangle with the calm veil. The veil is a
-   * single tinted DOM box; its geometry is applied directly whenever the
-   * observed centre column reports a layout change, so it moves in lockstep
-   * with a sidebar or right-panel animation instead of chasing a tween.
-   * A non-forced call only revalidates the cached anchor; the full composer
-   * query + ancestor walk runs only when that anchor is gone or the cache was
-   * never built. */
-  function pushBgFocus(force = true): void {
-    const d = typeof document !== 'undefined' ? document : null
-    if (d === null) return
-    const on = deps.readCfg().bgFocus !== false
-    if (!on) {
-      bgFocusCache = null
-      applyBgVeil(d as unknown as BgLayerDocLike, null, false)
-      ensureBgFocusObserver(null)
-      return
-    }
-    if (!force && bgFocusCache !== null && bgFocusCache.element !== null && bgFocusCache.element.isConnected) {
-      const w = typeof window !== 'undefined' ? window : null
-      if (w !== null) {
-        const rect = bgFocusRectFor(bgFocusCache.element, d, w)
-        if (sameBgVeilRect(rect, bgFocusCache.rect)) return
-        bgFocusCache = { rect, element: bgFocusCache.element }
-        applyBgVeil(d as unknown as BgLayerDocLike, rect, true)
-        return
-      }
-    }
-    const w = typeof window !== 'undefined' ? window : null
-    const zone = w !== null ? measureContentZone(d, w) : null
-    bgFocusCache = zone !== null ? { rect: zone.rect, element: zone.element } : null
-    applyBgVeil(d as unknown as BgLayerDocLike, zone?.rect ?? null, on)
-    ensureBgFocusObserver(on ? zone?.element ?? null : null)
-  }
-
-  /** Attach the geometry source once; a replaced centre column re-attaches on
-   * the next poll. `documentElement` is the fallback observer when the veil
-   * covers the whole viewport (no side columns). */
-  function ensureBgFocusObserver(element: Element | null): void {
-    if (element === bgFocusObserved && (element === null || bgFocusObserver !== null)) return
-    bgFocusObserver?.disconnect()
-    bgFocusObserver = null
-    bgFocusObserved = element
-    if (element === null || typeof ResizeObserver === 'undefined') return
-    bgFocusObserver = new ResizeObserver(() => {
-      if (!disposed) pushBgFocus(false)
-    })
-    bgFocusObserver.observe(element)
-  }
-
-  function ensureBgFocusTracking(): void {
-    pushBgFocus(true)
-    // The mask is off: nothing to observe, so no poll is started (and a
-    // previous one stops here, since this runs on every appearance repaint).
-    if (deps.readCfg().bgFocus === false) {
-      stopBgFocusTracking()
-      return
-    }
-    if (bgFocusTimer !== null) return
-    bgFocusTimer = setInterval(() => {
-      if (disposed) return
-      pushBgFocus(false)
-    }, BG_FOCUS_POLL_MS)
-  }
-
-  function stopBgFocusTracking(): void {
-    if (bgFocusTimer !== null) {
-      clearInterval(bgFocusTimer)
-      bgFocusTimer = null
-    }
-    bgFocusObserver?.disconnect()
-    bgFocusObserver = null
-    bgFocusObserved = null
-    bgFocusCache = null
-  }
-
-  function syncBackgroundLayer(verdict: BgFxVerdict): boolean {
-    const mounted = applyBackgroundLayer(verdict)
-    // A live renderer keeps a calm zone; without one there is nothing to mask.
-    if (verdict.mount && mounted) ensureBgFocusTracking()
-    else stopBgFocusTracking()
-    return mounted
-  }
-
-  const SHADER_VEIL_LOOK_LIGHT: BgVeilLook = { alpha: '44%', blur: '15px', feather: '16px' }
-  const SHADER_VEIL_LOOK_DARK: BgVeilLook = { alpha: '44%', blur: '20px', feather: '28px' }
-
-  /** Publish the veil fill base and the per-family recipe for the renderer
-   * that is live now. The shader tier paints the tint as its own background,
-   * so it keeps the tint and the standard wash; the character tier reports the
-   * visible base and the family-specific blur/alpha (ambient lights need a
-   * much lighter touch than a bright painting). */
-  function syncVeilBase(doc: BgLayerDocLike): void {
-    if (bgRenderer === null) return
-    const dark = deps.isDark()
-    const base = bgRenderer.kind === 'scene'
-      ? bgRenderer.handle.veilBase()
-      : bgLayerTint(deps.readCfg().bg, dark)
-    setBgVeilBase(doc, base)
-    const look = bgRenderer.kind === 'scene'
-      ? bgRenderer.handle.veilLook()
-      : (dark ? SHADER_VEIL_LOOK_DARK : SHADER_VEIL_LOOK_LIGHT)
-    setBgVeilLook(doc, look)
-  }
-
-  function applyBackgroundLayer(verdict: BgFxVerdict): boolean {
-    const d = typeof document !== 'undefined' ? document : null
-    if (d === null) return true
-    if (!verdict.mount) {
-      // Tear the renderer down before the host node: it owns the canvas,
-      // rAF handle, listeners, observer, atlas and level buffer.
-      destroyBgRenderer()
-      unmountBgLayer(d as unknown as BgLayerDocLike)
-      return true
-    }
-    const w = typeof window !== 'undefined' ? window : null
-    if (w === null) return false
-    const cfg = deps.readCfg()
-    const host = mountBgLayer(d as unknown as BgLayerDocLike, verdict, bgLayerTint(cfg.bg, deps.isDark()))
-    // The host already normalized the id against the closed tier list; the
-    // active-tier lookup still uses the remembered preset when a shader-tier
-    // request is degrading to its character renderer.
-    if (verdict.tier === 'shader') {
-      const style = activePresetForTier(cfg, 'shader')
-      if (bgRenderer !== null && bgRenderer.kind === 'shader') {
-        if (bgFxShaderFailedStyle === style) {
-          // The old mount is still rendering this failed style's predecessor;
-          // skip recompiling it on every appearance repaint.
-          bgRenderer.handle.sync()
-          syncVeilBase(d as unknown as BgLayerDocLike)
-          return true
-        }
-        if (bgRenderer.handle.setStyle(style)) {
-          bgFxShaderFailedStyle = null
-          bgRenderer.handle.setParams(shaderParamsFromCfg(cfg, style))
-          bgRenderer.handle.sync()
-          syncVeilBase(d as unknown as BgLayerDocLike)
-          return true
-        }
-        // Compile failure on a style switch: setStyle kept the old mount and
-        // wrapper alive, so never destroy it for a character fallback here.
-        bgFxShaderFailedStyle = style
-        return true
-      } else {
-        const previous = bgRenderer?.handle ?? null
-        let handle: SceneBackdrop | ShaderBackdrop | null
-        try {
-          handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () =>
-            createShaderBackdrop({
-              doc: d as unknown as ShaderDocLike,
-              win: w as unknown as ShaderWinLike,
-              host: host as unknown as ShaderHostLike,
-              style,
-              params: shaderParamsFromCfg(cfg, style),
-              onFallback: onShaderFallback,
-            }))
-        } catch {
-          handle = previous
-          bgFxShaderBlocked = true
-          announceBgFallback(false)
-        }
-        if (handle !== null && handle !== previous) {
-          bgFxShaderFailedStyle = null
-          bgRenderer = { kind: 'shader', handle: handle as ShaderBackdrop }
-          ;(handle as ShaderBackdrop).sync()
-          syncVeilBase(d as unknown as BgLayerDocLike)
-          return true
-        }
-        if (handle === null && previous === null) {
-          // Probe said WebGL was available but context creation still failed.
-          // Recompute the verdict with the tier blocked: this either mounts the
-          // character fallback or restores the body fill, so the transparent body
-          // never survives without a renderer.
-          bgFxShaderBlocked = true
-          announceBgFallback(false)
-          destroyBgRenderer()
-          if (!disposed) {
-            setTimeout(() => {
-              if (!disposed) apply()
-            }, 0)
-          }
-          return false
-        }
-        // Build failed but a renderer is still live (the character tier): keep it.
-        bgFxShaderBlocked = true
-        announceBgFallback(false)
-      }
-    } else if (cfg.bgFx === 'shader') {
-      // The WebGL2 probe failed before any context was created; the verdict
-      // already chose the character tier, so make the fallback explicit to the user.
-      announceBgFallback(false)
-    }
-
-    const preset = activePresetForTier(cfg, 'ascii')
-    if (bgRenderer !== null && bgRenderer.kind === 'scene') {
-      bgRenderer.handle.setPreset(preset)
-      bgRenderer.handle.setLagoonInk(cfg.bgLagoonInk === true)
-      bgRenderer.handle.setParams(asciiParamsFromCfg(cfg, preset))
-      bgRenderer.handle.sync()
-      syncVeilBase(d as unknown as BgLayerDocLike)
-      return true
-    }
-    const previous = bgRenderer?.handle ?? null
-    let handle: SceneBackdrop | ShaderBackdrop | null
-    try {
-      handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
-    } catch {
-      // The 2D-context probe lied and engine construction threw. Stop trying
-      // this tier for the page lifetime, tear down the host node/canvas and
-      // let the caller restore the readable opaque body fill.
-      bgFxCanvas2d = false
-      destroyBgRenderer()
-      unmountBgLayer(d as unknown as BgLayerDocLike)
-      return false
-    }
-    if (handle === null) {
-      destroyBgRenderer()
-      unmountBgLayer(d as unknown as BgLayerDocLike)
-      return false
-    }
-    bgRenderer = { kind: 'scene', handle: handle as SceneBackdrop }
-    ;(handle as SceneBackdrop).sync()
-    syncVeilBase(d as unknown as BgLayerDocLike)
-    return true
-  }
 
   function apply(): void {
     const cfg = deps.readCfg()
@@ -447,7 +104,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     // the shell's stacked translucent surfaces only transmits ~10% of its ink,
     // so the token set below is part of the renderer, not an appearance extra.
     const requestedMode = cfg.bgFx ?? 'none'
-    const bgVerdict = decideBgFxLayer(requestedMode, bgFxCaps(requestedMode === 'shader'))
+    const bgVerdict = bgRuntime.verdictFor(requestedMode)
     // The page layer hosts every preset now; the old conversation-column
     // `ocean` scope was removed with the hand-drawn renderer.
     const pageVerdict: BgFxVerdict = bgVerdict
@@ -531,7 +188,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     // no page renderer supplies texture of its own; it exists only while glass
     // is on, so turning glass off reverts the page completely.
     if (d !== null) applyGlassDocument(d, glassPlan, [BG_LAYER_ID])
-    const bgMounted = syncBackgroundLayer(pageVerdict)
+    const bgMounted = bgRuntime.sync(pageVerdict)
     let dyn = ''
     if (pageVerdict.mount && bgMounted) {
       dyn = ' body { background-color: transparent !important; }'
@@ -546,7 +203,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
 
   function dispose(): void {
     disposed = true
-    stopBgFocusTracking()
+    bgRuntime.stopFocusTracking()
     if (tokenDisposer !== null) {
       try { tokenDisposer() } catch { /* best effort */ }
       tokenDisposer = null
@@ -562,11 +219,8 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
       clearTimeout(bgLayerHealTimer)
       bgLayerHealTimer = null
     }
-    destroyBgRenderer()
-    if (d !== null) {
-      try { unmountBgLayer(d as unknown as BgLayerDocLike) } catch { /* node already gone */ }
-    }
+    bgRuntime.dispose()
   }
 
-  return { apply, stopBgFocusTracking, dispose }
+  return { apply, stopBgFocusTracking: bgRuntime.stopFocusTracking, dispose }
 }

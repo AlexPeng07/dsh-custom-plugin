@@ -9,6 +9,7 @@ async function source(): Promise<string> {
   const files = [
     '../src/client/custom.tsx',
     '../src/client/appearance/painter.ts',
+    '../src/client/bg-runtime.ts',
     '../src/client/features/usage-model.ts',
     '../src/client/features/balance-model.ts',
   ]

@@ -16,7 +16,7 @@
  */
 
 import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, hexToRgb, type GlassMode } from '../palette.ts'
-import { rgba, shade } from '../shared/color.ts'
+import { parseLegacyRgba, rgba, shade, type Rgba } from '../shared/color.ts'
 
 export type { GlassMode }
 
@@ -51,12 +51,7 @@ export interface GlassTokenInput {
 }
 
 /** One resolved colour, used to recognise the surfaces we just re-filled. */
-export interface Rgba {
-  readonly r: number
-  readonly g: number
-  readonly b: number
-  readonly a: number
-}
+export type { Rgba }
 
 export type GlassTokenSet = Record<string, { light: string; dark: string }>
 
@@ -203,16 +198,7 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
 
 /** Parse the `rgba()` / `rgb()` strings this module emits. */
 export function parseRgba(value: string): Rgba | null {
-  const match = /^rgba?\(([^)]+)\)$/.exec(String(value ?? '').trim().toLowerCase())
-  if (match === null) return null
-  const parts = match[1].split(/[,\s/]+/).filter((part) => part !== '')
-  if (parts.length < 3) return null
-  const channel = (raw: string): number => (raw.endsWith('%') ? parseFloat(raw) * 2.55 : parseFloat(raw))
-  const alphaRaw = parts.length > 3 ? parts[3] : '1'
-  const a = alphaRaw.endsWith('%') ? parseFloat(alphaRaw) / 100 : parseFloat(alphaRaw)
-  const out = { r: channel(parts[0]), g: channel(parts[1]), b: channel(parts[2]), a }
-  if (!Number.isFinite(out.r) || !Number.isFinite(out.g) || !Number.isFinite(out.b) || !Number.isFinite(out.a)) return null
-  return out
+  return parseLegacyRgba(value)
 }
 
 /**
