@@ -360,6 +360,10 @@ describe('saveStateFile cross-host sync', () => {
     const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-'))
     try {
       const statePath = join(home, STATE_FILE)
+      // Keep the ledger days inside the 90-day retention window relative to
+      // today so the prune on load cannot age the fixture out.
+      const dayA = dayKey(Date.now() - 2 * 86_400_000)
+      const dayB = dayKey(Date.now() - 86_400_000)
       const f1 = { id: 'f1', name: '工作', children: [], sessionIds: [], workspaceIds: [], prompts: [] }
       const f2 = { id: 'f2', name: '桌面', children: [], sessionIds: [], workspaceIds: [], prompts: [] }
       // What this host booted from.
@@ -370,11 +374,11 @@ describe('saveStateFile cross-host sync', () => {
       // a folder created in its GUI.
       await writeFile(statePath, JSON.stringify({
         folders: [f1, f2],
-        usage: { '2026-09-20': { 'deepseek-chat': fullRow({ in: 10, calls: 1 }) } },
+        usage: { [dayA]: { 'deepseek-chat': fullRow({ in: 10, calls: 1 }) } },
       }), 'utf8')
       // Local progress: a config edit (dirty section) and a usage day of our own.
       state.cfg.bg = '石板蓝'
-      state.usage['2026-09-21'] = { 'deepseek-chat': fullRow({ in: 7, calls: 1 }) }
+      state.usage[dayB] = { 'deepseek-chat': fullRow({ in: 7, calls: 1 }) }
       await saveStateFile(state, home)
       const saved = JSON.parse(await readFile(statePath, 'utf8')) as { cfg?: { bg?: string }; folders?: unknown[]; usage?: Record<string, Record<string, UsageRow>> }
       // The untouched folders section adopts the external version instead of
@@ -382,8 +386,8 @@ describe('saveStateFile cross-host sync', () => {
       expect(saved.folders).toHaveLength(2)
       expect(saved.cfg?.bg).toBe('石板蓝')
       // Both hosts' usage days survive the save.
-      expect(saved.usage?.['2026-09-20']?.['deepseek-chat']?.in).toBe(10)
-      expect(saved.usage?.['2026-09-21']?.['deepseek-chat']?.in).toBe(7)
+      expect(saved.usage?.[dayA]?.['deepseek-chat']?.in).toBe(10)
+      expect(saved.usage?.[dayB]?.['deepseek-chat']?.in).toBe(7)
     } finally {
       await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }
@@ -393,8 +397,9 @@ describe('saveStateFile cross-host sync', () => {
     const home = await mkdtemp(join(tmpdir(), 'custom-plugin-sync-row-'))
     try {
       const statePath = join(home, STATE_FILE)
+      const day = dayKey(Date.now() - 86_400_000)
       // The shared base both hosts last saved.
-      await writeFile(statePath, JSON.stringify({ usage: { '2026-09-20': { 'deepseek-chat': fullRow({ in: 10, calls: 2 }) } } }), 'utf8')
+      await writeFile(statePath, JSON.stringify({ usage: { [day]: { 'deepseek-chat': fullRow({ in: 10, calls: 2 }) } } }), 'utf8')
       const state = defaultState()
       await loadStateFile(state, home, [])
       // The other host folded +5 in / +1 call since the base. The extra
@@ -402,16 +407,16 @@ describe('saveStateFile cross-host sync', () => {
       // fast path intentionally skips same-size, same-instant rewrites (that
       // narrow window is documented on mergeExternalChanges), and a test must
       // not depend on two filesystem writes landing in different milliseconds.
-      await writeFile(statePath, JSON.stringify({ usage: { '2026-09-20': { 'deepseek-chat': fullRow({ in: 15, calls: 3 }) } }, marker: 'external' }), 'utf8')
+      await writeFile(statePath, JSON.stringify({ usage: { [day]: { 'deepseek-chat': fullRow({ in: 15, calls: 3 }) } }, marker: 'external' }), 'utf8')
       // This host folded +3 in / +1 call since the base.
-      const row = state.usage['2026-09-20']['deepseek-chat']
+      const row = state.usage[day]['deepseek-chat']
       row.in = 13
       row.calls = 3
       await saveStateFile(state, home)
       const saved = JSON.parse(await readFile(statePath, 'utf8')) as { usage?: Record<string, Record<string, UsageRow>> }
       // theirs + ours − base per counter: (15+13−10) in, (3+3−2) calls.
-      expect(saved.usage?.['2026-09-20']?.['deepseek-chat']?.in).toBe(18)
-      expect(saved.usage?.['2026-09-20']?.['deepseek-chat']?.calls).toBe(4)
+      expect(saved.usage?.[day]?.['deepseek-chat']?.in).toBe(18)
+      expect(saved.usage?.[day]?.['deepseek-chat']?.calls).toBe(4)
     } finally {
       await rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
     }

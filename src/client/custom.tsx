@@ -68,6 +68,7 @@ import { PluginThemeContext, ToastStack, applyDocumentTheme, useReducedMotion } 
 import { Icon } from './ui/icons.tsx'
 import { uniqueIds } from './ui/index-bridge.ts'
 import { canPollTimeline, nextBalanceRetry, planSearchRequest, shouldApplyTimelineResponse, shouldFetchFinalTurns, summarizeExportResult } from './ui/flow-model.ts'
+import { extractLatex, extractMathml, extractMermaid } from './ui/turn-tail-model.ts'
 import { AboutTabView } from './features/about-tab.tsx'
 import { AppearanceSectionView } from './features/appearance-section.tsx'
 import { AskModal as AskModalView } from './features/ask-modal.tsx'
@@ -82,6 +83,7 @@ import { ConfirmModal as ConfirmModalView } from './features/confirm-modal.tsx'
 import { ExportTabView } from './features/export-tab.tsx'
 import type { FoldersApi } from './features/folder-node.tsx'
 import { FoldersTab as FoldersTabView } from './features/folders-tab.tsx'
+import { InputBridgeView } from './features/input-bridge.tsx'
 import { MermaidModal as MermaidModalView, type MermaidModalState } from './features/mermaid-modal.tsx'
 import { MermaidTabView } from './features/mermaid-tab.tsx'
 import { PromptPopover as PromptPopoverView } from './features/prompt-popover.tsx'
@@ -93,6 +95,7 @@ import { SettingsPageView } from './features/settings-page.tsx'
 import { SidebarFoldersPanelView } from './features/sidebar-folders-panel.tsx'
 import { TemplateModal as TemplateModalView } from './features/template-modal.tsx'
 import { ToolsTabView } from './features/tools-tab.tsx'
+import { TurnTailEntryView } from './features/turn-tail-entry.tsx'
 import { UsageHistoryView } from './features/usage-history.tsx'
 import { UsageTableView } from './features/usage-table.tsx'
 import { createWeatherFx } from './features/weather-fx.ts'
@@ -1239,44 +1242,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       try { el.scrollIntoView({ behavior: 'auto', block: 'center' }) } catch { try { el.scrollIntoView(true) } catch { /* scroll unavailable */ } }
     }
   }
-  function extractLatex(text: string): string[] {
-    const out: string[] = []
-    let i = 0
-    const n = text.length
-    while (i < n) {
-      const a = text.indexOf('\\[', i)
-      const b = text.indexOf('\\(', i)
-      const c = text.indexOf('$$', i)
-      let start = -1
-      let endTok = ''
-      if (a >= 0 && (b < 0 || a < b) && (c < 0 || a < c)) { start = a; endTok = '\\]' }
-      else if (b >= 0 && (c < 0 || b < c)) { start = b; endTok = '\\)' }
-      else if (c >= 0) { start = c; endTok = '$$' }
-      if (start < 0) break
-      const end = text.indexOf(endTok, start + 2)
-      if (end < 0) { i = start + 2; continue }
-      out.push(text.slice(start + 2, end).trim())
-      i = end + endTok.length
-    }
-    const re2 = /\$([^$\n]{1,600}?)\$/g
-    let m: RegExpExecArray | null
-    while ((m = re2.exec(text)) !== null) out.push(m[1].trim())
-    return out
-  }
-  function extractMathml(text: string): string[] {
-    const out: string[] = []
-    const lower = text.toLowerCase()
-    let i = 0
-    while (true) {
-      const s = lower.indexOf('<math', i)
-      if (s < 0) break
-      const e = lower.indexOf('</math>', s)
-      if (e < 0) break
-      out.push(text.slice(s, e + 7))
-      i = e + 7
-    }
-    return out
-  }
   async function copyText(text: string): Promise<boolean> {
     try {
       const d = typeof document !== 'undefined' ? document : null
@@ -1368,13 +1333,6 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     }
   }
   const mermaidScanner = createMermaidScanner({ ensureMermaid, renderMermaid })
-  function extractMermaid(text: string): string[] {
-    const out: string[] = []
-    const re = /```mermaid\s*\n([\s\S]*?)```/gi
-    let m: RegExpExecArray | null
-    while ((m = re.exec(text)) !== null) out.push(m[1].trim())
-    return out
-  }
   function openMermaidOf(item: TimelineItem): void {
     const codes = extractMermaid(item.text)
     if (codes.length === 0) { toast('未找到 Mermaid 代码块', 'error'); return }
@@ -1757,26 +1715,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   function InputBridge(props: InputBridgeProps): React.ReactElement | null {
     useViewedSession(props)
-    const inputRef = React.useRef(props.input)
-    inputRef.current = props.input
-    const actionsRef = React.useRef(props.inputActions)
-    actionsRef.current = props.inputActions
-    React.useEffect(() => {
-      S.insertDraft = (text: string, replace: boolean): boolean => {
-        const actions = actionsRef.current
-        if (actions === undefined || typeof actions.setDraft !== 'function') return false
-        try {
-          const current = (inputRef.current?.draft ?? '') as string
-          actions.setDraft(replace ? text : (current !== '' ? current + '\n\n' + text : text))
-          return true
-        } catch (error) {
-          console.error('[custom-plugin] insertDraft', error)
-          return false
-        }
-      }
-      return () => { S.insertDraft = null }
-    }, [])
-    return null
+    return React.createElement(InputBridgeView, {
+      input: props.input,
+      inputActions: props.inputActions,
+      onBind: (insert) => { S.insertDraft = insert },
+    })
   }
 
   function TurnTailEntry(props: TurnTailProps): React.ReactElement {
@@ -1791,31 +1734,20 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       formula: state.cfg.formula === true,
       mermaid: state.cfg.mermaid === true,
     }), shallowEqual)
-    let registered: HTMLElement | null = null
-    const btns: React.ReactElement[] = []
-    if (item !== null && formula) {
-      if (item.hasLatex === true) btns.push(React.createElement('button', { key: 'lx', className: 'vx-chip', title: '复制 LaTeX 公式', onClick: () => void copyLatexOf(item) }, React.createElement(Icon, { n: 'copy', size: 11 }), ' LaTeX'))
-      if (item.hasMathml === true) btns.push(React.createElement('button', { key: 'mm', className: 'vx-chip', title: '复制 MathML（可粘贴到 Word）', onClick: () => void copyMathmlOf(item) }, React.createElement(Icon, { n: 'copy', size: 11 }), ' MathML'))
-    }
-    if (item !== null && mermaid && item.hasMermaid === true) {
-      btns.push(React.createElement('button', { key: 'md', className: 'vx-chip', title: '渲染 Mermaid 图表', onClick: () => openMermaidOf(item) }, React.createElement(Icon, { n: 'gitBranch', size: 11 }), ' Mermaid'))
-    }
-    return React.createElement('span', {
-      className: 'vx-anchor',
-      'data-vx-seq': seq === null ? '' : String(seq),
-      ref: (el: HTMLSpanElement | null): void => {
-        if (el !== null && seq !== null) {
-          registered = el
-          S.anchors.set(seq, { el, turn: turn ?? null })
-        } else if (el === null && seq !== null) {
-          // A session switch can unmount an old row after a new row with the
-          // same sequence has mounted. Delete only the element this callback
-          // registered, never the replacement anchor.
-          if (S.anchors.get(seq)?.el === registered) S.anchors.delete(seq)
-          registered = null
-        }
-      },
-    }, btns.length > 0 ? React.createElement('span', { className: 'vx-turn-actions' }, btns) : null)
+    return React.createElement(TurnTailEntryView, {
+      seq,
+      item,
+      formula,
+      mermaid,
+      onCopyLatex: (value) => { void copyLatexOf(value) },
+      onCopyMathml: (value) => { void copyMathmlOf(value) },
+      onOpenMermaid: openMermaidOf,
+      onAnchor: (s, el) => { S.anchors.set(s, { el, turn: turn ?? null }) },
+      // A session switch can unmount an old row after a new row with the same
+      // sequence has mounted. Delete only the element this row registered,
+      // never the replacement anchor.
+      onAnchorGone: (s, el) => { if (S.anchors.get(s)?.el === el) S.anchors.delete(s) },
+    })
   }
   function useFoldersApi(): FoldersApi {
     const { folders, sessionId, dragFolder, dropHint, folderAdd, folderWsPick } = useSSelector(
