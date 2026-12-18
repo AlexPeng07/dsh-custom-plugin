@@ -4,7 +4,7 @@
  * Pure canvas simulation state: no store subscription, requests, timers or
  * animation loop. The overlay's FxCanvas keeps the store selector, the rAF
  * loop and the reduced-motion gate in the custom.tsx wiring layer.
- * @module @alexpeng/dsh-custom-plugin/client/features/weather-fx
+ * @module @alexpeng/dsh-custom-plugin/client/weather/fx
  */
 
 export interface WeatherFx {

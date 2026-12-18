@@ -73,6 +73,8 @@ describe('rendering subsystem import boundaries', () => {
   })
 
   it('keeps the weather and appearance modules free of entry and feature imports', () => {
+    expect(WEATHER.size).toBeGreaterThan(0)
+    expect(APPEARANCE.size).toBeGreaterThan(0)
     for (const group of [WEATHER, APPEARANCE]) {
       for (const [file, deps] of group) {
         for (const dep of deps) {
@@ -88,6 +90,7 @@ describe('rendering subsystem import boundaries', () => {
   })
 
   it('keeps neutral shared modules independent of every subsystem', () => {
+    expect(NEUTRAL.size).toBeGreaterThan(0)
     for (const [file, deps] of NEUTRAL) {
       for (const dep of deps) {
         expect(dep, `${file} -> ${dep}`).not.toMatch(/^(glass\/|bg-|weather\/|appearance\/|custom\.tsx|features\/|palette\.ts$)/)

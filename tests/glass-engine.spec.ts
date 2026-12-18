@@ -338,6 +338,50 @@ describe('glass engine cleanup', () => {
     expect(surface.hasAttribute('data-vx-glass-mode')).toBe(false)
   })
 
+  it('skips host surfaces whose id is in ignoreIds', () => {
+    installHTMLElement()
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    const ignoredDoc = new GlassDocument()
+    const ignoredHost = new GlassElement(ignoredDoc, 'div').addClass('host-card')
+    ignoredHost.setAttribute('id', 'page-bg')
+    ignoredHost.ownBackdrop = 'blur(40px) saturate(150%)'
+    ignoredHost.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    ignoredHost.setRect(160, 120, 200, 200)
+    ignoredDoc.body.appendChild(ignoredHost)
+    ignoredDoc.hitStack = [ignoredHost]
+
+    syncGlassDocument(ignoredDoc as never, {
+      liquid: true,
+      fills: hostFills,
+      dark: false,
+      hostSurfaces: true,
+      ignoreIds: ['page-bg'],
+    })
+    expect(ignoredHost.hasAttribute('data-vx-glass')).toBe(false)
+    disposeGlassDocument(ignoredDoc as never)
+
+    // Without the ignore list the same node is discovered, so the assertion above
+    // fails if the ignoreIds branch stops filtering.
+    const controlDoc = new GlassDocument()
+    const controlHost = new GlassElement(controlDoc, 'div').addClass('host-card')
+    controlHost.setAttribute('id', 'page-bg')
+    controlHost.ownBackdrop = 'blur(40px) saturate(150%)'
+    controlHost.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    controlHost.setRect(160, 120, 200, 200)
+    controlDoc.body.appendChild(controlHost)
+    controlDoc.hitStack = [controlHost]
+
+    syncGlassDocument(controlDoc as never, {
+      liquid: true,
+      fills: hostFills,
+      dark: false,
+      hostSurfaces: true,
+    })
+    expect(controlHost.getAttribute('data-vx-glass')).toBe('card')
+    disposeGlassDocument(controlDoc as never)
+  })
+
   it('re-evaluates host surfaces with their own blur when switching liquid -> frost', () => {
     installHTMLElement()
     const doc = new GlassDocument()
