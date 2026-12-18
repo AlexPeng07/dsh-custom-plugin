@@ -61,6 +61,21 @@ export function planGlassAppearance(input: GlassAppearanceInput): GlassAppearanc
   }
 }
 
+/** Whether this engine can reference an SVG filter from `backdrop-filter`.
+ * Chromium can; Safari / Firefox cannot and keep the frost blur. The probe is
+ * cached for the page lifetime (it creates a throwaway check, not a context). */
+let liquidUrlSupported: boolean | null = null
+export function liquidUrlSupportedNow(): boolean {
+  if (liquidUrlSupported !== null) return liquidUrlSupported
+  try {
+    liquidUrlSupported = typeof CSS !== 'undefined' && typeof CSS.supports === 'function'
+      && CSS.supports('backdrop-filter', 'url(#vx-lg-probe)')
+  } catch {
+    liquidUrlSupported = false
+  }
+  return liquidUrlSupported
+}
+
 /** Toggle the root material classes on the document element. */
 export function applyGlassRootClasses(root: Element | null, plan: GlassAppearancePlan): void {
   if (root === null) return

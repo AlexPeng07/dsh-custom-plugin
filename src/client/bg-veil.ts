@@ -1,14 +1,13 @@
 /**
- * Calm-zone geometry helpers extracted from custom.tsx.
+ * Calm-zone geometry helpers for the background layer.
  *
  * Pure measurement over explicit document/window inputs: the ResizeObserver,
- * poll timer, veil application and store reads stay in the custom.tsx wiring
- * layer's appearance painter.
- * @module @alexpeng/dsh-custom-plugin/client/features/bg-veil
+ * poll timer, veil application and store reads stay in the appearance painter.
+ * @module @alexpeng/dsh-custom-plugin/client/bg-veil
  */
 
-import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from '../bg-columns.ts'
-import type { BgVeilRect } from '../bg-layer.ts'
+import { findCenterColumnElement, type ColumnDocLike, type ColumnNodeLike } from './bg-columns.ts'
+import type { BgVeilRect } from './bg-layer.ts'
 
 /**
  * The calm zone is a rectangle over the shell's centre column: the sidebar,

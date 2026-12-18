@@ -77,6 +77,7 @@ describe('export result summary', () => {
 describe('client wiring for fourth batch', () => {
   it('uses capability-resolved liquid classes on both document roots and observer anti-scroll', () => {
     const source = readFileSync(new URL('../src/client/custom.tsx', import.meta.url), 'utf8')
+      + '\n' + readFileSync(new URL('../src/client/appearance/painter.ts', import.meta.url), 'utf8')
     expect(source).toContain('resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())')
     expect(source).toContain('resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow())')
     expect(source).toContain("from './anti-scroll.ts'")

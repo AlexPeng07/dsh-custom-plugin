@@ -42,7 +42,7 @@ describe('build and publish configuration', () => {
   })
 
   it('keeps no full-store subscriptions in the always-mounted overlay components', async () => {
-    const text = await source('../src/client/custom.tsx')
+    const text = (await source('../src/client/custom.tsx')) + '\n' + (await source('../src/client/appearance/painter.ts'))
     expect(text).not.toContain('const s = useS()')
     expect(text).toContain('bgFocusCache.element.isConnected')
     expect(text).toMatch(/pushBgFocus\(false\)/)

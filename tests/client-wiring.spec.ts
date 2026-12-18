@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises'
 async function source(): Promise<string> {
   const files = [
     '../src/client/custom.tsx',
+    '../src/client/appearance/painter.ts',
     '../src/client/features/usage-model.ts',
     '../src/client/features/balance-model.ts',
   ]
@@ -34,7 +35,7 @@ describe('appearance and mermaid wiring', () => {
     expect(text).toContain('summarizeUsageCost(Object.entries(usageToday))')
     expect(text).toContain('summarizeUsageCost(models.map((model) => [model, day[model]] as const))')
     expect(text).not.toContain('estimateUsageCostCny')
-    expect(text).toContain("activePresetForTier(S.cfg, 'ascii')")
+    expect(text).toContain("activePresetForTier(cfg, 'ascii')")
   })
 
   it('resolves turn-tail chip data through the turn index when slot seq differs from user-message seq', async () => {

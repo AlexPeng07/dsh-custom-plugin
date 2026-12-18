@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
-import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from '../src/client/features/bg-veil.ts'
+import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from '../src/client/bg-veil.ts'
 
 function setViewport(width: number, height: number): void {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
