@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createWeatherFx } from '../src/client/features/weather-fx.ts'
+import { createWeatherFx } from '../src/client/weather/fx.ts'
 
 interface RecordedCtx {
   ctx: CanvasRenderingContext2D

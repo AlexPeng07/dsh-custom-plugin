@@ -14,26 +14,15 @@ import * as React from 'react'
 import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
-import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type BgFxPreset, type BgStrength, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
+import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type ConversationSearchItem, type ConversationSearchKind, type CustomPluginConfig, type FolderNode, type PromptItem, type TimelineItem, type UsageRow } from '../protocol.ts'
 import { dayKey } from '../usage.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass/glass-engine.ts'
 import { liquidUrlSupportedNow } from './glass/glass-apply.ts'
 import { resolveGlassMode } from './glass/glass-tokens.ts'
 import { syncAntiScroll as syncAntiScrollTree } from './anti-scroll.ts'
 import { createAppearancePainter } from './appearance/painter.ts'
-import {
-  BG_PARAM_SAVE_MS,
-  createDebouncedSaver,
-  presetForTier,
-  resetBgParams,
-  selectAppearanceSlice,
-  setParamInCfg,
-  setStrengthInCfg,
-  strengthFromCfg,
-  tierFromCfg,
-  type BgParamKey,
-  type BgTier,
-} from './bg-params.ts'
+import { createAppearanceBindings } from './appearance/bindings.ts'
+import { BG_PARAM_SAVE_MS, createDebouncedSaver, selectAppearanceSlice } from './bg-params.ts'
 import {
   apiBalanceGet,
   apiBackupExport,
@@ -90,7 +79,7 @@ import { ToolsTabView } from './features/tools-tab.tsx'
 import { TurnTailEntryView } from './features/turn-tail-entry.tsx'
 import { UsageHistoryView } from './features/usage-history.tsx'
 import { UsageTableView } from './features/usage-table.tsx'
-import { createWeatherFx } from './features/weather-fx.ts'
+import { WeatherCanvasView, type WeatherKind } from './weather/weather-canvas.tsx'
 import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike } from './features/session-hooks.ts'
 
 /** Minimal input-state face the input dock owner provides. */
@@ -553,6 +542,12 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    * reach the host once, after the drag pauses. Discrete picks call `saveCfg`
    * directly, so a tier/preset switch is never left pending. */
   const bgSaveDebounced = createDebouncedSaver(() => { saveCfg() }, BG_PARAM_SAVE_MS)
+  const appearanceBindingsFor = createAppearanceBindings({
+    readCfg: () => S.cfg,
+    setCfg: (cfg) => setS({ cfg }),
+    save: saveCfg,
+    debounced: bgSaveDebounced,
+  })
 
   // ================= weather FX =================
   function FxCanvas(): React.ReactElement {
@@ -567,36 +562,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
       shallowEqual,
     )
     const reduced = useReducedMotion()
-    const ref = React.useRef<HTMLCanvasElement | null>(null)
-    const [fx] = React.useState(createWeatherFx)
-    /** 粒子配色跟随背景亮度：浅色主题需要更深的粒子颜色才可辨识。
-     * ref 让 RAF 循环每帧读到最新值，主题/背景切换时无需重建粒子场。 */
-    const lightRef = React.useRef(!dark)
-    React.useEffect(() => { lightRef.current = !dark }, [dark])
-    React.useEffect(() => {
-      const cvs = ref.current
-      if (cvs === null) return
-      const g = cvs.getContext('2d')
-      if (g === null) return
-      const w = cvs.clientWidth || 0
-      const h = cvs.clientHeight || 0
-      if (!reduced) fx.init(weather, w, h)
-      let raf = 0
-      const t0 = Date.now()
-      const loop = (): void => {
-        if (weather === 'none' || reduced) {
-          // Off and reduce-motion both wipe the last painted frame instead of
-          // leaving it frozen; neither schedules another frame.
-          try { g.clearRect(0, 0, cvs.width, cvs.height) } catch { /* context lost */ }
-          return
-        }
-        raf = requestAnimationFrame(loop)
-        fx.frame(g, cvs, weather, Date.now() - t0, lightRef.current)
-      }
-      loop()
-      return () => { try { cancelAnimationFrame(raf) } catch { /* already cancelled */ } }
-    }, [weather, reduced])
-    return React.createElement('canvas', { ref, className: 'vx-fx', 'aria-hidden': true })
+    return React.createElement(WeatherCanvasView, { weather: weather as WeatherKind, dark, reduced })
   }
 
   // ================= timeline data (turn chips + search reveal) =================
@@ -1699,64 +1665,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
    * the host POST is debounced.
    */
   function useAppearanceBindings(cfg: CustomPluginConfig) {
-    const tier = tierFromCfg(cfg)
-    const preset = presetForTier(tier, cfg.bgFxPreset)
-    const set = (key: keyof CustomPluginConfig, value: string | boolean): void => {
-      setS({ cfg: { ...S.cfg, [key]: value } })
-      saveCfg()
-    }
-    const pickTier = (next: BgTier): void => {
-      if (next === tier) return
-      bgSaveDebounced.cancel()
-      const remembered = next === 'shader' ? S.cfg.bgShaderPreset : S.cfg.bgAsciiPreset
-      setS({ cfg: { ...S.cfg, bgFx: next, bgFxPreset: presetForTier(next, remembered) } })
-      saveCfg()
-    }
-    const pickPreset = (next: BgFxPreset): void => {
-      bgSaveDebounced.cancel()
-      const key = tier === 'shader' ? 'bgShaderPreset' : 'bgAsciiPreset'
-      setS({ cfg: { ...S.cfg, bgFxPreset: next, [key]: next } })
-      saveCfg()
-    }
-    const pickLagoonInk = (next: boolean): void => {
-      if ((S.cfg.bgLagoonInk === true) === next) return
-      bgSaveDebounced.cancel()
-      setS({ cfg: { ...S.cfg, bgLagoonInk: next } })
-      saveCfg()
-    }
-    const moveParam = (key: BgParamKey, value: number): void => {
-      setS({ cfg: setParamInCfg(S.cfg, tier, preset, key, value) })
-      bgSaveDebounced.push()
-    }
-    const pickStrength = (next: BgStrength): void => {
-      if (next === strengthFromCfg(cfg)) return
-      bgSaveDebounced.cancel()
-      setS({ cfg: setStrengthInCfg(S.cfg, next) })
-      saveCfg()
-    }
-    const pickFocus = (next: boolean): void => {
-      if ((S.cfg.bgFocus !== false) === next) return
-      bgSaveDebounced.cancel()
-      setS({ cfg: { ...S.cfg, bgFocus: next } })
-      saveCfg()
-    }
-    const restoreDefaults = (): void => {
-      bgSaveDebounced.cancel()
-      setS({ cfg: resetBgParams(S.cfg) })
-      saveCfg()
-    }
-    return {
-      tier,
-      preset,
-      onSet: set,
-      onTier: pickTier,
-      onPreset: pickPreset,
-      onStrength: pickStrength,
-      onFocus: pickFocus,
-      onLagoonInk: pickLagoonInk,
-      onParam: moveParam,
-      onRestoreParams: restoreDefaults,
-    }
+    return appearanceBindingsFor(cfg)
   }
 
   /** The host settings panel is portalled to <body> while open. */
