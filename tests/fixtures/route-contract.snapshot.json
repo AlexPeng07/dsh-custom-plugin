@@ -1,0 +1,316 @@
+{
+  "state get": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "data": {
+        "cfg": {
+          "bg": "天青灰",
+          "bgFx": "ascii",
+          "antiScroll": false
+        },
+        "folders": [],
+        "prompts": [],
+        "stars": {},
+        "usage": {
+          "2026-12-19": {
+            "deepseek-v4-flash": {
+              "in": 10,
+              "out": 5,
+              "cacheIn": 2,
+              "cacheW": 0,
+              "reason": 0,
+              "calls": 1
+            }
+          }
+        },
+        "readOnly": false,
+        "apiKeyConfigured": true,
+        "credentialStorage": "system"
+      }
+    }
+  },
+  "state post ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "apiKeyConfigured": true,
+      "credentialStorage": "system"
+    }
+  },
+  "state post invalid folders": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "文件夹数据无效"
+    }
+  },
+  "timeline ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "sessionId": "s1",
+      "items": [
+        {
+          "seq": 1,
+          "time": 1700000000000,
+          "turn": 1,
+          "text": "你好",
+          "imageCount": 0,
+          "hasLatex": false,
+          "hasMathml": false,
+          "hasMermaid": false
+        }
+      ]
+    }
+  },
+  "timeline missing id": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "no sessionId"
+    }
+  },
+  "backup get": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "data": {
+        "format": "dsh-custom-plugin-backup",
+        "version": 1,
+        "exportedAt": "2026-12-19T00:00:00.000Z",
+        "data": {
+          "cfg": {
+            "bg": "天青灰"
+          },
+          "folders": [],
+          "prompts": [],
+          "stars": {},
+          "usage": {}
+        }
+      }
+    }
+  },
+  "backup post dry run": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "preview": {
+        "folders": 0,
+        "prompts": 0,
+        "starredSessions": 0,
+        "usageDays": 0,
+        "conflicts": {
+          "folders": 0,
+          "prompts": 0,
+          "usageDays": 0
+        }
+      }
+    }
+  },
+  "backup post invalid mode": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "导入模式无效"
+    }
+  },
+  "search ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "items": [
+        {
+          "sessionId": "s1",
+          "seq": 1,
+          "anchorSeq": 1,
+          "kind": "user",
+          "time": 1700000000000,
+          "snippet": "你好"
+        }
+      ],
+      "hasMore": false,
+      "source": "scan"
+    }
+  },
+  "search invalid kinds": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "角色筛选无效"
+    }
+  },
+  "export ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "content": "# 会话导出",
+      "fileName": "custom-conversation-2026-12-19-0.md",
+      "mime": "text/markdown"
+    }
+  },
+  "export missing id": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "no sessionId"
+    }
+  },
+  "balance ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "source": "account",
+      "balance": {
+        "currency": "CNY",
+        "total": "12.50",
+        "granted": "2.50",
+        "toppedUp": "10.00"
+      },
+      "error": null,
+      "usageToday": {}
+    }
+  },
+  "usage-scan ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "day": "2026-12-19",
+      "usageToday": {},
+      "scannedSessions": 2
+    }
+  },
+  "mermaid post ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "bytes": 25
+    }
+  },
+  "mermaid script ok": {
+    "status": 200,
+    "headers": {
+      "etag": "\"engine-hash\"",
+      "cache-control": "no-cache",
+      "content-type": "text/javascript; charset=utf-8",
+      "content-length": "25"
+    },
+    "body": "/* mermaid engine stub */"
+  },
+  "mermaid script not modified": {
+    "status": 304,
+    "headers": {
+      "etag": "\"engine-hash\"",
+      "cache-control": "no-cache"
+    }
+  },
+  "diag ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true
+    }
+  },
+  "debug ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "statePath": "/tmp/state.json",
+      "today": "2026-12-19",
+      "usageToday": {},
+      "mermaidBytes": 25,
+      "mermaidSource": "local",
+      "apiKeySet": true,
+      "diagReports": []
+    }
+  },
+  "guard foreign origin": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "forbidden"
+    }
+  },
+  "method not allowed": {
+    "status": 405,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": false,
+      "error": "method-not-allowed"
+    }
+  }
+}
