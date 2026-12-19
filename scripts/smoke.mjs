@@ -23,9 +23,10 @@
  */
 
 import { createServer } from 'node:http'
-import { existsSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { dirname, join, delimiter } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 // The same library dsh's own peer gate uses, so this gate cannot disagree with
@@ -399,6 +400,46 @@ for (const entry of manifest.files ?? []) {
     : existsSync(join(root, entry)) ? 1 : 0
   if (resolved <= 0) bad(`package.json files: "${entry}" matches nothing in the working tree`)
   else ok(`package.json files: "${entry}" resolves (${resolved})`)
+}
+
+// Deep type paths that existed before the shared-module move must keep
+// resolving for node10 consumers (`@alexpeng/dsh-custom-plugin/lib/types/usage`
+// etc). Compile a throwaway consumer with the real TypeScript node10 resolver.
+{
+  const sharedTypeFacades = ['usage', 'pricing', 'productivity']
+  const missingFacades = sharedTypeFacades.filter((name) => !existsSync(join(root, 'lib/types', `${name}.d.ts`)))
+  if (missingFacades.length > 0) {
+    bad(`lib/types deep paths missing: ${missingFacades.map((name) => `${name}.d.ts`).join(', ')}`)
+  } else {
+    const temp = mkdtempSync(join(tmpdir(), 'dsh-type-paths-'))
+    try {
+      const consumer = join(temp, 'consumer.ts')
+      writeFileSync(consumer, [
+        "import { dayKey } from '@alexpeng/dsh-custom-plugin/lib/types/usage'",
+        "import { priceOf } from '@alexpeng/dsh-custom-plugin/lib/types/pricing'",
+        "import { usageCsv } from '@alexpeng/dsh-custom-plugin/lib/types/productivity'",
+        'export const probe = { dayKey, priceOf, usageCsv }',
+      ].join('\n'))
+      const program = ts.createProgram([consumer], {
+        noEmit: true,
+        strict: true,
+        skipLibCheck: true,
+        module: ts.ModuleKind.CommonJS,
+        moduleResolution: ts.ModuleResolutionKind.Node10,
+        target: ts.ScriptTarget.ES2020,
+        baseUrl: root,
+        paths: { '@alexpeng/dsh-custom-plugin/*': ['./*'] },
+      })
+      const diagnostics = ts.getPreEmitDiagnostics(program)
+      if (diagnostics.length > 0) {
+        bad(`lib/types deep paths fail TS node10 compile: ${diagnostics.map((item) => ts.flattenDiagnosticMessageText(item.messageText, ' ')).join('; ')}`)
+      } else {
+        ok('lib/types deep paths usage/pricing/productivity compile under TS node10')
+      }
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
+  }
 }
 
 // Resolved once at module scope (below the early artifact check): the

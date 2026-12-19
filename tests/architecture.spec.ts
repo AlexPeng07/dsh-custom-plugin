@@ -93,7 +93,7 @@ const HOST_SUBSYSTEM_OF: Readonly<Record<string, HostSubsystem>> = {
   'mermaid-service.ts': 'mermaid-service',
 }
 
-const NEUTRAL_FILES: Readonly<Record<string, 'host' | 'client'>> = {
+const NEUTRAL_FILES: Readonly<Record<string, 'host' | 'client' | 'shared'>> = {
   'protocol.ts': 'host',
   'loopback.ts': 'host',
   'dsh-home.ts': 'host',
@@ -102,6 +102,9 @@ const NEUTRAL_FILES: Readonly<Record<string, 'host' | 'client'>> = {
   'host-errors.ts': 'host',
   'package-version.ts': 'host',
   'pending-usage.ts': 'host',
+  'usage.ts': 'shared',
+  'pricing.ts': 'shared',
+  'productivity.ts': 'shared',
   'client/shared/color.ts': 'client',
   'client/shared/root-classes.ts': 'client',
   'client/palette.ts': 'client',

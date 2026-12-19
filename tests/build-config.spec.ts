@@ -35,6 +35,15 @@ describe('build and publish configuration', () => {
     expect(pre).toContain('pnpm build')
   })
 
+  it('keeps root deep-type facades for the shared usage/pricing/productivity modules', async () => {
+    for (const name of ['usage', 'pricing', 'productivity']) {
+      const facade = await source(`../src/${name}.ts`)
+      expect(facade, `src/${name}.ts`).toContain(`export * from './shared/${name}.ts'`)
+    }
+    const smoke = await source('../scripts/smoke.mjs')
+    expect(smoke).toContain('lib/types deep paths usage/pricing/productivity')
+  })
+
   it('appends SMOKE_ARGS to the browser launch arguments', async () => {
     const text = await source('../scripts/smoke.mjs')
     expect(text).toContain('process.env.SMOKE_ARGS')
