@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { aggregateDayUsage, dayKey, isPeakHour, normalizeUsageMap, ownValue, pruneUsage } from '../src/usage.ts'
+import { aggregateDayUsage, dayKey, isPeakHour, normalizeUsageMap, ownValue, pruneUsage } from '../src/shared/usage.ts'
 
 /** Timestamp whose Beijing (UTC+8) wall clock reads the given fields, so tests
  * are independent of the host timezone. */

@@ -5,7 +5,7 @@
 
 import * as React from 'react'
 import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
-import { archiveBatch } from '../../productivity.ts'
+import { archiveBatch } from '../../shared/productivity.ts'
 import { Dialog } from '../ui/overlays.tsx'
 import { Badge, Button } from '../ui/primitives.tsx'
 import { Icon } from '../ui/icons.tsx'

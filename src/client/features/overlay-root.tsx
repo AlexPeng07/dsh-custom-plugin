@@ -7,7 +7,8 @@
 
 import * as React from 'react'
 import type { Context } from '@deepseek-ai/cordis'
-import { isCommandPaletteShortcut } from '../../productivity.ts'
+import { isCommandPaletteShortcut } from '../../shared/productivity.ts'
+import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { canPollTimeline, shouldFetchFinalTurns } from '../ui/flow-model.ts'
 import { uniqueIds } from '../ui/index-bridge.ts'
 import { PluginThemeContext } from '../ui/overlays.tsx'
@@ -166,8 +167,8 @@ export function createOverlayRootWiring(deps: OverlayRootWiringDeps): OverlayRoo
     React.useEffect(() => {
       const d = typeof document !== 'undefined' ? document : null
       if (d === null) return
-      d.documentElement.classList.toggle('vx-dark', dark === true)
-      d.documentElement.classList.toggle('vx-light', dark !== true)
+      d.documentElement.classList.toggle(ROOT_CLASS.dark, dark === true)
+      d.documentElement.classList.toggle(ROOT_CLASS.light, dark !== true)
     }, [dark])
     // Refresh the turns data while the session is streaming: the turn-tail
     // chips (LaTeX / MathML / Mermaid) appear as soon as the next fetch lands,
@@ -238,7 +239,7 @@ export function createOverlayRootWiring(deps: OverlayRootWiringDeps): OverlayRoo
       children.push(React.createElement(Toasts, { key: 'toasts' }))
     }
     return React.createElement(PluginThemeContext.Provider, { value: dark },
-      React.createElement('div', { className: `vx-root ${dark ? 'vx-dark' : 'vx-light'}` }, children))
+      React.createElement('div', { className: `vx-root ${dark ? ROOT_CLASS.dark : ROOT_CLASS.light}` }, children))
   }
 
   return { OverlayRoot }

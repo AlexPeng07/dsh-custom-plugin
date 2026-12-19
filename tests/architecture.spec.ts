@@ -11,8 +11,14 @@
  *    background subsystem), and mermaid stays isolated from them;
  *  - host subsystems only use the dependency directions already agreed by the
  *    host conventions (a documented allowlist);
- *  - UI (features/*, ui/*, styles) may use subsystems and coordination, but no
- *    subsystem may import UI back and no UI module may import an entry;
+ *  - neutral shared helpers stay independent and free of Node builtins, and the
+ *    pure usage/pricing/productivity domain lives in `src/shared/`;
+ *  - clients never reference Node builtins and never value-import a real Host
+ *    subsystem;
+ *  - UI (features/*, ui/*, styles) may use client subsystems and coordination,
+ *    but no subsystem may import UI back, no UI module may import an entry or a
+ *    Host subsystem, shared ui models never import features, and features only
+ *    import within their own domain (or shared feature modules);
  *  - only the coordination layer may directly depend on both background and
  *    glass;
  *  - the whole relative import graph (import type, re-exports and dynamic
@@ -21,21 +27,41 @@
  * Violations are always reported as `importer -> target` lines so a failure
  * names the exact file and offending module, never just a count.
  */
+import { isBuiltin } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listSourceFiles, relativeImportsOf } from './source-graph.ts'
+import { listSourceFiles, moduleImportsOf, relativeImportsOf } from './source-graph.ts'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 
 type Layer = 'neutral' | 'host-subsystem' | 'client-subsystem' | 'coordination' | 'ui' | 'entry'
 type ClientSubsystem = 'background' | 'glass' | 'weather' | 'mermaid'
-type HostSubsystem = 'state' | 'backup' | 'credentials' | 'usage' | 'extract' | 'account' | 'mermaid-service'
+type HostSubsystem = 'state' | 'backup' | 'credentials' | 'extract' | 'account' | 'mermaid-service'
+type FeatureDomain =
+  | 'shared'
+  | 'about'
+  | 'appearance'
+  | 'backup'
+  | 'balance'
+  | 'command'
+  | 'export'
+  | 'extensions'
+  | 'folders'
+  | 'input'
+  | 'overlays'
+  | 'prompts'
+  | 'search'
+  | 'session'
+  | 'settings'
+  | 'weather'
 
 interface FileInfo {
   readonly layer: Layer
   readonly subsystem?: string
-  readonly side?: 'host' | 'client'
+  readonly side?: 'host' | 'client' | 'shared'
+  readonly area?: 'feature' | 'ui'
+  readonly featureDomain?: FeatureDomain
 }
 
 const ENTRY_FILES = new Set([
@@ -61,9 +87,6 @@ const HOST_SUBSYSTEM_OF: Readonly<Record<string, HostSubsystem>> = {
   'credentials.ts': 'credentials',
   'credential-service.ts': 'credentials',
   'system-credentials.ts': 'credentials',
-  'usage.ts': 'usage',
-  'pricing.ts': 'usage',
-  'productivity.ts': 'usage',
   'extract.ts': 'extract',
   'session-service.ts': 'extract',
   'account-balance.ts': 'account',
@@ -80,12 +103,101 @@ const NEUTRAL_FILES: Readonly<Record<string, 'host' | 'client'>> = {
   'package-version.ts': 'host',
   'pending-usage.ts': 'host',
   'client/shared/color.ts': 'client',
+  'client/shared/root-classes.ts': 'client',
   'client/palette.ts': 'client',
   'client/api.ts': 'client',
   'client/state-sync.ts': 'client',
   'client/timeline-diff.ts': 'client',
   'client/anti-scroll.ts': 'client',
 }
+
+/** Pure domain helpers shared by the Host and the browser bundle. */
+const SHARED_DOMAIN_FILES = ['shared/usage.ts', 'shared/pricing.ts', 'shared/productivity.ts']
+
+const SHARED_DOMAIN_FORBIDDEN_TARGETS = new Set([
+  'index.ts',
+  'host-service.ts',
+  'routes.ts',
+  'route-kit.ts',
+  'route-handlers.ts',
+  'credentials.ts',
+  'credential-service.ts',
+  'system-credentials.ts',
+  'session-service.ts',
+  'extract.ts',
+])
+
+/** Feature modules grouped by the product area they own. A feature module may
+ *  import other features only inside its own domain or from `shared`. */
+const FEATURE_DOMAIN_OF: Readonly<Record<string, FeatureDomain>> = {
+  'about-tab.tsx': 'about',
+  'about-wiring.tsx': 'about',
+  'appearance-section.tsx': 'appearance',
+  'appearance-wiring.tsx': 'appearance',
+  'quick-appearance-panel.tsx': 'appearance',
+  'ask-modal.tsx': 'overlays',
+  'confirm-modal.tsx': 'overlays',
+  'overlays-wiring.tsx': 'overlays',
+  'backup-controls.tsx': 'backup',
+  'backup-wiring.tsx': 'backup',
+  'balance-controller.ts': 'balance',
+  'balance-header.tsx': 'balance',
+  'balance-model.ts': 'balance',
+  'balance-panel.tsx': 'balance',
+  'balance-popover.tsx': 'balance',
+  'balance-summary.tsx': 'balance',
+  'balance-wiring.tsx': 'balance',
+  'budget-meter.tsx': 'balance',
+  'usage-history.tsx': 'balance',
+  'usage-model.ts': 'balance',
+  'usage-table.tsx': 'balance',
+  'command-palette.tsx': 'command',
+  'command-palette-wiring.tsx': 'command',
+  'export-tab.tsx': 'export',
+  'export-wiring.tsx': 'export',
+  'batch-modal.tsx': 'extensions',
+  'mermaid-controller.ts': 'extensions',
+  'mermaid-modal.tsx': 'extensions',
+  'mermaid-tab.tsx': 'extensions',
+  'mermaid-wiring.tsx': 'extensions',
+  'toggle.tsx': 'extensions',
+  'tools-tab.tsx': 'extensions',
+  'tools-wiring.tsx': 'extensions',
+  'folder-node.tsx': 'folders',
+  'folders-tab.tsx': 'folders',
+  'folders-wiring.tsx': 'folders',
+  'sidebar-folders-panel.tsx': 'folders',
+  'input-bridge.tsx': 'input',
+  'input-bridge-wiring.tsx': 'input',
+  'prompt-editor-dialog.tsx': 'prompts',
+  'prompt-popover.tsx': 'prompts',
+  'prompts-tab.tsx': 'prompts',
+  'prompts-wiring.tsx': 'prompts',
+  'template-modal.tsx': 'prompts',
+  'search-tab.tsx': 'search',
+  'search-wiring.tsx': 'search',
+  'settings-overlays.tsx': 'settings',
+  'settings-page.tsx': 'settings',
+  'settings-wiring.tsx': 'settings',
+  'timeline-controller.ts': 'session',
+  'turn-tail-entry.tsx': 'session',
+  'turn-tail-wiring.tsx': 'session',
+  'weather-wiring.tsx': 'weather',
+  'host-navigation.ts': 'shared',
+  'overlay-root.tsx': 'shared',
+  'runtime.ts': 'shared',
+  'session-hooks.ts': 'shared',
+  'slot-props.ts': 'shared',
+  'state-controller.ts': 'shared',
+  'store-actions.ts': 'shared',
+}
+
+/** Cross-domain feature edges kept deliberately; new ones must move a shared
+ *  symbol into `client/ui/*` or `client/features/*`'s shared infrastructure. */
+const FEATURE_ALLOWED_CROSS_EDGES = new Set([
+  // Turn-tail chips render Mermaid code blocks through the shared controller.
+  'client/features/turn-tail-wiring.tsx->client/features/mermaid-controller.ts',
+])
 
 const CLIENT_SUBSYSTEM_FILES: Readonly<Record<string, ClientSubsystem>> = {
   'client/mermaid-code.ts': 'mermaid',
@@ -117,10 +229,18 @@ function classify(file: string): FileInfo | null {
   }
   const hostSubsystem = HOST_SUBSYSTEM_OF[file]
   if (hostSubsystem !== undefined) return { layer: 'host-subsystem', subsystem: hostSubsystem, side: 'host' }
+  if (file.startsWith('shared/')) return { layer: 'neutral', side: 'shared' }
   const neutralSide = NEUTRAL_FILES[file]
   if (neutralSide !== undefined) return { layer: 'neutral', side: neutralSide }
-  if (file.startsWith('client/features/') || file.startsWith('client/ui/') || file === 'client/styles.ts') {
-    return { layer: 'ui' }
+  if (file.startsWith('client/features/')) {
+    return {
+      layer: 'ui',
+      area: 'feature',
+      featureDomain: FEATURE_DOMAIN_OF[file.slice('client/features/'.length)],
+    }
+  }
+  if (file.startsWith('client/ui/') || file === 'client/styles.ts') {
+    return { layer: 'ui', area: 'ui' }
   }
   if (
     file.startsWith('client/bg-')
@@ -151,9 +271,18 @@ for (const file of files) {
 }
 
 /** Raw relative targets (including unresolved ones), for the resolution test. */
+const moduleImports = new Map(files.map((file) => [file, moduleImportsOf(join(SRC, file))]))
 const rawEdges = new Map(files.map((file) => [file, relativeImportsOf(join(SRC, file), SRC)]))
 /** Resolved in-repository edges used by the layering and cycle rules. */
 const graph = new Map(files.map((file) => [file, (rawEdges.get(file) ?? []).filter((target) => fileSet.has(target))]))
+/** Value (runtime) imports only: type-only edges are erased before bundling. */
+const valueEdges = new Map(files.map((file) => [
+  file,
+  (moduleImports.get(file) ?? [])
+    .filter((entry) => entry.value && entry.specifier.startsWith('.'))
+    .map((entry) => relative(SRC, resolve(dirname(join(SRC, file)), entry.specifier)).replaceAll('\\', '/'))
+    .filter((target) => fileSet.has(target)),
+]))
 
 function depsOf(file: string): readonly string[] {
   return graph.get(file) ?? []
@@ -222,6 +351,13 @@ describe('whole-repository architecture', () => {
     expect(count('neutral')).toBeGreaterThan(10)
   })
 
+  it('assigns every feature module to one feature domain', () => {
+    const missing = files
+      .filter((file) => file.startsWith('client/features/'))
+      .filter((file) => infoOf(file).featureDomain === undefined)
+    expect(missing).toEqual([])
+  })
+
   it('resolves every relative import to a source file', () => {
     const unresolved = files.flatMap((file) =>
       (rawEdges.get(file) ?? [])
@@ -239,6 +375,15 @@ describe('whole-repository architecture', () => {
     expect(loader).toContain('protocol.ts')
     // Re-export chains are resolved too.
     expect(depsOf('state.ts')).toContain('state-model.ts')
+  })
+
+  it('tells type-only imports apart from runtime value imports via the AST', () => {
+    const usage = moduleImports.get('shared/usage.ts') ?? []
+    expect(usage.find((entry) => entry.specifier === '@deepseek-ai/dsh-session')?.value).toBe(false)
+    expect(usage.find((entry) => entry.specifier === '../protocol.ts')?.value).toBe(false)
+    const pricing = moduleImports.get('shared/pricing.ts') ?? []
+    expect(pricing.find((entry) => entry.specifier === './usage.ts')?.value).toBe(true)
+    expect(pricing.find((entry) => entry.specifier === '../protocol.ts')?.value).toBe(false)
   })
 
   it('keeps the whole src import graph acyclic', () => {
@@ -333,27 +478,93 @@ describe('whole-repository architecture', () => {
     expectNoViolations(violations, 'client <-> host subsystem dependencies')
   })
 
-  it('allows UI to depend on subsystems but forbids subsystems from importing UI back', () => {
+  it('allows UI to depend on client subsystems but forbids host subsystems, entries and reverse UI edges', () => {
     const violations: string[] = []
-    let uiToSubsystem = 0
+    let uiToClientSubsystem = 0
     for (const file of files) {
       const from = infoOf(file)
       if (from.layer === 'ui') {
         for (const dep of depsOf(file)) {
           const to = infoOf(dep)
-          if (to.layer === 'entry') violations.push(`${label(file)} -> ${label(dep)}`)
-          if (to.layer === 'client-subsystem' || to.layer === 'host-subsystem') uiToSubsystem++
+          if (to.layer === 'entry') violations.push(`${label(file)} -> ${label(dep)} [entry]`)
+          if (to.layer === 'host-subsystem') violations.push(`${label(file)} -> ${label(dep)} [host subsystem]`)
+          if (to.layer === 'client-subsystem') uiToClientSubsystem++
         }
         continue
       }
       if (from.layer !== 'host-subsystem' && from.layer !== 'client-subsystem') continue
       for (const dep of depsOf(file)) {
         const to = infoOf(dep)
-        if (to.layer === 'ui') violations.push(`${label(file)} -> ${label(dep)}`)
+        if (to.layer === 'ui') violations.push(`${label(file)} -> ${label(dep)} [reverse UI edge]`)
       }
     }
-    expect(uiToSubsystem).toBeGreaterThan(0)
-    expectNoViolations(violations, 'UI reverse dependency / UI -> entry violations')
+    expect(uiToClientSubsystem).toBeGreaterThan(0)
+    expectNoViolations(violations, 'UI reverse dependency / UI -> entry / UI -> host subsystem violations')
+  })
+
+  it('keeps shared usage/pricing/productivity pure and off Node builtins and host services', () => {
+    const violations: string[] = []
+    for (const file of SHARED_DOMAIN_FILES) {
+      expect(fileSet.has(file), `missing shared module ${file}`).toBe(true)
+      for (const entry of moduleImports.get(file) ?? []) {
+        if (entry.specifier.startsWith('node:') || isBuiltin(entry.specifier)) {
+          violations.push(`${file} -> ${entry.specifier} [Node builtin]`)
+        }
+      }
+      for (const dep of depsOf(file)) {
+        if (SHARED_DOMAIN_FORBIDDEN_TARGETS.has(dep)) violations.push(`${file} -> ${dep} [host service]`)
+      }
+    }
+    expectNoViolations(violations, 'shared domain purity violations')
+  })
+
+  it('keeps every client module free of Node builtins', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      if (!file.startsWith('client/')) continue
+      for (const entry of moduleImports.get(file) ?? []) {
+        if (entry.specifier.startsWith('node:') || isBuiltin(entry.specifier)) {
+          violations.push(`${file} -> ${entry.specifier}`)
+        }
+      }
+    }
+    expectNoViolations(violations, 'client -> Node builtin dependencies')
+  })
+
+  it('forbids client value imports of real host subsystems', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      if (!file.startsWith('client/')) continue
+      for (const dep of valueEdges.get(file) ?? []) {
+        const to = infoOf(dep)
+        if (to.layer === 'host-subsystem') violations.push(`${label(file)} =[value]=> ${label(dep)}`)
+      }
+    }
+    expectNoViolations(violations, 'client value imports of host subsystems')
+  })
+
+  it('keeps feature modules inside their domain and shared ui models off features', () => {
+    const violations: string[] = []
+    for (const file of files) {
+      const from = infoOf(file)
+      if (from.layer !== 'ui') continue
+      if (from.area === 'ui') {
+        for (const dep of depsOf(file)) {
+          if (infoOf(dep).area === 'feature') violations.push(`${label(file)} -> ${label(dep)} [ui -> feature]`)
+        }
+        continue
+      }
+      if (from.area !== 'feature') continue
+      for (const dep of depsOf(file)) {
+        const to = infoOf(dep)
+        if (to.area !== 'feature') continue
+        if (to.featureDomain === 'shared') continue
+        if (from.featureDomain !== undefined && from.featureDomain === to.featureDomain) continue
+        if (FEATURE_ALLOWED_CROSS_EDGES.has(`${file}->${dep}`)) continue
+        violations.push(`${label(file)} [${from.featureDomain ?? 'unknown'}] -> ${label(dep)} [${to.featureDomain ?? 'unknown'}]`)
+      }
+    }
+    expectNoViolations(violations, 'feature domain boundary violations')
   })
 
   it('keeps neutral modules independent of every other layer', () => {

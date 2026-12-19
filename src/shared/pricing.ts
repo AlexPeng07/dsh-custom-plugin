@@ -3,11 +3,11 @@
  * the browser panel. Prices are the official peak CNY rates per 1M tokens;
  * off-peak is exactly half (Beijing weekdays 09–12 / 14–18 are peak, weekends
  * and Chinese statutory holidays are off-peak all day).
- * @module @alexpeng/dsh-custom-plugin/pricing
+ * @module @alexpeng/dsh-custom-plugin/shared/pricing
  */
 
 import { hasKnownPeakSplit } from './usage.ts'
-import type { UsageRow } from './protocol.ts'
+import type { UsageRow } from '../protocol.ts'
 
 /** Official source used for the built-in estimate and shown in the panel. */
 export const DEEPSEEK_PRICING_SOURCE_URL = 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/'

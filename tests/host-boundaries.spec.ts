@@ -11,9 +11,13 @@ import { listSourceFiles, relativeImportsOf } from './source-graph.ts'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 
-const files = listSourceFiles(SRC, false)
-  .map((file) => relative(SRC, file).replaceAll('\\', '/'))
-  .filter((name) => name.endsWith('.ts'))
+const files = [
+  ...listSourceFiles(SRC, false)
+    .map((file) => relative(SRC, file).replaceAll('\\', '/'))
+    .filter((name) => name.endsWith('.ts')),
+  ...listSourceFiles(join(SRC, 'shared'))
+    .map((file) => relative(SRC, file).replaceAll('\\', '/')),
+]
 
 /** Every relative import/re-export target of a top-level host module, resolved
  * to the sibling file name (`x.ts`). */
@@ -24,8 +28,6 @@ function importsOf(name: string): string[] {
 const graph = new Map<string, string[]>(files.map((name) => [name, importsOf(name)]))
 
 const SUBSYSTEMS = [
-  'usage.ts',
-  'pricing.ts',
   'extract.ts',
   'credentials.ts',
   'system-credentials.ts',
@@ -41,7 +43,6 @@ const SUBSYSTEMS = [
   'package-version.ts',
   'pending-usage.ts',
   'host-errors.ts',
-  'productivity.ts',
   'loopback.ts',
   'protocol.ts',
   'dsh-home.ts',
@@ -49,6 +50,7 @@ const SUBSYSTEMS = [
 ]
 
 const ROUTE_LAYER = ['route-kit.ts', 'route-handlers.ts', 'routes.ts']
+const SHARED_DOMAIN = ['shared/usage.ts', 'shared/pricing.ts', 'shared/productivity.ts']
 
 function deps(name: string): string[] {
   const list = graph.get(name)
@@ -69,12 +71,13 @@ describe('host subsystem import boundaries', () => {
     }
   })
 
-  it('keeps neutral core modules dependency-free and usage/pricing pure', () => {
+  it('keeps neutral core modules dependency-free and shared usage/pricing/productivity pure', () => {
     for (const name of ['protocol.ts', 'loopback.ts', 'dsh-home.ts', 'mount-once.ts', 'temp-path.ts']) {
       expect(deps(name), name).toEqual([])
     }
-    for (const dep of deps('usage.ts')) expect(['protocol.ts']).toContain(dep)
-    for (const dep of deps('pricing.ts')) expect(['usage.ts', 'protocol.ts']).toContain(dep)
+    for (const dep of deps('shared/usage.ts')) expect(['protocol.ts']).toContain(dep)
+    for (const dep of deps('shared/pricing.ts')) expect(['shared/usage.ts', 'protocol.ts']).toContain(dep)
+    for (const dep of deps('shared/productivity.ts')) expect(['shared/pricing.ts', 'protocol.ts']).toContain(dep)
     for (const dep of deps('extract.ts')) expect(['protocol.ts']).toContain(dep)
     for (const dep of deps('account-balance.ts')) expect(['protocol.ts']).toContain(dep)
     expect(deps('mermaid-service.ts')).toEqual([])
@@ -84,7 +87,7 @@ describe('host subsystem import boundaries', () => {
     for (const dep of deps('credentials.ts')) expect(['dsh-home.ts']).toContain(dep)
     for (const dep of deps('extract.ts')) expect(dep).not.toMatch(/^(credentials|backup|state-|system-credentials)/)
     for (const dep of deps('backup.ts')) {
-      expect(['protocol.ts', 'state-model.ts', 'temp-path.ts', 'usage.ts']).toContain(dep)
+      expect(['protocol.ts', 'state-model.ts', 'temp-path.ts', 'shared/usage.ts']).toContain(dep)
     }
     for (const dep of deps('credential-service.ts')) {
       expect(['credentials.ts', 'protocol.ts', 'system-credentials.ts']).toContain(dep)
@@ -92,12 +95,12 @@ describe('host subsystem import boundaries', () => {
   })
 
   it('keeps the state model, merge and file layers in one direction', () => {
-    for (const dep of deps('state-model.ts')) expect(['protocol.ts', 'usage.ts']).toContain(dep)
-    for (const dep of deps('state-merge.ts')) expect(['protocol.ts', 'state-model.ts', 'usage.ts']).toContain(dep)
+    for (const dep of deps('state-model.ts')) expect(['protocol.ts', 'shared/usage.ts']).toContain(dep)
+    for (const dep of deps('state-merge.ts')) expect(['protocol.ts', 'state-model.ts', 'shared/usage.ts']).toContain(dep)
     for (const dep of deps('state-file.ts')) {
-      expect(['dsh-home.ts', 'protocol.ts', 'state-model.ts', 'state-merge.ts', 'temp-path.ts', 'usage.ts']).toContain(dep)
+      expect(['dsh-home.ts', 'protocol.ts', 'state-model.ts', 'state-merge.ts', 'temp-path.ts', 'shared/usage.ts']).toContain(dep)
     }
-    for (const dep of deps('session-service.ts')) expect(['extract.ts', 'protocol.ts', 'usage.ts']).toContain(dep)
+    for (const dep of deps('session-service.ts')) expect(['extract.ts', 'protocol.ts', 'shared/usage.ts']).toContain(dep)
   })
 
   it('keeps host-service off the route layer and entry, and route registration off business modules', () => {
@@ -157,5 +160,6 @@ describe('host subsystem import boundaries', () => {
     for (const name of files) visit(name, [])
     expect(SUBSYSTEMS.every((name) => graph.has(name))).toBe(true)
     expect(ROUTE_LAYER.every((name) => graph.has(name))).toBe(true)
+    expect(SHARED_DOMAIN.every((name) => graph.has(name))).toBe(true)
   })
 })

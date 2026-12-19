@@ -7,7 +7,7 @@
 import * as React from 'react'
 import { Button, Spinner } from '../ui/primitives.tsx'
 import { Icon } from '../ui/icons.tsx'
-import { formatTokenCount } from './usage-model.ts'
+import { formatTokenCount } from '../ui/format.ts'
 
 export type ExportFormat = 'markdown' | 'json' | 'pdf'
 export type ExportPhase = 'idle' | 'running' | 'done' | 'error'

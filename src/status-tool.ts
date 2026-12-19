@@ -7,7 +7,7 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { CustomPluginHost } from './host-service.ts'
 import type { CustomPluginState } from './protocol.ts'
-import { dayKey } from './usage.ts'
+import { dayKey } from './shared/usage.ts'
 
 interface AgentsLike {
   currentInitiator?(): { id: unknown }

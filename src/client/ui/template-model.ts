@@ -3,7 +3,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/ui/template-model
  */
 
-import { fillPromptTemplate, promptVariables } from '../../productivity.ts'
+import { fillPromptTemplate, promptVariables } from '../../shared/productivity.ts'
 
 export interface TemplateFill {
   names: string[]

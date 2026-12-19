@@ -11,7 +11,7 @@ import type { SessionEventSearchRequest, SessionLogSnapshot, SessionQueryEngine 
 import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
 import { buildExportRows, buildMarkdown, buildPdfHtml, eventSearchText, extractTurns, searchKindOf, snippetAround } from './extract.ts'
 import type { ConversationSearchItem, ConversationSearchKind, ConversationSearchResult, TimelineItem } from './protocol.ts'
-import { dayKey } from './usage.ts'
+import { dayKey } from './shared/usage.ts'
 
 export interface SessionServiceOptions {
   readonly sessionQuery: SessionQueryEngine

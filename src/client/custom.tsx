@@ -13,6 +13,7 @@ import * as React from 'react'
 import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { Context } from '@deepseek-ai/cordis'
 import { initialStoreState, type PluginLifecycle, type PluginStore, type StoreState } from './features/runtime.ts'
+import { ROOT_CLASS_CLEANUP_ORDER } from './shared/root-classes.ts'
 import { createStoreActions } from './features/store-actions.ts'
 import { createStateController } from './features/state-controller.ts'
 import { createHostNavigation } from './features/host-navigation.ts'
@@ -275,7 +276,7 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     mermaid.dispose()
     const d = typeof document !== 'undefined' ? document : null
     if (d !== null) {
-      for (const cls of ['vx-glass-on', 'vx-liquid', 'vx-bg-live', 'vx-glass-off', 'vx-dark', 'vx-light']) {
+      for (const cls of ROOT_CLASS_CLEANUP_ORDER) {
         try { d.documentElement.classList.remove(cls) } catch { /* classList unavailable */ }
       }
     }

@@ -8,6 +8,7 @@
  */
 
 import * as React from 'react'
+import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { Icon } from '../ui/icons.tsx'
 import { Card } from '../ui/primitives.tsx'
 
@@ -104,9 +105,9 @@ export function SettingsPageView(props: SettingsPageViewProps): React.ReactEleme
   return React.createElement('div', {
     ref: props.pageRef,
     className: 'vx-settings-page vx-settings-shell'
-      + (props.glassOn ? ' vx-glass-on' : ' vx-glass-off')
-      + (props.liquid ? ' vx-liquid' : '')
-      + (props.bgLive ? ' vx-bg-live' : ''),
+      + (props.glassOn ? ` ${ROOT_CLASS.glassOn}` : ` ${ROOT_CLASS.glassOff}`)
+      + (props.liquid ? ` ${ROOT_CLASS.liquid}` : '')
+      + (props.bgLive ? ` ${ROOT_CLASS.bgLive}` : ''),
     id: 'vx-settings-page',
   },
     React.createElement('nav', { className: 'vx-settings-nav', 'aria-label': '个性化设置分区' },

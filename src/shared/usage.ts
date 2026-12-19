@@ -1,10 +1,10 @@
 /**
  * Date helpers and aggregation for the token-usage ledger.
- * @module @alexpeng/dsh-custom-plugin/usage
+ * @module @alexpeng/dsh-custom-plugin/shared/usage
  */
 
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type { UsageMap, UsageRow } from './protocol.ts'
+import type { UsageMap, UsageRow } from '../protocol.ts'
 
 /** One adapter-reported token accounting record (counters are disjoint). */
 export interface UsageRecord {

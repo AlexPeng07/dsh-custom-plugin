@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { backupPreview, createBackup, importedState, parseBackup } from '../src/backup.ts'
 import { CustomPluginHost } from '../src/host-service.ts'
 import { defaultState } from '../src/state.ts'
-import { dayKey } from '../src/usage.ts'
+import { dayKey } from '../src/shared/usage.ts'
 
 describe('portable backup', () => {
   it('merges large id sets in linear time while keeping override semantics', () => {

@@ -10,6 +10,7 @@ import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { CustomPluginConfig } from '../../protocol.ts'
 import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from '../palette.ts'
 import { rgba, shade } from '../shared/color.ts'
+import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { BG_LAYER_ID, type BgFxVerdict } from '../bg-layer.ts'
 import { createBgRuntime } from '../bg-runtime.ts'
 import { disposeGlassDocument } from '../glass/glass-engine.ts'
@@ -113,7 +114,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     // there is no page texture behind the header/settings, and the class would
     // claim a layer that is not there.
     if (dEl !== null) {
-      try { dEl.classList.toggle('vx-bg-live', pageVerdict.mount) } catch { /* classList unavailable */ }
+      try { dEl.classList.toggle(ROOT_CLASS.bgLive, pageVerdict.mount) } catch { /* classList unavailable */ }
     }
     // A mounted page renderer is behind every shell surface, and the stacked
     // translucent surfaces multiply the ink away (see BACKDROP_ALPHA_*). The

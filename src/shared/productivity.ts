@@ -1,5 +1,8 @@
-/** Pure helpers for usage reporting, prompt templates, and portable files. */
-import type { PromptItem, UsageMap } from './protocol.ts'
+/**
+ * Pure helpers for usage reporting, prompt templates, and portable files.
+ * @module @alexpeng/dsh-custom-plugin/shared/productivity
+ */
+import type { PromptItem, UsageMap } from '../protocol.ts'
 import { usageCostBreakdown } from './pricing.ts'
 
 export interface UsageSummary { tokens: number; calls: number; costCny: number; exact: boolean }

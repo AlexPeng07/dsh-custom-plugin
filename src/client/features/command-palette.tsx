@@ -9,29 +9,11 @@ import type { PromptItem } from '../../protocol.ts'
 import { Dialog } from '../ui/overlays.tsx'
 import { EmptyState, Kbd } from '../ui/primitives.tsx'
 import { filterCommands, groupCommands, loadRecent, recentCommands, recordRecent, saveRecent, type CommandGroup, type PaletteCommand } from '../ui/command-model.ts'
+import { CROSS_SEARCH_UNAVAILABLE, remoteErrorMessage } from '../ui/flow-model.ts'
 import { useSessionsSafe, useWorkspacesSafe, type SessionListLike, type WorkspaceListLike } from './session-hooks.ts'
-
-/**
- * dsh's shipped web profile configures the session index with `openAt: never`,
- * so cross-session full-text search can legitimately be unavailable. Say what
- * still works instead of leaving a bare error that reads as a broken palette.
- */
-export const CROSS_SEARCH_UNAVAILABLE = '跨会话全文搜索不可用；下方结果仍按标题匹配会话与工作区。'
 
 export interface RemoteSessionSearchLike {
   search(request: { query: string }, signal?: AbortSignal): Promise<{ ok: true; value: { items: Array<{ sessionId: string; snippet: string }> } } | { ok: false; error?: unknown }>
-}
-
-/** Render a Remote failure envelope as one readable line. */
-export function remoteErrorMessage(error: unknown, fallback: string): string {
-  if (typeof error === 'string') return error
-  if (error !== null && typeof error === 'object') {
-    const code = String((error as { code?: unknown }).code ?? '')
-    const message = String((error as { message?: unknown }).message ?? '')
-    const joined = [code, message].filter((part) => part !== '').join(': ')
-    if (joined !== '') return joined
-  }
-  return fallback
 }
 
 export interface CommandPaletteProps {

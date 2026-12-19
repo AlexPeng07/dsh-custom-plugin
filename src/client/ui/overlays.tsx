@@ -7,6 +7,7 @@
  */
 
 import * as React from 'react'
+import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { anchorFrame, type AnchorFrame, type AnchorRect } from './anchor.ts'
 import { cx } from './primitives.tsx'
 
@@ -68,8 +69,8 @@ export const PluginThemeContext = React.createContext<boolean | null>(null)
  * which is the light panel + light text combination in the bug report. */
 export function applyDocumentTheme(doc: Document | null | undefined, dark: boolean): void {
   if (doc === null || doc === undefined) return
-  doc.documentElement.classList.toggle('vx-dark', dark)
-  doc.documentElement.classList.toggle('vx-light', !dark)
+  doc.documentElement.classList.toggle(ROOT_CLASS.dark, dark)
+  doc.documentElement.classList.toggle(ROOT_CLASS.light, !dark)
 }
 
 /** Apply the context theme to a surface's owner document before paint. The

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import { CustomPluginHost } from '../src/host-service.ts'
 import { defaultState } from '../src/state.ts'
-import { dayKey } from '../src/usage.ts'
+import { dayKey } from '../src/shared/usage.ts'
 
 function usageEvent(time: number, seq: number): SessionEvent {
   return {

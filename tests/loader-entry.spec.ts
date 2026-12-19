@@ -14,7 +14,7 @@ import { Readable } from 'node:stream'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { apply } from '../src/index.ts'
 import { STATE_FILE } from '../src/state.ts'
-import { dayKey } from '../src/usage.ts'
+import { dayKey } from '../src/shared/usage.ts'
 import { CUSTOM_PLUGIN_API_PREFIX, MERMAID_SCRIPT_PATH } from '../src/protocol.ts'
 
 type Ctx = Parameters<typeof apply>[0]

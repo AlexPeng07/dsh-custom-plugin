@@ -54,6 +54,25 @@ export function shouldFetchFinalTurns(disposed: boolean, currentSessionId: strin
   return !disposed && currentSessionId === watchedId
 }
 
+/**
+ * dsh's shipped web profile configures the session index with `openAt: never`,
+ * so cross-session full-text search can legitimately be unavailable. Say what
+ * still works instead of leaving a bare error that reads as a broken palette.
+ */
+export const CROSS_SEARCH_UNAVAILABLE = '跨会话全文搜索不可用；下方结果仍按标题匹配会话与工作区。'
+
+/** Render a Remote failure envelope as one readable line. */
+export function remoteErrorMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'string') return error
+  if (error !== null && typeof error === 'object') {
+    const code = String((error as { code?: unknown }).code ?? '')
+    const message = String((error as { message?: unknown }).message ?? '')
+    const joined = [code, message].filter((part) => part !== '').join(': ')
+    if (joined !== '') return joined
+  }
+  return fallback
+}
+
 export interface SearchPlanInput {
   readonly query: string
   readonly scope: 'current' | 'all'

@@ -5,15 +5,13 @@
  */
 
 import type { UsageRow } from '../../protocol.ts'
-import { createUsageRow, dayKey, mergeUsageRow } from '../../usage.ts'
-import { budgetState, summarizeUsage } from '../../productivity.ts'
-import { summarizeUsageCost, usageCostBreakdown, type UsageCostBreakdown } from '../../pricing.ts'
+import { createUsageRow, dayKey, mergeUsageRow } from '../../shared/usage.ts'
+import { budgetState, summarizeUsage } from '../../shared/productivity.ts'
+import { summarizeUsageCost, usageCostBreakdown, type UsageCostBreakdown } from '../../shared/pricing.ts'
 
 export type UsageMapLike = Record<string, Record<string, UsageRow>>
 
 export type BudgetState = ReturnType<typeof budgetState>
-
-export const formatTokenCount = (value: number): string => Math.round(value).toLocaleString('zh-CN')
 
 export interface DayUsageSummary {
   models: string[]

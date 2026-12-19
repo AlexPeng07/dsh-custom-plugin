@@ -5,7 +5,7 @@
  */
 
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, DEFAULT_CONFIG, type BgFxPreset, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap } from './protocol.ts'
-import { normalizeUsageMap } from './usage.ts'
+import { normalizeUsageMap } from './shared/usage.ts'
 
 /** Default state document. */
 export function defaultState(): CustomPluginState {

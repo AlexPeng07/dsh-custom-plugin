@@ -6,7 +6,7 @@
  */
 
 import { apiBalanceGet, apiUsageScan } from '../api.ts'
-import { dayKey } from '../../usage.ts'
+import { dayKey } from '../../shared/usage.ts'
 import { nextBalanceRetry } from '../ui/flow-model.ts'
 import type { PluginStore, StoreActions, StoreState } from './runtime.ts'
 

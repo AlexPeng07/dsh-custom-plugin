@@ -6,8 +6,8 @@
 
 import * as React from 'react'
 import type { UsageRow } from '../../protocol.ts'
-import { dayKey } from '../../usage.ts'
-import { usageCsv } from '../../productivity.ts'
+import { dayKey } from '../../shared/usage.ts'
+import { usageCsv } from '../../shared/productivity.ts'
 import { downloadText } from '../ui/download.ts'
 import { BalancePanelView } from './balance-panel.tsx'
 import { BalancePopoverView } from './balance-popover.tsx'

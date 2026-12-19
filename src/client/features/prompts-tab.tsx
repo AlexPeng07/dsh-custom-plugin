@@ -5,8 +5,8 @@
 
 import * as React from 'react'
 import type { PromptItem } from '../../protocol.ts'
-import { dayKey } from '../../usage.ts'
-import { normalizePromptItem, parsePromptsMarkdown, promptsMarkdown } from '../../productivity.ts'
+import { dayKey } from '../../shared/usage.ts'
+import { normalizePromptItem, parsePromptsMarkdown, promptsMarkdown } from '../../shared/productivity.ts'
 import { Dialog } from '../ui/overlays.tsx'
 import { Button, EmptyState, IconButton, Segmented } from '../ui/primitives.tsx'
 import { Icon } from '../ui/icons.tsx'

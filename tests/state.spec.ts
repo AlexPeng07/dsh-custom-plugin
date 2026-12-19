@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cleanupStaleTempFiles, defaultState, loadStateFile, mergeState, normalizeCfg, normalizeFolders, normalizeStars, saveStateFile, STATE_FILE, tempPathFor } from '../src/state.ts'
 import { DEFAULT_CONFIG, type UsageRow } from '../src/protocol.ts'
-import { dayKey } from '../src/usage.ts'
+import { dayKey } from '../src/shared/usage.ts'
 
 /** A full ledger row; the sync arithmetic touches every counter. */
 function fullRow(over: Partial<UsageRow>): UsageRow {

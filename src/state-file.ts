@@ -12,7 +12,7 @@ import type { CustomPluginState } from './protocol.ts'
 import { mergeState, normalizeFolders, normalizeStars } from './state-model.ts'
 import { mergeThreeWay } from './state-merge.ts'
 import { tempPathFor } from './temp-path.ts'
-import { pruneUsage } from './usage.ts'
+import { pruneUsage } from './shared/usage.ts'
 
 /** State file name of this plugin. */
 export const STATE_FILE = 'custom-plugin-state.json'

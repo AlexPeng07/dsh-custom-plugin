@@ -7,6 +7,7 @@
  */
 
 import { appearanceTokenKey, paletteFamily, paletteTint, type GlassMode, type PaletteFamily } from '../palette.ts'
+import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { glassFillColors, glassTokenSet, type GlassTokenSet, type Rgba } from './glass-tokens.ts'
 import { disposeGlassDocument, syncGlassDocument } from './glass-engine.ts'
 import { mountAmbient, unmountAmbient } from './ambient.ts'
@@ -79,9 +80,9 @@ export function liquidUrlSupportedNow(): boolean {
 /** Toggle the root material classes on the document element. */
 export function applyGlassRootClasses(root: Element | null, plan: GlassAppearancePlan): void {
   if (root === null) return
-  try { root.classList.toggle('vx-glass-on', plan.glassOn) } catch { /* classList unavailable */ }
-  try { root.classList.toggle('vx-liquid', plan.mode === 'liquid') } catch { /* classList unavailable */ }
-  try { root.classList.toggle('vx-glass-off', !plan.glassOn) } catch { /* classList unavailable */ }
+  try { root.classList.toggle(ROOT_CLASS.glassOn, plan.glassOn) } catch { /* classList unavailable */ }
+  try { root.classList.toggle(ROOT_CLASS.liquid, plan.mode === 'liquid') } catch { /* classList unavailable */ }
+  try { root.classList.toggle(ROOT_CLASS.glassOff, !plan.glassOn) } catch { /* classList unavailable */ }
 }
 
 /** Apply the ambient layer and the glass engine to one document. */

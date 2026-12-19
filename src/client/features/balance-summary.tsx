@@ -5,11 +5,12 @@
  */
 
 import * as React from 'react'
-import { dayKey } from '../../usage.ts'
+import { dayKey } from '../../shared/usage.ts'
 import { accountNotices, readBalanceState } from './balance-model.ts'
 import { BudgetMeterView } from './budget-meter.tsx'
 import { UsageTableView } from './usage-table.tsx'
-import { formatTokenCount, summarizeDayUsage, type UsageMapLike } from './usage-model.ts'
+import { formatTokenCount } from '../ui/format.ts'
+import { summarizeDayUsage, type UsageMapLike } from './usage-model.ts'
 
 export interface BalanceSummaryViewProps {
   usage: UsageMapLike

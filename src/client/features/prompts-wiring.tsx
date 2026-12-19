@@ -7,7 +7,7 @@
 
 import * as React from 'react'
 import type { PromptItem } from '../../protocol.ts'
-import { promptVariables } from '../../productivity.ts'
+import { promptVariables } from '../../shared/productivity.ts'
 import { Icon } from '../ui/icons.tsx'
 import { copyText } from '../ui/clipboard.ts'
 import { downloadText } from '../ui/download.ts'

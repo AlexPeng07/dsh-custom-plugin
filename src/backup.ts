@@ -3,7 +3,7 @@ import { rename, writeFile } from 'node:fs/promises'
 import { DEFAULT_CONFIG, type BackupImportMode, type BackupImportPreview, type CustomPluginBackupV1, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap, type UsageMap, type UsageRow } from './protocol.ts'
 import { normalizeCfg, normalizePrompt } from './state-model.ts'
 import { tempPathFor } from './temp-path.ts'
-import { pruneUsage } from './usage.ts'
+import { pruneUsage } from './shared/usage.ts'
 
 export const BACKUP_FORMAT = 'dsh-custom-plugin-backup' as const
 export const BACKUP_VERSION = 1 as const

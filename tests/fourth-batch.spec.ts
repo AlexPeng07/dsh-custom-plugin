@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { resolveGlassMode } from '../src/client/glass/glass-tokens.ts'
+import { ROOT_CLASS, ROOT_CLASS_CLEANUP_ORDER } from '../src/client/shared/root-classes.ts'
 import {
   canPollTimeline,
   nextBalanceRetry,
@@ -71,6 +72,22 @@ describe('export result summary', () => {
       .toEqual({ ok: true, fileName: 'a.md', bytes: 10 })
     expect(summarizeExportResult({ ok: false, error: 'boom' }, (text) => text.length)).toEqual({ ok: false, error: 'boom' })
     expect(summarizeExportResult({ ok: false }, (text) => text.length)).toEqual({ ok: false, error: '导出失败' })
+  })
+})
+
+describe('root class names', () => {
+  it('shares one definition with the entry disposer cleanup order', () => {
+    expect(ROOT_CLASS).toEqual({
+      dark: 'vx-dark',
+      light: 'vx-light',
+      glassOn: 'vx-glass-on',
+      glassOff: 'vx-glass-off',
+      liquid: 'vx-liquid',
+      bgLive: 'vx-bg-live',
+    })
+    expect(ROOT_CLASS_CLEANUP_ORDER).toEqual(['vx-glass-on', 'vx-liquid', 'vx-bg-live', 'vx-glass-off', 'vx-dark', 'vx-light'])
+    const custom = readFileSync(new URL('../src/client/custom.tsx', import.meta.url), 'utf8')
+    expect(custom).toContain('ROOT_CLASS_CLEANUP_ORDER')
   })
 })
 

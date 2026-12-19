@@ -7,7 +7,7 @@
 
 import type { CustomPluginState, PromptItem, UsageMap, UsageRow } from './protocol.ts'
 import { normalizeCfg, normalizeFolders, normalizePrompt, normalizeStars } from './state-model.ts'
-import { createUsageRow, ownValue, pruneUsage, setOwnValue } from './usage.ts'
+import { createUsageRow, ownValue, pruneUsage, setOwnValue } from './shared/usage.ts'
 
 function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)

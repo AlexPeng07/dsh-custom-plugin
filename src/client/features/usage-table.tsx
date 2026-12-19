@@ -4,9 +4,10 @@
  */
 
 import * as React from 'react'
-import { dayKey } from '../../usage.ts'
-import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL } from '../../pricing.ts'
-import { formatTokenCount, usageTableModel, type UsageMapLike } from './usage-model.ts'
+import { dayKey } from '../../shared/usage.ts'
+import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_NOTE, DEEPSEEK_PRICING_SOURCE_URL } from '../../shared/pricing.ts'
+import { formatTokenCount } from '../ui/format.ts'
+import { usageTableModel, type UsageMapLike } from './usage-model.ts'
 
 export interface UsageTableViewProps {
   usage: UsageMapLike

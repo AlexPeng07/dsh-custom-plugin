@@ -1,7 +1,7 @@
 /** Unit tests for the DeepSeek cost-estimation helpers. */
 
 import { describe, expect, it } from 'vitest'
-import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, priceOf, summarizeUsageCost, usageCostBreakdown } from '../src/pricing.ts'
+import { DEEPSEEK_PRICING_CHECKED_ON, DEEPSEEK_PRICING_SOURCE_URL, estimateUsageCostCny, priceOf, summarizeUsageCost, usageCostBreakdown } from '../src/shared/pricing.ts'
 
 const fullRow = {
   in: 1_000_000,

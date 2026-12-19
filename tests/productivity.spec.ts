@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { archiveBatch, budgetState, fillPromptTemplate, isCommandPaletteShortcut, parsePromptsMarkdown, promptVariables, promptsMarkdown, summarizeUsage, usageCsv } from '../src/productivity.ts'
+import { archiveBatch, budgetState, fillPromptTemplate, isCommandPaletteShortcut, parsePromptsMarkdown, promptVariables, promptsMarkdown, summarizeUsage, usageCsv } from '../src/shared/productivity.ts'
 
 describe('usage reporting', () => {
   const exact = { in: 100, out: 20, cacheIn: 5, cacheW: 0, reason: 0, calls: 2, peakIn: 100, peakOut: 20, peakCacheIn: 5, peakCacheW: 0, peakSplitKnown: true }

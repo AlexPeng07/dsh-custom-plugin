@@ -5,7 +5,7 @@
  */
 
 import type { UsageRow } from '../../protocol.ts'
-import { DEEPSEEK_PRICING_CHECKED_ON } from '../../pricing.ts'
+import { DEEPSEEK_PRICING_CHECKED_ON } from '../../shared/pricing.ts'
 import { summarizeHeaderUsage } from './usage-model.ts'
 
 export interface BalanceWalletInfo {

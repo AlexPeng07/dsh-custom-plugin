@@ -5,11 +5,12 @@
  */
 
 import * as React from 'react'
-import { usageCostBreakdown } from '../../pricing.ts'
+import { usageCostBreakdown } from '../../shared/pricing.ts'
 import { Segmented } from '../ui/primitives.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { BudgetMeterView } from './budget-meter.tsx'
-import { formatTokenCount, usageHistoryModel, type UsageMapLike } from './usage-model.ts'
+import { formatTokenCount } from '../ui/format.ts'
+import { usageHistoryModel, type UsageMapLike } from './usage-model.ts'
 
 export interface UsageHistoryViewProps {
   usage: UsageMapLike

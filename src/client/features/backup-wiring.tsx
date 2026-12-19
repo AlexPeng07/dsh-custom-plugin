@@ -7,7 +7,7 @@
 import * as React from 'react'
 import type { BackupImportMode, BackupImportPreview } from '../../protocol.ts'
 import { apiBackupExport, apiBackupImport } from '../api.ts'
-import { dayKey } from '../../usage.ts'
+import { dayKey } from '../../shared/usage.ts'
 import { downloadText } from '../ui/download.ts'
 import { BackupControlsView } from './backup-controls.tsx'
 import type { PluginStore, StoreActions } from './runtime.ts'
