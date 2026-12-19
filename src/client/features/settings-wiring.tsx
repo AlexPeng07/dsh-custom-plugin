@@ -100,10 +100,15 @@ export function createSettingsWiring(deps: SettingsWiringDeps): SettingsWiring {
     }, [])
     // The host panel owns the scroll container; entering a section from a
     // scrolled position would otherwise keep that offset on the new cards.
+    // Resolve the owner document from the page ref: the settings sheet can be
+    // mounted in its own host window, where a global getElementById finds nothing.
     React.useEffect(() => {
-      let node = document.getElementById('vx-settings-page')?.parentElement ?? null
+      const page = pageRef.current
+      if (page === null) return
+      const view = page.ownerDocument.defaultView
+      let node = page.parentElement
       while (node !== null) {
-        const overflowY = getComputedStyle(node).overflowY
+        const overflowY = view !== null ? view.getComputedStyle(node).overflowY : getComputedStyle(node).overflowY
         if (overflowY === 'auto' || overflowY === 'scroll') { node.scrollTop = 0; return }
         node = node.parentElement
       }
