@@ -6262,7 +6262,7 @@
                                                                         "children": [
                                                                           {
                                                                             "attributes": {
-                                                                              "aria-expanded": "false",
+                                                                              "aria-expanded": "true",
                                                                               "class": "YDXeBa_projectRow",
                                                                               "data-row-key": "workspace:w1",
                                                                               "role": "treeitem"
@@ -6270,18 +6270,18 @@
                                                                             "children": [
                                                                               {
                                                                                 "attributes": {
-                                                                                  "class": "YDXeBa_slot YDXeBa_folder"
+                                                                                  "class": "YDXeBa_slot YDXeBa_folder YDXeBa_folderActive"
                                                                                 },
                                                                                 "children": [
                                                                                   {
                                                                                     "attributes": {
                                                                                       "aria-hidden": "true",
-                                                                                      "data-icon": "dsw-icon-folder-close-regular"
+                                                                                      "data-icon": "dsw-icon-folder-open-regular"
                                                                                     },
                                                                                     "children": [
                                                                                       {
                                                                                         "attributes": {
-                                                                                          "href": "#dsw-icon-folder-close-regular"
+                                                                                          "href": "#dsw-icon-folder-open-regular"
                                                                                         },
                                                                                         "children": [],
                                                                                         "tag": "use"
@@ -6300,7 +6300,7 @@
                                                                                   {
                                                                                     "attributes": {
                                                                                       "aria-hidden": "true",
-                                                                                      "class": "YDXeBa_arrow",
+                                                                                      "class": "YDXeBa_arrow YDXeBa_arrowOpen",
                                                                                       "data-icon": "dsw-icon-triangle-right-fill-regular"
                                                                                     },
                                                                                     "children": [
@@ -6412,99 +6412,6 @@
                                                                           }
                                                                         ],
                                                                         "tag": "span"
-                                                                      }
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "bhn1Oq_groupSection",
-                                                                      "style": "--dsh-workspace-indent: 0px;"
-                                                                    },
-                                                                    "children": [
-                                                                      {
-                                                                        "attributes": {
-                                                                          "aria-expanded": "true",
-                                                                          "class": "YDXeBa_projectRow",
-                                                                          "data-row-key": "workspace:",
-                                                                          "role": "treeitem"
-                                                                        },
-                                                                        "children": [
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_slot YDXeBa_folder YDXeBa_folderActive"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "aria-hidden": "true",
-                                                                                  "data-icon": "dsw-icon-folder-open-regular"
-                                                                                },
-                                                                                "children": [
-                                                                                  {
-                                                                                    "attributes": {
-                                                                                      "href": "#dsw-icon-folder-open-regular"
-                                                                                    },
-                                                                                    "children": [],
-                                                                                    "tag": "use"
-                                                                                  }
-                                                                                ],
-                                                                                "tag": "svg"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_slot YDXeBa_chevron"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "aria-hidden": "true",
-                                                                                  "class": "YDXeBa_arrow YDXeBa_arrowOpen",
-                                                                                  "data-icon": "dsw-icon-triangle-right-fill-regular"
-                                                                                },
-                                                                                "children": [
-                                                                                  {
-                                                                                    "attributes": {
-                                                                                      "href": "#dsw-icon-triangle-right-fill-regular"
-                                                                                    },
-                                                                                    "children": [],
-                                                                                    "tag": "use"
-                                                                                  }
-                                                                                ],
-                                                                                "tag": "svg"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_projectText"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "class": "YDXeBa_title"
-                                                                                },
-                                                                                "children": [
-                                                                                  "未分组"
-                                                                                ],
-                                                                                "tag": "span"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_rowActions"
-                                                                            },
-                                                                            "children": [],
-                                                                            "tag": "span"
-                                                                          }
-                                                                        ],
-                                                                        "tag": "div"
                                                                       },
                                                                       {
                                                                         "attributes": {
@@ -7142,12 +7049,12 @@
                                                                                             "attributes": {
                                                                                               "aria-hidden": "true",
                                                                                               "class": "pXSMma_folder",
-                                                                                              "data-icon": "dsw-icon-folder-close-regular"
+                                                                                              "data-icon": "dsw-icon-folder-open-regular"
                                                                                             },
                                                                                             "children": [
                                                                                               {
                                                                                                 "attributes": {
-                                                                                                  "href": "#dsw-icon-folder-close-regular"
+                                                                                                  "href": "#dsw-icon-folder-open-regular"
                                                                                                 },
                                                                                                 "children": [],
                                                                                                 "tag": "use"
@@ -7160,7 +7067,7 @@
                                                                                               "class": "pXSMma_workspaceLabel"
                                                                                             },
                                                                                             "children": [
-                                                                                              "选择工作区"
+                                                                                              "dsh-dom-ws"
                                                                                             ],
                                                                                             "tag": "span"
                                                                                           },
@@ -7383,7 +7290,7 @@
                                                                                         "children": [
                                                                                           {
                                                                                             "attributes": {
-                                                                                              "class": "uV2eYG_card uV2eYG_cardWorkspaceTrigger",
+                                                                                              "class": "uV2eYG_card",
                                                                                               "data-composer-card": "true"
                                                                                             },
                                                                                             "children": [
@@ -7479,15 +7386,16 @@
                                                                                                     "children": [
                                                                                                       {
                                                                                                         "attributes": {
-                                                                                                          "aria-expanded": "false",
-                                                                                                          "aria-haspopup": "menu",
-                                                                                                          "aria-label": "选择工作区",
+                                                                                                          "aria-label": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+                                                                                                          "aria-labelledby": "_r_<ID>_",
                                                                                                           "aria-multiline": "true",
                                                                                                           "class": "uV2eYG_input",
                                                                                                           "data-composer-input": "true",
+                                                                                                          "data-lexical-editor": "true",
                                                                                                           "data-phase": "plain",
-                                                                                                          "data-placeholder": "选择一个工作区开始",
-                                                                                                          "role": "textbox"
+                                                                                                          "data-placeholder": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+                                                                                                          "role": "textbox",
+                                                                                                          "style": "user-select: text; white-space: pre-wrap; word-break: break-word;"
                                                                                                         },
                                                                                                         "children": [],
                                                                                                         "tag": "div"
@@ -7500,7 +7408,17 @@
                                                                                                           "id": "_r_<ID>_"
                                                                                                         },
                                                                                                         "children": [
-                                                                                                          "选择一个工作区开始"
+                                                                                                          {
+                                                                                                            "attributes": {
+                                                                                                              "data-plugin": "@deepseek-ai/dsh-client-ui-conversation",
+                                                                                                              "data-slot": "conversation.input.placeholder",
+                                                                                                              "style": "display: contents;"
+                                                                                                            },
+                                                                                                            "children": [
+                                                                                                              "描述你想要构建的内容, / 调用指令, @ 文件或对话"
+                                                                                                            ],
+                                                                                                            "tag": "span"
+                                                                                                          }
                                                                                                         ],
                                                                                                         "tag": "div"
                                                                                                       }
@@ -7526,7 +7444,6 @@
                                                                                                           "aria-haspopup": "listbox",
                                                                                                           "aria-label": "添加文件或调用指令",
                                                                                                           "class": "uV2eYG_add",
-                                                                                                          "disabled": "",
                                                                                                           "type": "button"
                                                                                                         },
                                                                                                         "children": [
@@ -7552,7 +7469,6 @@
                                                                                                       {
                                                                                                         "attributes": {
                                                                                                           "data-snap-value": "",
-                                                                                                          "disabled": "",
                                                                                                           "hidden": "",
                                                                                                           "type": "file"
                                                                                                         },
@@ -7581,7 +7497,6 @@
                                                                                                                     "attributes": {
                                                                                                                       "aria-label": "访问模式，当前：工作区内修改",
                                                                                                                       "class": "iWlSmW_trigger",
-                                                                                                                      "disabled": "",
                                                                                                                       "type": "button"
                                                                                                                     },
                                                                                                                     "children": [
@@ -7731,7 +7646,6 @@
                                                                                                                       "aria-haspopup": "menu",
                                                                                                                       "aria-label": "请选择模型",
                                                                                                                       "class": "_7KE1Ra_trigger",
-                                                                                                                      "disabled": "",
                                                                                                                       "style": "--dsh-model-anchor: --dsh-model-_r_<ID>_;",
                                                                                                                       "title": "请选择模型",
                                                                                                                       "type": "button"
@@ -14790,7 +14704,7 @@
                                                                         "children": [
                                                                           {
                                                                             "attributes": {
-                                                                              "aria-expanded": "false",
+                                                                              "aria-expanded": "true",
                                                                               "class": "YDXeBa_projectRow",
                                                                               "data-row-key": "workspace:w1",
                                                                               "role": "treeitem"
@@ -14798,18 +14712,18 @@
                                                                             "children": [
                                                                               {
                                                                                 "attributes": {
-                                                                                  "class": "YDXeBa_slot YDXeBa_folder"
+                                                                                  "class": "YDXeBa_slot YDXeBa_folder YDXeBa_folderActive"
                                                                                 },
                                                                                 "children": [
                                                                                   {
                                                                                     "attributes": {
                                                                                       "aria-hidden": "true",
-                                                                                      "data-icon": "dsw-icon-folder-close-regular"
+                                                                                      "data-icon": "dsw-icon-folder-open-regular"
                                                                                     },
                                                                                     "children": [
                                                                                       {
                                                                                         "attributes": {
-                                                                                          "href": "#dsw-icon-folder-close-regular"
+                                                                                          "href": "#dsw-icon-folder-open-regular"
                                                                                         },
                                                                                         "children": [],
                                                                                         "tag": "use"
@@ -14828,7 +14742,7 @@
                                                                                   {
                                                                                     "attributes": {
                                                                                       "aria-hidden": "true",
-                                                                                      "class": "YDXeBa_arrow",
+                                                                                      "class": "YDXeBa_arrow YDXeBa_arrowOpen",
                                                                                       "data-icon": "dsw-icon-triangle-right-fill-regular"
                                                                                     },
                                                                                     "children": [
@@ -14940,99 +14854,6 @@
                                                                           }
                                                                         ],
                                                                         "tag": "span"
-                                                                      }
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "bhn1Oq_groupSection",
-                                                                      "style": "--dsh-workspace-indent: 0px;"
-                                                                    },
-                                                                    "children": [
-                                                                      {
-                                                                        "attributes": {
-                                                                          "aria-expanded": "true",
-                                                                          "class": "YDXeBa_projectRow",
-                                                                          "data-row-key": "workspace:",
-                                                                          "role": "treeitem"
-                                                                        },
-                                                                        "children": [
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_slot YDXeBa_folder YDXeBa_folderActive"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "aria-hidden": "true",
-                                                                                  "data-icon": "dsw-icon-folder-open-regular"
-                                                                                },
-                                                                                "children": [
-                                                                                  {
-                                                                                    "attributes": {
-                                                                                      "href": "#dsw-icon-folder-open-regular"
-                                                                                    },
-                                                                                    "children": [],
-                                                                                    "tag": "use"
-                                                                                  }
-                                                                                ],
-                                                                                "tag": "svg"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_slot YDXeBa_chevron"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "aria-hidden": "true",
-                                                                                  "class": "YDXeBa_arrow YDXeBa_arrowOpen",
-                                                                                  "data-icon": "dsw-icon-triangle-right-fill-regular"
-                                                                                },
-                                                                                "children": [
-                                                                                  {
-                                                                                    "attributes": {
-                                                                                      "href": "#dsw-icon-triangle-right-fill-regular"
-                                                                                    },
-                                                                                    "children": [],
-                                                                                    "tag": "use"
-                                                                                  }
-                                                                                ],
-                                                                                "tag": "svg"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_projectText"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "class": "YDXeBa_title"
-                                                                                },
-                                                                                "children": [
-                                                                                  "未分组"
-                                                                                ],
-                                                                                "tag": "span"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "YDXeBa_rowActions"
-                                                                            },
-                                                                            "children": [],
-                                                                            "tag": "span"
-                                                                          }
-                                                                        ],
-                                                                        "tag": "div"
                                                                       },
                                                                       {
                                                                         "attributes": {
@@ -15670,12 +15491,12 @@
                                                                                             "attributes": {
                                                                                               "aria-hidden": "true",
                                                                                               "class": "pXSMma_folder",
-                                                                                              "data-icon": "dsw-icon-folder-close-regular"
+                                                                                              "data-icon": "dsw-icon-folder-open-regular"
                                                                                             },
                                                                                             "children": [
                                                                                               {
                                                                                                 "attributes": {
-                                                                                                  "href": "#dsw-icon-folder-close-regular"
+                                                                                                  "href": "#dsw-icon-folder-open-regular"
                                                                                                 },
                                                                                                 "children": [],
                                                                                                 "tag": "use"
@@ -15688,7 +15509,7 @@
                                                                                               "class": "pXSMma_workspaceLabel"
                                                                                             },
                                                                                             "children": [
-                                                                                              "选择工作区"
+                                                                                              "dsh-dom-ws"
                                                                                             ],
                                                                                             "tag": "span"
                                                                                           },
@@ -15911,7 +15732,7 @@
                                                                                         "children": [
                                                                                           {
                                                                                             "attributes": {
-                                                                                              "class": "uV2eYG_card uV2eYG_cardWorkspaceTrigger",
+                                                                                              "class": "uV2eYG_card",
                                                                                               "data-composer-card": "true"
                                                                                             },
                                                                                             "children": [
@@ -16007,15 +15828,16 @@
                                                                                                     "children": [
                                                                                                       {
                                                                                                         "attributes": {
-                                                                                                          "aria-expanded": "false",
-                                                                                                          "aria-haspopup": "menu",
-                                                                                                          "aria-label": "选择工作区",
+                                                                                                          "aria-label": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+                                                                                                          "aria-labelledby": "_r_<ID>_",
                                                                                                           "aria-multiline": "true",
                                                                                                           "class": "uV2eYG_input",
                                                                                                           "data-composer-input": "true",
+                                                                                                          "data-lexical-editor": "true",
                                                                                                           "data-phase": "plain",
-                                                                                                          "data-placeholder": "选择一个工作区开始",
-                                                                                                          "role": "textbox"
+                                                                                                          "data-placeholder": "描述你想要构建的内容, / 调用指令, @ 文件或对话",
+                                                                                                          "role": "textbox",
+                                                                                                          "style": "user-select: text; white-space: pre-wrap; word-break: break-word;"
                                                                                                         },
                                                                                                         "children": [],
                                                                                                         "tag": "div"
@@ -16028,7 +15850,17 @@
                                                                                                           "id": "_r_<ID>_"
                                                                                                         },
                                                                                                         "children": [
-                                                                                                          "选择一个工作区开始"
+                                                                                                          {
+                                                                                                            "attributes": {
+                                                                                                              "data-plugin": "@deepseek-ai/dsh-client-ui-conversation",
+                                                                                                              "data-slot": "conversation.input.placeholder",
+                                                                                                              "style": "display: contents;"
+                                                                                                            },
+                                                                                                            "children": [
+                                                                                                              "描述你想要构建的内容, / 调用指令, @ 文件或对话"
+                                                                                                            ],
+                                                                                                            "tag": "span"
+                                                                                                          }
                                                                                                         ],
                                                                                                         "tag": "div"
                                                                                                       }
@@ -16054,7 +15886,6 @@
                                                                                                           "aria-haspopup": "listbox",
                                                                                                           "aria-label": "添加文件或调用指令",
                                                                                                           "class": "uV2eYG_add",
-                                                                                                          "disabled": "",
                                                                                                           "type": "button"
                                                                                                         },
                                                                                                         "children": [
@@ -16080,7 +15911,6 @@
                                                                                                       {
                                                                                                         "attributes": {
                                                                                                           "data-snap-value": "",
-                                                                                                          "disabled": "",
                                                                                                           "hidden": "",
                                                                                                           "type": "file"
                                                                                                         },
@@ -16109,7 +15939,6 @@
                                                                                                                     "attributes": {
                                                                                                                       "aria-label": "访问模式，当前：工作区内修改",
                                                                                                                       "class": "iWlSmW_trigger",
-                                                                                                                      "disabled": "",
                                                                                                                       "type": "button"
                                                                                                                     },
                                                                                                                     "children": [
@@ -16259,7 +16088,6 @@
                                                                                                                       "aria-haspopup": "menu",
                                                                                                                       "aria-label": "请选择模型",
                                                                                                                       "class": "_7KE1Ra_trigger",
-                                                                                                                      "disabled": "",
                                                                                                                       "style": "--dsh-model-anchor: --dsh-model-_r_<ID>_;",
                                                                                                                       "title": "请选择模型",
                                                                                                                       "type": "button"
@@ -102143,36 +101971,6 @@
                                                       },
                                                       {
                                                         "attributes": {
-                                                          "aria-selected": "false",
-                                                          "class": "vx-list-item vx-command-item",
-                                                          "id": "vx-cmd-9",
-                                                          "role": "option",
-                                                          "type": "button"
-                                                        },
-                                                        "children": [
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-command-label"
-                                                            },
-                                                            "children": [
-                                                              "ws"
-                                                            ],
-                                                            "tag": "span"
-                                                          },
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-muted"
-                                                            },
-                                                            "children": [
-                                                              "会话"
-                                                            ],
-                                                            "tag": "span"
-                                                          }
-                                                        ],
-                                                        "tag": "button"
-                                                      },
-                                                      {
-                                                        "attributes": {
                                                           "class": "vx-pop-group"
                                                         },
                                                         "children": [
@@ -102184,7 +101982,7 @@
                                                         "attributes": {
                                                           "aria-selected": "false",
                                                           "class": "vx-list-item vx-command-item",
-                                                          "id": "vx-cmd-10",
+                                                          "id": "vx-cmd-9",
                                                           "role": "option",
                                                           "type": "button"
                                                         },
@@ -216573,31 +216371,6 @@
                                                           }
                                                         ],
                                                         "tag": "label"
-                                                      },
-                                                      {
-                                                        "attributes": {
-                                                          "class": "vx-check-row"
-                                                        },
-                                                        "children": [
-                                                          {
-                                                            "attributes": {
-                                                              "data-snap-value": "false",
-                                                              "type": "checkbox"
-                                                            },
-                                                            "children": [],
-                                                            "tag": "input"
-                                                          },
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-check-title"
-                                                            },
-                                                            "children": [
-                                                              "ws"
-                                                            ],
-                                                            "tag": "span"
-                                                          }
-                                                        ],
-                                                        "tag": "label"
                                                       }
                                                     ],
                                                     "tag": "div"
@@ -228188,31 +227961,6 @@
                                                             },
                                                             "children": [
                                                               "请分析这个项目的测试结构"
-                                                            ],
-                                                            "tag": "span"
-                                                          }
-                                                        ],
-                                                        "tag": "label"
-                                                      },
-                                                      {
-                                                        "attributes": {
-                                                          "class": "vx-check-row"
-                                                        },
-                                                        "children": [
-                                                          {
-                                                            "attributes": {
-                                                              "data-snap-value": "false",
-                                                              "type": "checkbox"
-                                                            },
-                                                            "children": [],
-                                                            "tag": "input"
-                                                          },
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-check-title"
-                                                            },
-                                                            "children": [
-                                                              "ws"
                                                             ],
                                                             "tag": "span"
                                                           }
@@ -263210,36 +262958,6 @@
                                                       },
                                                       {
                                                         "attributes": {
-                                                          "aria-selected": "false",
-                                                          "class": "vx-list-item vx-command-item",
-                                                          "id": "vx-cmd-9",
-                                                          "role": "option",
-                                                          "type": "button"
-                                                        },
-                                                        "children": [
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-command-label"
-                                                            },
-                                                            "children": [
-                                                              "ws"
-                                                            ],
-                                                            "tag": "span"
-                                                          },
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-muted"
-                                                            },
-                                                            "children": [
-                                                              "会话"
-                                                            ],
-                                                            "tag": "span"
-                                                          }
-                                                        ],
-                                                        "tag": "button"
-                                                      },
-                                                      {
-                                                        "attributes": {
                                                           "class": "vx-pop-group"
                                                         },
                                                         "children": [
@@ -263251,7 +262969,7 @@
                                                         "attributes": {
                                                           "aria-selected": "false",
                                                           "class": "vx-list-item vx-command-item",
-                                                          "id": "vx-cmd-10",
+                                                          "id": "vx-cmd-9",
                                                           "role": "option",
                                                           "type": "button"
                                                         },
