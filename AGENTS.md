@@ -11,6 +11,25 @@ daily token usage.
 
 - The host half lives in `src/` and the browser half in `src/client/`;
   `src/protocol.ts` carries the JSON wire types shared by both sides.
+- Layering after the decoupling split (pinned by `tests/architecture.spec.ts`
+  with `tests/source-graph.ts`, six layers: neutral / host-subsystem /
+  client-subsystem / coordination / ui / entry):
+  - Host: state is `state-model.ts` (document model) + `state-merge.ts` (pure
+    three-way merge) + `state-file.ts` (load/save/retry) behind the `state.ts`
+    compatibility facade; routes are `route-kit.ts` (fence, body, errors) +
+    `route-handlers.ts` (handlers) registered by `routes.ts`; `host-service.ts`
+    and `status-tool.ts` are the coordination layer, with subsystems `backup` /
+    `credentials` / `usage` / `extract` / `account` / `mermaid-service`.
+  - Client: `src/client/custom.tsx` only owns the store instance, slot
+    registration and the disposer; feature controllers and wiring live in
+    `src/client/features/*` (including `runtime.ts`, `state-controller.ts`,
+    `overlay-root.tsx`), page-global appearance effects in
+    `src/client/appearance/` (`controller.ts` wires `painter.ts`, `bindings.ts`
+    and `dynamic-css.ts`), and `src/client/glass/glass-coordination.ts` syncs a
+    settings surface that renders in its own host document.
+  - Subsystems never import the coordination layer, entries or UI; background /
+    glass / weather are three-way isolated and mermaid is isolated from them.
+    Keep the guard green when moving modules or adding cross-module edges.
 - The browser half talks to the host through the `/api/custom-plugin` fetch
   routes; styles are injected through one owned style element
   (`src/client/styles.ts`) with plain CSS (no CSS Modules, no `:global`
@@ -271,8 +290,9 @@ daily token usage.
   with backoff, fails fast when the target is a directory, and only then falls
   back to an in-place write verified by reading the document back.
 - State-document invariants (all covered by `tests/state.spec.ts` /
-  `tests/loader-entry.spec.ts` — keep them holding when touching
-  `src/state.ts`, `src/index.ts`, `src/host-service.ts`):
+  `tests/state-merge.spec.ts` / `tests/loader-entry.spec.ts` — keep them holding
+  when touching `src/state-model.ts`, `src/state-merge.ts`, `src/state-file.ts`,
+  `src/index.ts`, `src/host-service.ts`):
   - `loadStateFile` distinguishes ENOENT (fresh install) from transient read
     errors (1.5s/3s/6s retry ladder) and corruption (rename aside as
     `.corrupt-<pid>` before adopting defaults). A syntactically valid document
@@ -288,8 +308,9 @@ daily token usage.
     unions per counter (`theirs + ours − base`). A whole-file overwrite on top
     of a foreign write is the bug this exists to prevent.
   - Browser edits are gated by `normalizeFolders` / `normalizeStars`
-    (`src/state.ts`): reject the whole edit, never truncate — the client owns
-    the full document. `credentialStatus` is a 5s-TTL cache invalidated by
+    (`src/state-model.ts`, re-exported by `src/state.ts`): reject the whole
+    edit, never truncate — the client owns the full document.
+    `credentialStatus` is a 5s-TTL cache invalidated by
     `applyEdit` and `migrateLegacyApiKey`; keep save responses truthful about
     the edit just applied. `applyEdit`/backup-import rollback keeps section
     references, never a deep clone of the 90-day usage ledger.
@@ -298,9 +319,11 @@ daily token usage.
   the `vx-bg` background layer, anti-scroll's
   `scroll-behavior`/`data-vx-anti` attributes, in-place Mermaid
   wrappers, pending balance/load-retry/greeting timers, the calm-zone measure
-  poll); a new global effect
-  added to the appearance painter or the chat-DOM scanner needs a matching
-  line in the disposer at the bottom of `src/client/custom.tsx`. `saveCfg`
+  poll); a new global effect added to the appearance painter needs a matching
+  line in `appearance/painter.ts`'s `dispose()`, and a new chat-DOM scanner
+  effect in `features/mermaid-controller.ts`'s `dispose()` — the entry disposer
+  at the bottom of `src/client/custom.tsx` calls every controller's `dispose()`.
+  `saveCfg`
   refuses to POST until a state read has succeeded (`cfgLoaded`) — unloaded
   factory defaults must never reach the host.
 - Background motion defaults to the calibrated **天青灰 + 鲨群** pair:
@@ -367,11 +390,12 @@ daily token usage.
     included — so there is no partial patch above the transcript. Its edges
     carry a linear feather from the family recipe, but the geometry is a plain
     rectangle: no diagonal distance field and no rounded/irregular fade shape.
-    `custom.tsx` measures the centre column geometrically: walk up from the
+    `bg-runtime.ts` measures the centre column geometrically
+    (`measureContentZone` / `bg-columns.ts`): walk up from the
     composer to the nearest ancestor that spans ≥75% of the viewport, is ≥60%
     of its height, and has at least one tall narrow sibling (sidebar/rail or
     right panel); the direct child containing the composer is the centre
-    column. No hashed shell class names are involved. `custom.tsx` observes
+    column. No hashed shell class names are involved. `bg-runtime.ts` observes
     that centre element with a `ResizeObserver`; every layout frame during a
     sidebar/right-panel transition (or a drag) calls `pushBgFocus`, which sets
     the veil's `left/top/width/height` directly — the veil moves in lockstep
@@ -472,8 +496,10 @@ daily token usage.
     (which drops its program/buffers) and removes the wrapper; leaving the
     character tier destroys the engine and canvas. The page layer, tint and
     focus contract are shared.
-- The background-motion panel lives inside `AppearanceTab` (both the popover
-  and the settings page). It reads/writes six **flat** config fields —
+- The background-motion panel lives inside `AppearanceControls`
+  (`src/client/ui/appearance-controls.tsx`, rendered by
+  `features/quick-appearance-panel.tsx` and `features/appearance-section.tsx`).
+  It reads/writes six **flat** config fields —
   `bgDensity`, `bgSpeed`, `bgFps`, `bgFontPx`, `bgOpacity`,
   `bgIntensity` — where `-1` means "follow the active preset"; `normalizeCfg`
   rewrites any negative/non-finite value to `-1`, and the panel clamps every
@@ -498,8 +524,9 @@ daily token usage.
   0.45 / 0.62 / 0.9 via `BG_STRENGTH_SCALE`) scales the ink step only, not
   density or speed. User-facing copy names the tiers 关闭 / 字符 / 光影;
   implementation words ("WebGL", DPR, shader) never appear in the panel.
-  `AppearanceTab` subscribes via `useSSelector(selectAppearanceSlice)` so no
-  per-turn write re-renders it.
+  `features/appearance-wiring.tsx` subscribes via
+  `useSSelector(selectAppearanceSlice, shallowEqual)` so no per-turn write
+  re-renders either surface.
 - Attribution for both bundled renderers lives in NOTICE (ascii-things MIT +
   its upstream ascii-sharks notice; Paper Shaders Apache-2.0 + its NOTICE).
   The old hand-drawn renderer's measurements and per-piece calibration tables
@@ -623,9 +650,10 @@ daily token usage.
   statically (bundle `require()` literals ⊆ PLATFORM_MODULES) and fails on a
   stale `lib/client.js`, so drift cannot ship silently; CI runs the full smoke
   including the headless-Chromium registration handshake.
-- Slot-prop data shapes are declared locally (`src/client/custom.tsx`) rather
-  than imported from harness controller packages, which rename between releases.
-  Only `SnapshotSelectorHook` comes from the slot SDK.
+- Slot-prop data shapes are declared locally (`src/client/features/slot-props.ts`,
+  re-exported by `src/client/custom.tsx`) rather than imported from harness
+  controller packages, which rename between releases. Only
+  `SnapshotSelectorHook` comes from the slot SDK.
 - Anything the client can only learn from a session-scoped slot (the viewed
   session id) must not assume the list snapshot carries selection: dsh moved view
   selection to `ctx.uiWorkspace`.
