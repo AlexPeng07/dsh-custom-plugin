@@ -6,22 +6,22 @@
 
 ## 1. 全仓 `src/**` 分层测绘
 
-统计口径：`src/**/*.{ts,tsx}`，共 **156 个文件 / 20,200 行**（相对 import 图包含 `import type`、`export ... from` 与动态 `import('...')`，共 424 条相对边；`src` 内无未解析相对引用）。分层由 `tests/architecture.spec.ts` 的 `classify()` 固化。
+统计口径：`src/**/*.{ts,tsx}`，共 **161 个文件 / 20,277 行**（相对 import 图包含 `import type`、`export ... from` 与动态 `import('...')`，共 435 条相对边；`src` 内无未解析相对引用）。分层由 `tests/architecture.spec.ts` 的 `classify()` 固化。
 
 | 分层 | 文件数 | 行数 | 包含范围 |
 | --- | ---: | ---: | --- |
-| 协议/中性层 | 14 | 1,253 | Host：`protocol.ts`、`loopback.ts`、`dsh-home.ts`、`mount-once.ts`、`temp-path.ts`、`host-errors.ts`、`package-version.ts`、`pending-usage.ts`；共享：`shared/usage.ts`、`shared/pricing.ts`、`shared/productivity.ts`；客户端：`client/shared/color.ts`、`client/palette.ts`、`client/api.ts`、`client/state-sync.ts`、`client/timeline-diff.ts`、`client/anti-scroll.ts` |
-| Host 子系统 | 15 | 2,626 | `state`（4 文件，752 行）、`backup`（1，235）、`credentials`（3，274）、`usage`（3，496，含 `pricing`/`productivity`）、`extract`（2，574，含 `session-service`）、`account`（1，133）、`mermaid-service`（1，162） |
-| 客户端子系统 | 39 | 5,417 | 背景 `background`（26 文件，3,023 行，含 `bg-*`、`scene-loader.ts`、`scenes/*`、`noise-texture.ts`）、玻璃 `glass`（7，1,596）、天气 `weather`（2，312）、Mermaid `mermaid`（4，486） |
-| 协调层 | 8 | 1,348 | Host：`host-service.ts`、`route-handlers.ts`、`status-tool.ts`；客户端：`appearance/*`（4）、`glass/glass-coordination.ts` |
-| UI 层 | 75 | 8,817 | `client/features/*`、`client/ui/*`、`client/styles.ts` |
-| 入口 | 5 | 739 | `index.ts`、`routes.ts`、`route-kit.ts`、`client/index.ts`、`client/custom.tsx` |
+| 协议/中性层 | 21 | 1,799 | Host：`protocol.ts`、`loopback.ts`、`dsh-home.ts`、`mount-once.ts`、`temp-path.ts`、`host-errors.ts`、`package-version.ts`、`pending-usage.ts`；共享：`shared/usage.ts`、`shared/pricing.ts`、`shared/productivity.ts`（根目录 `usage.ts` / `pricing.ts` / `productivity.ts` 为 7 行深类型兼容门面，转发到 `shared/*`）；客户端：`client/shared/color.ts`、`client/shared/root-classes.ts`、`client/palette.ts`、`client/api.ts`、`client/state-sync.ts`、`client/timeline-diff.ts`、`client/anti-scroll.ts` |
+| Host 子系统 | 12 | 2,130 | `state`（4 文件，752 行）、`backup`（1，235）、`credentials`（3，274）、`extract`（2，574，含 `session-service`）、`account`（1，133）、`mermaid-service`（1，162） |
+| 客户端子系统 | 39 | 5,418 | 背景 `background`（26 文件，3,023 行，含 `bg-*`、`scene-loader.ts`、`scenes/*`、`noise-texture.ts`）、玻璃 `glass`（7，1,597）、天气 `weather`（2，312）、Mermaid `mermaid`（4，486） |
+| 协调层 | 8 | 1,349 | Host：`host-service.ts`、`route-handlers.ts`、`status-tool.ts`；客户端：`appearance/*`（4）、`glass/glass-coordination.ts` |
+| UI 层 | 76 | 8,841 | `client/features/*`、`client/ui/*`、`client/styles.ts` |
+| 入口 | 5 | 740 | `index.ts`、`routes.ts`、`route-kit.ts`、`client/index.ts`、`client/custom.tsx` |
 
 ## 2. 全仓架构守护测试
 
-新增 `tests/architecture.spec.ts`（12 个用例，全部通过；违规数组均为 `0`）。测试失败时通过 `expectNoViolations()` 逐行输出 `importer -> target`，不是只报总数。编码规则：
+新增 `tests/architecture.spec.ts`（18 个用例，全部通过；违规数组均为 `0`）。测试失败时通过 `expectNoViolations()` 逐行输出 `importer -> target`，不是只报总数。编码规则：
 
-1. 全仓 156 个源文件全部归入声明分层，并覆盖各层非空断言。
+1. 全仓 161 个源文件全部归入声明分层，并覆盖各层非空断言。
 2. 所有相对 import 均可解析到 `src` 内源文件。
 3. 解析器包含 `import type`（`scene-loader.ts -> protocol.ts`）、动态 `import()`（`scene-loader.ts -> scenes/sharks.ts`）与 re-export（`state.ts -> state-model.ts`）。
 4. 全图无环（DFS 遍历全部文件）。
@@ -44,11 +44,11 @@
 
 | 变异 | 退出码 | 失败输出中的违规路径 |
 | --- | ---: | --- |
-| 基线（未变异） | 0 | 12/12 通过 |
+| 基线（未变异） | 0 | 18/18 通过 |
 | 制造环：`client/weather/fx.ts` 增加 `import './weather-canvas.tsx'` | 1 | `import cycles (1 violation(s)): client/weather/weather-canvas.tsx -> client/weather/fx.ts -> client/weather/weather-canvas.tsx` |
 | 子系统→入口：`client/bg-layer.ts` 增加 `import type { OverlayProps } from './custom.tsx'` | 1 | `subsystem -> coordination/entry dependencies (1 violation(s)): client/bg-layer.ts [client-subsystem:background] -> client/custom.tsx [entry]`（同时因真实反向边触发若干环报告） |
 | 子系统→UI：`client/bg-layer.ts` 增加 `import './ui/flow-model.ts'` | 1 | `UI reverse dependency / UI -> entry violations (1 violation(s)): client/bg-layer.ts [client-subsystem:background] -> client/ui/flow-model.ts [ui]` |
-| 恢复后复测 | 0 | 12/12 通过 |
+| 恢复后复测 | 0 | 18/18 通过 |
 
 ## 4. 重复实现 / 死代码清理与保留清单
 
@@ -83,8 +83,8 @@
 - 五项门禁（最终树实测）：
   - `pnpm check:readme`：通过（README.md / README.zh.md 哈希一致）
   - `pnpm typecheck`：通过
-  - `pnpm test`：**74 个测试文件 / 678 个用例全部通过**
-  - `pnpm build`：通过（42 个客户端产物文件，总 2.59 MB）
+  - `pnpm test`：**77 个测试文件 / 691 个用例全部通过**
+  - `pnpm build`：通过（42 个客户端产物文件，总 2.60 MB）
   - `SMOKE_BROWSER=/opt/google/chrome/chrome SMOKE_ARGS=--no-sandbox pnpm smoke`：`smoke: all checks passed`
 - DOM 快照对比：`SMOKE_BROWSER=/opt/google/chrome/chrome node scripts/dom-snapshot.mjs` → `DOM baseline OK: 30 snapshots compared, 0 differences`
 - 路由契约快照：`tests/route-contract.spec.ts` 通过（21 个请求场景，与 `tests/fixtures/route-contract.snapshot.json` 0 差异；`pnpm test` 内亦通过）
@@ -100,14 +100,14 @@
 | 指标 | `7f7c4ac` | 本分支 | 变化 |
 | --- | ---: | ---: | ---: |
 | Host 入口 `src/index.ts` 行数 | 286 | 176 | −110（−38.5%） |
-| 客户端入口 `src/client/custom.tsx` 行数 | 2,204 | 283 | −1,921（−87.2%） |
+| 客户端入口 `src/client/custom.tsx` 行数 | 2,204 | 284 | −1,920（−87.1%） |
 | 客户端入口包装 `src/client/index.ts` 行数 | 52 | 52 | 0 |
-| 测试文件数 | 68 | 74 | +6 |
-| 测试用例数 | 643 | 678 | +35 |
-| `lib/index.js` 大小 | 120,099 B | 125,414 B | +5,315 B（+4.4%） |
-| `lib/client.js` 大小 | 581,427 B | 601,629 B | +20,202 B（+3.5%） |
+| 测试文件数 | 68 | 77 | +9 |
+| 测试用例数 | 643 | 691 | +48 |
+| `lib/index.js` 大小 | 120,099 B | 125,421 B | +5,322 B（+4.4%） |
+| `lib/client.js` 大小 | 581,427 B | 603,201 B | +21,774 B（+3.7%） |
 
-（对照 `main` `ddcad45`：73 个测试文件 / 666 个用例；本分支新增 `architecture.spec.ts` 12 个用例与 `source-graph.ts` 辅助后为 74 / 678。）
+（当前 `main` `adda381`：77 个测试文件 / 691 个用例，含 `architecture.spec.ts` 18 个用例与 `source-graph.ts` 辅助。）
 
 ## 7. 未解决项 / 说明
 
