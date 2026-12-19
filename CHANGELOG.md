@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+#### 高级材质
+
+- **统一命名**：用户可见文案统一为「高级材质」「雾面」「液态」；设置页区块标题为「高级材质」，总开关为「启用高级材质」，两档为「雾面 / 液态」，提示、toast、设置页说明、README 与 AGENTS 同步更新；内部字段 `glass` / `glassMode` 保持不变。
+- **雾面 / 液态分层材质**：雾面保持 30px 模糊乳白哑光；液态按 base / raised / floating 三档落地——base 为壳层与设置页底（常驻壳层不挂滤镜、方向性 13 段 rim 峰值浅 .40 / 深 .14），raised 为卡片与输入区（顶部 1.25px 线性薄光、4px 内侧渐隐、spread 0 外阴影、无 backdrop-filter / 无透镜 / 无闭合 conic rim），floating 为对话框、popover 与命令面板（8px bevel / 4px shift 位移折射、6px 模糊、峰值浅 .44 / 深 .16 的 13 段方向性 rim）；移除 1px 纯白内环与 `::after` 硬环，外阴影全部改为大扩散低透明度且 spread 为 0，支持时启用超椭圆圆角（外 28 / 卡 16 / 内 12）。液态圆角 18px（popover）/ 22px（dialog）仅液态生效，磨砂恢复 main 的 16px / 20px。
+- **设置合一与旧配置迁移**：删除独立的「全局界面玻璃」开关，外观与材质入口统一到设置页「个性化」；旧状态文档里的 `globalGlass` 自动迁移到「高级材质」总开关 `glass` 并移除旧字段，宿主官方材质通过 `ctx.theme.overrideTokens` 复用（雾面保留宿主原菜单模糊令牌，液态使用统一液态令牌），结构壳层保持 `backdrop-filter: none`，内联 `backdrop-filter: none` 的 Modal 完全不触碰。
+- **性能与降级**：指针连续移动时浮层进入 `data-vx-glass-frozen` 状态——`backdrop-filter` 降为纯 `blur(4px)`、不写高光变量、列表行 hover 改用只切换 opacity 的合成 `::before` 且禁用全部 transition，停手 150ms 后恢复完整透镜与滤镜；命令面板完整扫行 8 秒实测正常 60fps / 4× throttle 58.66–59.26fps，p95 ≤16.8ms。不支持 `backdrop-filter: url()` 或开启「减少动态效果」时，液态降级为无位移的清透液态本体（`liquid-body`），不退回雾面。
+
 ## 0.13.5 — 2026-12-19
 
 #### 架构解耦

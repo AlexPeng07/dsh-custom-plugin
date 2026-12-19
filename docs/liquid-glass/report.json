@@ -1,3578 +1,486 @@
 {
-  "browser": "/opt/google/chrome/chrome",
+  "generatedAt": "2026-12-20",
+  "branch": "feat/liquid-glass",
   "dshVersion": "0.3.0-rc.4",
-  "screenshots": {
-    "frost-session": "/tmp/liquid-verify-out/frost-session.png",
-    "frost-folders-popover": "/tmp/liquid-verify-out/frost-folders-popover.png",
-    "frost-ask-dialog": "/tmp/liquid-verify-out/frost-ask-dialog.png",
-    "frost-quick-appearance-popover": "/tmp/liquid-verify-out/frost-quick-appearance-popover.png",
-    "frost-prompt-popover": "/tmp/liquid-verify-out/frost-prompt-popover.png",
-    "frost-template-dialog": "/tmp/liquid-verify-out/frost-template-dialog.png",
-    "frost-balance-popover": "/tmp/liquid-verify-out/frost-balance-popover.png",
-    "frost-command-palette": "/tmp/liquid-verify-out/frost-command-palette.png",
-    "frost-settings-appearance": "/tmp/liquid-verify-out/frost-settings-appearance.png",
-    "frost-settings-folders": "/tmp/liquid-verify-out/frost-settings-folders.png",
-    "frost-settings-folder-dialog": "/tmp/liquid-verify-out/frost-settings-folder-dialog.png",
-    "frost-settings-prompts": "/tmp/liquid-verify-out/frost-settings-prompts.png",
-    "frost-settings-search": "/tmp/liquid-verify-out/frost-settings-search.png",
-    "frost-settings-export": "/tmp/liquid-verify-out/frost-settings-export.png",
-    "frost-settings-extensions": "/tmp/liquid-verify-out/frost-settings-extensions.png",
-    "frost-settings-usage": "/tmp/liquid-verify-out/frost-settings-usage.png",
-    "frost-settings-data": "/tmp/liquid-verify-out/frost-settings-data.png",
-    "frost-pointer-a": "/tmp/liquid-verify-out/frost-pointer-a.png",
-    "frost-pointer-b": "/tmp/liquid-verify-out/frost-pointer-b.png",
-    "liquid-session": "/tmp/liquid-verify-out/liquid-session.png",
-    "liquid-folders-popover": "/tmp/liquid-verify-out/liquid-folders-popover.png",
-    "liquid-ask-dialog": "/tmp/liquid-verify-out/liquid-ask-dialog.png",
-    "liquid-quick-appearance-popover": "/tmp/liquid-verify-out/liquid-quick-appearance-popover.png",
-    "liquid-prompt-popover": "/tmp/liquid-verify-out/liquid-prompt-popover.png",
-    "liquid-template-dialog": "/tmp/liquid-verify-out/liquid-template-dialog.png",
-    "liquid-balance-popover": "/tmp/liquid-verify-out/liquid-balance-popover.png",
-    "liquid-command-palette": "/tmp/liquid-verify-out/liquid-command-palette.png",
-    "liquid-settings-appearance": "/tmp/liquid-verify-out/liquid-settings-appearance.png",
-    "liquid-settings-folders": "/tmp/liquid-verify-out/liquid-settings-folders.png",
-    "liquid-settings-folder-dialog": "/tmp/liquid-verify-out/liquid-settings-folder-dialog.png",
-    "liquid-settings-prompts": "/tmp/liquid-verify-out/liquid-settings-prompts.png",
-    "liquid-settings-search": "/tmp/liquid-verify-out/liquid-settings-search.png",
-    "liquid-settings-export": "/tmp/liquid-verify-out/liquid-settings-export.png",
-    "liquid-settings-extensions": "/tmp/liquid-verify-out/liquid-settings-extensions.png",
-    "liquid-settings-usage": "/tmp/liquid-verify-out/liquid-settings-usage.png",
-    "liquid-settings-data": "/tmp/liquid-verify-out/liquid-settings-data.png",
-    "liquid-pointer-a": "/tmp/liquid-verify-out/liquid-pointer-a.png",
-    "liquid-pointer-b": "/tmp/liquid-verify-out/liquid-pointer-b.png"
-  },
-  "metrics": {
-    "frost-session": {
-      "rects": {
-        "sidebar": {
-          "x": 0,
-          "y": 0,
-          "w": 280,
-          "h": 822
-        },
-        "panel": {
-          "x": 280,
-          "y": 0,
-          "w": 1000,
-          "h": 822
-        },
-        "input": null,
-        "composer": {
-          "x": 421,
-          "y": 700,
-          "w": 708,
-          "h": 36
-        }
-      },
-      "regions": {
-        "sidebar": {
-          "mean": 221.31,
-          "specular": 1.98,
-          "edgeContrast": 0.15,
-          "localContrast": 2.67,
-          "w": 280,
-          "h": 822
-        },
-        "panel": {
-          "mean": 231.16,
-          "specular": 1.02,
-          "edgeContrast": 0.23,
-          "localContrast": 1.78,
-          "w": 1000,
-          "h": 822
-        },
-        "input": null,
-        "composer": {
-          "mean": 243.09,
-          "specular": 7.8,
-          "edgeContrast": 0.6,
-          "localContrast": 2.78,
-          "w": 708,
-          "h": 36
-        }
-      }
-    },
-    "frost-folders-popover": {
-      "rects": {
-        "popover": {
-          "x": 8,
-          "y": 598,
-          "w": 300,
-          "h": 142
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 235.75,
-          "specular": 10.89,
-          "edgeContrast": 2.03,
-          "localContrast": 5.26,
-          "w": 300,
-          "h": 142
-        }
-      }
-    },
-    "frost-ask-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 460,
-          "y": 330,
-          "w": 360,
-          "h": 162
-        },
-        "mask": {
-          "x": 0,
-          "y": 0,
-          "w": 1280,
-          "h": 822
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 216.39,
-          "specular": 14.62,
-          "edgeContrast": 3.6,
-          "localContrast": 3.41,
-          "w": 360,
-          "h": 162
-        },
-        "mask": {
-          "mean": 176.36,
-          "specular": -1.55,
-          "edgeContrast": 0.18,
-          "localContrast": 1.89,
-          "w": 1280,
-          "h": 822
-        }
-      }
-    },
-    "frost-quick-appearance-popover": {
-      "rects": {
-        "popover": {
-          "x": 255,
-          "y": 47,
-          "w": 380,
-          "h": 767
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 236.35,
-          "specular": 11.56,
-          "edgeContrast": 1.72,
-          "localContrast": 5.45,
-          "w": 380,
-          "h": 767
-        }
-      }
-    },
-    "frost-prompt-popover": {
-      "rects": {
-        "popover": {
-          "x": 645,
-          "y": 47,
-          "w": 340,
-          "h": 243
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 241.07,
-          "specular": 7.1,
-          "edgeContrast": 1.75,
-          "localContrast": 3.99,
-          "w": 340,
-          "h": 243
-        }
-      }
-    },
-    "frost-template-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 380,
-          "y": 317,
-          "w": 520,
-          "h": 188
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 220.2,
-          "specular": 11.08,
-          "edgeContrast": 3.45,
-          "localContrast": 2.68,
-          "w": 520,
-          "h": 188
-        }
-      }
-    },
-    "frost-balance-popover": {
-      "rects": {
-        "popover": {
-          "x": 816,
-          "y": 47,
-          "w": 380,
-          "h": 317
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 237.4,
-          "specular": 10.9,
-          "edgeContrast": 1.84,
-          "localContrast": 5.83,
-          "w": 380,
-          "h": 317
-        }
-      }
-    },
-    "frost-command-palette": {
-      "rects": {
-        "dialog": {
-          "x": 380,
-          "y": 167,
-          "w": 520,
-          "h": 489
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 217.34,
-          "specular": 14.27,
-          "edgeContrast": 3.46,
-          "localContrast": 3.39,
-          "w": 520,
-          "h": 489
-        }
-      }
-    },
-    "frost-settings-appearance": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 744
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 648
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 207.74,
-          "specular": -6.25,
-          "edgeContrast": 0.24,
-          "localContrast": 2.38,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 209.27,
-          "specular": -6.73,
-          "edgeContrast": 1.11,
-          "localContrast": 2.93,
-          "w": 564,
-          "h": 744
-        },
-        "card": {
-          "mean": 211.17,
-          "specular": 10.96,
-          "edgeContrast": 3.94,
-          "localContrast": 2.87,
-          "w": 532,
-          "h": 648
-        },
-        "nav": {
-          "mean": 197.97,
-          "specular": 4.95,
-          "edgeContrast": 1.11,
-          "localContrast": 5.03,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-folders": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 335
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 223
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 204.65,
-          "specular": -2.99,
-          "edgeContrast": 0.24,
-          "localContrast": 1.44,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 205.82,
-          "specular": -2.54,
-          "edgeContrast": 1.11,
-          "localContrast": 3.34,
-          "w": 564,
-          "h": 335
-        },
-        "card": {
-          "mean": 209.17,
-          "specular": 14.35,
-          "edgeContrast": 3.94,
-          "localContrast": 3.39,
-          "w": 532,
-          "h": 223
-        },
-        "nav": {
-          "mean": 197.21,
-          "specular": 4.82,
-          "edgeContrast": 1.12,
-          "localContrast": 5.2,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-folder-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 460,
-          "y": 330,
-          "w": 360,
-          "h": 162
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 208.4,
-          "specular": 15.3,
-          "edgeContrast": 4.67,
-          "localContrast": 3.41,
-          "w": 360,
-          "h": 162
-        }
-      }
-    },
-    "frost-settings-prompts": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 388
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 276
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 206.38,
-          "specular": -4.85,
-          "edgeContrast": 0.24,
-          "localContrast": 1.78,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 210.85,
-          "specular": -8.21,
-          "edgeContrast": 1.11,
-          "localContrast": 3.79,
-          "w": 564,
-          "h": 388
-        },
-        "card": {
-          "mean": 215.94,
-          "specular": 6.29,
-          "edgeContrast": 3.94,
-          "localContrast": 4.11,
-          "w": 532,
-          "h": 276
-        },
-        "nav": {
-          "mean": 197.69,
-          "specular": 5.05,
-          "edgeContrast": 1.11,
-          "localContrast": 5.07,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-search": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 406
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 294
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 204.63,
-          "specular": -2.98,
-          "edgeContrast": 0.23,
-          "localContrast": 1.61,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 205.47,
-          "specular": -2.12,
-          "edgeContrast": 1.11,
-          "localContrast": 3.23,
-          "w": 564,
-          "h": 406
-        },
-        "card": {
-          "mean": 207.76,
-          "specular": 15.87,
-          "edgeContrast": 3.94,
-          "localContrast": 3.26,
-          "w": 532,
-          "h": 294
-        },
-        "nav": {
-          "mean": 197.93,
-          "specular": 5.12,
-          "edgeContrast": 1.12,
-          "localContrast": 5.04,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-export": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 339
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 227
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 203.56,
-          "specular": -1.86,
-          "edgeContrast": 0.23,
-          "localContrast": 1.7,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 202.16,
-          "specular": 1.59,
-          "edgeContrast": 1.11,
-          "localContrast": 4.15,
-          "w": 564,
-          "h": 339
-        },
-        "card": {
-          "mean": 203.11,
-          "specular": 21.64,
-          "edgeContrast": 3.94,
-          "localContrast": 4.74,
-          "w": 532,
-          "h": 227
-        },
-        "nav": {
-          "mean": 197.97,
-          "specular": 5.13,
-          "edgeContrast": 1.11,
-          "localContrast": 4.97,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-extensions": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 567
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 220
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 204.53,
-          "specular": -2.88,
-          "edgeContrast": 0.24,
-          "localContrast": 2.5,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 204.98,
-          "specular": -1.53,
-          "edgeContrast": 1.11,
-          "localContrast": 4.09,
-          "w": 564,
-          "h": 567
-        },
-        "card": {
-          "mean": 205.95,
-          "specular": 18.24,
-          "edgeContrast": 3.94,
-          "localContrast": 4.86,
-          "w": 532,
-          "h": 220
-        },
-        "nav": {
-          "mean": 197.9,
-          "specular": 5.09,
-          "edgeContrast": 1.12,
-          "localContrast": 5,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-usage": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 719
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 607
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 206.09,
-          "specular": -4.54,
-          "edgeContrast": 0.24,
-          "localContrast": 2.4,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 207.83,
-          "specular": -4.5,
-          "edgeContrast": 1.11,
-          "localContrast": 3.06,
-          "w": 564,
-          "h": 719
-        },
-        "card": {
-          "mean": 209.58,
-          "specular": 13.66,
-          "edgeContrast": 3.94,
-          "localContrast": 3.07,
-          "w": 532,
-          "h": 607
-        },
-        "nav": {
-          "mean": 197.09,
-          "specular": 7.84,
-          "edgeContrast": 1.09,
-          "localContrast": 5.18,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-settings-data": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 528
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 205,
-          "specular": -3.37,
-          "edgeContrast": 0.24,
-          "localContrast": 2.01,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 206,
-          "specular": -2.63,
-          "edgeContrast": 1.1,
-          "localContrast": 3.34,
-          "w": 564,
-          "h": 528
-        },
-        "card": {
-          "mean": 206.38,
-          "specular": 18.1,
-          "edgeContrast": 3.94,
-          "localContrast": 3.99,
-          "w": 532,
-          "h": 142
-        },
-        "nav": {
-          "mean": 197.2,
-          "specular": 7.92,
-          "edgeContrast": 1.1,
-          "localContrast": 5.2,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "frost-pointer-a": {
-      "rects": {
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        }
-      },
-      "regions": {
-        "card": {
-          "mean": 206.38,
-          "specular": 18.07,
-          "edgeContrast": 3.94,
-          "localContrast": 3.99,
-          "w": 532,
-          "h": 142
-        }
-      }
-    },
-    "frost-pointer-b": {
-      "rects": {
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        }
-      },
-      "regions": {
-        "card": {
-          "mean": 206.38,
-          "specular": 18.09,
-          "edgeContrast": 3.94,
-          "localContrast": 3.99,
-          "w": 532,
-          "h": 142
-        }
-      }
-    },
-    "liquid-session": {
-      "rects": {
-        "sidebar": {
-          "x": 0,
-          "y": 0,
-          "w": 280,
-          "h": 822
-        },
-        "panel": {
-          "x": 280,
-          "y": 0,
-          "w": 1000,
-          "h": 822
-        },
-        "input": null,
-        "composer": {
-          "x": 421,
-          "y": 700,
-          "w": 708,
-          "h": 36
-        }
-      },
-      "regions": {
-        "sidebar": {
-          "mean": 229.43,
-          "specular": 5.99,
-          "edgeContrast": 0.87,
-          "localContrast": 3.21,
-          "w": 280,
-          "h": 822
-        },
-        "panel": {
-          "mean": 234.18,
-          "specular": 4.93,
-          "edgeContrast": 1.27,
-          "localContrast": 2.27,
-          "w": 1000,
-          "h": 822
-        },
-        "input": null,
-        "composer": {
-          "mean": 242.01,
-          "specular": 7.85,
-          "edgeContrast": 0.09,
-          "localContrast": 2.8,
-          "w": 708,
-          "h": 36
-        }
-      }
-    },
-    "liquid-folders-popover": {
-      "rects": {
-        "popover": {
-          "x": 8,
-          "y": 598,
-          "w": 300,
-          "h": 142
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 235.78,
-          "specular": 9.42,
-          "edgeContrast": 1.04,
-          "localContrast": 4.85,
-          "w": 300,
-          "h": 142
-        }
-      }
-    },
-    "liquid-ask-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 460,
-          "y": 330,
-          "w": 360,
-          "h": 162
-        },
-        "mask": {
-          "x": 0,
-          "y": 0,
-          "w": 1280,
-          "h": 822
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 208.97,
-          "specular": 15.57,
-          "edgeContrast": 1.51,
-          "localContrast": 2.79,
-          "w": 360,
-          "h": 162
-        },
-        "mask": {
-          "mean": 178.48,
-          "specular": 2.43,
-          "edgeContrast": 0.89,
-          "localContrast": 2.18,
-          "w": 1280,
-          "h": 822
-        }
-      }
-    },
-    "liquid-quick-appearance-popover": {
-      "rects": {
-        "popover": {
-          "x": 255,
-          "y": 47,
-          "w": 380,
-          "h": 767
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 234.79,
-          "specular": 11.07,
-          "edgeContrast": 1,
-          "localContrast": 4.88,
-          "w": 380,
-          "h": 767
-        }
-      }
-    },
-    "liquid-prompt-popover": {
-      "rects": {
-        "popover": {
-          "x": 645,
-          "y": 47,
-          "w": 340,
-          "h": 243
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 239.79,
-          "specular": 6.98,
-          "edgeContrast": 0.86,
-          "localContrast": 3.44,
-          "w": 340,
-          "h": 243
-        }
-      }
-    },
-    "liquid-template-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 380,
-          "y": 317,
-          "w": 520,
-          "h": 188
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 212.2,
-          "specular": 11.51,
-          "edgeContrast": 1.39,
-          "localContrast": 2.09,
-          "w": 520,
-          "h": 188
-        }
-      }
-    },
-    "liquid-balance-popover": {
-      "rects": {
-        "popover": {
-          "x": 816,
-          "y": 47,
-          "w": 380,
-          "h": 317
-        }
-      },
-      "regions": {
-        "popover": {
-          "mean": 235.69,
-          "specular": 10.26,
-          "edgeContrast": 0.82,
-          "localContrast": 5.22,
-          "w": 380,
-          "h": 317
-        }
-      }
-    },
-    "liquid-command-palette": {
-      "rects": {
-        "dialog": {
-          "x": 380,
-          "y": 167,
-          "w": 520,
-          "h": 489
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 210.22,
-          "specular": 14.1,
-          "edgeContrast": 1.32,
-          "localContrast": 2.7,
-          "w": 520,
-          "h": 489
-        }
-      }
-    },
-    "liquid-settings-appearance": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 744
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 648
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 205.37,
-          "specular": -5.42,
-          "edgeContrast": 1.71,
-          "localContrast": 2.36,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 208.13,
-          "specular": -8.21,
-          "edgeContrast": 0.66,
-          "localContrast": 2.57,
-          "w": 564,
-          "h": 744
-        },
-        "card": {
-          "mean": 210.91,
-          "specular": 2.58,
-          "edgeContrast": 0.64,
-          "localContrast": 2.5,
-          "w": 532,
-          "h": 648
-        },
-        "nav": {
-          "mean": 195.2,
-          "specular": 6.67,
-          "edgeContrast": 0.87,
-          "localContrast": 4.7,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-folders": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 335
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 223
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 198.96,
-          "specular": 0.69,
-          "edgeContrast": 1.68,
-          "localContrast": 1.73,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 202.43,
-          "specular": -2.65,
-          "edgeContrast": 0.65,
-          "localContrast": 2.95,
-          "w": 564,
-          "h": 335
-        },
-        "card": {
-          "mean": 207.09,
-          "specular": 7.45,
-          "edgeContrast": 0.68,
-          "localContrast": 2.99,
-          "w": 532,
-          "h": 223
-        },
-        "nav": {
-          "mean": 194.05,
-          "specular": 6.32,
-          "edgeContrast": 0.86,
-          "localContrast": 4.85,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-folder-dialog": {
-      "rects": {
-        "dialog": {
-          "x": 460,
-          "y": 330,
-          "w": 360,
-          "h": 162
-        }
-      },
-      "regions": {
-        "dialog": {
-          "mean": 197.57,
-          "specular": 17,
-          "edgeContrast": 2.13,
-          "localContrast": 2.74,
-          "w": 360,
-          "h": 162
-        }
-      }
-    },
-    "liquid-settings-prompts": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 388
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 276
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 200.18,
-          "specular": -0.69,
-          "edgeContrast": 1.7,
-          "localContrast": 2,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 205.63,
-          "specular": -6.2,
-          "edgeContrast": 0.65,
-          "localContrast": 3.33,
-          "w": 564,
-          "h": 388
-        },
-        "card": {
-          "mean": 210.99,
-          "specular": 2.93,
-          "edgeContrast": 0.58,
-          "localContrast": 3.6,
-          "w": 532,
-          "h": 276
-        },
-        "nav": {
-          "mean": 194.57,
-          "specular": 6.56,
-          "edgeContrast": 0.87,
-          "localContrast": 4.71,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-search": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 406
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 294
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 199.52,
-          "specular": 0.07,
-          "edgeContrast": 1.68,
-          "localContrast": 1.86,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 203.22,
-          "specular": -3.5,
-          "edgeContrast": 0.65,
-          "localContrast": 2.87,
-          "w": 564,
-          "h": 406
-        },
-        "card": {
-          "mean": 207.18,
-          "specular": 8.69,
-          "edgeContrast": 0.68,
-          "localContrast": 2.93,
-          "w": 532,
-          "h": 294
-        },
-        "nav": {
-          "mean": 194.77,
-          "specular": 6.71,
-          "edgeContrast": 0.88,
-          "localContrast": 4.69,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-export": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 339
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 227
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 198.77,
-          "specular": 1.51,
-          "edgeContrast": 1.71,
-          "localContrast": 2.01,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 200.15,
-          "specular": 0.6,
-          "edgeContrast": 0.67,
-          "localContrast": 3.84,
-          "w": 564,
-          "h": 339
-        },
-        "card": {
-          "mean": 202.9,
-          "specular": 13,
-          "edgeContrast": 0.65,
-          "localContrast": 4.48,
-          "w": 532,
-          "h": 227
-        },
-        "nav": {
-          "mean": 195.26,
-          "specular": 6.92,
-          "edgeContrast": 0.87,
-          "localContrast": 4.63,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-extensions": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 567
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 220
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 199.84,
-          "specular": -0.34,
-          "edgeContrast": 1.68,
-          "localContrast": 2.63,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 202.3,
-          "specular": -2.36,
-          "edgeContrast": 0.66,
-          "localContrast": 3.75,
-          "w": 564,
-          "h": 567
-        },
-        "card": {
-          "mean": 205.46,
-          "specular": 9.56,
-          "edgeContrast": 0.66,
-          "localContrast": 4.54,
-          "w": 532,
-          "h": 220
-        },
-        "nav": {
-          "mean": 194.83,
-          "specular": 6.64,
-          "edgeContrast": 0.88,
-          "localContrast": 4.65,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-usage": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 719
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 607
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 202.98,
-          "specular": -3.17,
-          "edgeContrast": 1.71,
-          "localContrast": 2.43,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 205.81,
-          "specular": -5.37,
-          "edgeContrast": 0.66,
-          "localContrast": 2.76,
-          "w": 564,
-          "h": 719
-        },
-        "card": {
-          "mean": 208.84,
-          "specular": 5.84,
-          "edgeContrast": 0.62,
-          "localContrast": 2.78,
-          "w": 532,
-          "h": 607
-        },
-        "nav": {
-          "mean": 194.38,
-          "specular": 9.69,
-          "edgeContrast": 0.85,
-          "localContrast": 4.85,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-settings-data": {
-      "rects": {
-        "settingsPanel": {
-          "x": 228,
-          "y": 24,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "x": 464,
-          "y": 78,
-          "w": 564,
-          "h": 528
-        },
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        },
-        "nav": {
-          "x": 480,
-          "y": 94,
-          "w": 532,
-          "h": 68
-        }
-      },
-      "regions": {
-        "settingsPanel": {
-          "mean": 200.12,
-          "specular": -0.58,
-          "edgeContrast": 1.68,
-          "localContrast": 2.18,
-          "w": 824,
-          "h": 774
-        },
-        "settingsPage": {
-          "mean": 203.24,
-          "specular": -3.3,
-          "edgeContrast": 0.65,
-          "localContrast": 3.02,
-          "w": 564,
-          "h": 528
-        },
-        "card": {
-          "mean": 205.27,
-          "specular": 10.04,
-          "edgeContrast": 0.72,
-          "localContrast": 3.75,
-          "w": 532,
-          "h": 142
-        },
-        "nav": {
-          "mean": 194.06,
-          "specular": 9.57,
-          "edgeContrast": 0.85,
-          "localContrast": 4.84,
-          "w": 532,
-          "h": 68
-        }
-      }
-    },
-    "liquid-pointer-a": {
-      "rects": {
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        }
-      },
-      "regions": {
-        "card": {
-          "mean": 206.64,
-          "specular": 9.84,
-          "edgeContrast": 0.84,
-          "localContrast": 3.87,
-          "w": 532,
-          "h": 142
-        }
-      }
-    },
-    "liquid-pointer-b": {
-      "rects": {
-        "card": {
-          "x": 480,
-          "y": 174,
-          "w": 532,
-          "h": 142
-        }
-      },
-      "regions": {
-        "card": {
-          "mean": 206.63,
-          "specular": 9.75,
-          "edgeContrast": 0.84,
-          "localContrast": 3.87,
-          "w": 532,
-          "h": 142
-        }
-      }
-    }
-  },
-  "pointer": {
-    "frost": {
-      "from": {
-        "x": 613,
-        "y": 219
-      },
-      "to": {
-        "x": 813,
-        "y": 219
-      },
-      "distance": 200,
-      "lightA": {
-        "x": "385px",
-        "y": "195px",
-        "angle": "-8deg"
-      },
-      "lightB": {
-        "x": "585px",
-        "y": "195px",
-        "angle": "42deg"
-      },
-      "cardDiff": {
-        "meanAbs": 0.015,
-        "meanLow": 0.015,
-        "lowPct": 100,
-        "median": 0,
-        "max": 0.93,
-        "changedPct": 1.2
-      },
-      "edgeDelta": 0.02
-    },
-    "liquid": {
-      "from": {
-        "x": 613,
-        "y": 219
-      },
-      "to": {
-        "x": 813,
-        "y": 219
-      },
-      "distance": 200,
-      "lightA": {
-        "x": "385px",
-        "y": "195px",
-        "angle": "-8deg"
-      },
-      "lightB": {
-        "x": "585px",
-        "y": "195px",
-        "angle": "42deg"
-      },
-      "cardDiff": {
-        "meanAbs": 0.046,
-        "meanLow": 0.046,
-        "lowPct": 100,
-        "median": 0,
-        "max": 11.14,
-        "changedPct": 1.8
-      },
-      "edgeDelta": -0.09
-    }
-  },
-  "lenses": {
-    "maxObserved": 2,
-    "events": [
-      {
-        "label": "frost-session",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-folders-popover",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-ask-dialog",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-quick-appearance-popover",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-prompt-popover",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-template-dialog",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-balance-popover",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-command-palette",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-appearance",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-folders",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-folder-dialog",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-prompts",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-search",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-export",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-extensions",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-usage",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-settings-data",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-pointer-a",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-pointer-b",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "frost-popover-plus-focused-input",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-session",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-folders-popover",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-popover vx-folders-pop",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-300x142-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 8,
-              "y": 598,
-              "w": 300,
-              "h": 142
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-ask-dialog",
-        "count": 2,
-        "urlFilters": 2,
-        "lensed": [
-          {
-            "cls": "vx-popover vx-folders-pop",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-300x142-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 8,
-              "y": 598,
-              "w": 300,
-              "h": 142
-            }
-          },
-          {
-            "cls": "vx-dialog vx-dialog-sm",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-360x162-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 460,
-              "y": 330,
-              "w": 360,
-              "h": 162
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-quick-appearance-popover",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-popover",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-380x767-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 255,
-              "y": 47,
-              "w": 380,
-              "h": 767
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-prompt-popover",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-popover vx-prompt-pop",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-340x243-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 645,
-              "y": 47,
-              "w": 340,
-              "h": 243
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-template-dialog",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-dialog vx-dialog-md",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-520x188-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 380,
-              "y": 317,
-              "w": 520,
-              "h": 188
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-balance-popover",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-popover vx-balance-pop",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-380x317-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 816,
-              "y": 47,
-              "w": 380,
-              "h": 317
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-command-palette",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 380,
-              "y": 167,
-              "w": 520,
-              "h": 489
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-settings-appearance",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-folders",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-folder-dialog",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-dialog vx-dialog-sm",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-360x162-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 460,
-              "y": 330,
-              "w": 360,
-              "h": 162
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-settings-prompts",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-search",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-export",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-extensions",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-usage",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-settings-data",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-pointer-a",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-pointer-b",
-        "count": 0,
-        "urlFilters": 0,
-        "lensed": []
-      },
-      {
-        "label": "liquid-popover-plus-focused-input",
-        "count": 1,
-        "urlFilters": 1,
-        "lensed": [
-          {
-            "cls": "vx-popover",
-            "kind": null,
-            "tag": "div",
-            "filter": "url(\"#vx-lg-380x767-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-            "rect": {
-              "x": 255,
-              "y": 47,
-              "w": 380,
-              "h": 767
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "performance": {
-    "frost-session": {
-      "frames": 474,
-      "durationMs": 8013,
-      "fps": 59.2,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 109.72
-        },
-        {
-          "t": 500,
-          "usedMB": 110.27
-        },
-        {
-          "t": 1000,
-          "usedMB": 110.82
-        },
-        {
-          "t": 1500,
-          "usedMB": 111.37
-        },
-        {
-          "t": 2000,
-          "usedMB": 111.91
-        },
-        {
-          "t": 2500,
-          "usedMB": 112.46
-        },
-        {
-          "t": 3000,
-          "usedMB": 113.01
-        },
-        {
-          "t": 3500,
-          "usedMB": 113.55
-        },
-        {
-          "t": 4001,
-          "usedMB": 114.1
-        },
-        {
-          "t": 4500,
-          "usedMB": 114.66
-        },
-        {
-          "t": 5000,
-          "usedMB": 115.2
-        },
-        {
-          "t": 5500,
-          "usedMB": 115.75
-        },
-        {
-          "t": 6000,
-          "usedMB": 116.3
-        },
-        {
-          "t": 6500,
-          "usedMB": 116.85
-        },
-        {
-          "t": 7000,
-          "usedMB": 117.39
-        },
-        {
-          "t": 7500,
-          "usedMB": 117.94
-        },
-        {
-          "t": 8000,
-          "usedMB": 118.07
-        },
-        {
-          "t": 8013,
-          "usedMB": 118.07
-        }
+  "browser": "Chrome 157 headless, ANGLE Vulkan SwiftShader (no GPU)",
+  "materialSpec": {
+    "naming": {
+      "feature": "高级材质",
+      "toggle": "启用高级材质",
+      "modes": [
+        "雾面",
+        "液态"
       ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "frost-settings-hover": {
-      "frames": 332,
-      "durationMs": 8022,
-      "fps": 41.4,
-      "p95IntervalMs": 33.4,
-      "maxIntervalMs": 50,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 111.48
-        },
-        {
-          "t": 501,
-          "usedMB": 111.86
-        },
-        {
-          "t": 1000,
-          "usedMB": 112.26
-        },
-        {
-          "t": 1501,
-          "usedMB": 112.62
-        },
-        {
-          "t": 2001,
-          "usedMB": 113
-        },
-        {
-          "t": 2500,
-          "usedMB": 113.4
-        },
-        {
-          "t": 3001,
-          "usedMB": 113.75
-        },
-        {
-          "t": 3501,
-          "usedMB": 114.13
-        },
-        {
-          "t": 4001,
-          "usedMB": 114.49
-        },
-        {
-          "t": 4500,
-          "usedMB": 114.88
-        },
-        {
-          "t": 5001,
-          "usedMB": 115.22
-        },
-        {
-          "t": 5501,
-          "usedMB": 115.6
-        },
-        {
-          "t": 6001,
-          "usedMB": 44.19
-        },
-        {
-          "t": 6501,
-          "usedMB": 44.57
-        },
-        {
-          "t": 7001,
-          "usedMB": 44.97
-        },
-        {
-          "t": 7501,
-          "usedMB": 45.37
-        },
-        {
-          "t": 8001,
-          "usedMB": 45.77
-        },
-        {
-          "t": 8027,
-          "usedMB": 45.81
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "frost-dialog-open": {
-      "frames": 474,
-      "durationMs": 8014,
-      "fps": 59.1,
-      "p95IntervalMs": 16.8,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 57.52
-        },
-        {
-          "t": 501,
-          "usedMB": 58.06
-        },
-        {
-          "t": 1001,
-          "usedMB": 58.61
-        },
-        {
-          "t": 1500,
-          "usedMB": 59.15
-        },
-        {
-          "t": 2000,
-          "usedMB": 59.7
-        },
-        {
-          "t": 2500,
-          "usedMB": 60.24
-        },
-        {
-          "t": 3001,
-          "usedMB": 60.78
-        },
-        {
-          "t": 3501,
-          "usedMB": 61.33
-        },
-        {
-          "t": 4002,
-          "usedMB": 61.87
-        },
-        {
-          "t": 4501,
-          "usedMB": 62.42
-        },
-        {
-          "t": 5001,
-          "usedMB": 62.96
-        },
-        {
-          "t": 5501,
-          "usedMB": 63.5
-        },
-        {
-          "t": 6001,
-          "usedMB": 64.05
-        },
-        {
-          "t": 6501,
-          "usedMB": 64.59
-        },
-        {
-          "t": 7001,
-          "usedMB": 65.14
-        },
-        {
-          "t": 7504,
-          "usedMB": 43.66
-        },
-        {
-          "t": 8001,
-          "usedMB": 43.74
-        },
-        {
-          "t": 8015,
-          "usedMB": 43.75
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "frost-command-open": {
-      "frames": 474,
-      "durationMs": 8004,
-      "fps": 59.2,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 68.49
-        },
-        {
-          "t": 500,
-          "usedMB": 69.04
-        },
-        {
-          "t": 1000,
-          "usedMB": 69.59
-        },
-        {
-          "t": 1500,
-          "usedMB": 70.13
-        },
-        {
-          "t": 2000,
-          "usedMB": 70.68
-        },
-        {
-          "t": 2500,
-          "usedMB": 71.23
-        },
-        {
-          "t": 3000,
-          "usedMB": 71.78
-        },
-        {
-          "t": 3500,
-          "usedMB": 72.32
-        },
-        {
-          "t": 4000,
-          "usedMB": 72.87
-        },
-        {
-          "t": 4500,
-          "usedMB": 73.42
-        },
-        {
-          "t": 5000,
-          "usedMB": 73.96
-        },
-        {
-          "t": 5500,
-          "usedMB": 44.01
-        },
-        {
-          "t": 6000,
-          "usedMB": 44.56
-        },
-        {
-          "t": 6500,
-          "usedMB": 45.11
-        },
-        {
-          "t": 7000,
-          "usedMB": 45.66
-        },
-        {
-          "t": 7500,
-          "usedMB": 46.14
-        },
-        {
-          "t": 8000,
-          "usedMB": 46.23
-        },
-        {
-          "t": 8005,
-          "usedMB": 46.23
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "frost-settings-pointer": {
-      "frames": 307,
-      "durationMs": 8003,
-      "fps": 38.4,
-      "p95IntervalMs": 33.4,
-      "maxIntervalMs": 33.5,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "lensMid": {
-        "lensed": 0,
-        "frozen": 0
-      },
-      "lensEnd": 0,
-      "moves": 311,
-      "lensAfterIdle": {
-        "lensed": 0,
-        "modes": {
-          "frost": 6
-        }
-      }
-    },
-    "frost-command-pointer": {
-      "frames": 474,
-      "durationMs": 8005,
-      "fps": 59.2,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "lensMid": {
-        "lensed": 0,
-        "frozen": 0
-      },
-      "lensEnd": 0,
-      "moves": 244,
-      "lensAfterIdle": {
-        "lensed": 0,
-        "modes": {
-          "frost": 3
-        }
-      }
-    },
-    "liquid-session": {
-      "frames": 474,
-      "durationMs": 8013,
-      "fps": 59.2,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 53.47
-        },
-        {
-          "t": 501,
-          "usedMB": 54.02
-        },
-        {
-          "t": 1000,
-          "usedMB": 54.56
-        },
-        {
-          "t": 1501,
-          "usedMB": 55.11
-        },
-        {
-          "t": 2000,
-          "usedMB": 55.65
-        },
-        {
-          "t": 2501,
-          "usedMB": 56.2
-        },
-        {
-          "t": 3000,
-          "usedMB": 56.74
-        },
-        {
-          "t": 3501,
-          "usedMB": 57.29
-        },
-        {
-          "t": 4001,
-          "usedMB": 57.83
-        },
-        {
-          "t": 4501,
-          "usedMB": 58.38
-        },
-        {
-          "t": 5000,
-          "usedMB": 58.92
-        },
-        {
-          "t": 5501,
-          "usedMB": 44.27
-        },
-        {
-          "t": 6003,
-          "usedMB": 44.81
-        },
-        {
-          "t": 6501,
-          "usedMB": 45.36
-        },
-        {
-          "t": 7000,
-          "usedMB": 45.91
-        },
-        {
-          "t": 7501,
-          "usedMB": 46.45
-        },
-        {
-          "t": 8001,
-          "usedMB": 46.73
-        },
-        {
-          "t": 8013,
-          "usedMB": 46.73
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "liquid-settings-hover": {
-      "frames": 473,
-      "durationMs": 8013,
-      "fps": 59,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 33.3,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 65.57
-        },
-        {
-          "t": 500,
-          "usedMB": 66.11
-        },
-        {
-          "t": 1000,
-          "usedMB": 66.66
-        },
-        {
-          "t": 1500,
-          "usedMB": 67.2
-        },
-        {
-          "t": 2000,
-          "usedMB": 67.76
-        },
-        {
-          "t": 2500,
-          "usedMB": 68.98
-        },
-        {
-          "t": 3000,
-          "usedMB": 69.53
-        },
-        {
-          "t": 3500,
-          "usedMB": 70.07
-        },
-        {
-          "t": 4000,
-          "usedMB": 70.62
-        },
-        {
-          "t": 4501,
-          "usedMB": 71.16
-        },
-        {
-          "t": 5000,
-          "usedMB": 71.71
-        },
-        {
-          "t": 5500,
-          "usedMB": 72.25
-        },
-        {
-          "t": 6000,
-          "usedMB": 72.8
-        },
-        {
-          "t": 6500,
-          "usedMB": 73.35
-        },
-        {
-          "t": 7000,
-          "usedMB": 73.58
-        },
-        {
-          "t": 7500,
-          "usedMB": 73.66
-        },
-        {
-          "t": 8000,
-          "usedMB": 73.75
-        },
-        {
-          "t": 8015,
-          "usedMB": 73.76
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "liquid-dialog-open": {
-      "frames": 473,
-      "durationMs": 8000,
-      "fps": 59.1,
-      "p95IntervalMs": 16.8,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 78.34
-        },
-        {
-          "t": 500,
-          "usedMB": 78.89
-        },
-        {
-          "t": 1000,
-          "usedMB": 79.44
-        },
-        {
-          "t": 1500,
-          "usedMB": 79.99
-        },
-        {
-          "t": 2000,
-          "usedMB": 80.53
-        },
-        {
-          "t": 2500,
-          "usedMB": 81.08
-        },
-        {
-          "t": 3000,
-          "usedMB": 82.12
-        },
-        {
-          "t": 3500,
-          "usedMB": 82.67
-        },
-        {
-          "t": 4000,
-          "usedMB": 83.22
-        },
-        {
-          "t": 4500,
-          "usedMB": 83.77
-        },
-        {
-          "t": 5000,
-          "usedMB": 84.31
-        },
-        {
-          "t": 5500,
-          "usedMB": 84.86
-        },
-        {
-          "t": 6000,
-          "usedMB": 43.75
-        },
-        {
-          "t": 6500,
-          "usedMB": 44.29
-        },
-        {
-          "t": 7000,
-          "usedMB": 43.94
-        },
-        {
-          "t": 7500,
-          "usedMB": 43.67
-        },
-        {
-          "t": 8000,
-          "usedMB": 43.76
-        },
-        {
-          "t": 8001,
-          "usedMB": 43.77
-        }
-      ],
-      "lensCount": 2,
-      "lensed": [
-        {
-          "cls": "vx-popover vx-folders-pop",
-          "kind": null
-        },
-        {
-          "cls": "vx-dialog vx-dialog-sm",
-          "kind": null
-        }
+      "internalFields": [
+        "glass",
+        "glassMode"
       ]
     },
-    "liquid-command-open": {
-      "frames": 472,
-      "durationMs": 8006,
-      "fps": 59,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 33.3,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
+    "base": {
+      "light": "rgba(242,246,250,.34→.28)",
+      "dark": "rgba(28,33,43,.46→.40)",
+      "persistentShellFilter": "none",
+      "rimPeak": {
+        "light": 0.4,
+        "dark": 0.14
       },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 56.38
-        },
-        {
-          "t": 500,
-          "usedMB": 56.93
-        },
-        {
-          "t": 1000,
-          "usedMB": 57.48
-        },
-        {
-          "t": 1500,
-          "usedMB": 58.03
-        },
-        {
-          "t": 2000,
-          "usedMB": 58.58
-        },
-        {
-          "t": 2500,
-          "usedMB": 46.56
-        },
-        {
-          "t": 3000,
-          "usedMB": 47.12
-        },
-        {
-          "t": 3500,
-          "usedMB": 49.5
-        },
-        {
-          "t": 4000,
-          "usedMB": 50.05
-        },
-        {
-          "t": 4500,
-          "usedMB": 50.6
-        },
-        {
-          "t": 5000,
-          "usedMB": 51.15
-        },
-        {
-          "t": 5500,
-          "usedMB": 51.69
-        },
-        {
-          "t": 6000,
-          "usedMB": 52.24
-        },
-        {
-          "t": 6500,
-          "usedMB": 52.79
-        },
-        {
-          "t": 7000,
-          "usedMB": 53.34
-        },
-        {
-          "t": 7500,
-          "usedMB": 53.88
-        },
-        {
-          "t": 8000,
-          "usedMB": 54.06
-        },
-        {
-          "t": 8006,
-          "usedMB": 54.06
-        }
-      ],
-      "lensCount": 1,
-      "lensed": [
-        {
-          "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
-          "kind": null
-        }
-      ]
+      "radius": 28
     },
-    "liquid-settings-pointer": {
-      "frames": 472,
-      "durationMs": 8003,
-      "fps": 59,
-      "p95IntervalMs": 16.8,
-      "maxIntervalMs": 33.3,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
+    "raised": {
+      "light": "rgba(248,250,253,.30→.22)",
+      "dark": "6.5% cool white lift",
+      "filter": "none",
+      "lens": "none",
+      "rim": "none (1.25px linear top light + 4px bevel)",
+      "radius": "16 / 12 inner"
+    },
+    "floating": {
+      "light": "rgba(248,250,253,.52→.46)",
+      "dark": "rgba(34,40,51,.64→.58)",
+      "filter": "blur(6px) saturate(1.20) brightness(1.01 light / 1.02 dark)",
+      "lens": {
+        "bevel": 8,
+        "shift": 4
       },
-      "lensMid": {
-        "lensed": 0,
-        "frozen": 0
+      "rimPeak": {
+        "light": 0.44,
+        "dark": 0.16
       },
-      "lensEnd": 0,
-      "moves": 260,
-      "lensAfterIdle": {
-        "lensed": 0,
-        "modes": {
-          "liquid-body": 7
-        }
+      "radius": {
+        "popover": 18,
+        "dialog": 22
       }
     },
-    "liquid-command-pointer": {
-      "frames": 472,
-      "durationMs": 8005,
-      "fps": 59,
-      "p95IntervalMs": 16.8,
-      "maxIntervalMs": 33.4,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "lensMid": {
-        "lensed": 0,
-        "frozen": 1
-      },
-      "lensEnd": 0,
-      "moves": 243,
-      "lensAfterIdle": {
-        "lensed": 1,
-        "modes": {
-          "liquid-body": 3,
-          "liquid": 1
-        }
-      }
-    }
+    "frostParity": {
+      "popoverRadius": 16,
+      "dialogRadius": 20,
+      "menuBlurToken": "40px host token preserved",
+      "settingsPanelBlur": "24px",
+      "composer": "untagged and unfiltered in frost"
+    },
+    "rim": "13 circumferential stops, lit arc decays to <=.02 at 90deg, dark side ~0, band 1.5px; no closed white ring, no 1px inset/0.5px rings, spread-0 outer shadows",
+    "corners": "concentric outer 28 / card 16 / inner 12; @supports corner-shape superellipse(1.7); fill mask, rim and SDF share one corner geometry",
+    "pointerHighlight": "base +.10 radius 240px 140ms; floating +.12 radius 180px 120ms; raised hover sweep only"
   },
-  "degradation": {
-    "noUrlSupport": {
-      "html": "vx-light vx-glass-on vx-liquid",
-      "modes": [
-        {
-          "cls": "pI_x6G_frame",
-          "mode": "liquid-body",
-          "filter": ""
-        },
-        {
-          "cls": "pI_x6G_sidebarCol",
-          "mode": "liquid-body",
-          "filter": ""
-        },
-        {
-          "cls": "uV2eYG_card",
-          "mode": "liquid-body",
-          "filter": ""
-        }
-      ],
-      "urlInline": 0,
-      "defs": 0,
-      "popFill": "linear-gradient(180deg,rgba(248,250,253,.52),rgba(248,250,25"
-    },
-    "reducedMotion": {
-      "html": "vx-light vx-glass-on vx-liquid",
-      "modes": [
-        {
-          "cls": "pI_x6G_frame",
-          "mode": "liquid-body",
-          "filter": ""
-        },
-        {
-          "cls": "pI_x6G_sidebarCol",
-          "mode": "liquid-body",
-          "filter": ""
-        },
-        {
-          "cls": "uV2eYG_card",
-          "mode": "liquid-body",
-          "filter": ""
-        }
-      ],
-      "urlInline": 0,
-      "reduced": true
-    }
-  },
-  "errors": [],
-  "consistency": {
-    "coverage": [
-      {
-        "role": "base-shell",
-        "selector": "frame, frame children, [data-conversation-scroll], [data-composer-seat], [data-dockkit-pane], [data-dockkit-float], [data-vx-glass=surface|sidebar|panel]",
-        "expected": {
-          "filter": "none",
-          "fill": "--vx-base-fill rgba(242,246,250,.34→.28) light / rgba(28,33,43,.46→.40) dark",
-          "rim": "directional 13-stop (panel base .40/.14; shells rimless)",
-          "shadow": "--vx-base-shadow (spread 0)"
-        }
+  "diagnostics": {
+    "before": {
+      "singlePixelStep": 76.1,
+      "topPeakLuma": 255,
+      "interiorLuma": 220.7,
+      "saturated": true,
+      "left": {
+        "outside": 155.65,
+        "edge": 235.7,
+        "inside": 205.86
       },
-      {
-        "role": "base-settings",
-        "selector": "[role=\"dialog\"][data-shortcut-modal=\"settings\"] / .vx-settings-page",
-        "expected": {
-          "filter": "none (panel; standalone sheet uses blur(2px) saturate(1.12) brightness(1.00))",
-          "fill": "--vx-base-fill; nested sheet transparent",
-          "rim": "directional base rim .40/.14",
-          "shadow": "--vx-base-shadow / --vx-host-shell-shadow"
-        }
-      },
-      {
-        "role": "raised-card",
-        "selector": ".vx-card, [data-vx-glass=\"card\"], [data-vx-glass=\"input\"]",
-        "expected": {
-          "filter": "none",
-          "fill": "--vx-liquid-card-fill rgba(248,250,253,.30→.22) light / 6.5% cool white dark; no radial pointer highlight",
-          "rim": "none (no conic rim); top 1.25px linear thin light + 4px bevel",
-          "shadow": "--vx-liquid-card-shadow (spread 0); hover sweep only"
-        }
-      },
-      {
-        "role": "raised-composer",
-        "selector": "[data-composer-card]",
-        "expected": {
-          "filter": "var(--dsw-menu-backdrop-filter) = blur(6px) saturate(1.20) brightness(1.01)",
-          "fill": "var(--dsw-specific-menu) = rgba(252,253,254,0.49)",
-          "rim": "none",
-          "shadow": "--vx-host-shadow",
-          "overflow": "visible"
-        }
-      },
-      {
-        "role": "official-menu",
-        "selector": "[data-menu-material=\"translucent\"] > .material",
-        "expected": {
-          "filter": "var(--dsw-menu-backdrop-filter) = blur(6px) saturate(1.20) brightness(1.01)",
-          "fill": "var(--dsw-menu-surface-fill) = rgba(252,253,254,0.49)",
-          "rim": "host elevation (root not tagged)",
-          "shadow": "host elevation"
-        }
-      },
-      {
-        "role": "floating-plugin",
-        "selector": ".vx-popover, .vx-dialog, .vx-toast, .vx-command-dialog",
-        "expected": {
-          "filter": "url(#vx-lg-…) blur(6px) saturate(1.20) brightness(1.01/1.02) or blur(6px) saturate(1.20) brightness(1.01)",
-          "fill": "--vx-liquid-fill rgba(248,250,253,.52→.46) light / rgba(34,40,51,.64→.58) dark + 180px pointer highlight .12",
-          "rim": "directional 13-stop rim 1.5px, peak .44/.16",
-          "shadow": "--vx-mat-shadow (spread 0)"
-        }
-      },
-      {
-        "role": "modal-inline-none",
-        "selector": "[role=\"dialog\"][aria-modal=\"true\"] with inline backdrop-filter:none",
-        "expected": {
-          "filter": "none (inline preserved, never lensed)",
-          "fill": "host modal fill",
-          "rim": "not forced",
-          "shadow": "host elevation"
-        }
+      "dark": {
+        "topPeakLuma": 158,
+        "topInteriorLuma": 46.1,
+        "topPeakRatio": 3.43
       }
-    ],
-    "checks": [
-      {
-        "name": "structural shells backdrop-filter none",
-        "pass": true,
-        "detail": []
-      },
-      {
-        "name": "liquid menu blur token = plugin liquid filter",
-        "pass": true,
-        "detail": {
-          "menuBlur": "blur(6px) saturate(1.20) brightness(1.01)",
-          "liquidFilter": "blur(6px) saturate(1.20) brightness(1.01)"
-        }
-      },
-      {
-        "name": "composer card uses --dsw-specific-menu fill",
-        "pass": true,
-        "detail": {
-          "bg": "rgba(252, 253, 254, 0.49)",
-          "specificMenu": "rgba(252,253,254,0.49)"
-        }
-      },
-      {
-        "name": "composer card uses --dsw-menu-backdrop-filter",
-        "pass": true,
-        "detail": {
-          "filter": "blur(6px) saturate(1.2) brightness(1.01)",
-          "expected": "blur(6px) saturate(1.2) brightness(1.01)"
-        }
-      },
-      {
-        "name": "composer card has no overflow hidden",
-        "pass": true,
-        "detail": "visible"
-      },
-      {
-        "name": "composer seat has no material/filter",
-        "pass": true,
-        "detail": {
-          "tag": "div",
-          "cls": "wSkVaW_composerSeat",
-          "attrs": {
-            "data-composer-seat": ""
+    },
+    "after": {
+      "liquidLight": {
+        "cardRect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "maxStep": 10.86,
+        "interiorLuma": 214.43,
+        "topPeak": 215.79,
+        "topPeakRatio": 1.01,
+        "leftProfile": [
+          {
+            "dx": -6,
+            "luma": 192.78
           },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
-          "beforeBg": "none",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "none",
-          "overflow": "visible",
-          "afterContent": "none",
-          "beforeContent": "none",
-          "rect": {
-            "x": 280,
-            "y": 692,
-            "w": 993,
-            "h": 130
+          {
+            "dx": -5,
+            "luma": 193.71
+          },
+          {
+            "dx": -4,
+            "luma": 191.71
+          },
+          {
+            "dx": -3,
+            "luma": 193.78
+          },
+          {
+            "dx": -2,
+            "luma": 194.86
+          },
+          {
+            "dx": -1,
+            "luma": 197.71
+          },
+          {
+            "dx": 0,
+            "luma": 208.57
+          },
+          {
+            "dx": 1,
+            "luma": 211.78
+          },
+          {
+            "dx": 2,
+            "luma": 211.72
+          },
+          {
+            "dx": 3,
+            "luma": 213.64
+          },
+          {
+            "dx": 4,
+            "luma": 212.86
+          },
+          {
+            "dx": 5,
+            "luma": 214.64
+          },
+          {
+            "dx": 6,
+            "luma": 214.64
           }
-        }
-      },
-      {
-        "name": "official menu root has no filter and is not tagged",
-        "pass": true,
-        "detail": {
-          "filter": "none",
-          "attrs": {
-            "role": "menu",
-            "data-menu-material": "translucent"
+        ],
+        "topProfile": [
+          {
+            "dy": -6,
+            "luma": 197.5
+          },
+          {
+            "dy": -5,
+            "luma": 199.72
+          },
+          {
+            "dy": -4,
+            "luma": 199.5
+          },
+          {
+            "dy": -3,
+            "luma": 200.72
+          },
+          {
+            "dy": -2,
+            "luma": 201.57
+          },
+          {
+            "dy": -1,
+            "luma": 203.72
+          },
+          {
+            "dy": 0,
+            "luma": 214.5
+          },
+          {
+            "dy": 1,
+            "luma": 214.79
+          },
+          {
+            "dy": 2,
+            "luma": 214.86
+          },
+          {
+            "dy": 3,
+            "luma": 215.79
+          },
+          {
+            "dy": 4,
+            "luma": 214.86
+          },
+          {
+            "dy": 5,
+            "luma": 215.79
+          },
+          {
+            "dy": 6,
+            "luma": 214.86
           }
-        }
-      },
-      {
-        "name": "official menu .material consumes menu fill token",
-        "pass": true,
-        "detail": {
-          "childBg": "rgba(252, 253, 254, 0.49)",
-          "menuFill": "rgba(252,253,254,0.49)"
-        }
-      },
-      {
-        "name": "official menu .material consumes menu blur token",
-        "pass": true,
-        "detail": {
-          "childFilter": "blur(6px) saturate(1.2) brightness(1.01)",
-          "expected": "blur(6px) saturate(1.2) brightness(1.01)"
-        }
-      },
-      {
-        "name": "plugin floating surfaces share the liquid blur signature",
-        "pass": true,
-        "detail": {
-          "normalizedFilters": [
-            "blur(6px) saturate(1.2) brightness(1.01)",
-            "blur(6px) saturate(1.2) brightness(1.01)",
-            "blur(6px) saturate(1.2) brightness(1.01)",
-            "blur(6px) saturate(1.2) brightness(1.01)",
-            "blur(6px) saturate(1.2) brightness(1.01)"
-          ],
-          "expectedMenuComputed": "blur(6px) saturate(1.2) brightness(1.01)"
-        }
-      },
-      {
-        "name": "plugin floating surfaces all carry the specular rim",
-        "pass": true,
-        "detail": [
-          "\"\"",
-          "\"\"",
-          "\"\"",
-          "\"\"",
-          "\"\""
         ]
       },
-      {
-        "name": "plugin floating surfaces share one shadow signature",
-        "pass": true,
-        "detail": [
-          "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px"
+      "liquidDark": {
+        "cardRect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "maxStep": 9.86,
+        "interiorLuma": 36.8,
+        "topPeak": 42.36,
+        "topPeakRatio": 1.15,
+        "leftProfile": [
+          {
+            "dx": -6,
+            "luma": 18.79
+          },
+          {
+            "dx": -5,
+            "luma": 19.65
+          },
+          {
+            "dx": -4,
+            "luma": 19.08
+          },
+          {
+            "dx": -3,
+            "luma": 20.86
+          },
+          {
+            "dx": -2,
+            "luma": 21.86
+          },
+          {
+            "dx": -1,
+            "luma": 23.86
+          },
+          {
+            "dx": 0,
+            "luma": 33.72
+          },
+          {
+            "dx": 1,
+            "luma": 34.72
+          },
+          {
+            "dx": 2,
+            "luma": 34.72
+          },
+          {
+            "dx": 3,
+            "luma": 36.72
+          },
+          {
+            "dx": 4,
+            "luma": 36.8
+          },
+          {
+            "dx": 5,
+            "luma": 37.72
+          },
+          {
+            "dx": 6,
+            "luma": 36.72
+          }
+        ],
+        "topProfile": [
+          {
+            "dy": -6,
+            "luma": 21.72
+          },
+          {
+            "dy": -5,
+            "luma": 23.94
+          },
+          {
+            "dy": -4,
+            "luma": 22.8
+          },
+          {
+            "dy": -3,
+            "luma": 25.65
+          },
+          {
+            "dy": -2,
+            "luma": 26.22
+          },
+          {
+            "dy": -1,
+            "luma": 29.72
+          },
+          {
+            "dy": 0,
+            "luma": 42.36
+          },
+          {
+            "dy": 1,
+            "luma": 42.29
+          },
+          {
+            "dy": 2,
+            "luma": 40.08
+          },
+          {
+            "dy": 3,
+            "luma": 40.8
+          },
+          {
+            "dy": 4,
+            "luma": 38.8
+          },
+          {
+            "dy": 5,
+            "luma": 37.72
+          },
+          {
+            "dy": 6,
+            "luma": 35.87
+          }
         ]
       },
-      {
-        "name": "settings panel lives under body > [data-document-portal]",
-        "pass": true,
-        "detail": {
-          "display": "contents",
-          "containsPanel": true,
-          "panelParentInsidePortal": true
-        }
-      },
-      {
-        "name": "settings base panel has no backdrop-filter and owns the base rim",
-        "pass": true,
-        "detail": {
-          "filter": "none",
-          "attrs": {
-            "data-shortcut-modal": "settings",
-            "role": "dialog",
-            "data-vx-glass": "panel",
-            "data-vx-glass-float": "1",
-            "data-vx-glass-rim": "after",
-            "data-vx-glass-light": "before",
-            "data-vx-glass-mode": "liquid-body"
-          }
-        }
-      },
-      {
-        "name": "settings page background is base (no filter/shadow)",
-        "pass": true,
-        "detail": {
-          "filter": "none",
-          "bg": "rgba(0, 0, 0, 0)"
-        }
-      },
-      {
-        "name": "settings card is raised static glass (no backdrop-filter, blurred fill ::before, soft shadow)",
-        "pass": true,
-        "detail": {
-          "filter": "none",
-          "beforeBg": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25",
-          "after": "\"\"",
-          "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -"
-        }
-      },
-      {
-        "name": "inline Modal backdrop-filter none is preserved (two roots)",
-        "pass": true,
-        "detail": {
-          "a": {
-            "inline": "none",
-            "computed": "none",
-            "mode": null,
-            "glass": null,
-            "rim": null,
-            "float": null,
-            "afterContent": "none"
+      "frostLight": {
+        "cardRect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "maxStep": 13.72,
+        "interiorLuma": 209.64,
+        "topPeak": 234.72,
+        "topPeakRatio": 1.12,
+        "leftProfile": [
+          {
+            "dx": -6,
+            "luma": 204.57
           },
-          "b": {
-            "inline": "none",
-            "computed": "none",
-            "mode": null,
-            "glass": null,
-            "rim": null,
-            "float": null,
-            "afterContent": "none"
-          }
-        }
-      },
-      {
-        "name": "inline Modal roots are untouched (no tag/rim/float/::after)",
-        "pass": true,
-        "detail": {
-          "a": {
-            "inline": "none",
-            "computed": "none",
-            "mode": null,
-            "glass": null,
-            "rim": null,
-            "float": null,
-            "afterContent": "none"
+          {
+            "dx": -5,
+            "luma": 203.57
           },
-          "b": {
-            "inline": "none",
-            "computed": "none",
-            "mode": null,
-            "glass": null,
-            "rim": null,
-            "float": null,
-            "afterContent": "none"
+          {
+            "dx": -4,
+            "luma": 204.57
+          },
+          {
+            "dx": -3,
+            "luma": 202.57
+          },
+          {
+            "dx": -2,
+            "luma": 204.57
+          },
+          {
+            "dx": -1,
+            "luma": 202.86
+          },
+          {
+            "dx": 0,
+            "luma": 216.57
+          },
+          {
+            "dx": 1,
+            "luma": 211.57
+          },
+          {
+            "dx": 2,
+            "luma": 211.57
+          },
+          {
+            "dx": 3,
+            "luma": 210.57
+          },
+          {
+            "dx": 4,
+            "luma": 210.78
+          },
+          {
+            "dx": 5,
+            "luma": 210.78
+          },
+          {
+            "dx": 6,
+            "luma": 210.57
           }
-        }
+        ],
+        "topProfile": [
+          {
+            "dy": -6,
+            "luma": 204.93
+          },
+          {
+            "dy": -5,
+            "luma": 201.93
+          },
+          {
+            "dy": -4,
+            "luma": 204.72
+          },
+          {
+            "dy": -3,
+            "luma": 202.72
+          },
+          {
+            "dy": -2,
+            "luma": 202.93
+          },
+          {
+            "dy": -1,
+            "luma": 203.72
+          },
+          {
+            "dy": 0,
+            "luma": 234.72
+          },
+          {
+            "dy": 1,
+            "luma": 214.64
+          },
+          {
+            "dy": 2,
+            "luma": 211.93
+          },
+          {
+            "dy": 3,
+            "luma": 214.64
+          },
+          {
+            "dy": 4,
+            "luma": 210.93
+          },
+          {
+            "dy": 5,
+            "luma": 211.64
+          },
+          {
+            "dy": 6,
+            "luma": 212.86
+          }
+        ]
       }
-    ],
-    "observed": {
-      "shells": [
+    },
+    "owner": {
+      "conclusion": "At x=480 the base owner is the host settings panel (.VOzbGW_panel, data-vx-glass=\"panel\", base fill, no backdrop-filter, base shadow, radius 28); the raised owner is section.vx-card (transparent background, no filter, fill/top light in ::before, hover sweep in ::after, raised shadow). .vx-settings-page is a transparent nested layer; no nested backdrop-filter stack (only the host mask blur below the panel).",
+      "boundaryX": 480,
+      "leftStack": [
         {
-          "label": "frame",
           "tag": "div",
-          "cls": "pI_x6G_frame",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_sidebarCol",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_centerCol",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_rightbarCol",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_bottomRow",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_overlayLayer",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "frame-child",
-          "tag": "div",
-          "cls": "pI_x6G_handle",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-0",
-          "tag": "div",
-          "cls": "wSkVaW_scrollBody",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-1",
-          "tag": "div",
-          "cls": "",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-2",
-          "tag": "div",
-          "cls": "q08b7a_layer",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-3",
-          "tag": "div",
-          "cls": "",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-4",
-          "tag": "div",
-          "cls": "wSkVaW_body",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-5",
-          "tag": "div",
-          "cls": "",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-6",
-          "tag": "div",
-          "cls": "wSkVaW_root",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-7",
-          "tag": "div",
-          "cls": "",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-8",
-          "tag": "div",
-          "cls": "",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-9",
-          "tag": "div",
-          "cls": "pI_x6G_mainPanel",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-10",
-          "tag": "div",
-          "cls": "pI_x6G_centerCol",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "session-root-11",
-          "tag": "div",
-          "cls": "pI_x6G_frame",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "dockkit",
-          "tag": "div",
-          "cls": "P3OORG_session",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "dockkit",
-          "tag": "div",
-          "cls": "P3OORG_panel",
-          "filter": "none",
-          "webkit": ""
-        },
-        {
-          "label": "dockkit",
-          "tag": "section",
-          "cls": "RifKSG_pane",
-          "filter": "none",
-          "webkit": ""
-        }
-      ],
-      "session": {
-        "composerCard": {
-          "tag": "div",
-          "cls": "uV2eYG_card",
+          "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
           "attrs": {
-            "data-composer-card": "true",
-            "data-vx-glass": "composer",
+            "id": "vx-settings-page",
             "data-vx-glass-mode": "liquid-body"
           },
-          "inlineFilter": "",
-          "bg": "rgba(252, 253, 254, 0.49)",
-          "bgImg": "none",
-          "beforeBg": "none",
-          "filter": "blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
-          "overflow": "visible",
-          "afterContent": "none",
-          "beforeContent": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "22px 22px 22px 22px",
           "rect": {
-            "x": 421,
-            "y": 692,
-            "w": 712,
-            "h": 100
+            "x": 464,
+            "y": 78,
+            "w": 564,
+            "h": 1007
           }
         },
-        "composerSeat": {
+        {
           "tag": "div",
-          "cls": "wSkVaW_composerSeat",
-          "attrs": {
-            "data-composer-seat": ""
-          },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
-          "beforeBg": "none",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "none",
-          "overflow": "visible",
-          "afterContent": "none",
-          "beforeContent": "none",
-          "rect": {
-            "x": 280,
-            "y": 692,
-            "w": 993,
-            "h": 130
-          }
-        },
-        "conversationScroll": {
-          "tag": "div",
-          "cls": "wSkVaW_scrollBody",
-          "attrs": {
-            "data-conversation-scroll": ""
-          },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "none",
-          "beforeBg": "none",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "none",
-          "overflow": "auto",
-          "afterContent": "none",
-          "beforeContent": "none",
-          "rect": {
-            "x": 280,
-            "y": 76,
-            "w": 998,
-            "h": 746
-          }
-        },
-        "dockPane": {
-          "tag": "section",
-          "cls": "RifKSG_pane",
+          "cls": "VOzbGW_options",
           "attrs": {},
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "none",
-          "beforeBg": "none",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "none",
-          "overflow": "hidden",
-          "afterContent": "none",
-          "beforeContent": "none",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
           "rect": {
-            "x": 1280,
-            "y": 0,
-            "w": 576,
-            "h": 822
+            "x": 440,
+            "y": 78,
+            "w": 612,
+            "h": 720
           }
         },
-        "tokens": {
-          "menuFill": "rgba(252,253,254,0.49)",
-          "specificMenu": "rgba(252,253,254,0.49)",
-          "menuBlur": "blur(6px) saturate(1.20) brightness(1.01)",
-          "maskBlur": "blur(2px) saturate(1.1)",
-          "liquidFilter": "blur(6px) saturate(1.20) brightness(1.01)",
-          "liquidFill": "linear-gradient(180deg,rgba(248,250,253,.52),rgba(248,250,253,.46))",
-          "baseShadow": "inset 0 0 4px rgba(255,255,255,.10),inset 0 8px 12px -10px rgba(255,255,255,.35),inset 0 -12px 18px -16px rgba(22,32,52,.14),0 18px 52px rgba(15,25,45,.10),0 4px 16px rgba(15,25,45,.05)",
-          "hostShadow": "inset 0 0 4px rgba(255,255,255,.08),inset 0 8px 12px -10px rgba(255,255,255,.22),inset 0 -12px 20px -16px rgba(22,32,52,.14),0 18px 48px rgba(15,25,45,.09),0 4px 16px rgba(15,25,45,.04)",
-          "hostShellShadow": "inset 0 0 4px rgba(255,255,255,.10),inset 0 8px 12px -10px rgba(255,255,255,.35),inset 0 -12px 18px -16px rgba(22,32,52,.14),0 18px 52px rgba(15,25,45,.10),0 4px 16px rgba(15,25,45,.05)"
-        }
-      },
-      "menu": {
-        "root": {
-          "tag": "div",
-          "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRN",
-          "attrs": {
-            "role": "menu",
-            "data-menu-material": "translucent"
-          },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "none",
-          "beforeBg": "none",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "rgba(0, 0, 0, 0.04) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
-          "overflow": "visible",
-          "afterContent": "none",
-          "beforeContent": "none",
-          "rect": {
-            "x": 12,
-            "y": 648,
-            "w": 124,
-            "h": 128
-          }
-        },
-        "child": {
-          "cls": "_62tZbq_material",
-          "bg": "rgba(252, 253, 254, 0.49)",
-          "filter": "blur(6px) saturate(1.2) brightness(1.01)",
-          "attrs": []
-        }
-      },
-      "floating": {
-        "quick-appearance": {
-          "tag": "div",
-          "cls": "vx-popover",
-          "attrs": {
-            "role": "dialog",
-            "data-vx-glass-mode": "liquid"
-          },
-          "inlineFilter": "url(\"#vx-lg-380x767-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
-          "beforeBg": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%",
-          "filter": "url(\"#vx-lg-380x767-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "overflow": "hidden",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
-          "rect": {
-            "x": 255,
-            "y": 47,
-            "w": 380,
-            "h": 767
-          }
-        },
-        "prompt-popover": {
-          "tag": "div",
-          "cls": "vx-popover vx-prompt-pop",
-          "attrs": {
-            "role": "dialog",
-            "data-vx-glass-mode": "liquid"
-          },
-          "inlineFilter": "url(\"#vx-lg-340x243-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
-          "beforeBg": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%",
-          "filter": "url(\"#vx-lg-340x243-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "overflow": "hidden",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
-          "rect": {
-            "x": 645,
-            "y": 47,
-            "w": 340,
-            "h": 243
-          }
-        },
-        "balance-popover": {
-          "tag": "div",
-          "cls": "vx-popover vx-balance-pop",
-          "attrs": {
-            "role": "dialog",
-            "data-vx-glass-mode": "liquid"
-          },
-          "inlineFilter": "url(\"#vx-lg-380x317-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
-          "beforeBg": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%",
-          "filter": "url(\"#vx-lg-380x317-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "overflow": "hidden",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
-          "rect": {
-            "x": 816,
-            "y": 47,
-            "w": 380,
-            "h": 317
-          }
-        },
-        "command-palette": {
-          "tag": "div",
-          "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
-          "attrs": {
-            "role": "dialog",
-            "data-vx-glass-mode": "liquid"
-          },
-          "inlineFilter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
-          "beforeBg": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%",
-          "filter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "overflow": "visible",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
-          "rect": {
-            "x": 380,
-            "y": 167,
-            "w": 520,
-            "h": 489
-          }
-        },
-        "ask-dialog": {
-          "tag": "div",
-          "cls": "vx-dialog vx-dialog-sm",
-          "attrs": {
-            "role": "dialog",
-            "data-vx-glass-mode": "liquid"
-          },
-          "inlineFilter": "url(\"#vx-lg-360x162-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
-          "beforeBg": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%",
-          "filter": "url(\"#vx-lg-360x162-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px 6px 20px 0px",
-          "overflow": "visible",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
-          "rect": {
-            "x": 460,
-            "y": 330,
-            "w": 360,
-            "h": 162
-          }
-        }
-      },
-      "settings": {
-        "settingsPanel": {
+        {
           "tag": "div",
           "cls": "VOzbGW_panel",
           "attrs": {
@@ -3584,16 +492,11 @@
             "data-vx-glass-light": "before",
             "data-vx-glass-mode": "liquid-body"
           },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
-          "beforeBg": "radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%)",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
-          "overflow": "hidden",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+          "backdropFilter": "none",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+          "borderRadius": "28px 28px 28px 28px",
           "rect": {
             "x": 228,
             "y": 24,
@@ -3601,89 +504,934 @@
             "h": 774
           }
         },
-        "settingsPage": {
+        {
           "tag": "div",
-          "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
-          "attrs": {
-            "data-vx-glass-mode": "liquid-body"
-          },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "none",
-          "beforeBg": "radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%)",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "none",
-          "overflow": "visible",
-          "afterContent": "none",
-          "beforeContent": "none",
+          "cls": "VOzbGW_mask",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0.24)",
+          "bgImage": "none",
+          "backdropFilter": "blur(2px) saturate(1.1)",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
           "rect": {
-            "x": 464,
-            "y": 78,
-            "w": 564,
-            "h": 1007
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 822
           }
         },
-        "settingsCard": {
+        {
+          "tag": "div",
+          "cls": "VOzbGW_overlay",
+          "attrs": {
+            "role": "presentation"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 822
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "attrs": {
+            "data-conversation-scroll": "",
+            "style": "--dsh-composer-height: 240px; --dsh-conversation-viewport-height: 782px;"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 40,
+            "w": 998,
+            "h": 782
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "wSkVaW_body",
+          "attrs": {
+            "data-conversation-content": "",
+            "data-conversation-variant": "main",
+            "data-conversation-region": "chat",
+            "data-content-phase": "hero",
+            "style": "--dsh-conversation-column-width: 1000px; --dsh-conversation-viewport-width: 993px;",
+            "data-conversation-session": "session-6fe391ca-1d7c-46a9-9068-98029298d715"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 40,
+            "w": 1000,
+            "h": 782
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "wSkVaW_root",
+          "attrs": {
+            "data-phase": "hero",
+            "data-vx-glass": "panel",
+            "data-vx-glass-light": "after",
+            "data-vx-glass-mode": "liquid-body"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+          "backdropFilter": "none",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 0,
+            "w": 1000,
+            "h": 822
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "pI_x6G_mainPanel",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 0,
+            "w": 1000,
+            "h": 822
+          }
+        },
+        {
+          "tag": "div",
+          "cls": "pI_x6G_centerCol",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 0,
+            "w": 1000,
+            "h": 822
+          }
+        }
+      ],
+      "rightStack": [
+        {
           "tag": "section",
           "cls": "vx-card",
           "attrs": {
             "data-vx-glass-mode": "liquid-body"
           },
-          "inlineFilter": "",
-          "bg": "rgba(0, 0, 0, 0)",
-          "bgImg": "none",
-          "beforeBg": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
-          "filter": "none",
-          "webkit": "",
-          "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
-          "overflow": "visible",
-          "afterContent": "\"\"",
-          "beforeContent": "\"\"",
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
+          "borderRadius": "16px 16px 16px 16px",
           "rect": {
             "x": 480,
             "y": 174,
             "w": 532,
             "h": 895
+          },
+          "before": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px) repeat scroll 0% 0% / auto padding-box border-box, rgba(",
+          "after": "rgba(0, 0, 0, 0) linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%) repeat scroll 120% 0px"
+        },
+        {
+          "tag": "div",
+          "cls": "vx-section-in",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 480,
+            "y": 174,
+            "w": 532,
+            "h": 895
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "vx-settings-content",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 480,
+            "y": 174,
+            "w": 532,
+            "h": 895
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+          "attrs": {
+            "id": "vx-settings-page",
+            "data-vx-glass-mode": "liquid-body"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "22px 22px 22px 22px",
+          "rect": {
+            "x": 464,
+            "y": 78,
+            "w": 564,
+            "h": 1007
+          },
+          "before": "rgba(0, 0, 0, 0) radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255, 25"
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_options",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 440,
+            "y": 78,
+            "w": 612,
+            "h": 720
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_panel",
+          "attrs": {
+            "data-shortcut-modal": "settings",
+            "role": "dialog",
+            "data-vx-glass": "panel",
+            "data-vx-glass-float": "1",
+            "data-vx-glass-rim": "after",
+            "data-vx-glass-light": "before",
+            "data-vx-glass-mode": "liquid-body"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+          "backdropFilter": "none",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+          "borderRadius": "28px 28px 28px 28px",
+          "rect": {
+            "x": 228,
+            "y": 24,
+            "w": 824,
+            "h": 774
+          },
+          "before": "rgba(0, 0, 0, 0) radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255, 25"
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_mask",
+          "attrs": {},
+          "bgColor": "rgba(0, 0, 0, 0.24)",
+          "bgImage": "none",
+          "backdropFilter": "blur(2px) saturate(1.1)",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 822
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_overlay",
+          "attrs": {
+            "role": "presentation"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 822
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "attrs": {
+            "data-conversation-scroll": "",
+            "style": "--dsh-composer-height: 240px; --dsh-conversation-viewport-height: 782px;"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 40,
+            "w": 998,
+            "h": 782
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        {
+          "tag": "div",
+          "cls": "wSkVaW_body",
+          "attrs": {
+            "data-conversation-content": "",
+            "data-conversation-variant": "main",
+            "data-conversation-region": "chat",
+            "data-content-phase": "hero",
+            "style": "--dsh-conversation-column-width: 1000px; --dsh-conversation-viewport-width: 993px;",
+            "data-conversation-session": "session-6fe391ca-1d7c-46a9-9068-98029298d715"
+          },
+          "bgColor": "rgba(0, 0, 0, 0)",
+          "bgImage": "none",
+          "backdropFilter": "none",
+          "boxShadow": "none",
+          "borderRadius": "0px 0px 0px 0px",
+          "rect": {
+            "x": 280,
+            "y": 40,
+            "w": 1000,
+            "h": 782
+          },
+          "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        }
+      ]
+    }
+  },
+  "frostCompare": {
+    "mainVsBranchPixels": {
+      "popover": {
+        "width": 1280,
+        "height": 822,
+        "region": {
+          "x": 8,
+          "y": 598,
+          "w": 300,
+          "h": 142
+        },
+        "pixels": 42600,
+        "changed": 0,
+        "over2": 0,
+        "over8": 0,
+        "maxDelta": 0,
+        "meanAbs": 0
+      },
+      "command": {
+        "width": 1280,
+        "height": 822,
+        "region": {
+          "x": 380,
+          "y": 167,
+          "w": 520,
+          "h": 489
+        },
+        "pixels": 254280,
+        "changed": 0,
+        "over2": 0,
+        "over8": 0,
+        "maxDelta": 0,
+        "meanAbs": 0
+      },
+      "settings": {
+        "width": 1280,
+        "height": 822,
+        "region": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "pixels": 1052160,
+        "changed": 0,
+        "over2": 0,
+        "over8": 0,
+        "maxDelta": 0,
+        "meanAbs": 0
+      },
+      "session": {
+        "width": 1280,
+        "height": 822,
+        "region": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "pixels": 1052160,
+        "changed": 0,
+        "over2": 0,
+        "over8": 0,
+        "maxDelta": 0,
+        "meanAbs": 0
+      }
+    },
+    "computedStyles": {
+      "radii": {
+        "popover": [
+          "16px",
+          "16px"
+        ],
+        "command": [
+          "20px",
+          "20px"
+        ],
+        "settingsPanel": [
+          "28px",
+          "28px"
+        ],
+        "settingsPage": [
+          "22px",
+          "22px"
+        ],
+        "settingsCard": [
+          "16px",
+          "16px"
+        ]
+      },
+      "filters": {
+        "popover": "blur(30px) saturate(1.45) brightness(1.03)",
+        "command": "blur(30px) saturate(1.45) brightness(1.03)",
+        "settingsPanel": "blur(24px) saturate(1.35)"
+      },
+      "styleDiffs": [
+        {
+          "path": "settingsPanel.attrs.data-vx-glass-light",
+          "branch": "before"
+        },
+        {
+          "path": "settingsCard.attrs.data-vx-glass-mode",
+          "branch": "frost"
+        }
+      ]
+    }
+  },
+  "consistency": {
+    "checks": 18,
+    "passed": 18,
+    "coverage": [
+      "base-shell",
+      "base-settings",
+      "raised-card",
+      "raised-composer",
+      "official-menu",
+      "floating-plugin",
+      "modal-inline-none"
+    ],
+    "file": "coverage.json"
+  },
+  "performance": {
+    "finalSweep8s": {
+      "normal": {
+        "frost": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8,
+          "over20ms": 0,
+          "over33ms": 0,
+          "over33Pct": 0
+        },
+        "liquid": {
+          "fps": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8,
+          "over20ms": 0,
+          "over33ms": 0,
+          "over33Pct": 0
+        },
+        "relativeFpsDropPct": 0
+      },
+      "cpuThrottle4x": {
+        "frost": {
+          "fps": 59.88,
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 33.3,
+          "over20ms": 1,
+          "over33ms": 1,
+          "over33Pct": 0.21
+        },
+        "liquid": {
+          "fps": 59.26,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 66.6,
+          "over20ms": 4,
+          "over33ms": 3,
+          "over33Pct": 0.63
+        },
+        "relativeFpsDropPct": 1.04
+      }
+    },
+    "traceConclusion": {
+      "beforeFix": {
+        "liquid": {
+          "paint": {
+            "count": 90,
+            "dur": 64747,
+            "max": 3814
+          },
+          "rasterTask": {
+            "count": 264,
+            "dur": 247281,
+            "max": 3420
+          },
+          "raster": {
+            "count": 264,
+            "totalDur": 247281
+          },
+          "dialogPaint": {
+            "key": "Paint:80:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+            "count": 42,
+            "dur": 23257,
+            "sample": {
+              "clip": [
+                -380,
+                -167,
+                900,
+                -167,
+                900,
+                655,
+                -380,
+                655
+              ],
+              "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+              "layerId": 0,
+              "nodeId": 80,
+              "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+            }
+          },
+          "documentPaint": {
+            "key": "Paint:71:#document",
+            "count": 45,
+            "dur": 38177,
+            "sample": {
+              "clip": [
+                0,
+                0,
+                1280,
+                0,
+                1280,
+                822,
+                0,
+                822
+              ],
+              "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+              "layerId": 0,
+              "nodeId": 71,
+              "nodeName": "#document"
+            }
           }
         },
-        "tokens": {
-          "menuFill": "rgba(252,253,254,0.49)",
-          "specificMenu": "rgba(252,253,254,0.49)",
-          "menuBlur": "blur(6px) saturate(1.20) brightness(1.01)",
-          "maskBlur": "blur(2px) saturate(1.1)",
-          "liquidFilter": "blur(6px) saturate(1.20) brightness(1.01)",
-          "liquidFill": "linear-gradient(180deg,rgba(248,250,253,.52),rgba(248,250,253,.46))",
-          "baseShadow": "inset 0 0 4px rgba(255,255,255,.10),inset 0 8px 12px -10px rgba(255,255,255,.35),inset 0 -12px 18px -16px rgba(22,32,52,.14),0 18px 52px rgba(15,25,45,.10),0 4px 16px rgba(15,25,45,.05)",
-          "hostShadow": "inset 0 0 4px rgba(255,255,255,.08),inset 0 8px 12px -10px rgba(255,255,255,.22),inset 0 -12px 20px -16px rgba(22,32,52,.14),0 18px 48px rgba(15,25,45,.09),0 4px 16px rgba(15,25,45,.04)",
-          "hostShellShadow": "inset 0 0 4px rgba(255,255,255,.10),inset 0 8px 12px -10px rgba(255,255,255,.35),inset 0 -12px 18px -16px rgba(22,32,52,.14),0 18px 52px rgba(15,25,45,.10),0 4px 16px rgba(15,25,45,.05)"
+        "frost": {
+          "paint": {
+            "count": 83,
+            "dur": 44403,
+            "max": 3411
+          },
+          "rasterTask": {
+            "count": 229,
+            "dur": 75152,
+            "max": 1800
+          },
+          "raster": {
+            "count": 229,
+            "totalDur": 75152
+          },
+          "dialogPaint": {
+            "key": "Paint:27:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+            "count": 40,
+            "dur": 18879,
+            "sample": {
+              "clip": [
+                -380,
+                -167,
+                900,
+                -167,
+                900,
+                655,
+                -380,
+                655
+              ],
+              "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+              "layerId": 0,
+              "nodeId": 27,
+              "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+            }
+          },
+          "documentPaint": {
+            "key": "Paint:11:#document",
+            "count": 42,
+            "dur": 25510,
+            "sample": {
+              "clip": [
+                0,
+                0,
+                1280,
+                0,
+                1280,
+                822,
+                0,
+                822
+              ],
+              "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+              "layerId": 0,
+              "nodeId": 11,
+              "nodeName": "#document"
+            }
+          }
         },
-        "portal": {
-          "display": "contents",
-          "containsPanel": true,
-          "panelParentInsidePortal": true
+        "finding": "Row hover background-color transition invalidated the command dialog every frame (42 Paint events / 2.5s); because the dialog owns the floating backdrop/gradients, each repaint re-rasterized it (264 RasterTask / 247ms vs frost 229 / 75ms). The backdrop content underneath was not changing; the row hover transition was the trigger."
+      },
+      "afterFix": {
+        "liquid": {
+          "paint": {
+            "count": 41,
+            "dur": 22235,
+            "max": 2299
+          },
+          "rasterTask": {
+            "count": 81,
+            "dur": 25211,
+            "max": 2002
+          },
+          "raster": {
+            "count": 81,
+            "totalDur": 25211
+          },
+          "dialogPaint": {
+            "key": "Paint:21:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+            "count": 1,
+            "dur": 707,
+            "sample": {
+              "clip": [
+                -380,
+                -167,
+                900,
+                -167,
+                900,
+                655,
+                -380,
+                655
+              ],
+              "frame": "93BF62FFD4962897CED5B2838AFB7073",
+              "layerId": 0,
+              "nodeId": 21,
+              "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+            }
+          },
+          "documentPaint": {
+            "key": "Paint:11:#document",
+            "count": 15,
+            "dur": 17209,
+            "sample": {
+              "clip": [
+                0,
+                0,
+                1280,
+                0,
+                1280,
+                822,
+                0,
+                822
+              ],
+              "frame": "93BF62FFD4962897CED5B2838AFB7073",
+              "layerId": 0,
+              "nodeId": 11,
+              "nodeName": "#document"
+            }
+          }
+        },
+        "finding": "With the row hover highlight moved to a composited ::before (opacity-only) during data-vx-glass-frozen, the dialog paints once (1 Paint / 0.7ms) and raster work drops to 81 tasks / 25ms; row buttons paint 1-2 times each, no per-frame dialog repaint."
+      }
+    },
+    "candidatesThrottle4xPeriod07": {
+      "frost": {
+        "fps": 59.88,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.3,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.21
+      },
+      "currentBlur4": {
+        "fps": 57.84,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 133.3,
+        "over20ms": 6,
+        "over33ms": 5,
+        "over33Pct": 1.04
+      },
+      "A1_disableRowTransitionOnly": {
+        "fps": 58.07,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 100,
+        "over20ms": 12,
+        "over33ms": 6,
+        "over33Pct": 1.25
+      },
+      "A2_disableRowHoverBgAndTransition": {
+        "fps": 59.63,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 66.6,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.21
+      },
+      "A3_compositedRowHover": {
+        "fps": 59.38,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 66.7,
+        "over20ms": 3,
+        "over33ms": 3,
+        "over33Pct": 0.63
+      },
+      "B_noFilterAlphaBoost": {
+        "fps": 58.31,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 100,
+        "over20ms": 7,
+        "over33ms": 7,
+        "over33Pct": 1.46
+      },
+      "B_noFilterAlphaBoost_noRowTransition": {
+        "fps": 59.51,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 83.2,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.21
+      },
+      "BA2_noFilterAlpha_noRowHover": {
+        "fps": 58.42,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 116.7,
+        "over20ms": 3,
+        "over33ms": 3,
+        "over33Pct": 0.63
+      },
+      "BA3_noFilterAlpha_compositedRowHover": {
+        "fps": 58.66,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 100,
+        "over20ms": 5,
+        "over33ms": 3,
+        "over33Pct": 0.62
+      }
+    },
+    "candidateBVisual": {
+      "description": "No-filter + fill alpha raised +0.08 (light .52/.46 -> .60/.54) during motion, compared with final motion state (blur4) at the same sweep position.",
+      "region": {
+        "x": 380,
+        "y": 167,
+        "w": 520,
+        "h": 489
+      },
+      "diff": {
+        "pixels": 254280,
+        "changed": 250162,
+        "over2": 247342,
+        "over8": 32312,
+        "maxDelta": 217,
+        "meanAbs": 7.033
+      },
+      "conclusion": "Underlying hero copy still shows through sharply; B loses the glass read while moving and is slower than A3 under the same throttle (58.31 vs 59.38fps)."
+    },
+    "settingsBaseline": {
+      "note": "SwiftShader baseline limitation, not a blocker for this round (both materials ~50-56fps under continuous pointer sweep over the settings page).",
+      "frost": {
+        "fps": 54.33,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 33.4,
+        "max": 50,
+        "over20ms": 49,
+        "over33ms": 44,
+        "over33Pct": 9.19
+      },
+      "liquid": {
+        "fps": 56.06,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 33.4,
+        "max": 50,
+        "over20ms": 33,
+        "over33ms": 26,
+        "over33Pct": 5.38
+      }
+    },
+    "earlierPointerAB": {
+      "note": "Measured on the pre-fix build under 4x CPU throttle to reproduce the review environment gap; each variant overrides floating backdrop-filter for the 8s real-CDP move. A = fill+rim+highlight with no backdrop-filter; B = pure blur() without saturate/brightness; noHighlight = dynamic highlight gradient repaint disabled.",
+      "idleVisualDiffVsFullLiquid": {
+        "region": {
+          "x": 380,
+          "y": 167,
+          "w": 520,
+          "h": 489
+        },
+        "A_noBackdrop": {
+          "changedPixels": 213683,
+          "over2": 68513,
+          "over8": 39556,
+          "maxDelta": 76,
+          "meanAbs": 3.78
+        },
+        "B_blur2": {
+          "changedPixels": 237627,
+          "over2": 60729,
+          "over8": 32193,
+          "maxDelta": 44,
+          "meanAbs": 3.141
+        },
+        "B_blur4": {
+          "changedPixels": 237265,
+          "over2": 51412,
+          "over8": 30196,
+          "maxDelta": 22,
+          "meanAbs": 2.908
+        },
+        "B_blur4_noHighlight": {
+          "changedPixels": 236834,
+          "over2": 50038,
+          "over8": 30191,
+          "maxDelta": 22,
+          "meanAbs": 2.942
         }
       },
-      "modalGuard": {
-        "a": {
-          "inline": "none",
-          "computed": "none",
-          "mode": null,
-          "glass": null,
-          "rim": null,
-          "float": null,
-          "afterContent": "none"
+      "choice": "A removed too much contrast (underlying hero copy showed through sharply; maxDelta 76). Motion state therefore keeps a pure blur(4px) (no saturate/brightness, no SVG lens) and freezes highlight writes; after 150ms idle the frozen attribute is removed, the final highlight is committed once and the full liquid lens/filter is restored."
+    },
+    "lastFix": "Removed the remaining 0.1s opacity transition on the frozen row ::before; hover opacity still switches to 1 instantly. Normal full-row sweep 60fps/60fps p95 16.7ms; 4x throttle 59.26 vs 59.88fps (-1.04%), p95 16.8ms, >33ms 3 frames (0.63%)."
+  },
+  "retainedFiles": [
+    "docs/liquid-glass/report.json — this compact master report",
+    "docs/liquid-glass/coverage.json — 18/18 consistency assertions and coverage table",
+    "docs/liquid-glass/diag-before/summary.json — before-change luma/diagnostic numbers",
+    "docs/liquid-glass/diag-after/summary.json — compact after diagnostics and owner hit-test stacks",
+    "docs/liquid-glass/frost-compare/compare.json — main-vs-branch frost pixel diffs and computed styles",
+    "docs/liquid-glass/perf/sweep-summary.json — full-sweep normal/throttle, tracing, candidate A/B and settings baseline",
+    "docs/liquid-glass/frost-session.jpg",
+    "docs/liquid-glass/liquid-session.jpg",
+    "docs/liquid-glass/frost-settings-appearance.jpg",
+    "docs/liquid-glass/liquid-settings-appearance.jpg",
+    "docs/liquid-glass/frost-command-palette.jpg",
+    "docs/liquid-glass/liquid-command-palette.jpg",
+    "docs/liquid-glass/frost-folders-popover.jpg",
+    "docs/liquid-glass/liquid-folders-popover.jpg"
+  ],
+  "removedFromRepo": "Raw 38-screenshot sets, zoom/experiment PNGs, frost-compare PNGs, per-run perf/trace/candidate reports, old styles JSONs and duplicate diagnostics were removed; only the compact JSON reports and 8 representative frost/liquid comparison images above remain.",
+  "domBaseline": {
+    "recordedOn": "feat/liquid-glass",
+    "dshVersion": "0.3.0-rc.4",
+    "states": 30,
+    "verifyRuns": 2,
+    "verifyResult": "DOM baseline OK: 30 snapshots compared, 0 differences (both runs)",
+    "expectedBranchChanges": [
+      "Removed the independent 全局界面玻璃 switch row from 5 appearance states (overlay-quick-appearance, settings-appearance, glass-off/frost/liquid-settings-appearance)",
+      "Renamed visible copy: 玻璃效果→高级材质 (5), 启用玻璃→启用高级材质 (5), 玻璃模式→高级材质模式 aria-label (4), 毛玻璃→雾面 (4), 液态玻璃→液态 (4), appearance hint 玻璃下方→高级材质下方 (4), settings description 玻璃质感→高级材质 (5)",
+      "New data-vx-glass* attributes on glass surfaces: data-vx-glass-light added (44), data-vx-glass-mode increased 106→129, data-vx-glass 72→74, data-vx-glass-rim 44→16 (raised/floating rim policy), float unchanged 16",
+      "Inline liquid lens style updated to the new filter chain blur(6px) saturate(1.2) brightness(1.01) and geometry (e.g. r22 dialog); old panel/input inline lens removed",
+      "Date rollover in the usage calendar from the previous capture date (2026/12/19 → 2026/12/20 and day labels 12-13..12-19 → 12-14..12-20); no product change",
+      "Liquid-only radii 18/22px are computed styles (not stored in the DOM snapshot); frost keeps 16/20 as verified by the frost comparison JSON"
+    ],
+    "classification": {
+      "rawDiffEntries": 248,
+      "removedGlobalGlassSwitchStates": 5,
+      "textAndAriaRenames": {
+        "玻璃效果→高级材质": 5,
+        "启用玻璃→启用高级材质": 5,
+        "玻璃模式→高级材质模式": 4,
+        "毛玻璃→雾面": 4,
+        "液态玻璃→液态": 4,
+        "玻璃下方→高级材质下方": 4,
+        "玻璃质感→高级材质": 5
+      },
+      "dataVxGlassAttrs": {
+        "old": {
+          "data-vx-glass": 72,
+          "data-vx-glass-mode": 106,
+          "data-vx-glass-rim": 44,
+          "data-vx-glass-float": 16
         },
-        "b": {
-          "inline": "none",
-          "computed": "none",
-          "mode": null,
-          "glass": null,
-          "rim": null,
-          "float": null,
-          "afterContent": "none"
+        "new": {
+          "data-vx-glass": 74,
+          "data-vx-glass-mode": 129,
+          "data-vx-glass-light": 44,
+          "data-vx-glass-float": 16,
+          "data-vx-glass-rim": 16
         }
-      }
+      },
+      "styleAttrDiffs": 5,
+      "dateRolloverDiffs": 8,
+      "remainingStructuralOrTextDiffsAfterExpectedTransform": 0,
+      "note": "After removing the retired switch row from the old tree, applying the rename map, and excluding data-vx-glass*/style/date differences, the only remaining diff was the aria-label rename 玻璃模式→高级材质模式; no other structure or text changed."
     }
   }
 }

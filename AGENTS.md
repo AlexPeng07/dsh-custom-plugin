@@ -163,9 +163,10 @@ daily token usage.
   session page with only the frame tagged. `suppressesDescendants(kind)` is the
   pure decision (`surface` → false) and is unit-tested with a frame/sidebar/
   panel/card tree.
-- `.vx-popover` keeps its 16px radius in `styles.ts`; the radius is also the
-  liquid filter's geometry input, so losing it produces a square card and an
-  `r0` lens (found live).
+- `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
+  in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
+  The radius is also the liquid filter's geometry input, so losing it produces
+  a square card and an `r0` lens (found live).
 - **At most two surfaces may carry a displacement filter at once, and they may
   not overlap.** Measured in headless Edge: two simultaneous SVG-filtered
   backdrops composite fine; a third stops frame production outright
@@ -175,10 +176,10 @@ daily token usage.
   body, blur, rim and pointer highlight and only lose the lens.
 - **Liquid must not be a thinner frost.** Measured on the live Desktop, the
   first liquid calibration (host blur 18–30px + 0.34–0.50 fills) still read as
-  "fog", which is the reported "液态玻璃根本没有生效". Liquid host surfaces now
+  "fog", which was reported as 「高级材质液态没有生效」. Liquid host surfaces now
   use a short blur with a strong saturation lift — cards/inputs 2px,
-  tooltips/toasts 6px, menus / floating layers 6px — and lower fills (card 0.26,
-  input 0.36, layer-2 0.46, menu 0.32). **Persistent shells (sidebar, centre
+  tooltips/toasts 6px, menus / floating layers 6px — and lower fills (card 0.32,
+  input 0.32, layer-2 0.34, menu 0.49). **Persistent shells (sidebar, centre
   panel) take no backdrop-filter at all, in either material**: a
   backdrop-filter makes the element a containing block for `position: fixed`
   descendants, and the host places its sidebar collapse toggle fixed against
@@ -211,16 +212,29 @@ daily token usage.
   reverted by the disposer. Its first calibration was too timid and measured
   out as no change at all (sidebar 0.7 luma, menu 0.3 luma); do not soften it
   back without re-running the harness.
-- `--dsw-alias-bg-layer-2` is no longer kept opaque: `globalGlass` lowers it to
-  0.58 (frost) / 0.46 (liquid) so the official settings panel and the shell's
-  modals can take the material. Every fallback that must be readable without a
+- `--dsw-alias-bg-layer-2` is no longer kept opaque: the `glass` master switch
+  (启用高级材质) lowers it to 0.58 (frost) / 0.34 (liquid) so the official
+  settings panel and the shell's modals can take the material. Legacy
+  `globalGlass` state migrates into `glass` and is dropped on load. Every fallback that must be readable without a
   backdrop filter (reduced transparency, no `backdrop-filter` support) paints
   `--vx-opaque-fill` (an absolute `#fff` / `#232324`), never a `--dsw-*` token:
   the glass token set makes those translucent, so a token fallback would leave
-  copy on an unfiltered translucent pane. `hostSurfaces: false` (全局界面玻璃
-  关闭) disables the scan entirely, so host menus/dialogs are not tagged and get
-  no specular rim either. The page renderer also gets a bounded self-heal
+  copy on an unfiltered translucent pane. `hostSurfaces: false` (the settings
+  page's separate document, or glass off) disables the scan entirely, so host
+  menus/dialogs are not tagged and get no specular rim either. The page renderer also gets a bounded self-heal
   (three retries) if its first DOM append is lost while the shell settles.
+- **Pointer motion and row hover (2026-12-20).** While the pointer moves in
+  liquid mode, floating surfaces carry `data-vx-glass-frozen`: their
+  `backdrop-filter` drops to a pure `blur(4px)` (no saturate/brightness, no
+  inline SVG lens), `--vx-light-*` is not written, and list rows use a
+  composited `::before` hover highlight with both the row and pseudo
+  transitions set to `none` (instant hover switch). This prevents row hover
+  transitions from repainting the dialog and re-rasterizing its backdrop pass.
+  After 150ms idle the attribute is removed, the final highlight is committed
+  once and the full lens/filter is restored. Frost never gets the frozen
+  attribute and keeps main's radii (popover 16px / dialog 20px); liquid uses
+  18px / 22px. Settings page under SwiftShader is ~54–56fps in both materials
+  (baseline limitation, not a blocker).
 - Every anchored card shares one shell in `styles.ts`: `.vx-popover` is a flex
   column with `overflow:hidden`, the head is `12px 14px 6px`, the single
   scrolling `.vx-pop-body` is `4px 14px 10px`, and an optional `.vx-pop-foot`

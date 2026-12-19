@@ -1,0 +1,763 @@
+{
+  "note": "Compact after-change diagnostics (light settings card, row y=294 / edge x=480; profiles dx/dy -6..6).",
+  "liquidLight": {
+    "cardRect": {
+      "x": 480,
+      "y": 174,
+      "w": 532,
+      "h": 895
+    },
+    "maxStep": 10.86,
+    "interiorLuma": 214.43,
+    "topPeak": 215.79,
+    "topPeakRatio": 1.01,
+    "leftProfile": [
+      {
+        "dx": -6,
+        "luma": 192.78
+      },
+      {
+        "dx": -5,
+        "luma": 193.71
+      },
+      {
+        "dx": -4,
+        "luma": 191.71
+      },
+      {
+        "dx": -3,
+        "luma": 193.78
+      },
+      {
+        "dx": -2,
+        "luma": 194.86
+      },
+      {
+        "dx": -1,
+        "luma": 197.71
+      },
+      {
+        "dx": 0,
+        "luma": 208.57
+      },
+      {
+        "dx": 1,
+        "luma": 211.78
+      },
+      {
+        "dx": 2,
+        "luma": 211.72
+      },
+      {
+        "dx": 3,
+        "luma": 213.64
+      },
+      {
+        "dx": 4,
+        "luma": 212.86
+      },
+      {
+        "dx": 5,
+        "luma": 214.64
+      },
+      {
+        "dx": 6,
+        "luma": 214.64
+      }
+    ],
+    "topProfile": [
+      {
+        "dy": -6,
+        "luma": 197.5
+      },
+      {
+        "dy": -5,
+        "luma": 199.72
+      },
+      {
+        "dy": -4,
+        "luma": 199.5
+      },
+      {
+        "dy": -3,
+        "luma": 200.72
+      },
+      {
+        "dy": -2,
+        "luma": 201.57
+      },
+      {
+        "dy": -1,
+        "luma": 203.72
+      },
+      {
+        "dy": 0,
+        "luma": 214.5
+      },
+      {
+        "dy": 1,
+        "luma": 214.79
+      },
+      {
+        "dy": 2,
+        "luma": 214.86
+      },
+      {
+        "dy": 3,
+        "luma": 215.79
+      },
+      {
+        "dy": 4,
+        "luma": 214.86
+      },
+      {
+        "dy": 5,
+        "luma": 215.79
+      },
+      {
+        "dy": 6,
+        "luma": 214.86
+      }
+    ]
+  },
+  "liquidDark": {
+    "cardRect": {
+      "x": 480,
+      "y": 174,
+      "w": 532,
+      "h": 895
+    },
+    "maxStep": 9.86,
+    "interiorLuma": 36.8,
+    "topPeak": 42.36,
+    "topPeakRatio": 1.15,
+    "leftProfile": [
+      {
+        "dx": -6,
+        "luma": 18.79
+      },
+      {
+        "dx": -5,
+        "luma": 19.65
+      },
+      {
+        "dx": -4,
+        "luma": 19.08
+      },
+      {
+        "dx": -3,
+        "luma": 20.86
+      },
+      {
+        "dx": -2,
+        "luma": 21.86
+      },
+      {
+        "dx": -1,
+        "luma": 23.86
+      },
+      {
+        "dx": 0,
+        "luma": 33.72
+      },
+      {
+        "dx": 1,
+        "luma": 34.72
+      },
+      {
+        "dx": 2,
+        "luma": 34.72
+      },
+      {
+        "dx": 3,
+        "luma": 36.72
+      },
+      {
+        "dx": 4,
+        "luma": 36.8
+      },
+      {
+        "dx": 5,
+        "luma": 37.72
+      },
+      {
+        "dx": 6,
+        "luma": 36.72
+      }
+    ],
+    "topProfile": [
+      {
+        "dy": -6,
+        "luma": 21.72
+      },
+      {
+        "dy": -5,
+        "luma": 23.94
+      },
+      {
+        "dy": -4,
+        "luma": 22.8
+      },
+      {
+        "dy": -3,
+        "luma": 25.65
+      },
+      {
+        "dy": -2,
+        "luma": 26.22
+      },
+      {
+        "dy": -1,
+        "luma": 29.72
+      },
+      {
+        "dy": 0,
+        "luma": 42.36
+      },
+      {
+        "dy": 1,
+        "luma": 42.29
+      },
+      {
+        "dy": 2,
+        "luma": 40.08
+      },
+      {
+        "dy": 3,
+        "luma": 40.8
+      },
+      {
+        "dy": 4,
+        "luma": 38.8
+      },
+      {
+        "dy": 5,
+        "luma": 37.72
+      },
+      {
+        "dy": 6,
+        "luma": 35.87
+      }
+    ]
+  },
+  "frostLight": {
+    "cardRect": {
+      "x": 480,
+      "y": 174,
+      "w": 532,
+      "h": 895
+    },
+    "maxStep": 13.72,
+    "interiorLuma": 209.64,
+    "topPeak": 234.72,
+    "topPeakRatio": 1.12,
+    "leftProfile": [
+      {
+        "dx": -6,
+        "luma": 204.57
+      },
+      {
+        "dx": -5,
+        "luma": 203.57
+      },
+      {
+        "dx": -4,
+        "luma": 204.57
+      },
+      {
+        "dx": -3,
+        "luma": 202.57
+      },
+      {
+        "dx": -2,
+        "luma": 204.57
+      },
+      {
+        "dx": -1,
+        "luma": 202.86
+      },
+      {
+        "dx": 0,
+        "luma": 216.57
+      },
+      {
+        "dx": 1,
+        "luma": 211.57
+      },
+      {
+        "dx": 2,
+        "luma": 211.57
+      },
+      {
+        "dx": 3,
+        "luma": 210.57
+      },
+      {
+        "dx": 4,
+        "luma": 210.78
+      },
+      {
+        "dx": 5,
+        "luma": 210.78
+      },
+      {
+        "dx": 6,
+        "luma": 210.57
+      }
+    ],
+    "topProfile": [
+      {
+        "dy": -6,
+        "luma": 204.93
+      },
+      {
+        "dy": -5,
+        "luma": 201.93
+      },
+      {
+        "dy": -4,
+        "luma": 204.72
+      },
+      {
+        "dy": -3,
+        "luma": 202.72
+      },
+      {
+        "dy": -2,
+        "luma": 202.93
+      },
+      {
+        "dy": -1,
+        "luma": 203.72
+      },
+      {
+        "dy": 0,
+        "luma": 234.72
+      },
+      {
+        "dy": 1,
+        "luma": 214.64
+      },
+      {
+        "dy": 2,
+        "luma": 211.93
+      },
+      {
+        "dy": 3,
+        "luma": 214.64
+      },
+      {
+        "dy": 4,
+        "luma": 210.93
+      },
+      {
+        "dy": 5,
+        "luma": 211.64
+      },
+      {
+        "dy": 6,
+        "luma": 212.86
+      }
+    ]
+  },
+  "owner": {
+    "boundaryX": 480,
+    "leftStack": [
+      {
+        "tag": "div",
+        "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+        "attrs": {
+          "id": "vx-settings-page",
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "22px 22px 22px 22px",
+        "rect": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 1007
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_options",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 440,
+          "y": 78,
+          "w": 612,
+          "h": 720
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_panel",
+        "attrs": {
+          "data-shortcut-modal": "settings",
+          "role": "dialog",
+          "data-vx-glass": "panel",
+          "data-vx-glass-float": "1",
+          "data-vx-glass-rim": "after",
+          "data-vx-glass-light": "before",
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+        "borderRadius": "28px 28px 28px 28px",
+        "rect": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_mask",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0.24)",
+        "bgImage": "none",
+        "backdropFilter": "blur(2px) saturate(1.1)",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_overlay",
+        "attrs": {
+          "role": "presentation"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_scrollBody",
+        "attrs": {
+          "data-conversation-scroll": "",
+          "style": "--dsh-composer-height: 240px; --dsh-conversation-viewport-height: 782px;"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 40,
+          "w": 998,
+          "h": 782
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_body",
+        "attrs": {
+          "data-conversation-content": "",
+          "data-conversation-variant": "main",
+          "data-conversation-region": "chat",
+          "data-content-phase": "hero",
+          "style": "--dsh-conversation-column-width: 1000px; --dsh-conversation-viewport-width: 993px;",
+          "data-conversation-session": "session-6fe391ca-1d7c-46a9-9068-98029298d715"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 40,
+          "w": 1000,
+          "h": 782
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_root",
+        "attrs": {
+          "data-phase": "hero",
+          "data-vx-glass": "panel",
+          "data-vx-glass-light": "after",
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_mainPanel",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_centerCol",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        }
+      }
+    ],
+    "rightStack": [
+      {
+        "tag": "section",
+        "cls": "vx-card",
+        "attrs": {
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
+        "borderRadius": "16px 16px 16px 16px",
+        "rect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "before": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px) repeat scroll 0% 0% / auto padding-box border-box, rgba(",
+        "after": "rgba(0, 0, 0, 0) linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%) repeat scroll 120% 0px"
+      },
+      {
+        "tag": "div",
+        "cls": "vx-section-in",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "vx-settings-content",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 895
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+        "attrs": {
+          "id": "vx-settings-page",
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "22px 22px 22px 22px",
+        "rect": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 1007
+        },
+        "before": "rgba(0, 0, 0, 0) radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255, 25"
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_options",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 440,
+          "y": 78,
+          "w": 612,
+          "h": 720
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_panel",
+        "attrs": {
+          "data-shortcut-modal": "settings",
+          "role": "dialog",
+          "data-vx-glass": "panel",
+          "data-vx-glass-float": "1",
+          "data-vx-glass-rim": "after",
+          "data-vx-glass-light": "before",
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 52px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
+        "borderRadius": "28px 28px 28px 28px",
+        "rect": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "before": "rgba(0, 0, 0, 0) radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255, 25"
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_mask",
+        "attrs": {},
+        "bgColor": "rgba(0, 0, 0, 0.24)",
+        "bgImage": "none",
+        "backdropFilter": "blur(2px) saturate(1.1)",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "VOzbGW_overlay",
+        "attrs": {
+          "role": "presentation"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_scrollBody",
+        "attrs": {
+          "data-conversation-scroll": "",
+          "style": "--dsh-composer-height: 240px; --dsh-conversation-viewport-height: 782px;"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 40,
+          "w": 998,
+          "h": 782
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_body",
+        "attrs": {
+          "data-conversation-content": "",
+          "data-conversation-variant": "main",
+          "data-conversation-region": "chat",
+          "data-content-phase": "hero",
+          "style": "--dsh-conversation-column-width: 1000px; --dsh-conversation-viewport-width: 993px;",
+          "data-conversation-session": "session-6fe391ca-1d7c-46a9-9068-98029298d715"
+        },
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "borderRadius": "0px 0px 0px 0px",
+        "rect": {
+          "x": 280,
+          "y": 40,
+          "w": 1000,
+          "h": 782
+        },
+        "before": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "after": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+      }
+    ]
+  }
+}
