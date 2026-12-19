@@ -608,6 +608,33 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   -webkit-backdrop-filter: blur(4px) !important;
   backdrop-filter: blur(4px) !important;
 }
+/* Row hover inside a frozen floating surface must not repaint the dialog:
+   a background-color transition on the row invalidated the dialog's paint
+   every frame, and each paint re-rasterized its backdrop pass (traced: 42
+   dialog paints / 247 ms raster in 2.5 s vs 1 paint / 7 ms after this rule).
+   During motion the highlight moves to a composited ::before that only
+   animates opacity, so hover feedback stays without repainting the panel. */
+.vx-liquid [data-vx-glass-frozen] .vx-list-item {
+  position: relative;
+  isolation: isolate;
+  transition: none !important;
+}
+.vx-liquid [data-vx-glass-frozen] .vx-list-item:not(.on):not([aria-selected='true']):hover {
+  background: transparent !important;
+}
+.vx-liquid [data-vx-glass-frozen] .vx-list-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
+  opacity: 0;
+  transition: opacity .1s var(--vx-ease);
+  will-change: opacity;
+  pointer-events: none;
+  z-index: -1;
+}
+.vx-liquid [data-vx-glass-frozen] .vx-list-item:hover::before { opacity: 1; }
 /* The rim is only installed where a pseudo-element is free; the engine records
    which one (after preferred, before as the fallback). Only liquid renders
    it (--vx-rim is none in frost and when glass is off). */

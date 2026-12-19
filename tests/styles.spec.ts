@@ -168,6 +168,19 @@ describe('STATIC_CSS invariants', () => {
     expect(frozen?.body).toContain('backdrop-filter: blur(4px) !important')
     expect(frozen?.body).not.toContain('saturate')
     expect(frozen?.body).not.toContain('brightness')
+    // Row hover inside the frozen surface moves to a composited opacity layer
+    // so sweeping the list cannot repaint the dialog's backdrop pass.
+    const row = all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen] .vx-list-item')
+    expect(row?.body).toContain('transition: none !important')
+    expect(row?.body).toContain('isolation: isolate')
+    const hover = all.find((r) => r.selector.includes("[data-vx-glass-frozen] .vx-list-item:not(.on)"))
+    expect(hover?.body).toContain('background: transparent !important')
+    const pseudo = all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen] .vx-list-item::before')
+    expect(pseudo?.body).toContain('opacity: 0')
+    expect(pseudo?.body).toContain('transition: opacity .1s')
+    expect(pseudo?.body).toContain('will-change: opacity')
+    expect(pseudo?.body).toContain('z-index: -1')
+    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen] .vx-list-item:hover::before')?.body).toContain('opacity: 1')
   })
 
   it('ships entrance/exit motion for every floating surface', () => {
