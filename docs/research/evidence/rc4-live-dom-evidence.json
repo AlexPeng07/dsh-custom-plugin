@@ -1,0 +1,5498 @@
+{
+  "meta": {
+    "host": "@deepseek-ai/dsh@0.3.0-rc.4 (scratch DSH_HOME, Web profile, 1440x900)",
+    "browser": "Google Chrome 157.0.8103.38 (headless, /opt/google/chrome/chrome)",
+    "capturedAt": "2026-12-19",
+    "note": "Computed styles are from getComputedStyle in the live DOM; hashed class prefixes are build-specific and are not stable selectors.",
+    "sourceRoots": [
+      "node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles/design-platform.css",
+      "node_modules/@deepseek-ai/dsh-client-ui-layout/src/client/AppFrame.module.css",
+      "node_modules/@deepseek-ai/dsh-client-ui-conversation/src/client/skeleton/ConversationRoot.module.css",
+      "node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/MenuSurface.module.css"
+    ]
+  },
+  "theme": {
+    "light": {
+      "htmlAttrs": {
+        "lang": "zh-CN",
+        "data-ds-theme-source": "system",
+        "style": "--dsh-hairline-width: 1px; color-scheme: light;",
+        "data-input-modality": "pointer"
+      },
+      "bodyAttrs": {
+        "style": "--dsh-content-font-size: 14px; --dsh-code-font-size: 11px; --dsh-terminal-font-size: 13px;"
+      },
+      "tokens": {
+        "--dsw-alias-bg-base": "#fff",
+        "--dsw-alias-bg-layer-1": "#fff",
+        "--dsw-alias-bg-layer-2": "#fff",
+        "--dsw-alias-bg-layer-3": "#fff",
+        "--dsw-alias-bg-overlay": "#e9ecf2",
+        "--dsw-specific-sidebar-fill": "#f9fafb",
+        "--dsw-specific-input-major": "#fff",
+        "--dsw-specific-bubble": "#edf3fe",
+        "--dsw-specific-bubble-highlight": "#d3e2ff",
+        "--dsw-alias-menu-surface-fill": "",
+        "--dsw-specific-menu": "#fcfdfeb3",
+        "--dsw-menu-backdrop-filter": "blur(40px) saturate(150%)",
+        "--dsw-mask-blur": "none",
+        "--dsw-alias-card-fill": "#fafafa",
+        "--dsw-alias-toast-bg": "#353638",
+        "--dsw-alias-tooltip-bg": "#2c2c2e",
+        "--dsw-alias-hovercard-bg": "#2c2c2e",
+        "--dsw-elevation-panel": "0 0 0 .5px #00000029, 0 3px 8px 0 #00000008, 0 0 16px 0 #00000005",
+        "--dsw-elevation-prominent": "0 0 0 .5px #00000029, 0 3px 8px 0 #0000000a, 0 0 20px 0 #0000000d",
+        "--dsw-elevation-soft": "0 0 0 .5px #00000029, 0 4px 16px 0 #00000008, 0 0 24px 0 #00000008",
+        "--dsw-elevation-stroke-color": "#00000029",
+        "--dsw-alias-border-l1": "#0000000a",
+        "--dsw-alias-border-l2": "#0000001a",
+        "--dsw-alias-border-l3": "#0000001f",
+        "--dsw-alias-border-l4": "#00000029",
+        "--dsw-radius-xs": "4px",
+        "--dsw-radius-sm": "8px",
+        "--dsw-radius-md": "12px",
+        "--dsw-radius-lg": "16px",
+        "--dsw-radius-xl": "20px",
+        "--dsw-radius-panel": "28px",
+        "--dsh-hairline-width": "1px",
+        "--dsh-scrollbar-width": "5px",
+        "--dsh-composer-height": "152px",
+        "--dsw-alias-bg-mask-1": "#0000003d"
+      }
+    },
+    "dark": {
+      "htmlAttrs": {
+        "lang": "zh-CN",
+        "data-ds-theme-source": "dark",
+        "style": "--dsh-hairline-width: 1px; color-scheme: dark;",
+        "data-input-modality": "keyboard"
+      },
+      "bodyAttrs": {
+        "data-ds-dark-theme": "",
+        "style": "--dsh-content-font-size: 14px; --dsh-code-font-size: 11px; --dsh-terminal-font-size: 13px;"
+      },
+      "tokens": {
+        "--dsw-alias-bg-base": "#151517",
+        "--dsw-alias-bg-layer-1": "#232324",
+        "--dsw-alias-bg-layer-2": "#2c2c2e",
+        "--dsw-alias-bg-layer-3": "#353638",
+        "--dsw-alias-bg-overlay": "#61666b",
+        "--dsw-specific-sidebar-fill": "#1b1b1c",
+        "--dsw-specific-input-major": "#2c2c2e",
+        "--dsw-specific-bubble": "#2c2c2e",
+        "--dsw-specific-bubble-highlight": "#43454a",
+        "--dsw-alias-menu-surface-fill": "",
+        "--dsw-specific-menu": "#303136a3",
+        "--dsw-menu-backdrop-filter": "blur(40px) saturate(150%)",
+        "--dsw-mask-blur": "none",
+        "--dsw-alias-card-fill": "#212123",
+        "--dsw-alias-toast-bg": "#43454a",
+        "--dsw-alias-tooltip-bg": "#43454a",
+        "--dsw-alias-hovercard-bg": "#2c2c2e",
+        "--dsw-elevation-panel": "0 0 0 .5px #fff3, 0 3px 8px 0 #00000008, 0 0 16px 0 #00000005",
+        "--dsw-elevation-prominent": "0 0 0 .5px #fff3, 0 3px 8px 0 #0000000a, 0 0 20px 0 #0000000d",
+        "--dsw-elevation-soft": "0 0 0 .5px #fff3, 0 4px 16px 0 #00000008, 0 0 24px 0 #00000008",
+        "--dsw-elevation-stroke-color": "#fff3",
+        "--dsw-alias-border-l1": "#ffffff0f",
+        "--dsw-alias-border-l2": "#ffffff1f",
+        "--dsw-alias-border-l3": "#ffffff29",
+        "--dsw-alias-border-l4": "#fff3",
+        "--dsw-radius-xs": "4px",
+        "--dsw-radius-sm": "8px",
+        "--dsw-radius-md": "12px",
+        "--dsw-radius-lg": "16px",
+        "--dsw-radius-xl": "20px",
+        "--dsw-radius-panel": "28px",
+        "--dsh-hairline-width": "1px",
+        "--dsh-scrollbar-width": "5px",
+        "--dsh-composer-height": "152px",
+        "--dsw-alias-bg-mask-1": "#00000080"
+      }
+    }
+  },
+  "materialPropertyInventory": {
+    "light": [
+      {
+        "tag": "input",
+        "cls": "bhn1Oq_searchInput",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          207,
+          240,
+          4,
+          20
+        ],
+        "text": ""
+      },
+      {
+        "tag": "div",
+        "cls": "baMpPG_exits",
+        "flags": [
+          "contain:strict"
+        ],
+        "rect": [
+          8,
+          268,
+          264,
+          82
+        ],
+        "text": ""
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_titleCluster",
+        "flags": [
+          "mask-image"
+        ],
+        "rect": [
+          296,
+          7,
+          1032,
+          36
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1356,
+          16,
+          0,
+          18
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1356,
+          16,
+          0,
+          18
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "ub2S6a_glow",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1328,
+          11,
+          28,
+          28
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          1407,
+          18,
+          15,
+          15
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "EvIC1a_asideSlot",
+        "flags": [
+          "pos:sticky;z=9"
+        ],
+        "rect": [
+          280,
+          76,
+          1153,
+          0
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "_4AvF3W_headFoldIcon",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1169,
+          102,
+          16,
+          16
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "O_Ebla_chevron",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          343,
+          237,
+          16,
+          16
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          262,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          290,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          318,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "flags": [
+          "will-change:transform",
+          "pos:sticky;z=9"
+        ],
+        "rect": [
+          280,
+          770,
+          868,
+          130
+        ]
+      },
+      {
+        "tag": "button",
+        "cls": "uV2eYG_primary",
+        "flags": [
+          "opacity:0.4"
+        ],
+        "rect": [
+          1061,
+          830,
+          32,
+          32
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "RifKSG_emptyTabHost",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          1440,
+          0,
+          648,
+          900
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          2061,
+          17,
+          15,
+          15
+        ]
+      }
+    ],
+    "dark": [
+      {
+        "tag": "input",
+        "cls": "bhn1Oq_searchInput",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          207,
+          240,
+          4,
+          20
+        ],
+        "text": ""
+      },
+      {
+        "tag": "div",
+        "cls": "baMpPG_exits",
+        "flags": [
+          "contain:strict"
+        ],
+        "rect": [
+          8,
+          268,
+          264,
+          82
+        ],
+        "text": ""
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_titleCluster",
+        "flags": [
+          "mask-image"
+        ],
+        "rect": [
+          296,
+          7,
+          1032,
+          36
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1356,
+          16,
+          0,
+          18
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1356,
+          16,
+          0,
+          18
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "ub2S6a_glow",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1328,
+          11,
+          28,
+          28
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          1407,
+          18,
+          15,
+          15
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "EvIC1a_asideSlot",
+        "flags": [
+          "pos:sticky;z=9"
+        ],
+        "rect": [
+          280,
+          76,
+          1153,
+          0
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "_4AvF3W_headFoldIcon",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          1169,
+          102,
+          16,
+          16
+        ]
+      },
+      {
+        "tag": "span",
+        "cls": "O_Ebla_chevron",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          343,
+          237,
+          16,
+          16
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          262,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          290,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "opacity:0"
+        ],
+        "rect": [
+          344,
+          318,
+          14,
+          14
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "flags": [
+          "will-change:transform",
+          "pos:sticky;z=9"
+        ],
+        "rect": [
+          280,
+          770,
+          868,
+          130
+        ]
+      },
+      {
+        "tag": "button",
+        "cls": "uV2eYG_primary",
+        "flags": [
+          "opacity:0.4"
+        ],
+        "rect": [
+          1061,
+          830,
+          32,
+          32
+        ]
+      },
+      {
+        "tag": "div",
+        "cls": "RifKSG_emptyTabHost",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          1440,
+          0,
+          648,
+          900
+        ]
+      },
+      {
+        "tag": "svg",
+        "cls": "",
+        "flags": [
+          "transform"
+        ],
+        "rect": [
+          2061,
+          17,
+          15,
+          15
+        ]
+      }
+    ]
+  },
+  "surfacesLight": {
+    "frame": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_frame",
+          "attrs": {
+            "class": "pI_x6G_frame",
+            "data-rightbar-collapsed": "true"
+          },
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(255, 255, 255)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_sidebarCol",
+          "attrs": {
+            "class": "pI_x6G_sidebarCol"
+          },
+          "rect": [
+            0,
+            0,
+            280,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(249, 250, 251)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "centerCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_centerCol",
+          "attrs": {
+            "class": "pI_x6G_centerCol"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "rightbarCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_rightbarCol",
+          "attrs": {
+            "class": "pI_x6G_rightbarCol",
+            "data-rightbar-col": "true"
+          },
+          "rect": [
+            1440,
+            0,
+            0,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "overlayLayer": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_overlayLayer",
+          "attrs": {
+            "class": "pI_x6G_overlayLayer",
+            "data-shell-overlay": "true"
+          },
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "20",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "none",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_root hHd-Xa_quietBars",
+          "attrs": {
+            "class": "hHd-Xa_root hHd-Xa_quietBars"
+          },
+          "rect": [
+            0,
+            0,
+            280,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(249, 250, 251)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_scrollArea",
+          "attrs": {
+            "class": "hHd-Xa_scrollArea",
+            "data-sidebar-scrollport": ""
+          },
+          "rect": [
+            4,
+            114,
+            274,
+            740
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/auto",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarFade": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_scrollFade",
+          "attrs": {
+            "class": "hHd-Xa_scrollFade",
+            "aria-hidden": "true"
+          },
+          "rect": [
+            8,
+            830,
+            264,
+            24
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(0, 0, 0, 0), rgb(249, 250, 251))",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "none",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "workspaceRow": {
+      "count": 0,
+      "items": []
+    },
+    "sessionRow": {
+      "count": 12,
+      "items": [
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelRow",
+            "aria-label": "插件",
+            "aria-describedby": "_r_2_"
+          },
+          "rect": [
+            11,
+            122,
+            258,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelRow",
+            "aria-label": "自动化任务",
+            "aria-describedby": "_r_4_"
+          },
+          "rect": [
+            11,
+            156,
+            258,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelUnpin",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelUnpin",
+            "aria-label": "从侧边栏取消固定自动化任务"
+          },
+          "rect": [
+            241,
+            158,
+            28,
+            28
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(173, 178, 184)",
+            "borderRadius": "8px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        }
+      ]
+    },
+    "settingsTrigger": {
+      "count": 0,
+      "items": []
+    },
+    "accountTrigger": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "button",
+          "cls": "yHnPSG_trigger",
+          "attrs": {
+            "type": "button",
+            "class": "yHnPSG_trigger",
+            "data-collapsed": "false",
+            "data-signed-out": "true",
+            "aria-label": "账号菜单",
+            "aria-haspopup": "menu",
+            "aria-expanded": "false"
+          },
+          "rect": [
+            8,
+            858,
+            264,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "span.hRNjzW_root.yHnPSG_anchor{pos=relative;z=auto}",
+            "div.yHnPSG_root",
+            "div.",
+            "div.VOzbGW_triggerRow{pos=relative;z=auto}",
+            "div.",
+            "div.hHd-Xa_settingsArea",
+            "div.hHd-Xa_footArea",
+            "div.hHd-Xa_root.hHd-Xa_quietBars"
+          ]
+        }
+      ]
+    },
+    "convoRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_root",
+          "attrs": {
+            "class": "wSkVaW_root",
+            "data-phase": "active"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(255, 255, 255)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "convoHeader": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "header",
+          "cls": "wSkVaW_header",
+          "attrs": {
+            "class": "wSkVaW_header",
+            "data-window-drag": "true"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "convoBody": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_body",
+          "attrs": {
+            "class": "wSkVaW_body",
+            "data-conversation-content": "",
+            "data-conversation-variant": "main",
+            "data-conversation-session": "session-a81daa30-23b2-45e1-bace-e6903ff2dc54",
+            "data-conversation-region": "chat",
+            "data-content-phase": "active"
+          },
+          "rect": [
+            280,
+            76,
+            1160,
+            824
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "convoScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "attrs": {
+            "class": "wSkVaW_scrollBody",
+            "data-conversation-scroll": ""
+          },
+          "rect": [
+            280,
+            76,
+            1158,
+            824
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.q08b7a_layer",
+            "div.",
+            "div.wSkVaW_body{pos=relative;z=auto}",
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatFrame": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_frame",
+          "attrs": {
+            "class": "EvIC1a_frame"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_root",
+          "attrs": {
+            "class": "EvIC1a_root",
+            "data-chat-following-tail": "",
+            "data-conversation-overscroll": "none",
+            "data-conversation-scroll-anchor": "none"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/clip",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer"
+          ]
+        }
+      ]
+    },
+    "chatScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_scroll",
+          "attrs": {
+            "class": "EvIC1a_scroll",
+            "tabindex": "-1"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "clip/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatColumn": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_column",
+          "attrs": {
+            "class": "EvIC1a_column",
+            "data-chat-flow": ""
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            237
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    },
+    "userBubble": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "ve6bba_bubble",
+          "attrs": {
+            "data-message-bubble": "",
+            "data-text-interaction-source": "",
+            "class": "ve6bba_bubble"
+          },
+          "rect": [
+            630,
+            92,
+            455,
+            42
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(237, 243, 254)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "20px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.Sixlwa_userStack",
+            "div.",
+            "div.Sixlwa_userRow",
+            "div.",
+            "div.EvIC1a_flowItem",
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}"
+          ]
+        }
+      ]
+    },
+    "userRow": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "Sixlwa_userRow",
+          "attrs": {
+            "class": "Sixlwa_userRow"
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_flowItem",
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "flowItemUser": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_flowItem",
+          "attrs": {
+            "class": "EvIC1a_flowItem",
+            "data-chat-anchor-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-flow-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-paging-anchor": "true",
+            "data-chat-node-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-flow-kind": "user",
+            "data-chat-turn": "1"
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea"
+          ]
+        }
+      ]
+    },
+    "flowError": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_flowItem",
+          "attrs": {
+            "class": "EvIC1a_flowItem",
+            "data-chat-anchor-key": "10:turn-error1",
+            "data-chat-flow-key": "10:turn-error1",
+            "data-chat-paging-anchor": "true",
+            "data-chat-node-key": "10:turn-error1",
+            "data-chat-flow-kind": "turn-error",
+            "data-chat-turn": "1"
+          },
+          "rect": [
+            343,
+            261,
+            742,
+            64
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea"
+          ]
+        }
+      ]
+    },
+    "sessionPanel": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "aside",
+          "cls": "_4AvF3W_panel",
+          "attrs": {
+            "id": "dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54",
+            "class": "_4AvF3W_panel",
+            "aria-label": "会话面板",
+            "data-session-panel": "docked"
+          },
+          "rect": [
+            1125,
+            88,
+            300,
+            74
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgb(255, 255, 255)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "",
+            "borderRadius": "16px",
+            "boxShadow": "rgba(0, 0, 0, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_asideSlot{pos=sticky;z=9}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    },
+    "sessionPanelSection": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "section",
+          "cls": "_4AvF3W_section",
+          "attrs": {
+            "class": "_4AvF3W_section",
+            "aria-labelledby": "dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54-environment",
+            "data-session-panel-section": "environment"
+          },
+          "rect": [
+            1133,
+            94,
+            284,
+            62
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "aside#dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54._4AvF3W_panel{ov=auto/auto;pos=absolute;z=auto}",
+            "div.",
+            "div.EvIC1a_asideSlot{pos=sticky;z=9}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div."
+          ]
+        }
+      ]
+    },
+    "sessionPanelProject": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "",
+          "attrs": {
+            "tabindex": "0",
+            "data-session-panel-row": "",
+            "data-session-panel-project": ""
+          },
+          "rect": [
+            1133,
+            122,
+            284,
+            28
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "8px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.",
+            "div.",
+            "div._4AvF3W_body",
+            "section._4AvF3W_section{pos=relative;z=auto}",
+            "aside#dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54._4AvF3W_panel{ov=auto/auto;pos=absolute;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerSeat": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_composerSeat",
+          "attrs": {
+            "class": "wSkVaW_composerSeat",
+            "data-composer-seat": "",
+            "data-conversation-region": "composer"
+          },
+          "rect": [
+            280,
+            770,
+            868,
+            130
+          ],
+          "styles": {
+            "position": "sticky",
+            "zIndex": "9",
+            "bg": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgb(255, 255, 255) 36px)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "transform",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer",
+            "div.",
+            "div.wSkVaW_body{pos=relative;z=auto}",
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerCard": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "attrs": {
+            "tabindex": "-1",
+            "class": "uV2eYG_card",
+            "data-composer-card": "true"
+          },
+          "rect": [
+            327,
+            770,
+            774,
+            100
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(255, 255, 255)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "28px",
+            "boxShadow": "rgba(0, 0, 0, 0.1) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 4px 16px 0px, rgba(0, 0, 0, 0.03) 0px 0px 24px 0px",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div.",
+            "div.wSkVaW_composerSeat{will=transform;pos=sticky;z=9}",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerInput": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_input",
+          "attrs": {
+            "contenteditable": "true",
+            "role": "textbox",
+            "aria-multiline": "true",
+            "data-composer-input": "true",
+            "class": "uV2eYG_input",
+            "data-phase": "plain",
+            "data-placeholder": "发消息或创建任务, / 调用指令, @ 文件或对话",
+            "aria-label": "发消息或创建任务, / 调用指令, @ 文件或对话",
+            "aria-labelledby": "_r_21_",
+            "data-lexical-editor": "true"
+          },
+          "rect": [
+            327,
+            778,
+            770,
+            36
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_grow{pos=relative;z=auto}",
+            "div.uV2eYG_scroll{ov=auto/auto}",
+            "div.uV2eYG_card{pos=relative;z=auto}",
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_scroll",
+          "attrs": {
+            "class": "uV2eYG_scroll",
+            "data-input-scroll": "true"
+          },
+          "rect": [
+            327,
+            778,
+            770,
+            36
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "0px none rgb(15, 17, 21)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_card{pos=relative;z=auto}",
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div.",
+            "div.wSkVaW_composerSeat{will=transform;pos=sticky;z=9}",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    }
+  },
+  "surfacesDark": {
+    "frame": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_frame",
+          "attrs": {
+            "class": "pI_x6G_frame",
+            "data-rightbar-collapsed": "true"
+          },
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(21, 21, 23)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_sidebarCol",
+          "attrs": {
+            "class": "pI_x6G_sidebarCol"
+          },
+          "rect": [
+            0,
+            0,
+            280,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(27, 27, 28)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "centerCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_centerCol",
+          "attrs": {
+            "class": "pI_x6G_centerCol"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "rightbarCol": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_rightbarCol",
+          "attrs": {
+            "class": "pI_x6G_rightbarCol",
+            "data-rightbar-col": "true"
+          },
+          "rect": [
+            1440,
+            0,
+            0,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "overlayLayer": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "pI_x6G_overlayLayer",
+          "attrs": {
+            "class": "pI_x6G_overlayLayer",
+            "data-shell-overlay": "true"
+          },
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "20",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "none",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_root hHd-Xa_quietBars",
+          "attrs": {
+            "class": "hHd-Xa_root hHd-Xa_quietBars"
+          },
+          "rect": [
+            0,
+            0,
+            280,
+            900
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(27, 27, 28)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_scrollArea",
+          "attrs": {
+            "class": "hHd-Xa_scrollArea",
+            "data-sidebar-scrollport": ""
+          },
+          "rect": [
+            4,
+            114,
+            274,
+            740
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/auto",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "sidebarFade": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_scrollFade",
+          "attrs": {
+            "class": "hHd-Xa_scrollFade",
+            "aria-hidden": "true"
+          },
+          "rect": [
+            8,
+            830,
+            264,
+            24
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(0, 0, 0, 0), rgb(27, 27, 28))",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "none",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "workspaceRow": {
+      "count": 0,
+      "items": []
+    },
+    "sessionRow": {
+      "count": 12,
+      "items": [
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelRow",
+            "aria-label": "插件",
+            "aria-describedby": "_r_2_"
+          },
+          "rect": [
+            11,
+            122,
+            258,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelRow",
+            "aria-label": "自动化任务",
+            "aria-describedby": "_r_4_"
+          },
+          "rect": [
+            11,
+            156,
+            258,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelUnpin",
+          "attrs": {
+            "type": "button",
+            "class": "hHd-Xa_panelUnpin",
+            "aria-label": "从侧边栏取消固定自动化任务"
+          },
+          "rect": [
+            241,
+            158,
+            28,
+            28
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(129, 133, 140)",
+            "borderRadius": "8px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide{pos=relative;z=auto}",
+            "nav.hHd-Xa_panelList",
+            "div.hHd-Xa_scrollArea{ov=hidden/auto}",
+            "div.hHd-Xa_scrollRegion{pos=relative;z=auto}",
+            "div.hHd-Xa_root.hHd-Xa_quietBars",
+            "div.",
+            "div.pI_x6G_sidebarCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}"
+          ]
+        }
+      ]
+    },
+    "settingsTrigger": {
+      "count": 0,
+      "items": []
+    },
+    "accountTrigger": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "button",
+          "cls": "yHnPSG_trigger",
+          "attrs": {
+            "type": "button",
+            "class": "yHnPSG_trigger",
+            "data-collapsed": "false",
+            "data-signed-out": "true",
+            "aria-label": "账号菜单",
+            "aria-haspopup": "menu",
+            "aria-expanded": "false"
+          },
+          "rect": [
+            8,
+            858,
+            264,
+            32
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "",
+            "borderRadius": "12px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "span.hRNjzW_root.yHnPSG_anchor{pos=relative;z=auto}",
+            "div.yHnPSG_root",
+            "div.",
+            "div.VOzbGW_triggerRow{pos=relative;z=auto}",
+            "div.",
+            "div.hHd-Xa_settingsArea",
+            "div.hHd-Xa_footArea",
+            "div.hHd-Xa_root.hHd-Xa_quietBars"
+          ]
+        }
+      ]
+    },
+    "convoRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_root",
+          "attrs": {
+            "class": "wSkVaW_root",
+            "data-phase": "active"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            900
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(21, 21, 23)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "hidden/hidden",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div#root.",
+            "body."
+          ]
+        }
+      ]
+    },
+    "convoHeader": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "header",
+          "cls": "wSkVaW_header",
+          "attrs": {
+            "class": "wSkVaW_header",
+            "data-window-drag": "true"
+          },
+          "rect": [
+            280,
+            0,
+            1160,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "convoBody": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_body",
+          "attrs": {
+            "class": "wSkVaW_body",
+            "data-conversation-content": "",
+            "data-conversation-variant": "main",
+            "data-conversation-session": "session-a81daa30-23b2-45e1-bace-e6903ff2dc54",
+            "data-conversation-region": "chat",
+            "data-content-phase": "active"
+          },
+          "rect": [
+            280,
+            76,
+            1160,
+            824
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.pI_x6G_mainPanel",
+            "div.pI_x6G_centerCol{ov=hidden/hidden}",
+            "div.pI_x6G_frame{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "convoScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "attrs": {
+            "class": "wSkVaW_scrollBody",
+            "data-conversation-scroll": ""
+          },
+          "rect": [
+            280,
+            76,
+            1158,
+            824
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.q08b7a_layer",
+            "div.",
+            "div.wSkVaW_body{pos=relative;z=auto}",
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div.",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatFrame": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_frame",
+          "attrs": {
+            "class": "EvIC1a_frame"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatRoot": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_root",
+          "attrs": {
+            "class": "EvIC1a_root",
+            "data-chat-following-tail": "",
+            "data-conversation-overscroll": "none",
+            "data-conversation-scroll-anchor": "none"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/clip",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer"
+          ]
+        }
+      ]
+    },
+    "chatScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_scroll",
+          "attrs": {
+            "class": "EvIC1a_scroll",
+            "tabindex": "-1"
+          },
+          "rect": [
+            280,
+            76,
+            868,
+            269
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "clip/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "chatColumn": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_column",
+          "attrs": {
+            "class": "EvIC1a_column",
+            "data-chat-flow": ""
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            237
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    },
+    "userBubble": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "ve6bba_bubble",
+          "attrs": {
+            "data-message-bubble": "",
+            "data-text-interaction-source": "",
+            "class": "ve6bba_bubble"
+          },
+          "rect": [
+            630,
+            92,
+            455,
+            42
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgb(44, 44, 46)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "20px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.Sixlwa_userStack",
+            "div.",
+            "div.Sixlwa_userRow",
+            "div.",
+            "div.EvIC1a_flowItem",
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}"
+          ]
+        }
+      ]
+    },
+    "userRow": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "Sixlwa_userRow",
+          "attrs": {
+            "class": "Sixlwa_userRow"
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_flowItem",
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "flowItemUser": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_flowItem",
+          "attrs": {
+            "class": "EvIC1a_flowItem",
+            "data-chat-anchor-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-flow-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-paging-anchor": "true",
+            "data-chat-node-key": "13:input-messagefb018a67-cce6-4c5b-8d2b-40675b0e1696",
+            "data-chat-flow-kind": "user",
+            "data-chat-turn": "1"
+          },
+          "rect": [
+            343,
+            92,
+            742,
+            76
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea"
+          ]
+        }
+      ]
+    },
+    "flowError": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "EvIC1a_flowItem",
+          "attrs": {
+            "class": "EvIC1a_flowItem",
+            "data-chat-anchor-key": "10:turn-error1",
+            "data-chat-flow-key": "10:turn-error1",
+            "data-chat-paging-anchor": "true",
+            "data-chat-node-key": "10:turn-error1",
+            "data-chat-flow-kind": "turn-error",
+            "data-chat-turn": "1"
+          },
+          "rect": [
+            343,
+            261,
+            742,
+            64
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_column{pos=relative;z=auto}",
+            "div.EvIC1a_scroll{ov=clip/visible}",
+            "div.EvIC1a_root{ov=visible/clip;pos=relative;z=auto}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea"
+          ]
+        }
+      ]
+    },
+    "sessionPanel": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "aside",
+          "cls": "_4AvF3W_panel",
+          "attrs": {
+            "id": "dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54",
+            "class": "_4AvF3W_panel",
+            "aria-label": "会话面板",
+            "data-session-panel": "docked"
+          },
+          "rect": [
+            1125,
+            88,
+            300,
+            74
+          ],
+          "styles": {
+            "position": "absolute",
+            "zIndex": "auto",
+            "bg": "rgb(35, 35, 36)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "",
+            "borderRadius": "16px",
+            "boxShadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.EvIC1a_asideSlot{pos=sticky;z=9}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div.",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    },
+    "sessionPanelSection": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "section",
+          "cls": "_4AvF3W_section",
+          "attrs": {
+            "class": "_4AvF3W_section",
+            "aria-labelledby": "dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54-environment",
+            "data-session-panel-section": "environment"
+          },
+          "rect": [
+            1133,
+            94,
+            284,
+            62
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "aside#dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54._4AvF3W_panel{ov=auto/auto;pos=absolute;z=auto}",
+            "div.",
+            "div.EvIC1a_asideSlot{pos=sticky;z=9}",
+            "div.EvIC1a_frame{pos=relative;z=auto}",
+            "div.",
+            "div.",
+            "div.wSkVaW_viewArea",
+            "div."
+          ]
+        }
+      ]
+    },
+    "sessionPanelProject": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "",
+          "attrs": {
+            "tabindex": "0",
+            "data-session-panel-row": "",
+            "data-session-panel-project": ""
+          },
+          "rect": [
+            1133,
+            122,
+            284,
+            28
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "8px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.",
+            "div.",
+            "div.",
+            "div.",
+            "div._4AvF3W_body",
+            "section._4AvF3W_section{pos=relative;z=auto}",
+            "aside#dsh-session-panel-session-a81daa30-23b2-45e1-bace-e6903ff2dc54._4AvF3W_panel{ov=auto/auto;pos=absolute;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerSeat": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "wSkVaW_composerSeat",
+          "attrs": {
+            "class": "wSkVaW_composerSeat",
+            "data-composer-seat": "",
+            "data-conversation-region": "composer"
+          },
+          "rect": [
+            280,
+            770,
+            868,
+            130
+          ],
+          "styles": {
+            "position": "sticky",
+            "zIndex": "9",
+            "bg": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgb(21, 21, 23) 36px)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "transform",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div.",
+            "div.q08b7a_layer",
+            "div.",
+            "div.wSkVaW_body{pos=relative;z=auto}",
+            "div.",
+            "div.wSkVaW_root{ov=hidden/hidden;pos=relative;z=auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerCard": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "attrs": {
+            "tabindex": "-1",
+            "class": "uV2eYG_card",
+            "data-composer-card": "true"
+          },
+          "rect": [
+            327,
+            770,
+            774,
+            100
+          ],
+          "styles": {
+            "position": "relative",
+            "zIndex": "auto",
+            "bg": "rgb(44, 44, 46)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "28px",
+            "boxShadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 4px 16px 0px, rgba(0, 0, 0, 0.03) 0px 0px 24px 0px",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div.",
+            "div.wSkVaW_composerSeat{will=transform;pos=sticky;z=9}",
+            "div.wSkVaW_scrollBody{ov=auto/auto}",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerInput": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_input",
+          "attrs": {
+            "contenteditable": "true",
+            "role": "textbox",
+            "aria-multiline": "true",
+            "data-composer-input": "true",
+            "class": "uV2eYG_input",
+            "data-phase": "plain",
+            "data-placeholder": "发消息或创建任务, / 调用指令, @ 文件或对话",
+            "aria-label": "发消息或创建任务, / 调用指令, @ 文件或对话",
+            "aria-labelledby": "_r_2r_",
+            "data-lexical-editor": "true"
+          },
+          "rect": [
+            327,
+            778,
+            770,
+            36
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "visible/visible",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_grow{pos=relative;z=auto}",
+            "div.uV2eYG_scroll{ov=auto/auto}",
+            "div.uV2eYG_card{pos=relative;z=auto}",
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div."
+          ]
+        }
+      ]
+    },
+    "composerScroll": {
+      "count": 1,
+      "items": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_scroll",
+          "attrs": {
+            "class": "uV2eYG_scroll",
+            "data-input-scroll": "true"
+          },
+          "rect": [
+            327,
+            778,
+            770,
+            36
+          ],
+          "styles": {
+            "position": "static",
+            "zIndex": "auto",
+            "bg": "rgba(0, 0, 0, 0)",
+            "backdropFilter": "none",
+            "filter": "none",
+            "opacity": "1",
+            "transform": "none",
+            "translate": "none",
+            "scale": "none",
+            "contain": "none",
+            "willChange": "auto",
+            "isolation": "auto",
+            "overflow": "auto/auto",
+            "border": "0px none rgb(249, 250, 251)",
+            "borderRadius": "0px",
+            "boxShadow": "none",
+            "pointerEvents": "auto",
+            "mixBlendMode": "normal",
+            "perspective": "none"
+          },
+          "chain": [
+            "div.uV2eYG_card{pos=relative;z=auto}",
+            "div.uV2eYG_root",
+            "div.",
+            "div.wSkVaW_composerStack",
+            "div.",
+            "div.",
+            "div.wSkVaW_composerSeat{will=transform;pos=sticky;z=9}",
+            "div.wSkVaW_scrollBody{ov=auto/auto}"
+          ]
+        }
+      ]
+    }
+  },
+  "overlays": {
+    "accountMenu": {
+      "[data-menu-material]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRNjzW_portal",
+          "role": "menu",
+          "dm": "translucent",
+          "rect": [
+            12,
+            726,
+            124,
+            128
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1100",
+          "pos": "fixed",
+          "iso": "isolate",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[data-menu-backing]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_backing",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_material\"]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_material",
+          "role": null,
+          "dm": null,
+          "rect": [
+            12,
+            726,
+            124,
+            128
+          ],
+          "bg": "rgba(48, 49, 54, 0.64)",
+          "bf": "blur(40px) saturate(1.5)",
+          "filter": "none",
+          "z": "-1",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._62tZbq_surface.hRNjzW_list pos=fixed;z=1100;bf=none;tr=none;iso=isolate;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[role=\"menu\"]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRNjzW_portal",
+          "role": "menu",
+          "dm": "translucent",
+          "rect": [
+            12,
+            726,
+            124,
+            128
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1100",
+          "pos": "fixed",
+          "iso": "isolate",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "sessionMenu": {
+      "[data-menu-material]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_surface hRNjzW_list hRNjzW_scrollable hRNjzW_portal",
+          "role": "menu",
+          "dm": "translucent",
+          "rect": [
+            140,
+            288,
+            144,
+            151
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1100",
+          "pos": "fixed",
+          "iso": "isolate",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[role=\"menu\"]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_surface hRNjzW_list hRNjzW_scrollable hRNjzW_portal",
+          "role": "menu",
+          "dm": "translucent",
+          "rect": [
+            140,
+            288,
+            144,
+            151
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1100",
+          "pos": "fixed",
+          "iso": "isolate",
+          "ov": "visible",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "slashPopup": {
+      "[role=\"listbox\"]": [
+        {
+          "tag": "div",
+          "cls": "_3e4SsG_viewport",
+          "role": "listbox",
+          "dm": null,
+          "rect": [
+            331,
+            370,
+            766,
+            392
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "auto",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._62tZbq_surface._3e4SsG_menu pos=absolute;z=100;bf=none;tr=none;iso=isolate;ov=hidden;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_overlayAnchor pos=absolute;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_card pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[data-menu-material]": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_surface _3e4SsG_menu",
+          "role": null,
+          "dm": "translucent",
+          "rect": [
+            327,
+            366,
+            774,
+            400
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "100",
+          "pos": "absolute",
+          "iso": "isolate",
+          "ov": "hidden",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_overlayAnchor pos=absolute;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_card pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"PopupSelect\"], [class*=\"popup\"]": [],
+      "[class*=\"card\"]": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            327,
+            770,
+            774,
+            100
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 4px 16px 0px, rgba(0, 0, 0, 0.03) 0px 0px 24px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.uV2eYG_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_composerStack pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_composerSeat pos=sticky;z=9;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "directoryPicker": {
+      "body > div[role=\"presentation\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_root",
+          "role": "presentation",
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1000",
+          "pos": "fixed",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[role=\"dialog\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_dialog ZuhsRW_dialog",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            380,
+            200,
+            680,
+            500
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_mask\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_mask",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_dialog\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_dialog ZuhsRW_dialog",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            380,
+            200,
+            680,
+            500
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "newFolderDialog": {
+      "[role=\"dialog\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_dialog ZuhsRW_dialog",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            380,
+            200,
+            680,
+            500
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_7dXmda_dialog ZuhsRW_createDialog",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            530,
+            344,
+            380,
+            212
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[role=\"dialog\"] input": [
+        {
+          "tag": "input",
+          "cls": "ZuhsRW_createInput",
+          "role": null,
+          "dm": null,
+          "rect": [
+            554,
+            436,
+            332,
+            44
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "clip",
+          "br": "16px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.ZuhsRW_createBody pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._7dXmda_dialog.ZuhsRW_createDialog pos=relative;z=1;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_mask\"]": [
+        {
+          "tag": "div",
+          "cls": "_7dXmda_mask",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_7dXmda_mask",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div._7dXmda_root pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "settingsDialog": {
+      "[role=\"dialog\"]": [
+        {
+          "tag": "div",
+          "cls": "VOzbGW_panel",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            308,
+            50,
+            824,
+            800
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.VOzbGW_overlay pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_overlay\"]": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_overlayAnchor",
+          "role": null,
+          "dm": null,
+          "rect": [
+            327,
+            770,
+            774,
+            0
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.uV2eYG_card pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.uV2eYG_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_composerStack pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "pI_x6G_overlayLayer",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "20",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.pI_x6G_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div#root. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_overlay",
+          "role": "presentation",
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1000",
+          "pos": "fixed",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_mask\"]": [
+        {
+          "tag": "div",
+          "cls": "VOzbGW_mask",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0.5)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.VOzbGW_overlay pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_card\"]": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            327,
+            770,
+            774,
+            100
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 4px 16px 0px, rgba(0, 0, 0, 0.03) 0px 0px 24px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.uV2eYG_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_composerStack pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_composerSeat pos=sticky;z=9;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            544,
+            196,
+            564,
+            294
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            544,
+            550,
+            564,
+            591
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            544,
+            1201,
+            564,
+            173
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            544,
+            1434,
+            564,
+            169
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "_WvWnq_card",
+          "role": null,
+          "dm": null,
+          "rect": [
+            544,
+            1663,
+            564,
+            56
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "20px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "section._WvWnq_group pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div._WvWnq_section pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.VOzbGW_options pos=static;z=auto;bf=none;tr=none;iso=auto;ov=auto;contain=none"
+          ]
+        }
+      ],
+      "[class*=\"_panel\"]": [
+        {
+          "tag": "svg",
+          "cls": "",
+          "role": null,
+          "dm": null,
+          "rect": [
+            250,
+            28,
+            16,
+            16
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_iconButton.hHd-Xa_toggle pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_logoRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_sidebarCol pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div.pI_x6G_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none"
+          ]
+        },
+        {
+          "tag": "nav",
+          "cls": "hHd-Xa_panelList",
+          "role": null,
+          "dm": null,
+          "rect": [
+            8,
+            122,
+            264,
+            100
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_sidebarCol pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div.pI_x6G_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_panelEntry hHd-Xa_panelEntryWide",
+          "role": null,
+          "dm": null,
+          "rect": [
+            8,
+            122,
+            264,
+            32
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "12px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_sidebarCol pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "role": null,
+          "dm": null,
+          "rect": [
+            11,
+            122,
+            258,
+            32
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "12px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelGlyph",
+          "role": null,
+          "dm": null,
+          "rect": [
+            20,
+            130,
+            16,
+            16
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelTitle hHd-Xa_wide",
+          "role": null,
+          "dm": null,
+          "rect": [
+            42,
+            127,
+            28,
+            22
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelTrailing",
+          "role": null,
+          "dm": null,
+          "rect": [
+            231,
+            138,
+            0,
+            0
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "hHd-Xa_panelEntry hHd-Xa_panelEntryWide",
+          "role": null,
+          "dm": null,
+          "rect": [
+            8,
+            156,
+            264,
+            32
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "12px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_sidebarCol pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "role": null,
+          "dm": null,
+          "rect": [
+            11,
+            156,
+            258,
+            32
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "12px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelGlyph",
+          "role": null,
+          "dm": null,
+          "rect": [
+            20,
+            164,
+            16,
+            16
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelTitle hHd-Xa_wide",
+          "role": null,
+          "dm": null,
+          "rect": [
+            42,
+            161,
+            70,
+            22
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelTrailing",
+          "role": null,
+          "dm": null,
+          "rect": [
+            231,
+            172,
+            0,
+            0
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelUnpin",
+          "role": null,
+          "dm": null,
+          "rect": [
+            241,
+            158,
+            28,
+            28
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "8px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.hHd-Xa_panelEntry.hHd-Xa_panelEntryWide pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "button",
+          "cls": "hHd-Xa_panelRow",
+          "role": null,
+          "dm": null,
+          "rect": [
+            8,
+            190,
+            264,
+            32
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "12px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "span.hRNjzW_root.hHd-Xa_moreAnchor pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelGlyph",
+          "role": null,
+          "dm": null,
+          "rect": [
+            20,
+            198,
+            16,
+            16
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "span.hRNjzW_root.hHd-Xa_moreAnchor pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "span",
+          "cls": "hHd-Xa_panelTitle hHd-Xa_wide",
+          "role": null,
+          "dm": null,
+          "rect": [
+            42,
+            195,
+            28,
+            22
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "button.hHd-Xa_panelRow pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "span.hRNjzW_root.hHd-Xa_moreAnchor pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "nav.hHd-Xa_panelList pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_scrollArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=hidden auto;contain=none",
+            "div.hHd-Xa_scrollRegion pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.hHd-Xa_root pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "aside",
+          "cls": "_4AvF3W_panel",
+          "role": null,
+          "dm": null,
+          "rect": [
+            1125,
+            88,
+            300,
+            74
+          ],
+          "bg": "rgb(35, 35, 36)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "auto",
+          "br": "16px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.EvIC1a_asideSlot pos=sticky;z=9;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.EvIC1a_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.wSkVaW_viewArea pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "P3OORG_panel",
+          "role": null,
+          "dm": null,
+          "rect": [
+            792,
+            0,
+            648,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "absolute",
+          "iso": "auto",
+          "ov": "clip",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.P3OORG_session pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_rightbarCol pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "P3OORG_panelBody",
+          "role": null,
+          "dm": null,
+          "rect": [
+            792,
+            0,
+            648,
+            900
+          ],
+          "bg": "rgba(0, 0, 0, 0)",
+          "bf": "none",
+          "filter": "none",
+          "z": "auto",
+          "pos": "static",
+          "iso": "auto",
+          "ov": "visible",
+          "br": "0px",
+          "shadow": "none",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.P3OORG_panel pos=absolute;z=auto;bf=none;tr=none;iso=auto;ov=clip;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.P3OORG_session pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_rightbarCol pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div.pI_x6G_frame pos=relative;z=auto;bf=none;tr=none;iso=auto;ov=hidden;contain=none"
+          ]
+        },
+        {
+          "tag": "div",
+          "cls": "VOzbGW_panel",
+          "role": "dialog",
+          "dm": null,
+          "rect": [
+            308,
+            50,
+            824,
+            800
+          ],
+          "bg": "rgb(44, 44, 46)",
+          "bf": "none",
+          "filter": "none",
+          "z": "1",
+          "pos": "relative",
+          "iso": "auto",
+          "ov": "hidden",
+          "br": "28px",
+          "shadow": "rgba(255, 255, 255, 0.2) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "transform": "none",
+          "opacity": "1",
+          "will": "auto",
+          "contain": "none",
+          "chain": [
+            "div.VOzbGW_overlay pos=fixed;z=1000;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "div. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none",
+            "body. pos=static;z=auto;bf=none;tr=none;iso=auto;ov=visible;contain=none"
+          ]
+        }
+      ]
+    },
+    "tooltip": [
+      {
+        "tag": "SPAN",
+        "cls": "GmDIwq_bubble",
+        "role": "tooltip",
+        "text": "复制",
+        "rect": [
+          1051,
+          176,
+          40,
+          26
+        ],
+        "bg": "rgb(67, 69, 74)",
+        "color": "rgb(255, 255, 255)",
+        "z": "100",
+        "pos": "fixed",
+        "bf": "none",
+        "br": "8px",
+        "transform": "matrix(1, 0, 0, 1, -20.0078, 0)",
+        "shadow": "none",
+        "opacity": "1",
+        "animation": "GmDIwq_tooltip-in",
+        "html": "<span class=\"GmDIwq_bubble\" data-side=\"bottom\" data-align=\"center\" role=\"tooltip\" style=\"left: 1071px; top: 176px; visibility: visible;\"><span class=\"GmDIwq_label\">复制</span></span>",
+        "parent": "DIV",
+        "parentId": "",
+        "chain": [
+          "div.xzv4MW_actions pos=static;z=auto;tr=none;bf=none",
+          "div.Sixlwa_userRow pos=static;z=auto;tr=none;bf=none",
+          "div. pos=static;z=auto;tr=none;bf=none",
+          "div.EvIC1a_flowItem pos=static;z=auto;tr=none;bf=none"
+        ]
+      }
+    ],
+    "workspaceMenu": {
+      "cls": "_62tZbq_surface hRNjzW_list hRNjzW_scrollable hRNjzW_portal",
+      "role": "menu",
+      "rect": [
+        473,
+        438,
+        144,
+        83
+      ],
+      "z": "1100",
+      "pos": "fixed",
+      "iso": "isolate",
+      "shadow": "rgba(255, 255, 255, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+      "br": "16px",
+      "material": {
+        "bg": "rgba(48, 49, 54, 0.64)",
+        "bf": "blur(40px) saturate(1.5)"
+      },
+      "text": "project添加工作区…",
+      "html": "<div data-anchor-side=\"bottom\" data-anchor-align=\"start\" role=\"menu\" data-menu-material=\"translucent\" class=\"_62tZbq_surface hRNjzW_list hRNjzW_scrollable hRNjzW_portal\" style=\"position-anchor: --dsh-menu-trigger-_r_j_; --dsh-menu-visible-rows: 6; --dsh-menu-anchor: --dsh-menu-_r_1j_; --dsh-menu-enter: 40ms; --dsh-menu-dismiss: 80ms; --dsh-menu-replace: 10ms;\"><div aria-hidden=\"true\" class=\"_62tZbq_material\"></div><div class=\"hRNjzW_viewport\" role=\"presentation\"><div class=\"hRNjzW_itemWrap\"><button type=\"button\" role=\"menuitem\" class=\"hRNjzW_item hRNjzW_selected\"><span aria-hidden=\"true\" class=\"hRNjzW_itemIcon\"><svg width=\"16\" height=\"16\" data-icon=\"dsw-icon-folder-close-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-folder-close-regular\"></use></svg></span><span class=\"hRNjzW_itemLabel\">project</span><svg width=\"16\" height=\"16\" class=\"hRNjzW_check\" data-icon=\"dsw-icon-check-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-check-outline-regular\"></use></svg></button></div></div><div class=\"hRNjzW_footer\" role=\"presentation\"><div class=\"hRNjzW_itemWrap\"><button type=\"button\" role=\"menuitem\" class=\"hRNjzW_item\"><span aria-hidden=\"true\" class=\"hRNjzW_itemIcon\"><svg width=\"16\" height=\"16\" data-icon=\"dsw-icon-plus-outline-regular\" aria-hidden=\"true\"><use href=\"#dsw-icon-plus-outline-regular\"></use></svg></span><span class=\"hRNjzW_itemLabel\">添加工作区…</span></button></div></div></div>"
+    }
+  },
+  "sidebar": {
+    "root": {
+      "tag": "div",
+      "cls": "hHd-Xa_root",
+      "attrs": {
+        "class": "hHd-Xa_root"
+      },
+      "rect": [
+        0,
+        0,
+        280,
+        900
+      ],
+      "bg": "rgb(27, 27, 28)",
+      "bf": "none",
+      "ov": "visible",
+      "pos": "static",
+      "z": "auto"
+    },
+    "brandRow": {
+      "tag": "div",
+      "cls": "hHd-Xa_logoRow",
+      "attrs": {
+        "class": "hHd-Xa_logoRow",
+        "data-window-drag": "true"
+      },
+      "rect": [
+        8,
+        6,
+        264,
+        60
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bf": "none",
+      "ov": "hidden",
+      "pos": "static",
+      "z": "auto"
+    },
+    "rows": [
+      {
+        "tag": "div",
+        "cls": "YDXeBa_projectRow",
+        "attrs": {
+          "class": "YDXeBa_projectRow",
+          "data-row-key": "workspace:27c37e6f-1f21-472b-b0ac-74d0947364b7",
+          "role": "treeitem",
+          "aria-expanded": "true",
+          "tabindex": "0",
+          "draggable": "true"
+        },
+        "rect": [
+          8,
+          268,
+          264,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "bf": "none",
+        "ov": "visible",
+        "pos": "static",
+        "z": "auto"
+      },
+      {
+        "tag": "div",
+        "cls": "YDXeBa_sessionRow YDXeBa_selected",
+        "attrs": {
+          "data-row-key": "session:session-9e84e9e5-6178-4f00-b4ca-b108824e571b",
+          "class": "YDXeBa_sessionRow YDXeBa_selected",
+          "role": "treeitem",
+          "aria-selected": "true",
+          "tabindex": "0",
+          "draggable": "false"
+        },
+        "rect": [
+          8,
+          302,
+          264,
+          32
+        ],
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "bf": "none",
+        "ov": "visible",
+        "pos": "static",
+        "z": "auto"
+      },
+      {
+        "tag": "div",
+        "cls": "YDXeBa_sessionRow",
+        "attrs": {
+          "data-row-key": "session:session-d358908a-575a-413a-94b0-8ecd3d3c3515",
+          "class": "YDXeBa_sessionRow",
+          "role": "treeitem",
+          "aria-selected": "false",
+          "tabindex": "0",
+          "draggable": "true"
+        },
+        "rect": [
+          8,
+          336,
+          264,
+          32
+        ],
+        "bg": "rgba(0, 0, 0, 0)",
+        "bf": "none",
+        "ov": "visible",
+        "pos": "static",
+        "z": "auto"
+      }
+    ]
+  },
+  "noteOnUnlisted": {
+    "rightSidebar": "captured live: [data-rightbar-col] .P3OORG_panel[data-sidebar-right-panel=push] width 648px; inner .RifKSG_tabHost background var(--dsw-alias-bg-base); dock host carries transform: translateX during open/close; panel overflow: clip",
+    "toast": "captured live: body > div.Qxl3iq_toast[role=alert] fixed top 40px left 50%, z-index 1100, background rgb(67,69,74), border-radius 16px, box-shadow lv3",
+    "pluginPage": "captured live: ul.X_2TxG_cards > li.X_2TxG_cardLink (radius 20px, transparent background, hover fill)"
+  },
+  "correction": {
+    "settingsSections": "4 navigation sections in the signed-out Web profile: 通用设置 / 模型 / Agent 预设 / 远程连接 (+ 账号 only when signed in and account access is available). 通用设置 contains 6 groups: 常规 / 会话偏好 / 交互与快捷键 / 通知 / 数据管理 / 版本与更新.",
+    "commandPalette": "The host has no global command palette; / and @ use the composer popup (PopupSelectView/MenuView); workspace, preset and model pickers use Menu (MenuSurface) portals."
+  }
+}
