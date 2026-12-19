@@ -154,9 +154,20 @@ describe('STATIC_CSS invariants', () => {
     // The base rule keeps the layout only; the material comes from the shared
     // rule above, which is why no fill is declared here.
     expect(dialog?.body).not.toContain('background:')
+    // Frost keeps main's 20px dialog radius; only liquid rounds to 22px.
+    expect(dialog?.body).toContain('border-radius: 20px')
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-dialog')?.body).toContain('border-radius: 22px')
     const mask = all.find((r) => r.selector === '.vx-dialog-mask')
     expect(mask?.body).toContain('var(--dsw-alias-bg-mask-1')
     expect(mask?.body).not.toContain('backdrop-filter')
+  })
+
+  it('suspends the full floating backdrop pass while the pointer is moving', () => {
+    const frozen = all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen]')
+    expect(frozen).toBeDefined()
+    expect(frozen?.body).toContain('backdrop-filter: blur(4px) !important')
+    expect(frozen?.body).not.toContain('saturate')
+    expect(frozen?.body).not.toContain('brightness')
   })
 
   it('ships entrance/exit motion for every floating surface', () => {
@@ -182,9 +193,11 @@ describe('STATIC_CSS invariants', () => {
     const popover = all.find((r) => r.selector === '.vx-popover')
     expect(popover?.body).toContain('display: flex')
     expect(popover?.body).toContain('overflow: hidden')
-    // The radius also feeds the liquid filter's geometry; losing it produced a
+    // Frost keeps main's 16px popover radius; liquid rounds to 18px. The
+    // radius also feeds the liquid filter's geometry, so losing it produced a
     // square card and an r0 lens on the live Desktop host.
-    expect(popover?.body).toContain('border-radius: 18px')
+    expect(popover?.body).toContain('border-radius: 16px')
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-popover')?.body).toContain('border-radius: 18px')
     expect(all.find((r) => r.selector === '.vx-pop-head')?.body).toContain('padding: 12px 14px 6px')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('overflow: auto')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('padding: 4px 14px 10px')

@@ -597,6 +597,17 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   isolation: isolate;
   --vx-rim-alpha: var(--vx-rim-alpha-base);
 }
+/* Pointer motion suspends the full floating backdrop pass: while the pointer
+   keeps moving, floating surfaces keep fill, rim and highlight with only a
+   pure 4px blur (no saturate/brightness, no displacement lens) and no per-frame
+   highlight repaint. The engine removes this attribute after the pointer
+   settles and the full material returns. A/B on SwiftShader showed no-filter
+   lost too much contrast (underlying copy showed through sharply), while
+   pure blur(4px) stayed at the 60fps budget. */
+.vx-liquid [data-vx-glass-frozen] {
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
 /* The rim is only installed where a pseudo-element is free; the engine records
    which one (after preferred, before as the fallback). Only liquid renders
    it (--vx-rim is none in frost and when glass is off). */
@@ -1440,7 +1451,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   width: min(520px, 100%);
   pointer-events: auto;
   border: none;
-  border-radius: 22px;
+  border-radius: 20px;
   animation: vx-dialog-in var(--vx-dur-dialog) var(--vx-ease-out);
 }
 .vx-dialog[data-state='closed'] { animation: vx-dialog-out .16s var(--vx-ease-in) forwards; }
@@ -1531,12 +1542,16 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   flex-direction: column;
   overflow: hidden;
   padding: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   scrollbar-width: thin;
   scrollbar-color: var(--dsh-scrollbar-thumb, rgba(0, 0, 0, .2)) transparent;
 }
 .vx-popover[data-state='open'] { animation: vx-pop-in var(--vx-dur-pop) var(--vx-ease-out); }
 .vx-popover[data-state='closed'] { animation: vx-pop-out var(--vx-dur-close) var(--vx-ease-in) forwards; }
+/* Liquid rounds floating surfaces slightly more than frost: the new radii are
+   liquid-only so frost keeps main's 16px popover / 20px dialog geometry. */
+.vx-liquid .vx-popover { border-radius: 18px; }
+.vx-liquid .vx-dialog { border-radius: 22px; }
 /* A scale animation distorts an SVG backdrop filter's coordinate space. Liquid
    cards slide/fade instead of scaling so the refraction stays aligned while
    the card enters. */

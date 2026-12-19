@@ -243,6 +243,7 @@ class GlassDocument {
 }
 
 const previousElement = (globalThis as { HTMLElement?: unknown }).HTMLElement
+const previousDomElement = (globalThis as { Element?: unknown }).Element
 const previousResizeObserver = (globalThis as { ResizeObserver?: unknown }).ResizeObserver
 const previousMutationObserver = (globalThis as { MutationObserver?: unknown }).MutationObserver
 
@@ -250,6 +251,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   ;(globalThis as { HTMLElement?: unknown }).HTMLElement = previousElement
+  ;(globalThis as { Element?: unknown }).Element = previousDomElement
   ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = previousResizeObserver
   ;(globalThis as { MutationObserver?: unknown }).MutationObserver = previousMutationObserver
 })
@@ -648,6 +650,38 @@ describe('glass engine performance guards', () => {
       hostSurfaces: true,
     })
     expect(host.getAttribute('data-vx-glass')).toBeNull()
+    disposeGlassDocument(doc as never)
+  })
+})
+
+describe('glass engine pointer motion', () => {
+  it('suspends floating filters and highlight writes while moving, restoring after settle', async () => {
+    installHTMLElement()
+    ;(globalThis as unknown as { Element: typeof GlassElement }).Element = GlassElement
+    const doc = new GlassDocument()
+    const popover = new GlassElement(doc, 'div').addClass('vx-popover')
+    popover.setRect(500, 300, 200, 160)
+    doc.body.appendChild(popover)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid')
+    expect(popover.style.getPropertyValue('backdrop-filter')).toContain('url(#')
+
+    const listener = doc.listeners.get('pointermove')?.[0] as ((event: unknown) => void) | undefined
+    expect(listener).toBeDefined()
+    listener?.({ clientX: 300, clientY: 220, target: popover })
+    expect(popover.getAttribute('data-vx-glass-frozen')).toBe('1')
+    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    expect(popover.style.getPropertyValue('backdrop-filter')).toBe('')
+    // No per-frame highlight write during motion.
+    expect(popover.style.getPropertyValue('--vx-light-x')).toBe('')
+
+    await new Promise((resolve) => setTimeout(resolve, 230))
+    expect(popover.hasAttribute('data-vx-glass-frozen')).toBe(false)
+    expect(popover.style.getPropertyValue('--vx-light-x')).toBe('100px')
+    expect(popover.style.getPropertyValue('--vx-light-y')).toBe('60px')
+    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid')
+    expect(popover.style.getPropertyValue('backdrop-filter')).toContain('url(#')
     disposeGlassDocument(doc as never)
   })
 })
