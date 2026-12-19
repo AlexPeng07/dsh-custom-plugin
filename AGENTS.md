@@ -20,8 +20,10 @@ daily token usage.
     `route-handlers.ts` (handlers) registered by `routes.ts`; `host-service.ts`
     and `status-tool.ts` are the coordination layer, with subsystems `backup` /
     `credentials` / `usage` / `extract` / `account` / `mermaid-service`.
-  - Client: `src/client/custom.tsx` only owns the store instance, slot
-    registration and the disposer; feature controllers and wiring live in
+  - Client: `src/client/custom.tsx` owns the store instance, the subscription
+    primitives (`shallowEqual`, `useSSelector`, `useBridgedSessions` /
+    `useBridgedWorkspaces`), slot registration, controller/wiring instantiation
+    and the disposer; feature controllers and wiring live in
     `src/client/features/*` (including `runtime.ts`, `state-controller.ts`,
     `overlay-root.tsx`), page-global appearance effects in
     `src/client/appearance/` (`controller.ts` wires `painter.ts`, `bindings.ts`
@@ -290,8 +292,10 @@ daily token usage.
   with backoff, fails fast when the target is a directory, and only then falls
   back to an in-place write verified by reading the document back.
 - State-document invariants (all covered by `tests/state.spec.ts` /
-  `tests/state-merge.spec.ts` / `tests/loader-entry.spec.ts` — keep them holding
-  when touching `src/state-model.ts`, `src/state-merge.ts`, `src/state-file.ts`,
+  `tests/state-merge.spec.ts` / `tests/loader-entry.spec.ts`, with the
+  `credentialStatus` TTL cache covered by `tests/host-apikey.spec.ts` /
+  `tests/routes.spec.ts` — keep them holding when touching
+  `src/state-model.ts`, `src/state-merge.ts`, `src/state-file.ts`,
   `src/index.ts`, `src/host-service.ts`):
   - `loadStateFile` distinguishes ENOENT (fresh install) from transient read
     errors (1.5s/3s/6s retry ladder) and corruption (rename aside as
@@ -320,8 +324,10 @@ daily token usage.
   `scroll-behavior`/`data-vx-anti` attributes, in-place Mermaid
   wrappers, pending balance/load-retry/greeting timers, the calm-zone measure
   poll); a new global effect added to the appearance painter needs a matching
-  line in `appearance/painter.ts`'s `dispose()`, and a new chat-DOM scanner
-  effect in `features/mermaid-controller.ts`'s `dispose()` — the entry disposer
+  line in `appearance/painter.ts`'s `dispose()`; the chat-DOM scanner's
+  `MutationObserver` and debounce timer are cleaned up in
+  `features/mermaid-wiring.tsx`'s effect cleanup (`mermaid-controller.ts`'s
+  `dispose()` only stops scanning and restores wrappers) — the entry disposer
   at the bottom of `src/client/custom.tsx` calls every controller's `dispose()`.
   `saveCfg`
   refuses to POST until a state read has succeeded (`cfgLoaded`) — unloaded
@@ -390,18 +396,18 @@ daily token usage.
     included — so there is no partial patch above the transcript. Its edges
     carry a linear feather from the family recipe, but the geometry is a plain
     rectangle: no diagonal distance field and no rounded/irregular fade shape.
-    `bg-runtime.ts` measures the centre column geometrically
-    (`measureContentZone` / `bg-columns.ts`): walk up from the
-    composer to the nearest ancestor that spans ≥75% of the viewport, is ≥60%
-    of its height, and has at least one tall narrow sibling (sidebar/rail or
-    right panel); the direct child containing the composer is the centre
-    column. No hashed shell class names are involved. `bg-runtime.ts` observes
-    that centre element with a `ResizeObserver`; every layout frame during a
-    sidebar/right-panel transition (or a drag) calls `pushBgFocus`, which sets
+    `bg-runtime.ts` measures the centre column through `measureContentZone`
+    (`bg-veil.ts`), whose geometry walk-up lives in `bg-columns.ts`: walk up
+    from the composer to the nearest ancestor that spans ≥75% of the viewport,
+    is ≥60% of its height, and has at least one tall narrow sibling (sidebar/
+    rail or right panel); the direct child containing the composer is the
+    centre column. No hashed shell class names are involved. In `bg-runtime.ts`,
+    a `ResizeObserver` observes that centre element; every layout frame during
+    a sidebar/right-panel transition (or a drag) calls `pushBgFocus`, which sets
     the veil's `left/top/width/height` directly — the veil moves in lockstep
-    with the column instead of chasing a tween. A 300 ms poll only re-anchors
-    the observer when the column element is replaced; the only CSS transition
-    left on the veil is the 180 ms opacity fade for the 避让正文 switch. The
+    with the column instead of chasing a tween. There, a 300 ms poll only
+    re-anchors the observer when the column element is replaced; the only CSS
+    transition left on the veil is the 180 ms opacity fade for the 避让正文 switch. The
     renderer wrappers no longer own a mask (`setFocus`/`buildFocusMask` are
     gone); `bg-focus.ts` no longer exists.
 - **2026-12-04 open-source background redo (current source of truth).** Both
