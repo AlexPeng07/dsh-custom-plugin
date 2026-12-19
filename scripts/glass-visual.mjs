@@ -85,19 +85,19 @@ const PAGE = `<!doctype html>
     <div class="sidebar" id="sidebar">
       <strong>侧边栏</strong>
       <p>项目文件夹、会话列表与工作区切换。</p>
-      <p>这段文字用来确认玻璃开启后侧边栏仍然可读。</p>
+      <p>这段文字用来确认高级材质开启后侧边栏仍然可读。</p>
     </div>
     <div class="center">
       <div class="stripes" id="stripes"></div>
-      <div class="card" id="card"><strong>会话卡片</strong><p>正文内容面，卡片本身不应叠加第二层玻璃。</p></div>
-      <div class="card"><strong>第二张卡片</strong><p>玻璃开启后卡片应当透出底层的氛围色。</p></div>
+      <div class="card" id="card"><strong>会话卡片</strong><p>正文内容面，卡片本身不应叠加第二层高级材质。</p></div>
+      <div class="card"><strong>第二张卡片</strong><p>高级材质开启后卡片应当透出底层的氛围色。</p></div>
     </div>
     <div data-shell-overlay>
       <div class="vx-root">
         <div class="pop vx-popover" id="pop" role="dialog" aria-modal="false" aria-label="个性化">
           <p><strong>个性化中心</strong></p>
-          <p>液态玻璃应当在边缘折射背后的条纹，中心保持干净。</p>
-          <p>毛玻璃应当把条纹模糊成一片哑光。</p>
+          <p>液态高级材质应当在边缘折射背后的条纹，中心保持干净。</p>
+          <p>雾面高级材质应当把条纹模糊成一片哑光。</p>
         </div>
       </div>
     </div>
