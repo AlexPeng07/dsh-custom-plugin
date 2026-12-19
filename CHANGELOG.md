@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.13.5 — 2026-12-19
+
+#### 架构解耦
+
+- 收口剩余跨层耦合：抽取 `src/shared/*` 共享分层，收紧 `features/*` 边界，
+  修复设置页与命令面板的跨文档与响应性问题，并把架构测试的导入解析改为
+  基于 TypeScript AST。
+
+#### 兼容性
+
+- 恢复 `lib/types` 深层路径（`usage` / `pricing` / `productivity`）的 node10
+  模块解析兼容性。
+
+#### 文档
+
+- 刷新架构文档中的数字。
+
 ## 0.13.4 — 2026-12-19
 
 #### 架构解耦
