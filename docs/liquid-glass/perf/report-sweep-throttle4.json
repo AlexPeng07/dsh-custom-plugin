@@ -5,22 +5,22 @@
       "label": "frost-sweep",
       "stats": {
         "frames": 481,
-        "durationMs": 8033,
-        "fps": 59.75,
+        "durationMs": 8016,
+        "fps": 59.88,
         "p50": 16.7,
-        "p95": 16.8,
+        "p95": 16.7,
         "p99": 16.8,
-        "max": 50,
+        "max": 33.3,
         "over20ms": 1,
         "over33ms": 1,
         "over33Pct": 0.21,
         "longAt": [
           {
-            "t": 1833,
-            "d": 50
+            "t": 1433,
+            "d": 33.3
           }
         ],
-        "wallMs": 8033,
+        "wallMs": 8017,
         "moves": 480
       },
       "rows": {
@@ -37,7 +37,7 @@
         }
       },
       "midSample": {
-        "t": 10303,
+        "t": 10468,
         "frozen": 0,
         "filter": "blur(30px) saturate(1.45) brightness(1.03)",
         "light": "",
@@ -55,38 +55,34 @@
       "label": "liquid-current",
       "stats": {
         "frames": 481,
-        "durationMs": 8183,
-        "fps": 58.66,
+        "durationMs": 8100,
+        "fps": 59.26,
         "p50": 16.7,
         "p95": 16.8,
-        "p99": 33.4,
-        "max": 66.8,
-        "over20ms": 5,
-        "over33ms": 5,
-        "over33Pct": 1.04,
+        "p99": 16.8,
+        "max": 66.6,
+        "over20ms": 4,
+        "over33ms": 3,
+        "over33Pct": 0.63,
         "longAt": [
           {
-            "t": 1733,
-            "d": 66.8
-          },
-          {
-            "t": 1933,
+            "t": 1567,
             "d": 66.6
-          },
-          {
-            "t": 2000,
-            "d": 66.7
           },
           {
             "t": 2033,
             "d": 33.4
           },
           {
-            "t": 2117,
-            "d": 33.4
+            "t": 2066,
+            "d": 33.2
+          },
+          {
+            "t": 2100,
+            "d": 33.3
           }
         ],
-        "wallMs": 8170,
+        "wallMs": 8099,
         "moves": 480
       },
       "rows": {
@@ -103,7 +99,7 @@
         }
       },
       "midSample": {
-        "t": 9648,
+        "t": 9683,
         "frozen": 1,
         "filter": "blur(4px)",
         "light": "",

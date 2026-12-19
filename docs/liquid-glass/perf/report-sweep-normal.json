@@ -15,7 +15,7 @@
         "over33ms": 0,
         "over33Pct": 0,
         "longAt": [],
-        "wallMs": 7993,
+        "wallMs": 7989,
         "moves": 480
       },
       "rows": {
@@ -32,7 +32,7 @@
         }
       },
       "midSample": {
-        "t": 8667,
+        "t": 8075,
         "frozen": 0,
         "filter": "blur(30px) saturate(1.45) brightness(1.03)",
         "light": "",
@@ -60,7 +60,7 @@
         "over33ms": 0,
         "over33Pct": 0,
         "longAt": [],
-        "wallMs": 7995,
+        "wallMs": 7996,
         "moves": 480
       },
       "rows": {
@@ -77,7 +77,7 @@
         }
       },
       "midSample": {
-        "t": 7963,
+        "t": 8043,
         "frozen": 1,
         "filter": "blur(4px)",
         "light": "",

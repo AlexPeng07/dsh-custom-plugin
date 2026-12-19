@@ -213,26 +213,26 @@
     },
     "cpuThrottle4x": {
       "frost": {
-        "fps": 59.75,
+        "fps": 59.88,
         "p50": 16.7,
-        "p95": 16.8,
+        "p95": 16.7,
         "p99": 16.8,
-        "max": 50,
+        "max": 33.3,
         "over20ms": 1,
         "over33ms": 1,
         "over33Pct": 0.21
       },
       "liquid": {
-        "fps": 58.66,
+        "fps": 59.26,
         "p50": 16.7,
         "p95": 16.8,
-        "p99": 33.4,
-        "max": 66.8,
-        "over20ms": 5,
-        "over33ms": 5,
-        "over33Pct": 1.04
+        "p99": 16.8,
+        "max": 66.6,
+        "over20ms": 4,
+        "over33ms": 3,
+        "over33Pct": 0.63
       },
-      "relativeFpsDropPct": 1.82
+      "relativeFpsDropPct": 1.04
     }
   },
   "candidatesThrottle4xPeriod07": {
@@ -368,5 +368,6 @@
       "over33Pct": 5.38
     }
   },
-  "chosenFix": "During liquid pointer motion (data-vx-glass-frozen): backdrop-filter drops to pure blur(4px); highlight vars are not written; list rows use a composited opacity-only ::before for hover feedback instead of background-color transition/repaint. After 150ms idle the attribute is removed, final highlight is applied once, and the full liquid lens/filter is restored."
+  "chosenFix": "During liquid pointer motion (data-vx-glass-frozen): backdrop-filter drops to pure blur(4px); highlight vars are not written; list rows use a composited ::before for hover feedback with both the row transition and the ::before opacity transition set to none (instant hover switch). After 150ms idle the attribute is removed, final highlight is applied once, and the full liquid lens/filter is restored.",
+  "lastFix": "Removed the remaining 0.1s opacity transition on the frozen row ::before; hover opacity still switches to 1 instantly. Normal full-row sweep 60fps/60fps p95 16.7ms; 4x throttle 59.26 vs 59.88fps (-1.04%), p95 16.8ms, >33ms 3 frames (0.63%)."
 }

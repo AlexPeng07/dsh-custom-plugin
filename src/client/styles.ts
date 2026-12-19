@@ -612,8 +612,10 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    a background-color transition on the row invalidated the dialog's paint
    every frame, and each paint re-rasterized its backdrop pass (traced: 42
    dialog paints / 247 ms raster in 2.5 s vs 1 paint / 7 ms after this rule).
-   During motion the highlight moves to a composited ::before that only
-   animates opacity, so hover feedback stays without repainting the panel. */
+   During motion the highlight moves to a composited ::before that switches
+   instantly (no opacity transition either — the 0.1s transition itself kept
+   invalidating frames during a full sweep), so hover feedback stays without
+   repainting the panel. */
 .vx-liquid [data-vx-glass-frozen] .vx-list-item {
   position: relative;
   isolation: isolate;
@@ -629,7 +631,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   border-radius: inherit;
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
   opacity: 0;
-  transition: opacity .1s var(--vx-ease);
+  transition: none !important;
   will-change: opacity;
   pointer-events: none;
   z-index: -1;
