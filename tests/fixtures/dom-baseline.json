@@ -6750,8 +6750,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "hero",
                                           "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after"
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "frost"
                                         },
                                         "children": [
                                           {
@@ -15192,8 +15192,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "hero",
                                           "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after"
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "frost"
                                         },
                                         "children": [
                                           {
@@ -23782,8 +23782,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -33952,8 +33952,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -44775,8 +44775,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -55704,8 +55704,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -59711,7 +59711,7 @@
                                                   "class": "vx-section-title"
                                                 },
                                                 "children": [
-                                                  "玻璃效果"
+                                                  "高级材质"
                                                 ],
                                                 "tag": "div"
                                               },
@@ -59730,7 +59730,7 @@
                                                           "class": "vx-switch-label"
                                                         },
                                                         "children": [
-                                                          "启用玻璃"
+                                                          "启用高级材质"
                                                         ],
                                                         "tag": "label"
                                                       }
@@ -59762,7 +59762,7 @@
                                               },
                                               {
                                                 "attributes": {
-                                                  "aria-label": "玻璃模式",
+                                                  "aria-label": "高级材质模式",
                                                   "class": "vx-segmented",
                                                   "role": "radiogroup"
                                                 },
@@ -59783,7 +59783,7 @@
                                                           {
                                                             "attributes": {},
                                                             "children": [
-                                                              "毛玻璃"
+                                                              "雾面"
                                                             ],
                                                             "tag": "span"
                                                           }
@@ -59801,7 +59801,7 @@
                                                           {
                                                             "attributes": {},
                                                             "children": [
-                                                              "液态玻璃"
+                                                              "液态"
                                                             ],
                                                             "tag": "span"
                                                           }
@@ -59816,66 +59816,10 @@
                                               },
                                               {
                                                 "attributes": {
-                                                  "class": "vx-switch-row"
-                                                },
-                                                "children": [
-                                                  {
-                                                    "attributes": {
-                                                      "class": "vx-switch-copy"
-                                                    },
-                                                    "children": [
-                                                      {
-                                                        "attributes": {
-                                                          "class": "vx-switch-label"
-                                                        },
-                                                        "children": [
-                                                          "全局界面玻璃"
-                                                        ],
-                                                        "tag": "label"
-                                                      },
-                                                      {
-                                                        "attributes": {
-                                                          "class": "vx-switch-hint",
-                                                          "id": "vx-switch-_r_<ID>_-hint"
-                                                        },
-                                                        "children": [
-                                                          "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
-                                                        ],
-                                                        "tag": "div"
-                                                      }
-                                                    ],
-                                                    "tag": "div"
-                                                  },
-                                                  {
-                                                    "attributes": {
-                                                      "aria-checked": "true",
-                                                      "aria-describedby": "vx-switch-_r_<ID>_-hint",
-                                                      "class": "vx-switch on",
-                                                      "id": "vx-switch-_r_<ID>_",
-                                                      "role": "switch",
-                                                      "type": "button"
-                                                    },
-                                                    "children": [
-                                                      {
-                                                        "attributes": {
-                                                          "aria-hidden": "true",
-                                                          "class": "vx-switch-thumb"
-                                                        },
-                                                        "children": [],
-                                                        "tag": "span"
-                                                      }
-                                                    ],
-                                                    "tag": "button"
-                                                  }
-                                                ],
-                                                "tag": "div"
-                                              },
-                                              {
-                                                "attributes": {
                                                   "class": "vx-muted"
                                                 },
                                                 "children": [
-                                                  "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+                                                  "未开启背景动效时，高级材质下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
                                                 ],
                                                 "tag": "div"
                                               },
@@ -67064,8 +67008,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -77483,8 +77427,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -87777,8 +87721,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -98399,8 +98343,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -109083,8 +109027,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -112332,6 +112276,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -113051,7 +112996,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -113078,7 +113024,7 @@
                                                                   "class": "vx-card-desc"
                                                                 },
                                                                 "children": [
-                                                                  "主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。"
+                                                                  "主题背景、天气特效、背景动效与高级材质，选择后即时生效。"
                                                                 ],
                                                                 "tag": "p"
                                                               }
@@ -113800,7 +113746,7 @@
                                                               "class": "vx-section-title"
                                                             },
                                                             "children": [
-                                                              "玻璃效果"
+                                                              "高级材质"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -113819,7 +113765,7 @@
                                                                       "class": "vx-switch-label"
                                                                     },
                                                                     "children": [
-                                                                      "启用玻璃"
+                                                                      "启用高级材质"
                                                                     ],
                                                                     "tag": "label"
                                                                   }
@@ -113851,7 +113797,7 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "aria-label": "玻璃模式",
+                                                              "aria-label": "高级材质模式",
                                                               "class": "vx-segmented",
                                                               "role": "radiogroup"
                                                             },
@@ -113872,7 +113818,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "毛玻璃"
+                                                                          "雾面"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -113890,7 +113836,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "液态玻璃"
+                                                                          "液态"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -113905,66 +113851,10 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "class": "vx-switch-row"
-                                                            },
-                                                            "children": [
-                                                              {
-                                                                "attributes": {
-                                                                  "class": "vx-switch-copy"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-label"
-                                                                    },
-                                                                    "children": [
-                                                                      "全局界面玻璃"
-                                                                    ],
-                                                                    "tag": "label"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-hint",
-                                                                      "id": "vx-switch-_r_<ID>_-hint"
-                                                                    },
-                                                                    "children": [
-                                                                      "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  }
-                                                                ],
-                                                                "tag": "div"
-                                                              },
-                                                              {
-                                                                "attributes": {
-                                                                  "aria-checked": "true",
-                                                                  "aria-describedby": "vx-switch-_r_<ID>_-hint",
-                                                                  "class": "vx-switch on",
-                                                                  "id": "vx-switch-_r_<ID>_",
-                                                                  "role": "switch",
-                                                                  "type": "button"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "aria-hidden": "true",
-                                                                      "class": "vx-switch-thumb"
-                                                                    },
-                                                                    "children": [],
-                                                                    "tag": "span"
-                                                                  }
-                                                                ],
-                                                                "tag": "button"
-                                                              }
-                                                            ],
-                                                            "tag": "div"
-                                                          },
-                                                          {
-                                                            "attributes": {
                                                               "class": "vx-muted"
                                                             },
                                                             "children": [
-                                                              "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+                                                              "未开启背景动效时，高级材质下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -121109,8 +120999,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -124358,6 +124248,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -125077,7 +124968,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -132682,8 +132574,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -135931,6 +135823,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -136649,7 +136542,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -144360,8 +144254,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -147609,6 +147503,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -148327,7 +148222,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -155941,8 +155837,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -159190,6 +159086,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -159908,7 +159805,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -167062,8 +166960,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -170311,6 +170209,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -171029,7 +170928,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -171230,7 +171130,7 @@
                                                                               "class": "vx-muted"
                                                                             },
                                                                             "children": [
-                                                                              "2026/12/19 <TIME>"
+                                                                              "2026/12/20 <TIME>"
                                                                             ],
                                                                             "tag": "span"
                                                                           }
@@ -178255,8 +178155,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -181504,6 +181404,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -182222,7 +182123,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -189389,8 +189291,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -192638,6 +192540,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -193356,7 +193259,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -200602,8 +200506,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -203851,6 +203755,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -204569,7 +204474,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -204712,7 +204618,8 @@
                                                   },
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -211894,8 +211801,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -215143,6 +215050,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -215861,7 +215769,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -216004,7 +215913,8 @@
                                                   },
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -223384,8 +223294,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -226633,6 +226543,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -227351,7 +227262,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -227494,7 +227406,8 @@
                                                   },
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -234978,8 +234891,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -238227,6 +238140,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -238945,7 +238859,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -239229,41 +239144,6 @@
                                                                               "style": "width: 46px;"
                                                                             },
                                                                             "children": [
-                                                                              "12-13"
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          },
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "vx-bar-track"
-                                                                            },
-                                                                            "children": [
-                                                                              {
-                                                                                "attributes": {
-                                                                                  "class": "vx-bar-fill",
-                                                                                  "style": "width: 1%;"
-                                                                                },
-                                                                                "children": [],
-                                                                                "tag": "span"
-                                                                              }
-                                                                            ],
-                                                                            "tag": "span"
-                                                                          }
-                                                                        ],
-                                                                        "tag": "div"
-                                                                      },
-                                                                      {
-                                                                        "attributes": {
-                                                                          "class": "vx-row",
-                                                                          "title": "<DATE> · 0 token · 0 次"
-                                                                        },
-                                                                        "children": [
-                                                                          {
-                                                                            "attributes": {
-                                                                              "class": "vx-muted",
-                                                                              "style": "width: 46px;"
-                                                                            },
-                                                                            "children": [
                                                                               "12-14"
                                                                             ],
                                                                             "tag": "span"
@@ -239395,7 +239275,7 @@
                                                                       {
                                                                         "attributes": {
                                                                           "class": "vx-row",
-                                                                          "title": "<DATE> · 119,000 token · 2.8 次"
+                                                                          "title": "<DATE> · 0 token · 0 次"
                                                                         },
                                                                         "children": [
                                                                           {
@@ -239405,6 +239285,41 @@
                                                                             },
                                                                             "children": [
                                                                               "12-18"
+                                                                            ],
+                                                                            "tag": "span"
+                                                                          },
+                                                                          {
+                                                                            "attributes": {
+                                                                              "class": "vx-bar-track"
+                                                                            },
+                                                                            "children": [
+                                                                              {
+                                                                                "attributes": {
+                                                                                  "class": "vx-bar-fill",
+                                                                                  "style": "width: 1%;"
+                                                                                },
+                                                                                "children": [],
+                                                                                "tag": "span"
+                                                                              }
+                                                                            ],
+                                                                            "tag": "span"
+                                                                          }
+                                                                        ],
+                                                                        "tag": "div"
+                                                                      },
+                                                                      {
+                                                                        "attributes": {
+                                                                          "class": "vx-row",
+                                                                          "title": "<DATE> · 119,000 token · 2.8 次"
+                                                                        },
+                                                                        "children": [
+                                                                          {
+                                                                            "attributes": {
+                                                                              "class": "vx-muted",
+                                                                              "style": "width: 46px;"
+                                                                            },
+                                                                            "children": [
+                                                                              "12-19"
                                                                             ],
                                                                             "tag": "span"
                                                                           },
@@ -239439,7 +239354,7 @@
                                                                               "style": "width: 46px;"
                                                                             },
                                                                             "children": [
-                                                                              "12-19"
+                                                                              "12-20"
                                                                             ],
                                                                             "tag": "span"
                                                                           },
@@ -246877,8 +246792,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -250126,6 +250041,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -250844,7 +250760,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -250947,7 +250864,8 @@
                                                   },
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -258207,8 +258125,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
                                           "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after",
                                           "style": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
                                         },
                                         "children": [
@@ -261456,6 +261374,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -262174,7 +262093,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -262277,7 +262197,8 @@
                                                   },
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -284210,7 +284131,7 @@
                                                                   "class": "vx-card-desc"
                                                                 },
                                                                 "children": [
-                                                                  "主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。"
+                                                                  "主题背景、天气特效、背景动效与高级材质，选择后即时生效。"
                                                                 ],
                                                                 "tag": "p"
                                                               }
@@ -284932,7 +284853,7 @@
                                                               "class": "vx-section-title"
                                                             },
                                                             "children": [
-                                                              "玻璃效果"
+                                                              "高级材质"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -284951,7 +284872,7 @@
                                                                       "class": "vx-switch-label"
                                                                     },
                                                                     "children": [
-                                                                      "启用玻璃"
+                                                                      "启用高级材质"
                                                                     ],
                                                                     "tag": "label"
                                                                   }
@@ -284962,62 +284883,6 @@
                                                                 "attributes": {
                                                                   "aria-checked": "false",
                                                                   "class": "vx-switch",
-                                                                  "id": "vx-switch-_r_<ID>_",
-                                                                  "role": "switch",
-                                                                  "type": "button"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "aria-hidden": "true",
-                                                                      "class": "vx-switch-thumb"
-                                                                    },
-                                                                    "children": [],
-                                                                    "tag": "span"
-                                                                  }
-                                                                ],
-                                                                "tag": "button"
-                                                              }
-                                                            ],
-                                                            "tag": "div"
-                                                          },
-                                                          {
-                                                            "attributes": {
-                                                              "class": "vx-switch-row"
-                                                            },
-                                                            "children": [
-                                                              {
-                                                                "attributes": {
-                                                                  "class": "vx-switch-copy"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-label"
-                                                                    },
-                                                                    "children": [
-                                                                      "全局界面玻璃"
-                                                                    ],
-                                                                    "tag": "label"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-hint",
-                                                                      "id": "vx-switch-_r_<ID>_-hint"
-                                                                    },
-                                                                    "children": [
-                                                                      "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  }
-                                                                ],
-                                                                "tag": "div"
-                                                              },
-                                                              {
-                                                                "attributes": {
-                                                                  "aria-checked": "true",
-                                                                  "aria-describedby": "vx-switch-_r_<ID>_-hint",
-                                                                  "class": "vx-switch on",
                                                                   "id": "vx-switch-_r_<ID>_",
                                                                   "role": "switch",
                                                                   "type": "button"
@@ -292209,8 +292074,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after"
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "frost"
                                         },
                                         "children": [
                                           {
@@ -302410,8 +302275,8 @@
                                           "class": "wSkVaW_root",
                                           "data-phase": "active",
                                           "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "frost",
-                                          "data-vx-glass-rim": "after"
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "frost"
                                         },
                                         "children": [
                                           {
@@ -305658,6 +305523,7 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
+                      "data-vx-glass-light": "before",
                       "data-vx-glass-mode": "frost",
                       "data-vx-glass-rim": "after",
                       "role": "dialog"
@@ -306377,7 +306243,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "frost"
                                                     },
                                                     "children": [
                                                       {
@@ -306404,7 +306271,7 @@
                                                                   "class": "vx-card-desc"
                                                                 },
                                                                 "children": [
-                                                                  "主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。"
+                                                                  "主题背景、天气特效、背景动效与高级材质，选择后即时生效。"
                                                                 ],
                                                                 "tag": "p"
                                                               }
@@ -307126,7 +306993,7 @@
                                                               "class": "vx-section-title"
                                                             },
                                                             "children": [
-                                                              "玻璃效果"
+                                                              "高级材质"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -307145,7 +307012,7 @@
                                                                       "class": "vx-switch-label"
                                                                     },
                                                                     "children": [
-                                                                      "启用玻璃"
+                                                                      "启用高级材质"
                                                                     ],
                                                                     "tag": "label"
                                                                   }
@@ -307177,7 +307044,7 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "aria-label": "玻璃模式",
+                                                              "aria-label": "高级材质模式",
                                                               "class": "vx-segmented",
                                                               "role": "radiogroup"
                                                             },
@@ -307198,7 +307065,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "毛玻璃"
+                                                                          "雾面"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -307216,7 +307083,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "液态玻璃"
+                                                                          "液态"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -307231,66 +307098,10 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "class": "vx-switch-row"
-                                                            },
-                                                            "children": [
-                                                              {
-                                                                "attributes": {
-                                                                  "class": "vx-switch-copy"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-label"
-                                                                    },
-                                                                    "children": [
-                                                                      "全局界面玻璃"
-                                                                    ],
-                                                                    "tag": "label"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-hint",
-                                                                      "id": "vx-switch-_r_<ID>_-hint"
-                                                                    },
-                                                                    "children": [
-                                                                      "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  }
-                                                                ],
-                                                                "tag": "div"
-                                                              },
-                                                              {
-                                                                "attributes": {
-                                                                  "aria-checked": "true",
-                                                                  "aria-describedby": "vx-switch-_r_<ID>_-hint",
-                                                                  "class": "vx-switch on",
-                                                                  "id": "vx-switch-_r_<ID>_",
-                                                                  "role": "switch",
-                                                                  "type": "button"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "aria-hidden": "true",
-                                                                      "class": "vx-switch-thumb"
-                                                                    },
-                                                                    "children": [],
-                                                                    "tag": "span"
-                                                                  }
-                                                                ],
-                                                                "tag": "button"
-                                                              }
-                                                            ],
-                                                            "tag": "div"
-                                                          },
-                                                          {
-                                                            "attributes": {
                                                               "class": "vx-muted"
                                                             },
                                                             "children": [
-                                                              "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+                                                              "未开启背景动效时，高级材质下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -307540,7 +307351,7 @@
     "glass-liquid-default": {
       "body": {
         "attributes": {
-          "style": "long:712:5273c8a0"
+          "style": "long:828:1a6a72ac"
         },
         "children": [
           {
@@ -312913,12 +312724,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "liquid-body",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "liquid-body"
                         },
                         "children": [
                           {
@@ -312931,8 +312747,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "liquid-blur",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -314465,10 +314279,7 @@
                                       {
                                         "attributes": {
                                           "class": "wSkVaW_root",
-                                          "data-phase": "active",
-                                          "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "liquid-blur",
-                                          "data-vx-glass-rim": "after"
+                                          "data-phase": "active"
                                         },
                                         "children": [
                                           {
@@ -316496,7 +316307,9 @@
                                                                                           {
                                                                                             "attributes": {
                                                                                               "class": "uV2eYG_card",
-                                                                                              "data-composer-card": "true"
+                                                                                              "data-composer-card": "true",
+                                                                                              "data-vx-glass": "composer",
+                                                                                              "data-vx-glass-mode": "liquid-body"
                                                                                             },
                                                                                             "children": [
                                                                                               {
@@ -317659,7 +317472,7 @@
                                               "data-state": "open",
                                               "data-vx-glass-mode": "liquid",
                                               "role": "status",
-                                              "style": "backdrop-filter: url(\"#vx-lg-181x36-r12-b8\") blur(10px) saturate(1.6) brightness(1.05);"
+                                              "style": "backdrop-filter: url(\"#vx-lg-181x36-r12-b8\") blur(6px) saturate(1.2) brightness(1.01);"
                                             },
                                             "children": [
                                               {
@@ -317742,7 +317555,7 @@
     "glass-liquid-settings-appearance": {
       "body": {
         "attributes": {
-          "style": "long:712:5273c8a0"
+          "style": "long:828:1a6a72ac"
         },
         "children": [
           {
@@ -323115,12 +322928,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "liquid-body",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "liquid-body"
                         },
                         "children": [
                           {
@@ -323133,8 +322951,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "liquid-blur",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -324667,10 +324483,7 @@
                                       {
                                         "attributes": {
                                           "class": "wSkVaW_root",
-                                          "data-phase": "active",
-                                          "data-vx-glass": "panel",
-                                          "data-vx-glass-mode": "liquid-blur",
-                                          "data-vx-glass-rim": "after"
+                                          "data-phase": "active"
                                         },
                                         "children": [
                                           {
@@ -326698,7 +326511,9 @@
                                                                                           {
                                                                                             "attributes": {
                                                                                               "class": "uV2eYG_card",
-                                                                                              "data-composer-card": "true"
+                                                                                              "data-composer-card": "true",
+                                                                                              "data-vx-glass": "composer",
+                                                                                              "data-vx-glass-mode": "liquid-body"
                                                                                             },
                                                                                             "children": [
                                                                                               {
@@ -327917,10 +327732,10 @@
                       "data-shortcut-modal": "settings",
                       "data-vx-glass": "panel",
                       "data-vx-glass-float": "1",
-                      "data-vx-glass-mode": "liquid",
+                      "data-vx-glass-light": "before",
+                      "data-vx-glass-mode": "liquid-body",
                       "data-vx-glass-rim": "after",
-                      "role": "dialog",
-                      "style": "backdrop-filter: url(\"#vx-lg-824x774-r28-b26\") blur(2px) saturate(1.6) brightness(1.05);"
+                      "role": "dialog"
                     },
                     "children": [
                       {
@@ -328352,7 +328167,7 @@
                                       {
                                         "attributes": {
                                           "class": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
-                                          "data-vx-glass-mode": "liquid-blur",
+                                          "data-vx-glass-mode": "liquid-body",
                                           "id": "vx-settings-page"
                                         },
                                         "children": [
@@ -328637,7 +328452,8 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "class": "vx-card"
+                                                      "class": "vx-card",
+                                                      "data-vx-glass-mode": "liquid-body"
                                                     },
                                                     "children": [
                                                       {
@@ -328664,7 +328480,7 @@
                                                                   "class": "vx-card-desc"
                                                                 },
                                                                 "children": [
-                                                                  "主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。"
+                                                                  "主题背景、天气特效、背景动效与高级材质，选择后即时生效。"
                                                                 ],
                                                                 "tag": "p"
                                                               }
@@ -329386,7 +329202,7 @@
                                                               "class": "vx-section-title"
                                                             },
                                                             "children": [
-                                                              "玻璃效果"
+                                                              "高级材质"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -329405,7 +329221,7 @@
                                                                       "class": "vx-switch-label"
                                                                     },
                                                                     "children": [
-                                                                      "启用玻璃"
+                                                                      "启用高级材质"
                                                                     ],
                                                                     "tag": "label"
                                                                   }
@@ -329437,7 +329253,7 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "aria-label": "玻璃模式",
+                                                              "aria-label": "高级材质模式",
                                                               "class": "vx-segmented",
                                                               "role": "radiogroup"
                                                             },
@@ -329458,7 +329274,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "毛玻璃"
+                                                                          "雾面"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -329476,7 +329292,7 @@
                                                                       {
                                                                         "attributes": {},
                                                                         "children": [
-                                                                          "液态玻璃"
+                                                                          "液态"
                                                                         ],
                                                                         "tag": "span"
                                                                       }
@@ -329491,66 +329307,10 @@
                                                           },
                                                           {
                                                             "attributes": {
-                                                              "class": "vx-switch-row"
-                                                            },
-                                                            "children": [
-                                                              {
-                                                                "attributes": {
-                                                                  "class": "vx-switch-copy"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-label"
-                                                                    },
-                                                                    "children": [
-                                                                      "全局界面玻璃"
-                                                                    ],
-                                                                    "tag": "label"
-                                                                  },
-                                                                  {
-                                                                    "attributes": {
-                                                                      "class": "vx-switch-hint",
-                                                                      "id": "vx-switch-_r_<ID>_-hint"
-                                                                    },
-                                                                    "children": [
-                                                                      "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
-                                                                    ],
-                                                                    "tag": "div"
-                                                                  }
-                                                                ],
-                                                                "tag": "div"
-                                                              },
-                                                              {
-                                                                "attributes": {
-                                                                  "aria-checked": "true",
-                                                                  "aria-describedby": "vx-switch-_r_<ID>_-hint",
-                                                                  "class": "vx-switch on",
-                                                                  "id": "vx-switch-_r_<ID>_",
-                                                                  "role": "switch",
-                                                                  "type": "button"
-                                                                },
-                                                                "children": [
-                                                                  {
-                                                                    "attributes": {
-                                                                      "aria-hidden": "true",
-                                                                      "class": "vx-switch-thumb"
-                                                                    },
-                                                                    "children": [],
-                                                                    "tag": "span"
-                                                                  }
-                                                                ],
-                                                                "tag": "button"
-                                                              }
-                                                            ],
-                                                            "tag": "div"
-                                                          },
-                                                          {
-                                                            "attributes": {
                                                               "class": "vx-muted"
                                                             },
                                                             "children": [
-                                                              "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+                                                              "未开启背景动效时，高级材质下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
                                                             ],
                                                             "tag": "div"
                                                           },
@@ -329735,8 +329495,9 @@
                                             "attributes": {
                                               "class": "vx-toast",
                                               "data-state": "settled",
-                                              "data-vx-glass-mode": "liquid-blur",
-                                              "role": "status"
+                                              "data-vx-glass-mode": "liquid",
+                                              "role": "status",
+                                              "style": "backdrop-filter: url(\"#vx-lg-181x34-r12-b8\") blur(6px) saturate(1.2) brightness(1.01);"
                                             },
                                             "children": [
                                               {

@@ -159,7 +159,6 @@ function seedFixtures(home, wsDir) {
       weather: 'snow',
       glass: true,
       glassMode: 'frost',
-      globalGlass: true,
       antiScroll: false,
       formula: true,
       mermaid: true,
