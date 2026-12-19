@@ -1,0 +1,372 @@
+{
+  "environment": {
+    "browser": "Chrome 157 headless, ANGLE Vulkan SwiftShader (no GPU)",
+    "host": "dsh 0.3.0-rc.4",
+    "input": "real CDP Input.dispatchMouseEvent mouseMoved at 60Hz for 8s, full vertical sweep across command list rows + horizontal wiggle",
+    "config": "glass=true, bgFx=none, weather=none, 1280x822"
+  },
+  "traceConclusion": {
+    "beforeFix": {
+      "liquid": {
+        "paint": {
+          "count": 90,
+          "dur": 64747,
+          "max": 3814
+        },
+        "rasterTask": {
+          "count": 264,
+          "dur": 247281,
+          "max": 3420
+        },
+        "raster": {
+          "count": 264,
+          "totalDur": 247281
+        },
+        "dialogPaint": {
+          "key": "Paint:80:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+          "count": 42,
+          "dur": 23257,
+          "sample": {
+            "clip": [
+              -380,
+              -167,
+              900,
+              -167,
+              900,
+              655,
+              -380,
+              655
+            ],
+            "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+            "layerId": 0,
+            "nodeId": 80,
+            "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+          }
+        },
+        "documentPaint": {
+          "key": "Paint:71:#document",
+          "count": 45,
+          "dur": 38177,
+          "sample": {
+            "clip": [
+              0,
+              0,
+              1280,
+              0,
+              1280,
+              822,
+              0,
+              822
+            ],
+            "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+            "layerId": 0,
+            "nodeId": 71,
+            "nodeName": "#document"
+          }
+        }
+      },
+      "frost": {
+        "paint": {
+          "count": 83,
+          "dur": 44403,
+          "max": 3411
+        },
+        "rasterTask": {
+          "count": 229,
+          "dur": 75152,
+          "max": 1800
+        },
+        "raster": {
+          "count": 229,
+          "totalDur": 75152
+        },
+        "dialogPaint": {
+          "key": "Paint:27:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+          "count": 40,
+          "dur": 18879,
+          "sample": {
+            "clip": [
+              -380,
+              -167,
+              900,
+              -167,
+              900,
+              655,
+              -380,
+              655
+            ],
+            "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+            "layerId": 0,
+            "nodeId": 27,
+            "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+          }
+        },
+        "documentPaint": {
+          "key": "Paint:11:#document",
+          "count": 42,
+          "dur": 25510,
+          "sample": {
+            "clip": [
+              0,
+              0,
+              1280,
+              0,
+              1280,
+              822,
+              0,
+              822
+            ],
+            "frame": "DB76C6B92AAFCAF329E985D5A35CDC14",
+            "layerId": 0,
+            "nodeId": 11,
+            "nodeName": "#document"
+          }
+        }
+      },
+      "finding": "Row hover background-color transition invalidated the command dialog every frame (42 Paint events / 2.5s); because the dialog owns the floating backdrop/gradients, each repaint re-rasterized it (264 RasterTask / 247ms vs frost 229 / 75ms). The backdrop content underneath was not changing; the row hover transition was the trigger."
+    },
+    "afterFix": {
+      "liquid": {
+        "paint": {
+          "count": 41,
+          "dur": 22235,
+          "max": 2299
+        },
+        "rasterTask": {
+          "count": 81,
+          "dur": 25211,
+          "max": 2002
+        },
+        "raster": {
+          "count": 81,
+          "totalDur": 25211
+        },
+        "dialogPaint": {
+          "key": "Paint:21:DIV class='vx-dialog vx-dialog-lg vx-command-dialog'",
+          "count": 1,
+          "dur": 707,
+          "sample": {
+            "clip": [
+              -380,
+              -167,
+              900,
+              -167,
+              900,
+              655,
+              -380,
+              655
+            ],
+            "frame": "93BF62FFD4962897CED5B2838AFB7073",
+            "layerId": 0,
+            "nodeId": 21,
+            "nodeName": "DIV class='vx-dialog vx-dialog-lg vx-command-dialog'"
+          }
+        },
+        "documentPaint": {
+          "key": "Paint:11:#document",
+          "count": 15,
+          "dur": 17209,
+          "sample": {
+            "clip": [
+              0,
+              0,
+              1280,
+              0,
+              1280,
+              822,
+              0,
+              822
+            ],
+            "frame": "93BF62FFD4962897CED5B2838AFB7073",
+            "layerId": 0,
+            "nodeId": 11,
+            "nodeName": "#document"
+          }
+        }
+      },
+      "finding": "With the row hover highlight moved to a composited ::before (opacity-only) during data-vx-glass-frozen, the dialog paints once (1 Paint / 0.7ms) and raster work drops to 81 tasks / 25ms; row buttons paint 1-2 times each, no per-frame dialog repaint."
+    }
+  },
+  "finalSweep8s": {
+    "normal": {
+      "frost": {
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over20ms": 0,
+        "over33ms": 0,
+        "over33Pct": 0
+      },
+      "liquid": {
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over20ms": 0,
+        "over33ms": 0,
+        "over33Pct": 0
+      },
+      "relativeFpsDropPct": 0
+    },
+    "cpuThrottle4x": {
+      "frost": {
+        "fps": 59.75,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.21
+      },
+      "liquid": {
+        "fps": 58.66,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.4,
+        "max": 66.8,
+        "over20ms": 5,
+        "over33ms": 5,
+        "over33Pct": 1.04
+      },
+      "relativeFpsDropPct": 1.82
+    }
+  },
+  "candidatesThrottle4xPeriod07": {
+    "frost": {
+      "fps": 59.88,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.3,
+      "over20ms": 1,
+      "over33ms": 1,
+      "over33Pct": 0.21
+    },
+    "currentBlur4": {
+      "fps": 57.84,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 133.3,
+      "over20ms": 6,
+      "over33ms": 5,
+      "over33Pct": 1.04
+    },
+    "A1_disableRowTransitionOnly": {
+      "fps": 58.07,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 100,
+      "over20ms": 12,
+      "over33ms": 6,
+      "over33Pct": 1.25
+    },
+    "A2_disableRowHoverBgAndTransition": {
+      "fps": 59.63,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 66.6,
+      "over20ms": 1,
+      "over33ms": 1,
+      "over33Pct": 0.21
+    },
+    "A3_compositedRowHover": {
+      "fps": 59.38,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 66.7,
+      "over20ms": 3,
+      "over33ms": 3,
+      "over33Pct": 0.63
+    },
+    "B_noFilterAlphaBoost": {
+      "fps": 58.31,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 100,
+      "over20ms": 7,
+      "over33ms": 7,
+      "over33Pct": 1.46
+    },
+    "B_noFilterAlphaBoost_noRowTransition": {
+      "fps": 59.51,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 83.2,
+      "over20ms": 1,
+      "over33ms": 1,
+      "over33Pct": 0.21
+    },
+    "BA2_noFilterAlpha_noRowHover": {
+      "fps": 58.42,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 116.7,
+      "over20ms": 3,
+      "over33ms": 3,
+      "over33Pct": 0.63
+    },
+    "BA3_noFilterAlpha_compositedRowHover": {
+      "fps": 58.66,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 100,
+      "over20ms": 5,
+      "over33ms": 3,
+      "over33Pct": 0.62
+    }
+  },
+  "candidateBVisual": {
+    "description": "No-filter + fill alpha raised +0.08 (light .52/.46 -> .60/.54) during motion, compared with final motion state (blur4) at the same sweep position.",
+    "region": {
+      "x": 380,
+      "y": 167,
+      "w": 520,
+      "h": 489
+    },
+    "diff": {
+      "pixels": 254280,
+      "changed": 250162,
+      "over2": 247342,
+      "over8": 32312,
+      "maxDelta": 217,
+      "meanAbs": 7.033
+    },
+    "conclusion": "Underlying hero copy still shows through sharply; B loses the glass read while moving and is slower than A3 under the same throttle (58.31 vs 59.38fps)."
+  },
+  "settingsBaseline": {
+    "note": "SwiftShader baseline limitation, not a blocker for this round (both materials ~50-56fps under continuous pointer sweep over the settings page).",
+    "frost": {
+      "fps": 54.33,
+      "p50": 16.7,
+      "p95": 33.3,
+      "p99": 33.4,
+      "max": 50,
+      "over20ms": 49,
+      "over33ms": 44,
+      "over33Pct": 9.19
+    },
+    "liquid": {
+      "fps": 56.06,
+      "p50": 16.7,
+      "p95": 33.3,
+      "p99": 33.4,
+      "max": 50,
+      "over20ms": 33,
+      "over33ms": 26,
+      "over33Pct": 5.38
+    }
+  },
+  "chosenFix": "During liquid pointer motion (data-vx-glass-frozen): backdrop-filter drops to pure blur(4px); highlight vars are not written; list rows use a composited opacity-only ::before for hover feedback instead of background-color transition/repaint. After 150ms idle the attribute is removed, final highlight is applied once, and the full liquid lens/filter is restored."
+}

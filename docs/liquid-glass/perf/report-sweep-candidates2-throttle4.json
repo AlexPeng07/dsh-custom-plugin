@@ -1,0 +1,189 @@
+{
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "scenarios": {
+    "liquid-A3-composited-row-hover": {
+      "label": "liquid-A3-composited-row-hover",
+      "stats": {
+        "frames": 480,
+        "durationMs": 8066,
+        "fps": 59.38,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 66.7,
+        "over20ms": 3,
+        "over33ms": 3,
+        "over33Pct": 0.63,
+        "longAt": [
+          {
+            "t": 50,
+            "d": 33.3
+          },
+          {
+            "t": 1517,
+            "d": 66.7
+          },
+          {
+            "t": 3783,
+            "d": 33.4
+          }
+        ],
+        "wallMs": 8059,
+        "moves": 480
+      },
+      "rows": {
+        "items": 8,
+        "list": {
+          "x": 398,
+          "y": 300.5,
+          "width": 484,
+          "height": 300,
+          "top": 300.5,
+          "right": 882,
+          "bottom": 600.5,
+          "left": 398
+        }
+      },
+      "midSample": {
+        "t": 10479,
+        "frozen": 1,
+        "filter": "blur(4px)",
+        "light": "",
+        "hovered": 1
+      },
+      "afterIdle": {
+        "frozen": 0,
+        "lensed": 1,
+        "filter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+        "radius": "22px",
+        "fill": "radial-gradient(180px at 243px 287px, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))"
+      }
+    },
+    "liquid-BA2-nofilter-nohover": {
+      "label": "liquid-BA2-nofilter-nohover",
+      "stats": {
+        "frames": 481,
+        "durationMs": 8216,
+        "fps": 58.42,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 116.7,
+        "over20ms": 3,
+        "over33ms": 3,
+        "over33Pct": 0.63,
+        "longAt": [
+          {
+            "t": 1500,
+            "d": 83.4
+          },
+          {
+            "t": 1566,
+            "d": 66.6
+          },
+          {
+            "t": 1767,
+            "d": 116.7
+          }
+        ],
+        "wallMs": 8214,
+        "moves": 480
+      },
+      "rows": {
+        "items": 8,
+        "list": {
+          "x": 398,
+          "y": 300.5,
+          "width": 484,
+          "height": 300,
+          "top": 300.5,
+          "right": 882,
+          "bottom": 600.5,
+          "left": 398
+        }
+      },
+      "midSample": {
+        "t": 10141,
+        "frozen": 1,
+        "filter": "none",
+        "light": "",
+        "hovered": 0
+      },
+      "afterIdle": {
+        "frozen": 0,
+        "lensed": 1,
+        "filter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+        "radius": "22px",
+        "fill": "radial-gradient(180px at 243px 287px, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))"
+      }
+    },
+    "liquid-BA3-nofilter-composited": {
+      "label": "liquid-BA3-nofilter-composited",
+      "stats": {
+        "frames": 482,
+        "durationMs": 8200,
+        "fps": 58.66,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 100,
+        "over20ms": 5,
+        "over33ms": 3,
+        "over33Pct": 0.62,
+        "longAt": [
+          {
+            "t": 1100,
+            "d": 66.7
+          },
+          {
+            "t": 4483,
+            "d": 33.3
+          },
+          {
+            "t": 4583,
+            "d": 100
+          },
+          {
+            "t": 4633,
+            "d": 33.3
+          },
+          {
+            "t": 5250,
+            "d": 33.3
+          }
+        ],
+        "wallMs": 8187,
+        "moves": 480
+      },
+      "rows": {
+        "items": 8,
+        "list": {
+          "x": 398,
+          "y": 300.5,
+          "width": 484,
+          "height": 300,
+          "top": 300.5,
+          "right": 882,
+          "bottom": 600.5,
+          "left": 398
+        }
+      },
+      "midSample": {
+        "t": 10466,
+        "frozen": 1,
+        "filter": "none",
+        "light": "",
+        "hovered": 1
+      },
+      "afterIdle": {
+        "frozen": 0,
+        "lensed": 1,
+        "filter": "url(\"#vx-lg-520x489-r22-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+        "radius": "22px",
+        "fill": "radial-gradient(180px at 243px 287px, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))"
+      }
+    }
+  },
+  "traces": {},
+  "errors": []
+}
