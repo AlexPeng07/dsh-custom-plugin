@@ -93,6 +93,16 @@ describe('glass token set', () => {
     const liquid = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
     expect(liquid?.['--dsw-mask-blur'].light).toContain('blur(2px)')
   })
+
+  it('overrides the host official menu/popover/composer tokens through the same entry', () => {
+    const frost = glassTokenSet({ mode: 'frost', family: null, backdrop: false, hostSurfaces: true })
+    const liquid = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
+    expect(frost?.['--dsw-menu-surface-fill']).toBeDefined()
+    expect(liquid?.['--dsw-specific-menu']).toEqual(liquid?.['--dsw-menu-surface-fill'])
+    expect(liquid?.['--dsw-menu-backdrop-filter'].light).toBe('blur(2px) saturate(1.8) brightness(1.06)')
+    expect(frost?.['--dsw-menu-backdrop-filter'].light).toBe('blur(30px) saturate(1.45) brightness(1.03)')
+    expect(glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: false })?.['--dsw-specific-menu']).toBeUndefined()
+  })
 })
 
 describe('glass fill colours', () => {

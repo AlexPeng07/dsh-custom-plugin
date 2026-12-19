@@ -44,9 +44,13 @@ describe('matchesFill', () => {
 })
 
 describe('keepsHostSurface', () => {
-  it('leaves a host surface that ships its own blur alone in frost mode', () => {
+  it('leaves a host surface that ships its own blur alone in both materials', () => {
+    // The official host material (menu/popover/composer tokens) already owns
+    // the filter; tagging it would stack a second filter layer.
     expect(keepsHostSurface(false, false, 'blur(40px) saturate(150%)')).toBe(false)
+    expect(keepsHostSurface(false, true, 'blur(40px) saturate(150%)')).toBe(false)
     expect(keepsHostSurface(false, false, 'none')).toBe(true)
+    expect(keepsHostSurface(false, true, 'none')).toBe(true)
     expect(keepsHostSurface(false, false, '')).toBe(true)
   })
 
@@ -55,16 +59,13 @@ describe('keepsHostSurface', () => {
     // our own blur, so a re-scan used to classify it as host-provided and
     // untag it 250 ms later (live Desktop 0.2.2-rc.5).
     expect(keepsHostSurface(true, false, 'blur(30px) saturate(1.4)')).toBe(true)
-  })
-
-  it('keeps every surface in liquid mode, where the lens replaces the blur', () => {
-    expect(keepsHostSurface(false, true, 'blur(40px) saturate(150%)')).toBe(true)
+    expect(keepsHostSurface(true, true, 'blur(30px) saturate(1.4)')).toBe(true)
   })
 
   it('re-evaluates an already tagged surface when the material switches liquid -> frost', () => {
     expect(keepsHostSurface(true, false, 'blur(40px) saturate(150%)', true)).toBe(false)
     expect(keepsHostSurface(true, false, 'none', true)).toBe(true)
-    expect(keepsHostSurface(true, true, 'blur(40px)', true)).toBe(true)
+    expect(keepsHostSurface(true, true, 'blur(40px)', true)).toBe(false)
   })
 })
 

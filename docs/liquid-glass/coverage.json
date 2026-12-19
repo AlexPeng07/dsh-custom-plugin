@@ -1,0 +1,673 @@
+{
+  "generatedFrom": "dsh 0.3.0-rc.4 + headless Chrome",
+  "coverage": [
+    {
+      "role": "base-shell",
+      "selector": "frame, frame children, [data-conversation-scroll], [data-composer-seat], [data-dockkit-pane], [data-dockkit-float], [data-vx-glass=surface|sidebar|panel]",
+      "expected": {
+        "filter": "none",
+        "fill": "host tokens (--dsw-alias-bg-base / --dsw-specific-sidebar-fill / --dsw-alias-bg-layer-2)",
+        "rim": "none",
+        "shadow": "--vx-host-shell-shadow"
+      }
+    },
+    {
+      "role": "base-settings",
+      "selector": "[role=\"dialog\"][data-shortcut-modal=\"settings\"] / .vx-settings-page",
+      "expected": {
+        "filter": "none (panel; standalone sheet uses blur(2px))",
+        "fill": "--dsw-alias-bg-layer-2 / transparent when nested",
+        "rim": "none",
+        "shadow": "--vx-host-shell-shadow / --vx-base-shadow"
+      }
+    },
+    {
+      "role": "raised-card",
+      "selector": ".vx-card, [data-vx-glass=\"card\"], [data-vx-glass=\"input\"]",
+      "expected": {
+        "filter": "none (0px static)",
+        "fill": "--vx-liquid-fill + radial --vx-liquid-highlight",
+        "rim": "::after white ring",
+        "shadow": "--vx-mat-shadow / --vx-host-shadow"
+      }
+    },
+    {
+      "role": "raised-composer",
+      "selector": "[data-composer-card]",
+      "expected": {
+        "filter": "var(--dsw-menu-backdrop-filter) = blur(2px) saturate(1.8) brightness(1.06)",
+        "fill": "var(--dsw-specific-menu) = rgba(252,253,254,0.24)",
+        "rim": "after white ring",
+        "shadow": "--vx-host-shadow",
+        "overflow": "visible"
+      }
+    },
+    {
+      "role": "official-menu",
+      "selector": "[data-menu-material=\"translucent\"] > .material",
+      "expected": {
+        "filter": "var(--dsw-menu-backdrop-filter) = blur(2px) saturate(1.8) brightness(1.06)",
+        "fill": "var(--dsw-menu-surface-fill) = rgba(252,253,254,0.24)",
+        "rim": "host elevation (root not tagged)",
+        "shadow": "host elevation"
+      }
+    },
+    {
+      "role": "floating-plugin",
+      "selector": ".vx-popover, .vx-dialog, .vx-toast, .vx-command-dialog",
+      "expected": {
+        "filter": "url(#vx-lg-…) blur(2px) saturate(1.8) brightness(1.06) or blur(2px) saturate(1.8) brightness(1.06)",
+        "fill": "--vx-liquid-fill + radial --vx-liquid-highlight",
+        "rim": "::after white ring",
+        "shadow": "--vx-mat-shadow"
+      }
+    },
+    {
+      "role": "modal-inline-none",
+      "selector": "[role=\"dialog\"][aria-modal=\"true\"] with inline backdrop-filter:none",
+      "expected": {
+        "filter": "none (inline preserved, never lensed)",
+        "fill": "host modal fill",
+        "rim": "not forced",
+        "shadow": "host elevation"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "structural shells backdrop-filter none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "liquid menu blur token = plugin liquid filter",
+      "pass": true,
+      "detail": {
+        "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+        "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "composer card uses --dsw-specific-menu fill",
+      "pass": true,
+      "detail": {
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "specificMenu": "rgba(252,253,254,0.24)"
+      }
+    },
+    {
+      "name": "composer card uses --dsw-menu-backdrop-filter",
+      "pass": true,
+      "detail": {
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "composer card has no overflow hidden",
+      "pass": true,
+      "detail": "visible"
+    },
+    {
+      "name": "composer seat has no material/filter",
+      "pass": true,
+      "detail": {
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "attrs": {
+          "data-composer-seat": ""
+        },
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+        "filter": "none",
+        "webkit": "",
+        "shadow": "none",
+        "overflow": "visible",
+        "afterContent": "none",
+        "beforeContent": "none",
+        "rect": {
+          "x": 280,
+          "y": 692,
+          "w": 993,
+          "h": 130
+        }
+      }
+    },
+    {
+      "name": "official menu root has no filter and is not tagged",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "attrs": {
+          "role": "menu",
+          "data-menu-material": "translucent"
+        }
+      }
+    },
+    {
+      "name": "official menu .material consumes menu fill token",
+      "pass": true,
+      "detail": {
+        "childBg": "rgba(252, 253, 254, 0.24)",
+        "menuFill": "rgba(252,253,254,0.24)"
+      }
+    },
+    {
+      "name": "official menu .material consumes menu blur token",
+      "pass": true,
+      "detail": {
+        "childFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "plugin floating surfaces share the liquid blur signature",
+      "pass": true,
+      "detail": {
+        "normalizedFilters": [
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)"
+        ],
+        "expectedMenuBlur": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "plugin floating surfaces all carry the specular rim",
+      "pass": true,
+      "detail": [
+        "\"\"",
+        "\"\"",
+        "\"\"",
+        "\"\"",
+        "\"\""
+      ]
+    },
+    {
+      "name": "plugin floating surfaces share one shadow signature",
+      "pass": true,
+      "detail": [
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px"
+      ]
+    },
+    {
+      "name": "settings panel lives under body > [data-document-portal]",
+      "pass": true,
+      "detail": {
+        "display": "contents",
+        "containsPanel": true,
+        "panelParentInsidePortal": true
+      }
+    },
+    {
+      "name": "settings base panel has no backdrop-filter/rim",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "attrs": {
+          "data-shortcut-modal": "settings",
+          "role": "dialog"
+        }
+      }
+    },
+    {
+      "name": "settings page background is base (no filter/shadow)",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "name": "settings card is raised static glass (no backdrop-filter, has rim/shadow/highlight)",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0",
+        "after": "\"\""
+      }
+    },
+    {
+      "name": "inline Modal backdrop-filter none is preserved (two roots)",
+      "pass": true,
+      "detail": {
+        "a": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        },
+        "b": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        }
+      }
+    },
+    {
+      "name": "inline Modal roots are not lensed",
+      "pass": true,
+      "detail": {
+        "a": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        },
+        "b": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        }
+      }
+    }
+  ],
+  "observed": {
+    "shells": [
+      {
+        "label": "frame",
+        "tag": "div",
+        "cls": "pI_x6G_frame",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_sidebarCol",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_centerCol",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_rightbarCol",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_bottomRow",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_overlayLayer",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "frame-child",
+        "tag": "div",
+        "cls": "pI_x6G_handle",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-0",
+        "tag": "div",
+        "cls": "wSkVaW_scrollBody",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-1",
+        "tag": "div",
+        "cls": "",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-2",
+        "tag": "div",
+        "cls": "q08b7a_layer",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-3",
+        "tag": "div",
+        "cls": "",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-4",
+        "tag": "div",
+        "cls": "wSkVaW_body",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-5",
+        "tag": "div",
+        "cls": "",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-6",
+        "tag": "div",
+        "cls": "wSkVaW_root",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-7",
+        "tag": "div",
+        "cls": "",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-8",
+        "tag": "div",
+        "cls": "",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-9",
+        "tag": "div",
+        "cls": "pI_x6G_mainPanel",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-10",
+        "tag": "div",
+        "cls": "pI_x6G_centerCol",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "session-root-11",
+        "tag": "div",
+        "cls": "pI_x6G_frame",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "dockkit",
+        "tag": "div",
+        "cls": "P3OORG_session",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "dockkit",
+        "tag": "div",
+        "cls": "P3OORG_panel",
+        "filter": "none",
+        "webkit": ""
+      },
+      {
+        "label": "dockkit",
+        "tag": "section",
+        "cls": "RifKSG_pane",
+        "filter": "none",
+        "webkit": ""
+      }
+    ],
+    "menu": {
+      "root": {
+        "tag": "div",
+        "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRN",
+        "attrs": {
+          "role": "menu",
+          "data-menu-material": "translucent"
+        },
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none",
+        "filter": "none",
+        "webkit": "",
+        "shadow": "rgba(0, 0, 0, 0.04) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+        "overflow": "visible",
+        "afterContent": "none",
+        "beforeContent": "none",
+        "rect": {
+          "x": 12,
+          "y": 648,
+          "w": 124,
+          "h": 128
+        }
+      },
+      "child": {
+        "cls": "_62tZbq_material",
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "attrs": []
+      }
+    },
+    "floating": {
+      "quick-appearance": {
+        "tag": "div",
+        "cls": "vx-popover",
+        "attrs": {
+          "role": "dialog",
+          "data-vx-glass-mode": "liquid"
+        },
+        "inlineFilter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "hidden",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 255,
+          "y": 47,
+          "w": 380,
+          "h": 767
+        }
+      },
+      "prompt-popover": {
+        "tag": "div",
+        "cls": "vx-popover vx-prompt-pop",
+        "attrs": {
+          "role": "dialog",
+          "data-vx-glass-mode": "liquid"
+        },
+        "inlineFilter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.8) brightness(1.06)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.8) brightness(1.06)",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "hidden",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 645,
+          "y": 47,
+          "w": 340,
+          "h": 243
+        }
+      },
+      "balance-popover": {
+        "tag": "div",
+        "cls": "vx-popover vx-balance-pop",
+        "attrs": {
+          "role": "dialog",
+          "data-vx-glass-mode": "liquid"
+        },
+        "inlineFilter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.8) brightness(1.06)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.8) brightness(1.06)",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "hidden",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 816,
+          "y": 47,
+          "w": 380,
+          "h": 317
+        }
+      },
+      "command-palette": {
+        "tag": "div",
+        "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
+        "attrs": {
+          "role": "dialog"
+        },
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "visible",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 380,
+          "y": 167,
+          "w": 520,
+          "h": 489
+        }
+      },
+      "ask-dialog": {
+        "tag": "div",
+        "cls": "vx-dialog vx-dialog-sm",
+        "attrs": {
+          "role": "dialog"
+        },
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "visible",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 460,
+          "y": 330,
+          "w": 360,
+          "h": 162
+        }
+      }
+    },
+    "settings": {
+      "settingsPanel": {
+        "tag": "div",
+        "cls": "VOzbGW_panel",
+        "attrs": {
+          "data-shortcut-modal": "settings",
+          "role": "dialog"
+        },
+        "inlineFilter": "",
+        "bg": "rgba(224, 226, 228, 0.34)",
+        "bgImg": "none",
+        "filter": "none",
+        "webkit": "",
+        "shadow": "rgba(0, 0, 0, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+        "overflow": "hidden",
+        "afterContent": "none",
+        "beforeContent": "none",
+        "rect": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        }
+      },
+      "settingsPage": {
+        "tag": "div",
+        "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+        "attrs": {},
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none",
+        "filter": "none",
+        "webkit": "",
+        "shadow": "none",
+        "overflow": "visible",
+        "afterContent": "none",
+        "beforeContent": "\"\"",
+        "rect": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 989
+        }
+      },
+      "settingsCard": {
+        "tag": "section",
+        "cls": "vx-card",
+        "attrs": {},
+        "inlineFilter": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "filter": "none",
+        "webkit": "",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "overflow": "visible",
+        "afterContent": "\"\"",
+        "beforeContent": "none",
+        "rect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 877
+        }
+      },
+      "tokens": {
+        "menuFill": "rgba(252,253,254,0.24)",
+        "specificMenu": "rgba(252,253,254,0.24)",
+        "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+        "maskBlur": "blur(2px) saturate(1.1)",
+        "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "liquidFill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,252,.16))",
+        "baseShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28)",
+        "hostShadow": "inset 0 1px 0 rgba(255,255,255,.82),inset 0 12px 20px -16px rgba(255,255,255,.45),inset 0 -14px 24px -18px rgba(22,32,52,.2),inset 0 0 0 1px rgba(255,255,255,.38),0 0 0 .5px rgba(18,28,45,.18),0 16px 40px rgba(15,25,45,.16)",
+        "hostShellShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28),0 0 0 .5px rgba(18,28,45,.12)"
+      },
+      "portal": {
+        "display": "contents",
+        "containsPanel": true,
+        "panelParentInsidePortal": true
+      }
+    },
+    "modalGuard": {
+      "a": {
+        "inline": "none",
+        "computed": "none",
+        "mode": "liquid-body",
+        "glass": "dialog"
+      },
+      "b": {
+        "inline": "none",
+        "computed": "none",
+        "mode": "liquid-body",
+        "glass": "dialog"
+      }
+    }
+  }
+}

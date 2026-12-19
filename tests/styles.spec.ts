@@ -113,9 +113,16 @@ describe('STATIC_CSS invariants', () => {
     expect(shellFilterRules.length).toBeGreaterThanOrEqual(2)
     for (const rule of shellFilterRules) expect(rule.body, rule.selector).toContain('--vx-host-filter: none')
     const liquidCard = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='card']"))
-    // A card inside an already-glassed panel must stay nearly sharp: a second
-    // blur pass there is the reported "设置界面卡片异常模糊".
-    expect(liquidCard?.body).toContain('blur(2px)')
+    // Raised cards are static glass in liquid (ring + shadow + pointer
+    // highlight) with no backdrop-filter; a 75k card lens/filter dropped fps.
+    expect(liquidCard?.body).toContain('--vx-host-filter: none')
+    // Structural shells are explicitly filter-free even under liquid.
+    expect(STATIC_CSS).toContain("[data-conversation-scroll],\n[data-composer-seat],\n[data-dockkit-pane],\n[data-dockkit-float],")
+    expect(STATIC_CSS).toContain('backdrop-filter: none !important')
+    // Composer follows the host's official menu tokens.
+    const composer = all.find((r) => r.selector.includes("[data-vx-glass='composer']"))
+    expect(composer?.body).toContain('--vx-host-filter: var(--dsw-menu-backdrop-filter)')
+    expect(composer?.body).toContain('background-color: var(--dsw-specific-menu)')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
     expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('blur(2px)')

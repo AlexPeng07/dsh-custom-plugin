@@ -28,14 +28,15 @@ describe('glass policy', () => {
   it('keeps liquid blur low: 2px on small surfaces, 0px on a large sheet', () => {
     expect(liquidBlurForArea(400_000)).toBe(2)
     expect(liquidBlurForArea(400_001)).toBe(0)
-    expect(liquidFilterChain('vx-lg-1', 2)).toBe('url(#vx-lg-1) blur(2px) saturate(1.75) brightness(1.05)')
-    expect(liquidFilterChain('vx-lg-1', 0)).toBe('url(#vx-lg-1) blur(0px) saturate(1.75) brightness(1.05)')
+    expect(liquidFilterChain('vx-lg-1', 2)).toBe('url(#vx-lg-1) blur(2px) saturate(1.8) brightness(1.06)')
+    expect(liquidFilterChain('vx-lg-1', 0)).toBe('url(#vx-lg-1) blur(0px) saturate(1.8) brightness(1.06)')
   })
 
   it('excludes persistent shells and only lets the input take an active lens', () => {
     expect(lensExcludedKind('surface')).toBe(true)
     expect(lensExcludedKind('sidebar')).toBe(true)
     expect(lensExcludedKind('panel')).toBe(true)
+    expect(lensExcludedKind('composer')).toBe(true)
     expect(lensExcludedKind('card')).toBe(false)
     expect(lensExcludedKind('input')).toBe(false)
     expect(lensExcludedKind(null)).toBe(false)

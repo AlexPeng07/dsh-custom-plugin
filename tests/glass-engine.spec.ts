@@ -274,7 +274,7 @@ class FakeMutationObserver {
 
 function setupHostAndPopover(doc: GlassDocument): { host: GlassElement; popover: GlassElement } {
   const host = new GlassElement(doc, 'div').addClass('host-card')
-  host.ownBackdrop = 'blur(40px) saturate(150%)'
+  host.ownBackdrop = 'none'
   host.backgroundColor = 'rgba(255, 255, 255, 0.62)'
   host.setRect(160, 120, 200, 200)
   doc.body.appendChild(host)
@@ -345,7 +345,7 @@ describe('glass engine cleanup', () => {
     const ignoredDoc = new GlassDocument()
     const ignoredHost = new GlassElement(ignoredDoc, 'div').addClass('host-card')
     ignoredHost.setAttribute('id', 'page-bg')
-    ignoredHost.ownBackdrop = 'blur(40px) saturate(150%)'
+    ignoredHost.ownBackdrop = 'none'
     ignoredHost.backgroundColor = 'rgba(255, 255, 255, 0.62)'
     ignoredHost.setRect(160, 120, 200, 200)
     ignoredDoc.body.appendChild(ignoredHost)
@@ -366,7 +366,7 @@ describe('glass engine cleanup', () => {
     const controlDoc = new GlassDocument()
     const controlHost = new GlassElement(controlDoc, 'div').addClass('host-card')
     controlHost.setAttribute('id', 'page-bg')
-    controlHost.ownBackdrop = 'blur(40px) saturate(150%)'
+    controlHost.ownBackdrop = 'none'
     controlHost.backgroundColor = 'rgba(255, 255, 255, 0.62)'
     controlHost.setRect(160, 120, 200, 200)
     controlDoc.body.appendChild(controlHost)
@@ -382,7 +382,7 @@ describe('glass engine cleanup', () => {
     disposeGlassDocument(controlDoc as never)
   })
 
-  it('re-evaluates host surfaces with their own blur when switching liquid -> frost', () => {
+  it('leaves a host surface with its own official blur untagged in both materials', () => {
     installHTMLElement()
     const doc = new GlassDocument()
     const host = new GlassElement(doc, 'div').addClass('host-card')
@@ -394,15 +394,34 @@ describe('glass engine cleanup', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1000)
     const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
 
+    // Host-provided filter (menu/popover token material) is never tagged: the
+    // token override already drives it and tagging would stack a second layer.
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(host.hasAttribute('data-vx-glass')).toBe(false)
+    syncGlassDocument(doc as never, { liquid: false, fills, dark: false, hostSurfaces: true })
+    expect(host.hasAttribute('data-vx-glass')).toBe(false)
+    expect(host.hasAttribute('data-vx-glass-mode')).toBe(false)
+    disposeGlassDocument(doc as never)
+  })
+
+  it('tags a host surface without its own blur in both materials and keeps base shells filter-free', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const host = new GlassElement(doc, 'div').addClass('host-card')
+    host.ownBackdrop = 'none'
+    host.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    host.setRect(160, 120, 200, 200)
+    doc.body.appendChild(host)
+    doc.hitStack = [host]
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
+
     syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
     expect(host.getAttribute('data-vx-glass')).toBe('card')
     expect(host.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
-
     syncGlassDocument(doc as never, { liquid: false, fills, dark: false, hostSurfaces: true })
-    expect(host.hasAttribute('data-vx-glass')).toBe(false)
-    expect(host.hasAttribute('data-vx-glass-rim')).toBe(false)
-    expect(host.hasAttribute('data-vx-glass-mode')).toBe(false)
-
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+    expect(host.getAttribute('data-vx-glass-mode')).toBe('frost')
     disposeGlassDocument(doc as never)
   })
 })
@@ -537,6 +556,23 @@ describe('glass engine performance guards', () => {
     }
     expect(defs.children.length).toBeLessThanOrEqual(GLASS_FILTER_CACHE_SIZE)
     expect(filterId()).not.toBe('')
+    disposeGlassDocument(doc as never)
+  })
+
+  it('never overrides a host inline backdrop-filter (Modal none) and skips its lens', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const modal = new GlassElement(doc, 'div')
+    modal.setAttribute('role', 'dialog')
+    modal.setRect(380, 188, 450, 317)
+    modal.style.setProperty('backdrop-filter', 'none')
+    doc.body.appendChild(modal)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: hostFills, dark: false, hostSurfaces: true })
+    expect(modal.style.getPropertyValue('backdrop-filter')).toBe('none')
+    expect(modal.style.getPropertyValue('backdrop-filter')).not.toContain('url(#')
+    expect(modal.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
     disposeGlassDocument(doc as never)
   })
 

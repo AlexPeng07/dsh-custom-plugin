@@ -56,12 +56,7 @@
           "w": 1000,
           "h": 822
         },
-        "input": {
-          "x": 421,
-          "y": 692,
-          "w": 712,
-          "h": 100
-        },
+        "input": null,
         "composer": {
           "x": 421,
           "y": 700,
@@ -71,34 +66,27 @@
       },
       "regions": {
         "sidebar": {
-          "mean": 221.32,
-          "specular": 2.02,
-          "edgeContrast": 0.12,
-          "localContrast": 2.66,
+          "mean": 221.31,
+          "specular": 2.03,
+          "edgeContrast": 0.13,
+          "localContrast": 2.67,
           "w": 280,
           "h": 822
         },
         "panel": {
-          "mean": 231.15,
-          "specular": 1.03,
-          "edgeContrast": 0.23,
+          "mean": 231.18,
+          "specular": 1,
+          "edgeContrast": 0.34,
           "localContrast": 1.77,
           "w": 1000,
           "h": 822
         },
-        "input": {
-          "mean": 242.82,
-          "specular": 2.99,
-          "edgeContrast": 0.19,
-          "localContrast": 2.21,
-          "w": 712,
-          "h": 100
-        },
+        "input": null,
         "composer": {
-          "mean": 242.91,
-          "specular": 7.53,
-          "edgeContrast": 0.03,
-          "localContrast": 2.61,
+          "mean": 243.24,
+          "specular": 7.71,
+          "edgeContrast": 0.02,
+          "localContrast": 2.65,
           "w": 708,
           "h": 36
         }
@@ -108,29 +96,29 @@
       "rects": {
         "popover": {
           "x": 8,
-          "y": 608,
-          "w": 291,
-          "h": 138
+          "y": 598,
+          "w": 300,
+          "h": 142
         }
       },
       "regions": {
         "popover": {
-          "mean": 233.64,
-          "specular": 8.26,
-          "edgeContrast": 3.65,
-          "localContrast": 5.47,
-          "w": 291,
-          "h": 138
+          "mean": 235.8,
+          "specular": 11.03,
+          "edgeContrast": 2.01,
+          "localContrast": 5.26,
+          "w": 300,
+          "h": 142
         }
       }
     },
     "frost-ask-dialog": {
       "rects": {
         "dialog": {
-          "x": 465,
-          "y": 342,
-          "w": 351,
-          "h": 158
+          "x": 460,
+          "y": 330,
+          "w": 360,
+          "h": 162
         },
         "mask": {
           "x": 0,
@@ -141,18 +129,18 @@
       },
       "regions": {
         "dialog": {
-          "mean": 215.43,
-          "specular": 5.86,
-          "edgeContrast": 1.06,
-          "localContrast": 2.99,
-          "w": 351,
-          "h": 158
+          "mean": 216.44,
+          "specular": 15.02,
+          "edgeContrast": 3.6,
+          "localContrast": 3.41,
+          "w": 360,
+          "h": 162
         },
         "mask": {
-          "mean": 176.49,
-          "specular": -1.86,
-          "edgeContrast": 0.22,
-          "localContrast": 1.86,
+          "mean": 176.35,
+          "specular": -1.56,
+          "edgeContrast": 0.21,
+          "localContrast": 1.89,
           "w": 1280,
           "h": 822
         }
@@ -161,20 +149,20 @@
     "frost-quick-appearance-popover": {
       "rects": {
         "popover": {
-          "x": 266,
-          "y": 41,
-          "w": 369,
-          "h": 744
+          "x": 255,
+          "y": 47,
+          "w": 380,
+          "h": 767
         }
       },
       "regions": {
         "popover": {
-          "mean": 235.99,
-          "specular": -7.33,
-          "edgeContrast": 6.35,
-          "localContrast": 5.53,
-          "w": 369,
-          "h": 744
+          "mean": 236.35,
+          "specular": 11.68,
+          "edgeContrast": 1.71,
+          "localContrast": 5.42,
+          "w": 380,
+          "h": 767
         }
       }
     },
@@ -182,79 +170,79 @@
       "rects": {
         "popover": {
           "x": 645,
-          "y": 41,
-          "w": 330,
-          "h": 236
+          "y": 47,
+          "w": 340,
+          "h": 243
         }
       },
       "regions": {
         "popover": {
-          "mean": 240.72,
-          "specular": -12.08,
-          "edgeContrast": 6.36,
-          "localContrast": 4.12,
-          "w": 330,
-          "h": 236
+          "mean": 241.06,
+          "specular": 7.19,
+          "edgeContrast": 1.74,
+          "localContrast": 3.99,
+          "w": 340,
+          "h": 243
         }
       }
     },
     "frost-template-dialog": {
       "rects": {
         "dialog": {
-          "x": 387,
-          "y": 329,
-          "w": 507,
-          "h": 184
+          "x": 380,
+          "y": 317,
+          "w": 520,
+          "h": 188
         }
       },
       "regions": {
         "dialog": {
-          "mean": 217.27,
-          "specular": 4.12,
-          "edgeContrast": 1.1,
-          "localContrast": 2.68,
-          "w": 507,
-          "h": 184
+          "mean": 220.23,
+          "specular": 11.33,
+          "edgeContrast": 3.45,
+          "localContrast": 2.67,
+          "w": 520,
+          "h": 188
         }
       }
     },
     "frost-balance-popover": {
       "rects": {
         "popover": {
-          "x": 827,
-          "y": 41,
-          "w": 369,
-          "h": 307
+          "x": 816,
+          "y": 47,
+          "w": 380,
+          "h": 317
         }
       },
       "regions": {
         "popover": {
-          "mean": 236.7,
-          "specular": -10.4,
-          "edgeContrast": 6.66,
-          "localContrast": 6.09,
-          "w": 369,
-          "h": 307
+          "mean": 237.41,
+          "specular": 10.97,
+          "edgeContrast": 1.84,
+          "localContrast": 5.83,
+          "w": 380,
+          "h": 317
         }
       }
     },
     "frost-command-palette": {
       "rects": {
         "dialog": {
-          "x": 387,
-          "y": 183,
-          "w": 507,
-          "h": 476
+          "x": 380,
+          "y": 167,
+          "w": 520,
+          "h": 489
         }
       },
       "regions": {
         "dialog": {
-          "mean": 216.6,
-          "specular": 8.09,
-          "edgeContrast": 4.51,
-          "localContrast": 3.5,
-          "w": 507,
-          "h": 476
+          "mean": 217.34,
+          "specular": 14.54,
+          "edgeContrast": 3.46,
+          "localContrast": 3.39,
+          "w": 520,
+          "h": 489
         }
       }
     },
@@ -274,9 +262,9 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
-          "h": 642
+          "h": 648
         },
         "nav": {
           "x": 480,
@@ -287,33 +275,33 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 207.95,
-          "specular": -7.12,
+          "mean": 207.96,
+          "specular": -7.13,
           "edgeContrast": 0.26,
           "localContrast": 2.25,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 209.59,
-          "specular": -7.02,
+          "mean": 209.6,
+          "specular": -6.95,
           "edgeContrast": 1.11,
           "localContrast": 2.73,
           "w": 564,
           "h": 744
         },
         "card": {
-          "mean": 211.53,
-          "specular": -0.53,
-          "edgeContrast": 0.88,
-          "localContrast": 2.65,
+          "mean": 211.57,
+          "specular": 11.5,
+          "edgeContrast": 3.93,
+          "localContrast": 2.63,
           "w": 532,
-          "h": 642
+          "h": 648
         },
         "nav": {
-          "mean": 197.98,
-          "specular": 4.96,
-          "edgeContrast": 1.11,
+          "mean": 197.99,
+          "specular": 4.97,
+          "edgeContrast": 1.12,
           "localContrast": 5.03,
           "w": 532,
           "h": 68
@@ -336,7 +324,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 223
         },
@@ -349,8 +337,8 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 204.71,
-          "specular": -3.71,
+          "mean": 204.72,
+          "specular": -3.72,
           "edgeContrast": 0.26,
           "localContrast": 1.41,
           "w": 824,
@@ -358,24 +346,24 @@
         },
         "settingsPage": {
           "mean": 205.99,
-          "specular": -2.68,
+          "specular": -2.58,
           "edgeContrast": 1.12,
           "localContrast": 3.23,
           "w": 564,
           "h": 335
         },
         "card": {
-          "mean": 209.13,
-          "specular": 2.99,
-          "edgeContrast": 0.88,
+          "mean": 209.46,
+          "specular": 15,
+          "edgeContrast": 3.93,
           "localContrast": 3.22,
           "w": 532,
           "h": 223
         },
         "nav": {
-          "mean": 197.22,
-          "specular": 4.83,
-          "edgeContrast": 1.12,
+          "mean": 197.23,
+          "specular": 4.88,
+          "edgeContrast": 1.13,
           "localContrast": 5.2,
           "w": 532,
           "h": 68
@@ -385,20 +373,20 @@
     "frost-settings-folder-dialog": {
       "rects": {
         "dialog": {
-          "x": 465,
-          "y": 342,
-          "w": 351,
-          "h": 158
+          "x": 460,
+          "y": 330,
+          "w": 360,
+          "h": 162
         }
       },
       "regions": {
         "dialog": {
-          "mean": 206.47,
-          "specular": 8.18,
-          "edgeContrast": 1.11,
-          "localContrast": 3.45,
-          "w": 351,
-          "h": 158
+          "mean": 210.61,
+          "specular": 15.32,
+          "edgeContrast": 4.18,
+          "localContrast": 3.36,
+          "w": 360,
+          "h": 162
         }
       }
     },
@@ -418,7 +406,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 276
         },
@@ -440,24 +428,24 @@
         },
         "settingsPage": {
           "mean": 211.35,
-          "specular": -8.7,
-          "edgeContrast": 1.12,
+          "specular": -8.61,
+          "edgeContrast": 1.11,
           "localContrast": 3.65,
           "w": 564,
           "h": 388
         },
         "card": {
-          "mean": 216.41,
-          "specular": -5.58,
-          "edgeContrast": 0.88,
+          "mean": 216.69,
+          "specular": 6.43,
+          "edgeContrast": 3.93,
           "localContrast": 3.9,
           "w": 532,
           "h": 276
         },
         "nav": {
           "mean": 197.71,
-          "specular": 5.06,
-          "edgeContrast": 1.1,
+          "specular": 5.16,
+          "edgeContrast": 1.11,
           "localContrast": 5.08,
           "w": 532,
           "h": 68
@@ -480,7 +468,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 294
         },
@@ -493,32 +481,32 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 204.71,
-          "specular": -3.71,
+          "mean": 204.72,
+          "specular": -3.73,
           "edgeContrast": 0.26,
           "localContrast": 1.55,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 205.69,
-          "specular": -2.29,
+          "mean": 205.7,
+          "specular": -2.22,
           "edgeContrast": 1.12,
           "localContrast": 3.05,
           "w": 564,
           "h": 406
         },
         "card": {
-          "mean": 207.8,
-          "specular": 4.53,
-          "edgeContrast": 0.88,
+          "mean": 208.05,
+          "specular": 16.53,
+          "edgeContrast": 3.93,
           "localContrast": 3.02,
           "w": 532,
           "h": 294
         },
         "nav": {
-          "mean": 197.95,
-          "specular": 5.19,
+          "mean": 197.96,
+          "specular": 5.17,
           "edgeContrast": 1.12,
           "localContrast": 5.04,
           "w": 532,
@@ -542,7 +530,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 227
         },
@@ -555,32 +543,32 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 203.57,
-          "specular": -2.48,
+          "mean": 203.58,
+          "specular": -2.51,
           "edgeContrast": 0.26,
           "localContrast": 1.68,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 202.15,
-          "specular": 1.71,
+          "mean": 202.16,
+          "specular": 1.69,
           "edgeContrast": 1.12,
           "localContrast": 4.09,
           "w": 564,
           "h": 339
         },
         "card": {
-          "mean": 202.77,
-          "specular": 10.65,
-          "edgeContrast": 0.88,
+          "mean": 203.1,
+          "specular": 22.65,
+          "edgeContrast": 3.93,
           "localContrast": 4.65,
           "w": 532,
           "h": 227
         },
         "nav": {
           "mean": 197.99,
-          "specular": 5.19,
+          "specular": 5.11,
           "edgeContrast": 1.11,
           "localContrast": 4.97,
           "w": 532,
@@ -604,7 +592,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 220
         },
@@ -617,7 +605,7 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 204.56,
+          "mean": 204.57,
           "specular": -3.55,
           "edgeContrast": 0.26,
           "localContrast": 2.48,
@@ -626,25 +614,25 @@
         },
         "settingsPage": {
           "mean": 205.04,
-          "specular": -1.49,
+          "specular": -1.47,
           "edgeContrast": 1.12,
           "localContrast": 4.04,
           "w": 564,
           "h": 567
         },
         "card": {
-          "mean": 205.67,
-          "specular": 7.2,
-          "edgeContrast": 0.88,
+          "mean": 205.99,
+          "specular": 19.19,
+          "edgeContrast": 3.93,
           "localContrast": 4.79,
           "w": 532,
           "h": 220
         },
         "nav": {
-          "mean": 197.97,
-          "specular": 5.15,
+          "mean": 197.96,
+          "specular": 5.12,
           "edgeContrast": 1.12,
-          "localContrast": 5.01,
+          "localContrast": 5,
           "w": 532,
           "h": 68
         }
@@ -666,7 +654,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 607
         },
@@ -680,32 +668,32 @@
       "regions": {
         "settingsPanel": {
           "mean": 206.17,
-          "specular": -5.28,
+          "specular": -5.29,
           "edgeContrast": 0.26,
           "localContrast": 2.35,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 207.96,
-          "specular": -4.59,
+          "mean": 207.97,
+          "specular": -4.57,
           "edgeContrast": 1.12,
           "localContrast": 2.98,
           "w": 564,
           "h": 719
         },
         "card": {
-          "mean": 209.66,
-          "specular": 2.42,
-          "edgeContrast": 0.88,
+          "mean": 209.77,
+          "specular": 14.46,
+          "edgeContrast": 3.93,
           "localContrast": 2.97,
           "w": 532,
           "h": 607
         },
         "nav": {
-          "mean": 197.12,
-          "specular": 7.82,
-          "edgeContrast": 1.1,
+          "mean": 197.14,
+          "specular": 7.87,
+          "edgeContrast": 1.11,
           "localContrast": 5.19,
           "w": 532,
           "h": 68
@@ -728,7 +716,7 @@
         },
         "card": {
           "x": 480,
-          "y": 180,
+          "y": 174,
           "w": 532,
           "h": 142
         },
@@ -742,31 +730,31 @@
       "regions": {
         "settingsPanel": {
           "mean": 205.04,
-          "specular": -4.06,
+          "specular": -4.09,
           "edgeContrast": 0.26,
           "localContrast": 1.98,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 206.08,
-          "specular": -2.63,
+          "mean": 206.09,
+          "specular": -2.64,
           "edgeContrast": 1.12,
           "localContrast": 3.27,
           "w": 564,
           "h": 528
         },
         "card": {
-          "mean": 205.71,
-          "specular": 7.29,
-          "edgeContrast": 0.88,
+          "mean": 206.33,
+          "specular": 19.14,
+          "edgeContrast": 3.93,
           "localContrast": 3.88,
           "w": 532,
           "h": 142
         },
         "nav": {
-          "mean": 197.21,
-          "specular": 7.96,
+          "mean": 197.23,
+          "specular": 8,
           "edgeContrast": 1.1,
           "localContrast": 5.2,
           "w": 532,
@@ -805,7 +793,7 @@
       },
       "regions": {
         "card": {
-          "mean": 206.31,
+          "mean": 206.32,
           "specular": 19.15,
           "edgeContrast": 3.93,
           "localContrast": 3.88,
@@ -828,12 +816,7 @@
           "w": 1000,
           "h": 822
         },
-        "input": {
-          "x": 421,
-          "y": 692,
-          "w": 712,
-          "h": 100
-        },
+        "input": null,
         "composer": {
           "x": 421,
           "y": 700,
@@ -843,34 +826,27 @@
       },
       "regions": {
         "sidebar": {
-          "mean": 222,
-          "specular": 14.14,
-          "edgeContrast": 2.47,
-          "localContrast": 2.75,
+          "mean": 221.32,
+          "specular": 11.69,
+          "edgeContrast": 2.54,
+          "localContrast": 2.68,
           "w": 280,
           "h": 822
         },
         "panel": {
-          "mean": 231.66,
-          "specular": 10.88,
-          "edgeContrast": 2.16,
-          "localContrast": 1.88,
+          "mean": 230.72,
+          "specular": 8.24,
+          "edgeContrast": 1.93,
+          "localContrast": 1.79,
           "w": 1000,
           "h": 822
         },
-        "input": {
-          "mean": 243.08,
-          "specular": 6.12,
-          "edgeContrast": 1.58,
-          "localContrast": 2.36,
-          "w": 712,
-          "h": 100
-        },
+        "input": null,
         "composer": {
-          "mean": 244.33,
-          "specular": 7.75,
-          "edgeContrast": 0.25,
-          "localContrast": 2.79,
+          "mean": 244.99,
+          "specular": 7.86,
+          "edgeContrast": 0.26,
+          "localContrast": 2.82,
           "w": 708,
           "h": 36
         }
@@ -887,10 +863,10 @@
       },
       "regions": {
         "popover": {
-          "mean": 231.74,
-          "specular": 16.51,
-          "edgeContrast": 2.55,
-          "localContrast": 4.76,
+          "mean": 233.42,
+          "specular": 15.15,
+          "edgeContrast": 2.44,
+          "localContrast": 4.79,
           "w": 300,
           "h": 142
         }
@@ -913,18 +889,18 @@
       },
       "regions": {
         "dialog": {
-          "mean": 195.2,
-          "specular": 37.52,
-          "edgeContrast": 6.17,
-          "localContrast": 2.85,
+          "mean": 196.41,
+          "specular": 36.46,
+          "edgeContrast": 6.07,
+          "localContrast": 2.86,
           "w": 360,
           "h": 162
         },
         "mask": {
-          "mean": 175.1,
-          "specular": 7.79,
-          "edgeContrast": 1.85,
-          "localContrast": 1.91,
+          "mean": 174.43,
+          "specular": 6.08,
+          "edgeContrast": 1.62,
+          "localContrast": 1.86,
           "w": 1280,
           "h": 822
         }
@@ -941,10 +917,10 @@
       },
       "regions": {
         "popover": {
-          "mean": 236.95,
-          "specular": 14.61,
-          "edgeContrast": 1.56,
-          "localContrast": 5.06,
+          "mean": 236.91,
+          "specular": 14.57,
+          "edgeContrast": 1.6,
+          "localContrast": 5.05,
           "w": 380,
           "h": 767
         }
@@ -961,10 +937,10 @@
       },
       "regions": {
         "popover": {
-          "mean": 242.01,
-          "specular": 9.04,
-          "edgeContrast": 1.67,
-          "localContrast": 3.6,
+          "mean": 241.68,
+          "specular": 8.73,
+          "edgeContrast": 1.76,
+          "localContrast": 3.58,
           "w": 340,
           "h": 243
         }
@@ -981,10 +957,10 @@
       },
       "regions": {
         "dialog": {
-          "mean": 197.74,
-          "specular": 35.3,
-          "edgeContrast": 6.02,
-          "localContrast": 2.1,
+          "mean": 198.97,
+          "specular": 34.15,
+          "edgeContrast": 5.94,
+          "localContrast": 2.11,
           "w": 520,
           "h": 188
         }
@@ -1001,10 +977,10 @@
       },
       "regions": {
         "popover": {
-          "mean": 239.12,
-          "specular": 12.92,
-          "edgeContrast": 1.57,
-          "localContrast": 5.53,
+          "mean": 237.98,
+          "specular": 12.51,
+          "edgeContrast": 2.01,
+          "localContrast": 5.51,
           "w": 380,
           "h": 317
         }
@@ -1021,9 +997,9 @@
       },
       "regions": {
         "dialog": {
-          "mean": 196.45,
-          "specular": 38.33,
-          "edgeContrast": 5.57,
+          "mean": 196.25,
+          "specular": 38.1,
+          "edgeContrast": 5.7,
           "localContrast": 2.69,
           "w": 520,
           "h": 489
@@ -1059,34 +1035,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 201.14,
-          "specular": 14.01,
-          "edgeContrast": 6.61,
-          "localContrast": 2.63,
+          "mean": 199.02,
+          "specular": 3.48,
+          "edgeContrast": 6.54,
+          "localContrast": 2.29,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 204.25,
-          "specular": 3.32,
-          "edgeContrast": 2.9,
-          "localContrast": 2.93,
+          "mean": 203.12,
+          "specular": -12.93,
+          "edgeContrast": 0.13,
+          "localContrast": 2.73,
           "w": 564,
           "h": 744
         },
         "card": {
-          "mean": 207.51,
-          "specular": 29.7,
-          "edgeContrast": 4.98,
-          "localContrast": 2.54,
+          "mean": 207.13,
+          "specular": 28.82,
+          "edgeContrast": 5.18,
+          "localContrast": 2.53,
           "w": 532,
           "h": 648
         },
         "nav": {
-          "mean": 191.39,
-          "specular": 7.16,
-          "edgeContrast": 0.31,
-          "localContrast": 4.26,
+          "mean": 186.88,
+          "specular": 6.11,
+          "edgeContrast": 0.1,
+          "localContrast": 3.84,
           "w": 532,
           "h": 68
         }
@@ -1121,34 +1097,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 194.19,
-          "specular": 21.42,
-          "edgeContrast": 6.61,
-          "localContrast": 1.59,
+          "mean": 192.05,
+          "specular": 10.91,
+          "edgeContrast": 6.54,
+          "localContrast": 1.36,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 196.85,
-          "specular": 10.9,
-          "edgeContrast": 2.89,
-          "localContrast": 3.17,
+          "mean": 194.43,
+          "specular": -4.28,
+          "edgeContrast": 0.13,
+          "localContrast": 2.91,
           "w": 564,
           "h": 335
         },
         "card": {
-          "mean": 201.87,
-          "specular": 37.03,
-          "edgeContrast": 5.07,
-          "localContrast": 3.09,
+          "mean": 200.89,
+          "specular": 36.75,
+          "edgeContrast": 5.29,
+          "localContrast": 3.03,
           "w": 532,
           "h": 223
         },
         "nav": {
-          "mean": 190.61,
-          "specular": 7,
-          "edgeContrast": 0.3,
-          "localContrast": 4.44,
+          "mean": 186.07,
+          "specular": 5.9,
+          "edgeContrast": 0.14,
+          "localContrast": 4.04,
           "w": 532,
           "h": 68
         }
@@ -1165,10 +1141,10 @@
       },
       "regions": {
         "dialog": {
-          "mean": 173.51,
-          "specular": 50.44,
-          "edgeContrast": 8.48,
-          "localContrast": 2.82,
+          "mean": 174.3,
+          "specular": 49.9,
+          "edgeContrast": 8.41,
+          "localContrast": 2.83,
           "w": 360,
           "h": 162
         }
@@ -1203,34 +1179,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 195.53,
-          "specular": 19.96,
-          "edgeContrast": 6.62,
-          "localContrast": 1.9,
+          "mean": 193.41,
+          "specular": 9.43,
+          "edgeContrast": 6.55,
+          "localContrast": 1.66,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 200.38,
-          "specular": 7,
-          "edgeContrast": 2.89,
-          "localContrast": 3.56,
+          "mean": 198.28,
+          "specular": -8.5,
+          "edgeContrast": 0.14,
+          "localContrast": 3.31,
           "w": 564,
           "h": 388
         },
         "card": {
-          "mean": 206.26,
-          "specular": 31.67,
-          "edgeContrast": 5.15,
-          "localContrast": 3.65,
+          "mean": 205.49,
+          "specular": 31.17,
+          "edgeContrast": 5.37,
+          "localContrast": 3.59,
           "w": 532,
           "h": 276
         },
         "nav": {
-          "mean": 191.11,
-          "specular": 7.34,
-          "edgeContrast": 0.32,
-          "localContrast": 4.31,
+          "mean": 186.59,
+          "specular": 6.23,
+          "edgeContrast": 0.1,
+          "localContrast": 3.89,
           "w": 532,
           "h": 68
         }
@@ -1265,34 +1241,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 194.46,
-          "specular": 21.01,
-          "edgeContrast": 6.58,
-          "localContrast": 1.75,
+          "mean": 192.31,
+          "specular": 10.61,
+          "edgeContrast": 6.55,
+          "localContrast": 1.51,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 196.83,
-          "specular": 10.95,
-          "edgeContrast": 2.87,
-          "localContrast": 3.04,
+          "mean": 194.81,
+          "specular": -4.49,
+          "edgeContrast": 0.13,
+          "localContrast": 2.8,
           "w": 564,
           "h": 406
         },
         "card": {
-          "mean": 200.72,
-          "specular": 38.11,
-          "edgeContrast": 5.13,
-          "localContrast": 2.87,
+          "mean": 199.97,
+          "specular": 37.56,
+          "edgeContrast": 5.37,
+          "localContrast": 2.82,
           "w": 532,
           "h": 294
         },
         "nav": {
-          "mean": 191.39,
-          "specular": 7.42,
-          "edgeContrast": 0.31,
-          "localContrast": 4.27,
+          "mean": 186.84,
+          "specular": 6.34,
+          "edgeContrast": 0.1,
+          "localContrast": 3.85,
           "w": 532,
           "h": 68
         }
@@ -1327,34 +1303,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 193.42,
-          "specular": 22.22,
-          "edgeContrast": 6.62,
-          "localContrast": 1.84,
+          "mean": 191.27,
+          "specular": 11.69,
+          "edgeContrast": 6.56,
+          "localContrast": 1.61,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 194.23,
-          "specular": 13.86,
-          "edgeContrast": 2.9,
-          "localContrast": 3.98,
+          "mean": 191.8,
+          "specular": -1.25,
+          "edgeContrast": 0.13,
+          "localContrast": 3.7,
           "w": 564,
           "h": 339
         },
         "card": {
-          "mean": 197.43,
-          "specular": 42.35,
-          "edgeContrast": 5.12,
-          "localContrast": 4.43,
+          "mean": 196.38,
+          "specular": 42.17,
+          "edgeContrast": 5.33,
+          "localContrast": 4.34,
           "w": 532,
           "h": 227
         },
         "nav": {
-          "mean": 191.44,
-          "specular": 7.41,
-          "edgeContrast": 0.32,
-          "localContrast": 4.2,
+          "mean": 186.89,
+          "specular": 6.27,
+          "edgeContrast": 0.1,
+          "localContrast": 3.78,
           "w": 532,
           "h": 68
         }
@@ -1389,34 +1365,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 194.48,
-          "specular": 21.09,
-          "edgeContrast": 6.61,
-          "localContrast": 2.67,
+          "mean": 192.3,
+          "specular": 10.61,
+          "edgeContrast": 6.54,
+          "localContrast": 2.38,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 195.71,
-          "specular": 12.48,
-          "edgeContrast": 2.92,
-          "localContrast": 3.96,
+          "mean": 194.19,
+          "specular": -3.46,
+          "edgeContrast": 0.13,
+          "localContrast": 3.73,
           "w": 564,
           "h": 567
         },
         "card": {
-          "mean": 200.05,
-          "specular": 39.11,
-          "edgeContrast": 5.07,
-          "localContrast": 4.49,
+          "mean": 198.97,
+          "specular": 38.94,
+          "edgeContrast": 5.29,
+          "localContrast": 4.4,
           "w": 532,
           "h": 220
         },
         "nav": {
-          "mean": 191.43,
-          "specular": 7.3,
-          "edgeContrast": 0.33,
-          "localContrast": 4.24,
+          "mean": 186.86,
+          "specular": 6.28,
+          "edgeContrast": 0.09,
+          "localContrast": 3.82,
           "w": 532,
           "h": 68
         }
@@ -1451,34 +1427,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 197.71,
-          "specular": 17.29,
-          "edgeContrast": 6.64,
-          "localContrast": 2.68,
+          "mean": 195.51,
+          "specular": 6.83,
+          "edgeContrast": 6.54,
+          "localContrast": 2.34,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 199.8,
-          "specular": 8.1,
-          "edgeContrast": 2.89,
-          "localContrast": 3.11,
+          "mean": 198.59,
+          "specular": -8.16,
+          "edgeContrast": 0.13,
+          "localContrast": 2.9,
           "w": 564,
           "h": 719
         },
         "card": {
-          "mean": 203.06,
-          "specular": 35.12,
-          "edgeContrast": 5,
-          "localContrast": 2.81,
+          "mean": 202.7,
+          "specular": 34.23,
+          "edgeContrast": 5.21,
+          "localContrast": 2.79,
           "w": 532,
           "h": 607
         },
         "nav": {
-          "mean": 190.51,
-          "specular": 10.17,
-          "edgeContrast": 0.29,
-          "localContrast": 4.42,
+          "mean": 186.02,
+          "specular": 8.94,
+          "edgeContrast": 0.08,
+          "localContrast": 4.01,
           "w": 532,
           "h": 68
         }
@@ -1513,34 +1489,34 @@
       },
       "regions": {
         "settingsPanel": {
-          "mean": 194.77,
-          "specular": 20.78,
-          "edgeContrast": 6.62,
-          "localContrast": 2.2,
+          "mean": 192.58,
+          "specular": 10.31,
+          "edgeContrast": 6.54,
+          "localContrast": 1.91,
           "w": 824,
           "h": 774
         },
         "settingsPage": {
-          "mean": 196.53,
-          "specular": 11.47,
-          "edgeContrast": 2.92,
-          "localContrast": 3.24,
+          "mean": 194.88,
+          "specular": -4.4,
+          "edgeContrast": 0.14,
+          "localContrast": 3,
           "w": 564,
           "h": 528
         },
         "card": {
-          "mean": 200.24,
-          "specular": 39,
-          "edgeContrast": 5.1,
-          "localContrast": 3.78,
+          "mean": 198.65,
+          "specular": 39.54,
+          "edgeContrast": 5.31,
+          "localContrast": 3.66,
           "w": 532,
           "h": 142
         },
         "nav": {
-          "mean": 190.61,
-          "specular": 10.29,
-          "edgeContrast": 0.29,
-          "localContrast": 4.44,
+          "mean": 186.09,
+          "specular": 9.08,
+          "edgeContrast": 0.08,
+          "localContrast": 4.02,
           "w": 532,
           "h": 68
         }
@@ -1557,10 +1533,10 @@
       },
       "regions": {
         "card": {
-          "mean": 204.47,
-          "specular": 32.49,
-          "edgeContrast": 5.26,
-          "localContrast": 4.11,
+          "mean": 203.12,
+          "specular": 32.51,
+          "edgeContrast": 5.52,
+          "localContrast": 4.02,
           "w": 532,
           "h": 142
         }
@@ -1577,10 +1553,10 @@
       },
       "regions": {
         "card": {
-          "mean": 205.44,
-          "specular": 31.57,
-          "edgeContrast": 5.13,
-          "localContrast": 4.02,
+          "mean": 204.01,
+          "specular": 31.76,
+          "edgeContrast": 5.42,
+          "localContrast": 3.91,
           "w": 532,
           "h": 142
         }
@@ -1609,12 +1585,12 @@
         "angle": "69deg"
       },
       "cardDiff": {
-        "meanAbs": 0.008,
-        "meanLow": 0.008,
+        "meanAbs": 0.027,
+        "meanLow": 0.027,
         "lowPct": 100,
         "median": 0,
-        "max": 0.93,
-        "changedPct": 0.8
+        "max": 1,
+        "changedPct": 2.5
       },
       "edgeDelta": 0
     },
@@ -1639,14 +1615,14 @@
         "angle": "69deg"
       },
       "cardDiff": {
-        "meanAbs": 4.653,
-        "meanLow": 4.606,
-        "lowPct": 99.5,
-        "median": 4.285,
-        "max": 20.49,
-        "changedPct": 80
+        "meanAbs": 4.895,
+        "meanLow": 4.836,
+        "lowPct": 99.3,
+        "median": 4.787,
+        "max": 22.14,
+        "changedPct": 80.2
       },
-      "edgeDelta": -0.92
+      "edgeDelta": -0.75
     }
   },
   "lenses": {
@@ -1774,45 +1750,20 @@
       },
       {
         "label": "liquid-session",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-folders-popover",
         "count": 1,
         "urlFilters": 1,
         "lensed": [
           {
-            "cls": "uV2eYG_card",
-            "kind": "input",
-            "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
-            "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
-            }
-          }
-        ]
-      },
-      {
-        "label": "liquid-folders-popover",
-        "count": 2,
-        "urlFilters": 2,
-        "lensed": [
-          {
-            "cls": "uV2eYG_card",
-            "kind": "input",
-            "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
-            "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
-            }
-          },
-          {
             "cls": "vx-popover vx-folders-pop",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 8,
               "y": 598,
@@ -1831,7 +1782,7 @@
             "cls": "vx-popover vx-folders-pop",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 8,
               "y": 598,
@@ -1843,7 +1794,7 @@
             "cls": "vx-dialog vx-dialog-sm",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 460,
               "y": 330,
@@ -1859,41 +1810,29 @@
         "urlFilters": 1,
         "lensed": [
           {
-            "cls": "uV2eYG_card",
-            "kind": "input",
+            "cls": "vx-popover",
+            "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "filter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
+              "x": 255,
+              "y": 47,
+              "w": 380,
+              "h": 767
             }
           }
         ]
       },
       {
         "label": "liquid-prompt-popover",
-        "count": 2,
-        "urlFilters": 2,
+        "count": 1,
+        "urlFilters": 1,
         "lensed": [
-          {
-            "cls": "uV2eYG_card",
-            "kind": "input",
-            "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
-            "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
-            }
-          },
           {
             "cls": "vx-popover vx-prompt-pop",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 645,
               "y": 47,
@@ -1905,26 +1844,14 @@
       },
       {
         "label": "liquid-template-dialog",
-        "count": 2,
-        "urlFilters": 2,
+        "count": 1,
+        "urlFilters": 1,
         "lensed": [
-          {
-            "cls": "uV2eYG_card",
-            "kind": "input",
-            "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
-            "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
-            }
-          },
           {
             "cls": "vx-dialog vx-dialog-md",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-520x188-r20-b12\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-520x188-r20-b12\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 380,
               "y": 317,
@@ -1936,26 +1863,14 @@
       },
       {
         "label": "liquid-balance-popover",
-        "count": 2,
-        "urlFilters": 2,
+        "count": 1,
+        "urlFilters": 1,
         "lensed": [
-          {
-            "cls": "uV2eYG_card",
-            "kind": "input",
-            "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
-            "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
-            }
-          },
           {
             "cls": "vx-popover vx-balance-pop",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 816,
               "y": 47,
@@ -1974,7 +1889,7 @@
             "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-520x489-r20-b21\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-520x489-r20-b21\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 380,
               "y": 167,
@@ -2005,7 +1920,7 @@
             "cls": "vx-dialog vx-dialog-sm",
             "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.75) brightness(1.05",
+            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
               "x": 460,
               "y": 330,
@@ -2069,15 +1984,15 @@
         "urlFilters": 1,
         "lensed": [
           {
-            "cls": "uV2eYG_card",
-            "kind": "input",
+            "cls": "vx-popover",
+            "kind": null,
             "tag": "div",
-            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "filter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
             "rect": {
-              "x": 421,
-              "y": 692,
-              "w": 712,
-              "h": 100
+              "x": 255,
+              "y": 47,
+              "w": 380,
+              "h": 767
             }
           }
         ]
@@ -2087,9 +2002,9 @@
   "performance": {
     "frost-session": {
       "frames": 474,
-      "durationMs": 8008,
+      "durationMs": 8012,
       "fps": 59.2,
-      "p95IntervalMs": 16.8,
+      "p95IntervalMs": 16.7,
       "maxIntervalMs": 16.8,
       "longTasks": {
         "count": 0,
@@ -2099,86 +2014,86 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 45.77
+          "usedMB": 91.53
         },
         {
           "t": 500,
-          "usedMB": 48.79
+          "usedMB": 92.08
         },
         {
           "t": 1000,
-          "usedMB": 49.33
+          "usedMB": 92.63
         },
         {
           "t": 1500,
-          "usedMB": 49.88
+          "usedMB": 93.17
         },
         {
           "t": 2000,
-          "usedMB": 50.42
+          "usedMB": 93.72
         },
         {
           "t": 2500,
-          "usedMB": 50.97
+          "usedMB": 94.27
         },
         {
           "t": 3000,
-          "usedMB": 51.51
+          "usedMB": 94.82
         },
         {
           "t": 3500,
-          "usedMB": 52.06
+          "usedMB": 95.36
         },
         {
           "t": 4000,
-          "usedMB": 52.61
+          "usedMB": 95.91
         },
         {
           "t": 4500,
-          "usedMB": 53.15
+          "usedMB": 73.15
         },
         {
           "t": 5000,
-          "usedMB": 53.7
+          "usedMB": 73.69
         },
         {
           "t": 5500,
-          "usedMB": 54.24
+          "usedMB": 74.24
         },
         {
           "t": 6000,
-          "usedMB": 54.79
+          "usedMB": 74.79
         },
         {
           "t": 6500,
-          "usedMB": 55.33
+          "usedMB": 75.34
         },
         {
           "t": 7000,
-          "usedMB": 55.88
+          "usedMB": 75.88
         },
         {
           "t": 7500,
-          "usedMB": 56.42
+          "usedMB": 76.32
         },
         {
           "t": 8000,
-          "usedMB": 44.25
+          "usedMB": 76.41
         },
         {
-          "t": 8008,
-          "usedMB": 44.27
+          "t": 8012,
+          "usedMB": 76.41
         }
       ],
       "lensCount": 0,
       "lensed": []
     },
     "frost-settings-hover": {
-      "frames": 473,
-      "durationMs": 8013,
-      "fps": 59,
+      "frames": 474,
+      "durationMs": 8009,
+      "fps": 59.2,
       "p95IntervalMs": 16.7,
-      "maxIntervalMs": 33.4,
+      "maxIntervalMs": 16.8,
       "longTasks": {
         "count": 0,
         "totalMs": 0,
@@ -2187,75 +2102,75 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 82.05
+          "usedMB": 80.55
         },
         {
           "t": 500,
-          "usedMB": 82.6
+          "usedMB": 81.1
         },
         {
-          "t": 1000,
-          "usedMB": 83.15
+          "t": 1001,
+          "usedMB": 81.64
         },
         {
           "t": 1500,
-          "usedMB": 71.35
+          "usedMB": 82.19
         },
         {
           "t": 2000,
-          "usedMB": 71.91
+          "usedMB": 82.75
         },
         {
-          "t": 2500,
-          "usedMB": 72.75
+          "t": 2501,
+          "usedMB": 60.46
         },
         {
           "t": 3000,
-          "usedMB": 73.29
+          "usedMB": 61
         },
         {
           "t": 3500,
-          "usedMB": 73.82
+          "usedMB": 61.55
         },
         {
           "t": 4000,
-          "usedMB": 74.37
+          "usedMB": 62.1
         },
         {
-          "t": 4500,
-          "usedMB": 74.92
+          "t": 4501,
+          "usedMB": 62.64
         },
         {
-          "t": 5000,
-          "usedMB": 75.47
+          "t": 5001,
+          "usedMB": 44.08
         },
         {
           "t": 5500,
-          "usedMB": 76.02
+          "usedMB": 43.77
         },
         {
-          "t": 6000,
-          "usedMB": 76.56
+          "t": 6001,
+          "usedMB": 44.31
         },
         {
           "t": 6500,
-          "usedMB": 76.97
+          "usedMB": 43.76
         },
         {
           "t": 7000,
-          "usedMB": 77.06
+          "usedMB": 43.85
         },
         {
           "t": 7500,
-          "usedMB": 77.15
+          "usedMB": 43.94
         },
         {
           "t": 8000,
-          "usedMB": 77.24
+          "usedMB": 44.03
         },
         {
-          "t": 8013,
-          "usedMB": 77.24
+          "t": 8009,
+          "usedMB": 44.03
         }
       ],
       "lensCount": 0,
@@ -2263,8 +2178,8 @@
     },
     "frost-dialog-open": {
       "frames": 474,
-      "durationMs": 8015,
-      "fps": 59.1,
+      "durationMs": 8012,
+      "fps": 59.2,
       "p95IntervalMs": 16.7,
       "maxIntervalMs": 16.8,
       "longTasks": {
@@ -2275,75 +2190,75 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 76.03
+          "usedMB": 67.59
         },
         {
           "t": 500,
-          "usedMB": 76.57
+          "usedMB": 68.14
         },
         {
           "t": 1000,
-          "usedMB": 77.12
+          "usedMB": 68.68
         },
         {
           "t": 1500,
-          "usedMB": 77.67
+          "usedMB": 69.23
         },
         {
           "t": 2000,
-          "usedMB": 78.22
+          "usedMB": 69.78
         },
         {
           "t": 2500,
-          "usedMB": 78.76
+          "usedMB": 70.33
         },
         {
           "t": 3000,
-          "usedMB": 79.31
+          "usedMB": 70.87
         },
         {
           "t": 3500,
-          "usedMB": 79.86
+          "usedMB": 71.42
         },
         {
           "t": 4000,
-          "usedMB": 80.41
+          "usedMB": 71.97
         },
         {
           "t": 4500,
-          "usedMB": 80.95
+          "usedMB": 72.52
         },
         {
           "t": 5000,
-          "usedMB": 81.5
+          "usedMB": 73.06
         },
         {
           "t": 5500,
-          "usedMB": 82.05
+          "usedMB": 73.61
         },
         {
           "t": 6000,
-          "usedMB": 82.59
+          "usedMB": 74.16
         },
         {
           "t": 6500,
-          "usedMB": 83.14
+          "usedMB": 43.94
         },
         {
           "t": 7000,
-          "usedMB": 83.69
+          "usedMB": 44.48
         },
         {
-          "t": 7501,
-          "usedMB": 84
+          "t": 7500,
+          "usedMB": 44.72
         },
         {
-          "t": 8001,
-          "usedMB": 43.68
+          "t": 8000,
+          "usedMB": 44.81
         },
         {
-          "t": 8015,
-          "usedMB": 43.68
+          "t": 8013,
+          "usedMB": 44.81
         }
       ],
       "lensCount": 0,
@@ -2353,7 +2268,7 @@
       "frames": 474,
       "durationMs": 8015,
       "fps": 59.1,
-      "p95IntervalMs": 16.8,
+      "p95IntervalMs": 16.7,
       "maxIntervalMs": 16.8,
       "longTasks": {
         "count": 0,
@@ -2363,75 +2278,75 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 54.28
+          "usedMB": 81.72
         },
         {
           "t": 500,
-          "usedMB": 54.83
+          "usedMB": 82.27
         },
         {
           "t": 1000,
-          "usedMB": 55.37
+          "usedMB": 82.82
         },
         {
           "t": 1500,
-          "usedMB": 55.91
+          "usedMB": 83.37
         },
         {
           "t": 2000,
-          "usedMB": 56.46
+          "usedMB": 83.91
         },
         {
           "t": 2500,
-          "usedMB": 57
+          "usedMB": 84.46
         },
         {
           "t": 3000,
-          "usedMB": 57.55
+          "usedMB": 85.01
         },
         {
           "t": 3500,
-          "usedMB": 58.09
+          "usedMB": 62.27
         },
         {
           "t": 4000,
-          "usedMB": 46.02
+          "usedMB": 62.82
         },
         {
           "t": 4500,
-          "usedMB": 46.56
+          "usedMB": 63.37
         },
         {
           "t": 5000,
-          "usedMB": 47.1
+          "usedMB": 63.91
         },
         {
           "t": 5500,
-          "usedMB": 47.65
+          "usedMB": 64.46
         },
         {
           "t": 6000,
-          "usedMB": 43.9
+          "usedMB": 65.01
         },
         {
           "t": 6500,
-          "usedMB": 44.44
+          "usedMB": 65.56
         },
         {
           "t": 7000,
-          "usedMB": 44.18
+          "usedMB": 66.11
         },
         {
-          "t": 7500,
-          "usedMB": 44.62
+          "t": 7501,
+          "usedMB": 66.39
         },
         {
           "t": 8000,
-          "usedMB": 44.7
+          "usedMB": 66.48
         },
         {
           "t": 8015,
-          "usedMB": 44.7
+          "usedMB": 66.48
         }
       ],
       "lensCount": 0,
@@ -2439,8 +2354,8 @@
     },
     "liquid-session": {
       "frames": 474,
-      "durationMs": 8012,
-      "fps": 59.2,
+      "durationMs": 8014,
+      "fps": 59.1,
       "p95IntervalMs": 16.8,
       "maxIntervalMs": 16.8,
       "longTasks": {
@@ -2451,89 +2366,172 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 64.14
+          "usedMB": 89.35
         },
         {
-          "t": 501,
-          "usedMB": 64.69
+          "t": 500,
+          "usedMB": 89.89
         },
         {
-          "t": 1001,
-          "usedMB": 65.24
+          "t": 1000,
+          "usedMB": 90.44
         },
         {
-          "t": 1501,
-          "usedMB": 65.79
+          "t": 1500,
+          "usedMB": 90.98
         },
         {
-          "t": 2001,
-          "usedMB": 66.33
+          "t": 2000,
+          "usedMB": 91.53
         },
         {
-          "t": 2501,
-          "usedMB": 66.88
+          "t": 2500,
+          "usedMB": 92.07
         },
         {
-          "t": 3001,
-          "usedMB": 67.43
+          "t": 3000,
+          "usedMB": 92.63
         },
         {
-          "t": 3501,
-          "usedMB": 67.98
+          "t": 3500,
+          "usedMB": 93.51
         },
         {
-          "t": 4001,
-          "usedMB": 68.53
+          "t": 4000,
+          "usedMB": 94.05
         },
         {
-          "t": 4501,
-          "usedMB": 69.07
+          "t": 4500,
+          "usedMB": 94.6
         },
         {
-          "t": 5001,
-          "usedMB": 69.62
+          "t": 5000,
+          "usedMB": 95.14
         },
         {
-          "t": 5501,
-          "usedMB": 70.16
+          "t": 5500,
+          "usedMB": 95.69
         },
         {
-          "t": 6001,
-          "usedMB": 70.71
+          "t": 6000,
+          "usedMB": 57.55
         },
         {
-          "t": 6501,
-          "usedMB": 71.26
+          "t": 6500,
+          "usedMB": 58.1
+        },
+        {
+          "t": 7000,
+          "usedMB": 57.82
+        },
+        {
+          "t": 7500,
+          "usedMB": 58.36
+        },
+        {
+          "t": 8000,
+          "usedMB": 58.46
+        },
+        {
+          "t": 8014,
+          "usedMB": 58.46
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "liquid-settings-hover": {
+      "frames": 474,
+      "durationMs": 8010,
+      "fps": 59.2,
+      "p95IntervalMs": 16.7,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 70.91
+        },
+        {
+          "t": 500,
+          "usedMB": 71.45
+        },
+        {
+          "t": 1000,
+          "usedMB": 71.99
+        },
+        {
+          "t": 1500,
+          "usedMB": 72.53
+        },
+        {
+          "t": 2000,
+          "usedMB": 73.08
+        },
+        {
+          "t": 2500,
+          "usedMB": 73.62
+        },
+        {
+          "t": 3000,
+          "usedMB": 74.16
+        },
+        {
+          "t": 3500,
+          "usedMB": 44.27
+        },
+        {
+          "t": 4000,
+          "usedMB": 44.82
+        },
+        {
+          "t": 4500,
+          "usedMB": 45.36
+        },
+        {
+          "t": 5000,
+          "usedMB": 45.9
+        },
+        {
+          "t": 5500,
+          "usedMB": 46.44
+        },
+        {
+          "t": 6000,
+          "usedMB": 46.98
+        },
+        {
+          "t": 6500,
+          "usedMB": 47.22
         },
         {
           "t": 7001,
-          "usedMB": 71.81
+          "usedMB": 47.3
         },
         {
-          "t": 7501,
-          "usedMB": 72.35
+          "t": 7500,
+          "usedMB": 47.38
         },
         {
-          "t": 8001,
-          "usedMB": 72.65
+          "t": 8000,
+          "usedMB": 47.47
         },
         {
-          "t": 8013,
-          "usedMB": 72.66
+          "t": 8011,
+          "usedMB": 47.47
         }
       ],
-      "lensCount": 1,
-      "lensed": [
-        {
-          "cls": "uV2eYG_card",
-          "kind": "input"
-        }
-      ]
+      "lensCount": 0,
+      "lensed": []
     },
-    "liquid-settings-hover": {
+    "liquid-dialog-open": {
       "frames": 473,
-      "durationMs": 8013,
-      "fps": 59,
+      "durationMs": 8004,
+      "fps": 59.1,
       "p95IntervalMs": 16.7,
       "maxIntervalMs": 33.3,
       "longTasks": {
@@ -2544,163 +2542,75 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 83.55
+          "usedMB": 65.18
         },
         {
           "t": 500,
-          "usedMB": 84.1
+          "usedMB": 65.73
         },
         {
           "t": 1000,
-          "usedMB": 84.63
+          "usedMB": 66.28
         },
         {
           "t": 1500,
-          "usedMB": 85.18
+          "usedMB": 66.83
         },
         {
           "t": 2000,
-          "usedMB": 85.74
+          "usedMB": 67.37
         },
         {
           "t": 2500,
-          "usedMB": 86.56
+          "usedMB": 67.92
         },
         {
           "t": 3000,
-          "usedMB": 87.11
+          "usedMB": 68.84
         },
         {
           "t": 3500,
-          "usedMB": 87.66
+          "usedMB": 69.39
         },
         {
           "t": 4000,
-          "usedMB": 88.21
+          "usedMB": 69.94
         },
         {
           "t": 4500,
-          "usedMB": 88.75
+          "usedMB": 70.48
         },
         {
           "t": 5000,
-          "usedMB": 89.3
+          "usedMB": 71.03
         },
         {
           "t": 5500,
-          "usedMB": 89.84
+          "usedMB": 71.58
         },
         {
           "t": 6000,
-          "usedMB": 90.39
+          "usedMB": 72.12
         },
         {
           "t": 6500,
-          "usedMB": 90.92
+          "usedMB": 72.67
         },
         {
           "t": 7000,
-          "usedMB": 91.01
+          "usedMB": 73.22
         },
         {
           "t": 7500,
-          "usedMB": 91.1
+          "usedMB": 73.7
         },
         {
           "t": 8000,
-          "usedMB": 91.19
+          "usedMB": 43.72
         },
         {
-          "t": 8013,
-          "usedMB": 91.19
-        }
-      ],
-      "lensCount": 0,
-      "lensed": []
-    },
-    "liquid-dialog-open": {
-      "frames": 474,
-      "durationMs": 8007,
-      "fps": 59.2,
-      "p95IntervalMs": 16.8,
-      "maxIntervalMs": 16.8,
-      "longTasks": {
-        "count": 0,
-        "totalMs": 0,
-        "maxMs": 0
-      },
-      "memory": [
-        {
-          "t": 0,
-          "usedMB": 68.49
-        },
-        {
-          "t": 500,
-          "usedMB": 69.04
-        },
-        {
-          "t": 1000,
-          "usedMB": 69.58
-        },
-        {
-          "t": 1500,
-          "usedMB": 70.13
-        },
-        {
-          "t": 2000,
-          "usedMB": 70.68
-        },
-        {
-          "t": 2500,
-          "usedMB": 71.23
-        },
-        {
-          "t": 3000,
-          "usedMB": 72.19
-        },
-        {
-          "t": 3500,
-          "usedMB": 72.74
-        },
-        {
-          "t": 4000,
-          "usedMB": 73.29
-        },
-        {
-          "t": 4500,
-          "usedMB": 73.83
-        },
-        {
-          "t": 5000,
-          "usedMB": 74.38
-        },
-        {
-          "t": 5500,
-          "usedMB": 74.93
-        },
-        {
-          "t": 6000,
-          "usedMB": 43.69
-        },
-        {
-          "t": 6500,
-          "usedMB": 43.37
-        },
-        {
-          "t": 7000,
-          "usedMB": 43.92
-        },
-        {
-          "t": 7500,
-          "usedMB": 43.56
-        },
-        {
-          "t": 8000,
-          "usedMB": 43.65
-        },
-        {
-          "t": 8008,
-          "usedMB": 43.65
+          "t": 8005,
+          "usedMB": 43.72
         }
       ],
       "lensCount": 2,
@@ -2717,10 +2627,10 @@
     },
     "liquid-command-open": {
       "frames": 473,
-      "durationMs": 8002,
+      "durationMs": 8004,
       "fps": 59.1,
-      "p95IntervalMs": 16.7,
-      "maxIntervalMs": 16.8,
+      "p95IntervalMs": 16.8,
+      "maxIntervalMs": 33.4,
       "longTasks": {
         "count": 0,
         "totalMs": 0,
@@ -2729,75 +2639,75 @@
       "memory": [
         {
           "t": 0,
-          "usedMB": 53.23
+          "usedMB": 70.65
         },
         {
-          "t": 500,
-          "usedMB": 53.77
+          "t": 501,
+          "usedMB": 71.19
         },
         {
-          "t": 1000,
-          "usedMB": 54.32
+          "t": 1001,
+          "usedMB": 71.73
         },
         {
-          "t": 1500,
-          "usedMB": 54.87
+          "t": 1501,
+          "usedMB": 72.28
         },
         {
           "t": 2000,
-          "usedMB": 55.42
+          "usedMB": 72.82
         },
         {
           "t": 2500,
-          "usedMB": 55.96
+          "usedMB": 73.36
         },
         {
           "t": 3000,
-          "usedMB": 56.51
+          "usedMB": 65.72
         },
         {
           "t": 3500,
-          "usedMB": 57.06
+          "usedMB": 66.62
         },
         {
           "t": 4000,
-          "usedMB": 57.61
+          "usedMB": 67.17
         },
         {
           "t": 4500,
-          "usedMB": 58.15
+          "usedMB": 67.71
         },
         {
           "t": 5000,
-          "usedMB": 58.7
+          "usedMB": 68.25
         },
         {
           "t": 5500,
-          "usedMB": 59.25
+          "usedMB": 68.79
         },
         {
           "t": 6000,
-          "usedMB": 59.79
+          "usedMB": 69.33
         },
         {
           "t": 6500,
-          "usedMB": 45.05
+          "usedMB": 69.88
         },
         {
           "t": 7000,
-          "usedMB": 45.6
+          "usedMB": 70.42
         },
         {
           "t": 7500,
-          "usedMB": 46.06
+          "usedMB": 70.96
         },
         {
           "t": 8000,
-          "usedMB": 46.15
+          "usedMB": 71.39
         },
         {
-          "t": 8003,
-          "usedMB": 46.15
+          "t": 8005,
+          "usedMB": 71.39
         }
       ],
       "lensCount": 1,
@@ -2856,5 +2766,779 @@
       "reduced": true
     }
   },
-  "errors": []
+  "errors": [],
+  "consistency": {
+    "coverage": [
+      {
+        "role": "base-shell",
+        "selector": "frame, frame children, [data-conversation-scroll], [data-composer-seat], [data-dockkit-pane], [data-dockkit-float], [data-vx-glass=surface|sidebar|panel]",
+        "expected": {
+          "filter": "none",
+          "fill": "host tokens (--dsw-alias-bg-base / --dsw-specific-sidebar-fill / --dsw-alias-bg-layer-2)",
+          "rim": "none",
+          "shadow": "--vx-host-shell-shadow"
+        }
+      },
+      {
+        "role": "base-settings",
+        "selector": "[role=\"dialog\"][data-shortcut-modal=\"settings\"] / .vx-settings-page",
+        "expected": {
+          "filter": "none (panel; standalone sheet uses blur(2px))",
+          "fill": "--dsw-alias-bg-layer-2 / transparent when nested",
+          "rim": "none",
+          "shadow": "--vx-host-shell-shadow / --vx-base-shadow"
+        }
+      },
+      {
+        "role": "raised-card",
+        "selector": ".vx-card, [data-vx-glass=\"card\"], [data-vx-glass=\"input\"]",
+        "expected": {
+          "filter": "none (0px static)",
+          "fill": "--vx-liquid-fill + radial --vx-liquid-highlight",
+          "rim": "::after white ring",
+          "shadow": "--vx-mat-shadow / --vx-host-shadow"
+        }
+      },
+      {
+        "role": "raised-composer",
+        "selector": "[data-composer-card]",
+        "expected": {
+          "filter": "var(--dsw-menu-backdrop-filter) = blur(2px) saturate(1.8) brightness(1.06)",
+          "fill": "var(--dsw-specific-menu) = rgba(252,253,254,0.24)",
+          "rim": "after white ring",
+          "shadow": "--vx-host-shadow",
+          "overflow": "visible"
+        }
+      },
+      {
+        "role": "official-menu",
+        "selector": "[data-menu-material=\"translucent\"] > .material",
+        "expected": {
+          "filter": "var(--dsw-menu-backdrop-filter) = blur(2px) saturate(1.8) brightness(1.06)",
+          "fill": "var(--dsw-menu-surface-fill) = rgba(252,253,254,0.24)",
+          "rim": "host elevation (root not tagged)",
+          "shadow": "host elevation"
+        }
+      },
+      {
+        "role": "floating-plugin",
+        "selector": ".vx-popover, .vx-dialog, .vx-toast, .vx-command-dialog",
+        "expected": {
+          "filter": "url(#vx-lg-…) blur(2px) saturate(1.8) brightness(1.06) or blur(2px) saturate(1.8) brightness(1.06)",
+          "fill": "--vx-liquid-fill + radial --vx-liquid-highlight",
+          "rim": "::after white ring",
+          "shadow": "--vx-mat-shadow"
+        }
+      },
+      {
+        "role": "modal-inline-none",
+        "selector": "[role=\"dialog\"][aria-modal=\"true\"] with inline backdrop-filter:none",
+        "expected": {
+          "filter": "none (inline preserved, never lensed)",
+          "fill": "host modal fill",
+          "rim": "not forced",
+          "shadow": "host elevation"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "name": "structural shells backdrop-filter none",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "liquid menu blur token = plugin liquid filter",
+        "pass": true,
+        "detail": {
+          "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+          "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)"
+        }
+      },
+      {
+        "name": "composer card uses --dsw-specific-menu fill",
+        "pass": true,
+        "detail": {
+          "bg": "rgba(252, 253, 254, 0.24)",
+          "specificMenu": "rgba(252,253,254,0.24)"
+        }
+      },
+      {
+        "name": "composer card uses --dsw-menu-backdrop-filter",
+        "pass": true,
+        "detail": {
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+        }
+      },
+      {
+        "name": "composer card has no overflow hidden",
+        "pass": true,
+        "detail": "visible"
+      },
+      {
+        "name": "composer seat has no material/filter",
+        "pass": true,
+        "detail": {
+          "tag": "div",
+          "cls": "wSkVaW_composerSeat",
+          "attrs": {
+            "data-composer-seat": ""
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "none",
+          "overflow": "visible",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 280,
+            "y": 692,
+            "w": 993,
+            "h": 130
+          }
+        }
+      },
+      {
+        "name": "official menu root has no filter and is not tagged",
+        "pass": true,
+        "detail": {
+          "filter": "none",
+          "attrs": {
+            "role": "menu",
+            "data-menu-material": "translucent"
+          }
+        }
+      },
+      {
+        "name": "official menu .material consumes menu fill token",
+        "pass": true,
+        "detail": {
+          "childBg": "rgba(252, 253, 254, 0.24)",
+          "menuFill": "rgba(252,253,254,0.24)"
+        }
+      },
+      {
+        "name": "official menu .material consumes menu blur token",
+        "pass": true,
+        "detail": {
+          "childFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+        }
+      },
+      {
+        "name": "plugin floating surfaces share the liquid blur signature",
+        "pass": true,
+        "detail": {
+          "normalizedFilters": [
+            "blur(2px) saturate(1.8) brightness(1.06)",
+            "blur(2px) saturate(1.8) brightness(1.06)",
+            "blur(2px) saturate(1.8) brightness(1.06)",
+            "blur(2px) saturate(1.8) brightness(1.06)",
+            "blur(2px) saturate(1.8) brightness(1.06)"
+          ],
+          "expectedMenuBlur": "blur(2px) saturate(1.8) brightness(1.06)"
+        }
+      },
+      {
+        "name": "plugin floating surfaces all carry the specular rim",
+        "pass": true,
+        "detail": [
+          "\"\"",
+          "\"\"",
+          "\"\"",
+          "\"\"",
+          "\"\""
+        ]
+      },
+      {
+        "name": "plugin floating surfaces share one shadow signature",
+        "pass": true,
+        "detail": [
+          "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px"
+        ]
+      },
+      {
+        "name": "settings panel lives under body > [data-document-portal]",
+        "pass": true,
+        "detail": {
+          "display": "contents",
+          "containsPanel": true,
+          "panelParentInsidePortal": true
+        }
+      },
+      {
+        "name": "settings base panel has no backdrop-filter/rim",
+        "pass": true,
+        "detail": {
+          "filter": "none",
+          "attrs": {
+            "data-shortcut-modal": "settings",
+            "role": "dialog"
+          }
+        }
+      },
+      {
+        "name": "settings page background is base (no filter/shadow)",
+        "pass": true,
+        "detail": {
+          "filter": "none",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      {
+        "name": "settings card is raised static glass (no backdrop-filter, has rim/shadow/highlight)",
+        "pass": true,
+        "detail": {
+          "filter": "none",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0",
+          "after": "\"\""
+        }
+      },
+      {
+        "name": "inline Modal backdrop-filter none is preserved (two roots)",
+        "pass": true,
+        "detail": {
+          "a": {
+            "inline": "none",
+            "computed": "none",
+            "mode": "liquid-body",
+            "glass": "dialog"
+          },
+          "b": {
+            "inline": "none",
+            "computed": "none",
+            "mode": "liquid-body",
+            "glass": "dialog"
+          }
+        }
+      },
+      {
+        "name": "inline Modal roots are not lensed",
+        "pass": true,
+        "detail": {
+          "a": {
+            "inline": "none",
+            "computed": "none",
+            "mode": "liquid-body",
+            "glass": "dialog"
+          },
+          "b": {
+            "inline": "none",
+            "computed": "none",
+            "mode": "liquid-body",
+            "glass": "dialog"
+          }
+        }
+      }
+    ],
+    "observed": {
+      "shells": [
+        {
+          "label": "frame",
+          "tag": "div",
+          "cls": "pI_x6G_frame",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_sidebarCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_centerCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_rightbarCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_bottomRow",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_overlayLayer",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "frame-child",
+          "tag": "div",
+          "cls": "pI_x6G_handle",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-0",
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-1",
+          "tag": "div",
+          "cls": "",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-2",
+          "tag": "div",
+          "cls": "q08b7a_layer",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-3",
+          "tag": "div",
+          "cls": "",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-4",
+          "tag": "div",
+          "cls": "wSkVaW_body",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-5",
+          "tag": "div",
+          "cls": "",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-6",
+          "tag": "div",
+          "cls": "wSkVaW_root",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-7",
+          "tag": "div",
+          "cls": "",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-8",
+          "tag": "div",
+          "cls": "",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-9",
+          "tag": "div",
+          "cls": "pI_x6G_mainPanel",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-10",
+          "tag": "div",
+          "cls": "pI_x6G_centerCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "session-root-11",
+          "tag": "div",
+          "cls": "pI_x6G_frame",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "dockkit",
+          "tag": "div",
+          "cls": "P3OORG_session",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "dockkit",
+          "tag": "div",
+          "cls": "P3OORG_panel",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "label": "dockkit",
+          "tag": "section",
+          "cls": "RifKSG_pane",
+          "filter": "none",
+          "webkit": ""
+        }
+      ],
+      "session": {
+        "composerCard": {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "attrs": {
+            "data-composer-card": "true",
+            "data-vx-glass": "composer",
+            "data-vx-glass-rim": "after",
+            "data-vx-glass-mode": "liquid-body"
+          },
+          "inlineFilter": "",
+          "bg": "rgba(252, 253, 254, 0.24)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.34), rgba(0, 0, 0, 0) 60%)",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.82) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.45) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.2) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.38) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.18) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.16) 0px 16px 40px 0px",
+          "overflow": "visible",
+          "afterContent": "\"\"",
+          "beforeContent": "none",
+          "rect": {
+            "x": 421,
+            "y": 692,
+            "w": 712,
+            "h": 100
+          }
+        },
+        "composerSeat": {
+          "tag": "div",
+          "cls": "wSkVaW_composerSeat",
+          "attrs": {
+            "data-composer-seat": ""
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "none",
+          "overflow": "visible",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 280,
+            "y": 692,
+            "w": 993,
+            "h": 130
+          }
+        },
+        "conversationScroll": {
+          "tag": "div",
+          "cls": "wSkVaW_scrollBody",
+          "attrs": {
+            "data-conversation-scroll": ""
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "none",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "none",
+          "overflow": "auto",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 280,
+            "y": 76,
+            "w": 998,
+            "h": 746
+          }
+        },
+        "dockPane": {
+          "tag": "section",
+          "cls": "RifKSG_pane",
+          "attrs": {},
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "none",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "none",
+          "overflow": "hidden",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 1280,
+            "y": 0,
+            "w": 576,
+            "h": 822
+          }
+        },
+        "tokens": {
+          "menuFill": "rgba(252,253,254,0.24)",
+          "specificMenu": "rgba(252,253,254,0.24)",
+          "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+          "maskBlur": "blur(2px) saturate(1.1)",
+          "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "liquidFill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,252,.16))",
+          "baseShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28)",
+          "hostShadow": "inset 0 1px 0 rgba(255,255,255,.82),inset 0 12px 20px -16px rgba(255,255,255,.45),inset 0 -14px 24px -18px rgba(22,32,52,.2),inset 0 0 0 1px rgba(255,255,255,.38),0 0 0 .5px rgba(18,28,45,.18),0 16px 40px rgba(15,25,45,.16)",
+          "hostShellShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28),0 0 0 .5px rgba(18,28,45,.12)"
+        }
+      },
+      "menu": {
+        "root": {
+          "tag": "div",
+          "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRN",
+          "attrs": {
+            "role": "menu",
+            "data-menu-material": "translucent"
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "none",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "rgba(0, 0, 0, 0.04) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "overflow": "visible",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 12,
+            "y": 648,
+            "w": 124,
+            "h": 128
+          }
+        },
+        "child": {
+          "cls": "_62tZbq_material",
+          "bg": "rgba(252, 253, 254, 0.24)",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "attrs": []
+        }
+      },
+      "floating": {
+        "quick-appearance": {
+          "tag": "div",
+          "cls": "vx-popover",
+          "attrs": {
+            "role": "dialog",
+            "data-vx-glass-mode": "liquid"
+          },
+          "inlineFilter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "url(\"#vx-lg-380x767-r16-b17\") blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "hidden",
+          "afterContent": "\"\"",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 255,
+            "y": 47,
+            "w": 380,
+            "h": 767
+          }
+        },
+        "prompt-popover": {
+          "tag": "div",
+          "cls": "vx-popover vx-prompt-pop",
+          "attrs": {
+            "role": "dialog",
+            "data-vx-glass-mode": "liquid"
+          },
+          "inlineFilter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.8) brightness(1.06)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "hidden",
+          "afterContent": "\"\"",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 645,
+            "y": 47,
+            "w": 340,
+            "h": 243
+          }
+        },
+        "balance-popover": {
+          "tag": "div",
+          "cls": "vx-popover vx-balance-pop",
+          "attrs": {
+            "role": "dialog",
+            "data-vx-glass-mode": "liquid"
+          },
+          "inlineFilter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.8) brightness(1.06)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "hidden",
+          "afterContent": "\"\"",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 816,
+            "y": 47,
+            "w": 380,
+            "h": 317
+          }
+        },
+        "command-palette": {
+          "tag": "div",
+          "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
+          "attrs": {
+            "role": "dialog"
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "visible",
+          "afterContent": "\"\"",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 380,
+            "y": 167,
+            "w": 520,
+            "h": 489
+          }
+        },
+        "ask-dialog": {
+          "tag": "div",
+          "cls": "vx-dialog vx-dialog-sm",
+          "attrs": {
+            "role": "dialog"
+          },
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "visible",
+          "afterContent": "\"\"",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 460,
+            "y": 330,
+            "w": 360,
+            "h": 162
+          }
+        }
+      },
+      "settings": {
+        "settingsPanel": {
+          "tag": "div",
+          "cls": "VOzbGW_panel",
+          "attrs": {
+            "data-shortcut-modal": "settings",
+            "role": "dialog"
+          },
+          "inlineFilter": "",
+          "bg": "rgba(224, 226, 228, 0.34)",
+          "bgImg": "none",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "rgba(0, 0, 0, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+          "overflow": "hidden",
+          "afterContent": "none",
+          "beforeContent": "none",
+          "rect": {
+            "x": 228,
+            "y": 24,
+            "w": 824,
+            "h": 774
+          }
+        },
+        "settingsPage": {
+          "tag": "div",
+          "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+          "attrs": {},
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "none",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "none",
+          "overflow": "visible",
+          "afterContent": "none",
+          "beforeContent": "\"\"",
+          "rect": {
+            "x": 464,
+            "y": 78,
+            "w": 564,
+            "h": 989
+          }
+        },
+        "settingsCard": {
+          "tag": "section",
+          "cls": "vx-card",
+          "attrs": {},
+          "inlineFilter": "",
+          "bg": "rgba(0, 0, 0, 0)",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+          "filter": "none",
+          "webkit": "",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+          "overflow": "visible",
+          "afterContent": "\"\"",
+          "beforeContent": "none",
+          "rect": {
+            "x": 480,
+            "y": 174,
+            "w": 532,
+            "h": 877
+          }
+        },
+        "tokens": {
+          "menuFill": "rgba(252,253,254,0.24)",
+          "specificMenu": "rgba(252,253,254,0.24)",
+          "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+          "maskBlur": "blur(2px) saturate(1.1)",
+          "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "liquidFill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,252,.16))",
+          "baseShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28)",
+          "hostShadow": "inset 0 1px 0 rgba(255,255,255,.82),inset 0 12px 20px -16px rgba(255,255,255,.45),inset 0 -14px 24px -18px rgba(22,32,52,.2),inset 0 0 0 1px rgba(255,255,255,.38),0 0 0 .5px rgba(18,28,45,.18),0 16px 40px rgba(15,25,45,.16)",
+          "hostShellShadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28),0 0 0 .5px rgba(18,28,45,.12)"
+        },
+        "portal": {
+          "display": "contents",
+          "containsPanel": true,
+          "panelParentInsidePortal": true
+        }
+      },
+      "modalGuard": {
+        "a": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        },
+        "b": {
+          "inline": "none",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog"
+        }
+      }
+    }
+  }
 }
