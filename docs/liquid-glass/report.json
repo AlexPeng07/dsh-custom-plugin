@@ -1,0 +1,2860 @@
+{
+  "browser": "/opt/google/chrome/chrome",
+  "dshVersion": "0.3.0-rc.4",
+  "screenshots": {
+    "frost-session": "/tmp/liquid-verify-out/frost-session.png",
+    "frost-folders-popover": "/tmp/liquid-verify-out/frost-folders-popover.png",
+    "frost-ask-dialog": "/tmp/liquid-verify-out/frost-ask-dialog.png",
+    "frost-quick-appearance-popover": "/tmp/liquid-verify-out/frost-quick-appearance-popover.png",
+    "frost-prompt-popover": "/tmp/liquid-verify-out/frost-prompt-popover.png",
+    "frost-template-dialog": "/tmp/liquid-verify-out/frost-template-dialog.png",
+    "frost-balance-popover": "/tmp/liquid-verify-out/frost-balance-popover.png",
+    "frost-command-palette": "/tmp/liquid-verify-out/frost-command-palette.png",
+    "frost-settings-appearance": "/tmp/liquid-verify-out/frost-settings-appearance.png",
+    "frost-settings-folders": "/tmp/liquid-verify-out/frost-settings-folders.png",
+    "frost-settings-folder-dialog": "/tmp/liquid-verify-out/frost-settings-folder-dialog.png",
+    "frost-settings-prompts": "/tmp/liquid-verify-out/frost-settings-prompts.png",
+    "frost-settings-search": "/tmp/liquid-verify-out/frost-settings-search.png",
+    "frost-settings-export": "/tmp/liquid-verify-out/frost-settings-export.png",
+    "frost-settings-extensions": "/tmp/liquid-verify-out/frost-settings-extensions.png",
+    "frost-settings-usage": "/tmp/liquid-verify-out/frost-settings-usage.png",
+    "frost-settings-data": "/tmp/liquid-verify-out/frost-settings-data.png",
+    "frost-pointer-a": "/tmp/liquid-verify-out/frost-pointer-a.png",
+    "frost-pointer-b": "/tmp/liquid-verify-out/frost-pointer-b.png",
+    "liquid-session": "/tmp/liquid-verify-out/liquid-session.png",
+    "liquid-folders-popover": "/tmp/liquid-verify-out/liquid-folders-popover.png",
+    "liquid-ask-dialog": "/tmp/liquid-verify-out/liquid-ask-dialog.png",
+    "liquid-quick-appearance-popover": "/tmp/liquid-verify-out/liquid-quick-appearance-popover.png",
+    "liquid-prompt-popover": "/tmp/liquid-verify-out/liquid-prompt-popover.png",
+    "liquid-template-dialog": "/tmp/liquid-verify-out/liquid-template-dialog.png",
+    "liquid-balance-popover": "/tmp/liquid-verify-out/liquid-balance-popover.png",
+    "liquid-command-palette": "/tmp/liquid-verify-out/liquid-command-palette.png",
+    "liquid-settings-appearance": "/tmp/liquid-verify-out/liquid-settings-appearance.png",
+    "liquid-settings-folders": "/tmp/liquid-verify-out/liquid-settings-folders.png",
+    "liquid-settings-folder-dialog": "/tmp/liquid-verify-out/liquid-settings-folder-dialog.png",
+    "liquid-settings-prompts": "/tmp/liquid-verify-out/liquid-settings-prompts.png",
+    "liquid-settings-search": "/tmp/liquid-verify-out/liquid-settings-search.png",
+    "liquid-settings-export": "/tmp/liquid-verify-out/liquid-settings-export.png",
+    "liquid-settings-extensions": "/tmp/liquid-verify-out/liquid-settings-extensions.png",
+    "liquid-settings-usage": "/tmp/liquid-verify-out/liquid-settings-usage.png",
+    "liquid-settings-data": "/tmp/liquid-verify-out/liquid-settings-data.png",
+    "liquid-pointer-a": "/tmp/liquid-verify-out/liquid-pointer-a.png",
+    "liquid-pointer-b": "/tmp/liquid-verify-out/liquid-pointer-b.png"
+  },
+  "metrics": {
+    "frost-session": {
+      "rects": {
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "w": 280,
+          "h": 822
+        },
+        "panel": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        },
+        "input": {
+          "x": 421,
+          "y": 692,
+          "w": 712,
+          "h": 100
+        },
+        "composer": {
+          "x": 421,
+          "y": 700,
+          "w": 708,
+          "h": 36
+        }
+      },
+      "regions": {
+        "sidebar": {
+          "mean": 221.32,
+          "specular": 2.02,
+          "edgeContrast": 0.12,
+          "localContrast": 2.66,
+          "w": 280,
+          "h": 822
+        },
+        "panel": {
+          "mean": 231.15,
+          "specular": 1.03,
+          "edgeContrast": 0.23,
+          "localContrast": 1.77,
+          "w": 1000,
+          "h": 822
+        },
+        "input": {
+          "mean": 242.82,
+          "specular": 2.99,
+          "edgeContrast": 0.19,
+          "localContrast": 2.21,
+          "w": 712,
+          "h": 100
+        },
+        "composer": {
+          "mean": 242.91,
+          "specular": 7.53,
+          "edgeContrast": 0.03,
+          "localContrast": 2.61,
+          "w": 708,
+          "h": 36
+        }
+      }
+    },
+    "frost-folders-popover": {
+      "rects": {
+        "popover": {
+          "x": 8,
+          "y": 608,
+          "w": 291,
+          "h": 138
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 233.64,
+          "specular": 8.26,
+          "edgeContrast": 3.65,
+          "localContrast": 5.47,
+          "w": 291,
+          "h": 138
+        }
+      }
+    },
+    "frost-ask-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 465,
+          "y": 342,
+          "w": 351,
+          "h": 158
+        },
+        "mask": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 215.43,
+          "specular": 5.86,
+          "edgeContrast": 1.06,
+          "localContrast": 2.99,
+          "w": 351,
+          "h": 158
+        },
+        "mask": {
+          "mean": 176.49,
+          "specular": -1.86,
+          "edgeContrast": 0.22,
+          "localContrast": 1.86,
+          "w": 1280,
+          "h": 822
+        }
+      }
+    },
+    "frost-quick-appearance-popover": {
+      "rects": {
+        "popover": {
+          "x": 266,
+          "y": 41,
+          "w": 369,
+          "h": 744
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 235.99,
+          "specular": -7.33,
+          "edgeContrast": 6.35,
+          "localContrast": 5.53,
+          "w": 369,
+          "h": 744
+        }
+      }
+    },
+    "frost-prompt-popover": {
+      "rects": {
+        "popover": {
+          "x": 645,
+          "y": 41,
+          "w": 330,
+          "h": 236
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 240.72,
+          "specular": -12.08,
+          "edgeContrast": 6.36,
+          "localContrast": 4.12,
+          "w": 330,
+          "h": 236
+        }
+      }
+    },
+    "frost-template-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 387,
+          "y": 329,
+          "w": 507,
+          "h": 184
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 217.27,
+          "specular": 4.12,
+          "edgeContrast": 1.1,
+          "localContrast": 2.68,
+          "w": 507,
+          "h": 184
+        }
+      }
+    },
+    "frost-balance-popover": {
+      "rects": {
+        "popover": {
+          "x": 827,
+          "y": 41,
+          "w": 369,
+          "h": 307
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 236.7,
+          "specular": -10.4,
+          "edgeContrast": 6.66,
+          "localContrast": 6.09,
+          "w": 369,
+          "h": 307
+        }
+      }
+    },
+    "frost-command-palette": {
+      "rects": {
+        "dialog": {
+          "x": 387,
+          "y": 183,
+          "w": 507,
+          "h": 476
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 216.6,
+          "specular": 8.09,
+          "edgeContrast": 4.51,
+          "localContrast": 3.5,
+          "w": 507,
+          "h": 476
+        }
+      }
+    },
+    "frost-settings-appearance": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 744
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 642
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 207.95,
+          "specular": -7.12,
+          "edgeContrast": 0.26,
+          "localContrast": 2.25,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 209.59,
+          "specular": -7.02,
+          "edgeContrast": 1.11,
+          "localContrast": 2.73,
+          "w": 564,
+          "h": 744
+        },
+        "card": {
+          "mean": 211.53,
+          "specular": -0.53,
+          "edgeContrast": 0.88,
+          "localContrast": 2.65,
+          "w": 532,
+          "h": 642
+        },
+        "nav": {
+          "mean": 197.98,
+          "specular": 4.96,
+          "edgeContrast": 1.11,
+          "localContrast": 5.03,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-folders": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 335
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 223
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 204.71,
+          "specular": -3.71,
+          "edgeContrast": 0.26,
+          "localContrast": 1.41,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 205.99,
+          "specular": -2.68,
+          "edgeContrast": 1.12,
+          "localContrast": 3.23,
+          "w": 564,
+          "h": 335
+        },
+        "card": {
+          "mean": 209.13,
+          "specular": 2.99,
+          "edgeContrast": 0.88,
+          "localContrast": 3.22,
+          "w": 532,
+          "h": 223
+        },
+        "nav": {
+          "mean": 197.22,
+          "specular": 4.83,
+          "edgeContrast": 1.12,
+          "localContrast": 5.2,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-folder-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 465,
+          "y": 342,
+          "w": 351,
+          "h": 158
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 206.47,
+          "specular": 8.18,
+          "edgeContrast": 1.11,
+          "localContrast": 3.45,
+          "w": 351,
+          "h": 158
+        }
+      }
+    },
+    "frost-settings-prompts": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 388
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 276
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 206.56,
+          "specular": -5.7,
+          "edgeContrast": 0.26,
+          "localContrast": 1.73,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 211.35,
+          "specular": -8.7,
+          "edgeContrast": 1.12,
+          "localContrast": 3.65,
+          "w": 564,
+          "h": 388
+        },
+        "card": {
+          "mean": 216.41,
+          "specular": -5.58,
+          "edgeContrast": 0.88,
+          "localContrast": 3.9,
+          "w": 532,
+          "h": 276
+        },
+        "nav": {
+          "mean": 197.71,
+          "specular": 5.06,
+          "edgeContrast": 1.1,
+          "localContrast": 5.08,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-search": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 406
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 294
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 204.71,
+          "specular": -3.71,
+          "edgeContrast": 0.26,
+          "localContrast": 1.55,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 205.69,
+          "specular": -2.29,
+          "edgeContrast": 1.12,
+          "localContrast": 3.05,
+          "w": 564,
+          "h": 406
+        },
+        "card": {
+          "mean": 207.8,
+          "specular": 4.53,
+          "edgeContrast": 0.88,
+          "localContrast": 3.02,
+          "w": 532,
+          "h": 294
+        },
+        "nav": {
+          "mean": 197.95,
+          "specular": 5.19,
+          "edgeContrast": 1.12,
+          "localContrast": 5.04,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-export": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 339
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 227
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 203.57,
+          "specular": -2.48,
+          "edgeContrast": 0.26,
+          "localContrast": 1.68,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 202.15,
+          "specular": 1.71,
+          "edgeContrast": 1.12,
+          "localContrast": 4.09,
+          "w": 564,
+          "h": 339
+        },
+        "card": {
+          "mean": 202.77,
+          "specular": 10.65,
+          "edgeContrast": 0.88,
+          "localContrast": 4.65,
+          "w": 532,
+          "h": 227
+        },
+        "nav": {
+          "mean": 197.99,
+          "specular": 5.19,
+          "edgeContrast": 1.11,
+          "localContrast": 4.97,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-extensions": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 567
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 220
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 204.56,
+          "specular": -3.55,
+          "edgeContrast": 0.26,
+          "localContrast": 2.48,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 205.04,
+          "specular": -1.49,
+          "edgeContrast": 1.12,
+          "localContrast": 4.04,
+          "w": 564,
+          "h": 567
+        },
+        "card": {
+          "mean": 205.67,
+          "specular": 7.2,
+          "edgeContrast": 0.88,
+          "localContrast": 4.79,
+          "w": 532,
+          "h": 220
+        },
+        "nav": {
+          "mean": 197.97,
+          "specular": 5.15,
+          "edgeContrast": 1.12,
+          "localContrast": 5.01,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-usage": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 719
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 607
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 206.17,
+          "specular": -5.28,
+          "edgeContrast": 0.26,
+          "localContrast": 2.35,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 207.96,
+          "specular": -4.59,
+          "edgeContrast": 1.12,
+          "localContrast": 2.98,
+          "w": 564,
+          "h": 719
+        },
+        "card": {
+          "mean": 209.66,
+          "specular": 2.42,
+          "edgeContrast": 0.88,
+          "localContrast": 2.97,
+          "w": 532,
+          "h": 607
+        },
+        "nav": {
+          "mean": 197.12,
+          "specular": 7.82,
+          "edgeContrast": 1.1,
+          "localContrast": 5.19,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-settings-data": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 528
+        },
+        "card": {
+          "x": 480,
+          "y": 180,
+          "w": 532,
+          "h": 142
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 205.04,
+          "specular": -4.06,
+          "edgeContrast": 0.26,
+          "localContrast": 1.98,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 206.08,
+          "specular": -2.63,
+          "edgeContrast": 1.12,
+          "localContrast": 3.27,
+          "w": 564,
+          "h": 528
+        },
+        "card": {
+          "mean": 205.71,
+          "specular": 7.29,
+          "edgeContrast": 0.88,
+          "localContrast": 3.88,
+          "w": 532,
+          "h": 142
+        },
+        "nav": {
+          "mean": 197.21,
+          "specular": 7.96,
+          "edgeContrast": 1.1,
+          "localContrast": 5.2,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "frost-pointer-a": {
+      "rects": {
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 142
+        }
+      },
+      "regions": {
+        "card": {
+          "mean": 206.31,
+          "specular": 19.15,
+          "edgeContrast": 3.93,
+          "localContrast": 3.88,
+          "w": 532,
+          "h": 142
+        }
+      }
+    },
+    "frost-pointer-b": {
+      "rects": {
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 142
+        }
+      },
+      "regions": {
+        "card": {
+          "mean": 206.31,
+          "specular": 19.15,
+          "edgeContrast": 3.93,
+          "localContrast": 3.88,
+          "w": 532,
+          "h": 142
+        }
+      }
+    },
+    "liquid-session": {
+      "rects": {
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "w": 280,
+          "h": 822
+        },
+        "panel": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        },
+        "input": {
+          "x": 421,
+          "y": 692,
+          "w": 712,
+          "h": 100
+        },
+        "composer": {
+          "x": 421,
+          "y": 700,
+          "w": 708,
+          "h": 36
+        }
+      },
+      "regions": {
+        "sidebar": {
+          "mean": 222,
+          "specular": 14.14,
+          "edgeContrast": 2.47,
+          "localContrast": 2.75,
+          "w": 280,
+          "h": 822
+        },
+        "panel": {
+          "mean": 231.66,
+          "specular": 10.88,
+          "edgeContrast": 2.16,
+          "localContrast": 1.88,
+          "w": 1000,
+          "h": 822
+        },
+        "input": {
+          "mean": 243.08,
+          "specular": 6.12,
+          "edgeContrast": 1.58,
+          "localContrast": 2.36,
+          "w": 712,
+          "h": 100
+        },
+        "composer": {
+          "mean": 244.33,
+          "specular": 7.75,
+          "edgeContrast": 0.25,
+          "localContrast": 2.79,
+          "w": 708,
+          "h": 36
+        }
+      }
+    },
+    "liquid-folders-popover": {
+      "rects": {
+        "popover": {
+          "x": 8,
+          "y": 598,
+          "w": 300,
+          "h": 142
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 231.74,
+          "specular": 16.51,
+          "edgeContrast": 2.55,
+          "localContrast": 4.76,
+          "w": 300,
+          "h": 142
+        }
+      }
+    },
+    "liquid-ask-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 460,
+          "y": 330,
+          "w": 360,
+          "h": 162
+        },
+        "mask": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 195.2,
+          "specular": 37.52,
+          "edgeContrast": 6.17,
+          "localContrast": 2.85,
+          "w": 360,
+          "h": 162
+        },
+        "mask": {
+          "mean": 175.1,
+          "specular": 7.79,
+          "edgeContrast": 1.85,
+          "localContrast": 1.91,
+          "w": 1280,
+          "h": 822
+        }
+      }
+    },
+    "liquid-quick-appearance-popover": {
+      "rects": {
+        "popover": {
+          "x": 255,
+          "y": 47,
+          "w": 380,
+          "h": 767
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 236.95,
+          "specular": 14.61,
+          "edgeContrast": 1.56,
+          "localContrast": 5.06,
+          "w": 380,
+          "h": 767
+        }
+      }
+    },
+    "liquid-prompt-popover": {
+      "rects": {
+        "popover": {
+          "x": 645,
+          "y": 47,
+          "w": 340,
+          "h": 243
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 242.01,
+          "specular": 9.04,
+          "edgeContrast": 1.67,
+          "localContrast": 3.6,
+          "w": 340,
+          "h": 243
+        }
+      }
+    },
+    "liquid-template-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 380,
+          "y": 317,
+          "w": 520,
+          "h": 188
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 197.74,
+          "specular": 35.3,
+          "edgeContrast": 6.02,
+          "localContrast": 2.1,
+          "w": 520,
+          "h": 188
+        }
+      }
+    },
+    "liquid-balance-popover": {
+      "rects": {
+        "popover": {
+          "x": 816,
+          "y": 47,
+          "w": 380,
+          "h": 317
+        }
+      },
+      "regions": {
+        "popover": {
+          "mean": 239.12,
+          "specular": 12.92,
+          "edgeContrast": 1.57,
+          "localContrast": 5.53,
+          "w": 380,
+          "h": 317
+        }
+      }
+    },
+    "liquid-command-palette": {
+      "rects": {
+        "dialog": {
+          "x": 380,
+          "y": 167,
+          "w": 520,
+          "h": 489
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 196.45,
+          "specular": 38.33,
+          "edgeContrast": 5.57,
+          "localContrast": 2.69,
+          "w": 520,
+          "h": 489
+        }
+      }
+    },
+    "liquid-settings-appearance": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 744
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 648
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 201.14,
+          "specular": 14.01,
+          "edgeContrast": 6.61,
+          "localContrast": 2.63,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 204.25,
+          "specular": 3.32,
+          "edgeContrast": 2.9,
+          "localContrast": 2.93,
+          "w": 564,
+          "h": 744
+        },
+        "card": {
+          "mean": 207.51,
+          "specular": 29.7,
+          "edgeContrast": 4.98,
+          "localContrast": 2.54,
+          "w": 532,
+          "h": 648
+        },
+        "nav": {
+          "mean": 191.39,
+          "specular": 7.16,
+          "edgeContrast": 0.31,
+          "localContrast": 4.26,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-folders": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 335
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 223
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 194.19,
+          "specular": 21.42,
+          "edgeContrast": 6.61,
+          "localContrast": 1.59,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 196.85,
+          "specular": 10.9,
+          "edgeContrast": 2.89,
+          "localContrast": 3.17,
+          "w": 564,
+          "h": 335
+        },
+        "card": {
+          "mean": 201.87,
+          "specular": 37.03,
+          "edgeContrast": 5.07,
+          "localContrast": 3.09,
+          "w": 532,
+          "h": 223
+        },
+        "nav": {
+          "mean": 190.61,
+          "specular": 7,
+          "edgeContrast": 0.3,
+          "localContrast": 4.44,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-folder-dialog": {
+      "rects": {
+        "dialog": {
+          "x": 460,
+          "y": 330,
+          "w": 360,
+          "h": 162
+        }
+      },
+      "regions": {
+        "dialog": {
+          "mean": 173.51,
+          "specular": 50.44,
+          "edgeContrast": 8.48,
+          "localContrast": 2.82,
+          "w": 360,
+          "h": 162
+        }
+      }
+    },
+    "liquid-settings-prompts": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 388
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 276
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 195.53,
+          "specular": 19.96,
+          "edgeContrast": 6.62,
+          "localContrast": 1.9,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 200.38,
+          "specular": 7,
+          "edgeContrast": 2.89,
+          "localContrast": 3.56,
+          "w": 564,
+          "h": 388
+        },
+        "card": {
+          "mean": 206.26,
+          "specular": 31.67,
+          "edgeContrast": 5.15,
+          "localContrast": 3.65,
+          "w": 532,
+          "h": 276
+        },
+        "nav": {
+          "mean": 191.11,
+          "specular": 7.34,
+          "edgeContrast": 0.32,
+          "localContrast": 4.31,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-search": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 406
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 294
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 194.46,
+          "specular": 21.01,
+          "edgeContrast": 6.58,
+          "localContrast": 1.75,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 196.83,
+          "specular": 10.95,
+          "edgeContrast": 2.87,
+          "localContrast": 3.04,
+          "w": 564,
+          "h": 406
+        },
+        "card": {
+          "mean": 200.72,
+          "specular": 38.11,
+          "edgeContrast": 5.13,
+          "localContrast": 2.87,
+          "w": 532,
+          "h": 294
+        },
+        "nav": {
+          "mean": 191.39,
+          "specular": 7.42,
+          "edgeContrast": 0.31,
+          "localContrast": 4.27,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-export": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 339
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 227
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 193.42,
+          "specular": 22.22,
+          "edgeContrast": 6.62,
+          "localContrast": 1.84,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 194.23,
+          "specular": 13.86,
+          "edgeContrast": 2.9,
+          "localContrast": 3.98,
+          "w": 564,
+          "h": 339
+        },
+        "card": {
+          "mean": 197.43,
+          "specular": 42.35,
+          "edgeContrast": 5.12,
+          "localContrast": 4.43,
+          "w": 532,
+          "h": 227
+        },
+        "nav": {
+          "mean": 191.44,
+          "specular": 7.41,
+          "edgeContrast": 0.32,
+          "localContrast": 4.2,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-extensions": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 567
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 220
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 194.48,
+          "specular": 21.09,
+          "edgeContrast": 6.61,
+          "localContrast": 2.67,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 195.71,
+          "specular": 12.48,
+          "edgeContrast": 2.92,
+          "localContrast": 3.96,
+          "w": 564,
+          "h": 567
+        },
+        "card": {
+          "mean": 200.05,
+          "specular": 39.11,
+          "edgeContrast": 5.07,
+          "localContrast": 4.49,
+          "w": 532,
+          "h": 220
+        },
+        "nav": {
+          "mean": 191.43,
+          "specular": 7.3,
+          "edgeContrast": 0.33,
+          "localContrast": 4.24,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-usage": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 719
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 607
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 197.71,
+          "specular": 17.29,
+          "edgeContrast": 6.64,
+          "localContrast": 2.68,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 199.8,
+          "specular": 8.1,
+          "edgeContrast": 2.89,
+          "localContrast": 3.11,
+          "w": 564,
+          "h": 719
+        },
+        "card": {
+          "mean": 203.06,
+          "specular": 35.12,
+          "edgeContrast": 5,
+          "localContrast": 2.81,
+          "w": 532,
+          "h": 607
+        },
+        "nav": {
+          "mean": 190.51,
+          "specular": 10.17,
+          "edgeContrast": 0.29,
+          "localContrast": 4.42,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-settings-data": {
+      "rects": {
+        "settingsPanel": {
+          "x": 228,
+          "y": 24,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "x": 464,
+          "y": 78,
+          "w": 564,
+          "h": 528
+        },
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 142
+        },
+        "nav": {
+          "x": 480,
+          "y": 94,
+          "w": 532,
+          "h": 68
+        }
+      },
+      "regions": {
+        "settingsPanel": {
+          "mean": 194.77,
+          "specular": 20.78,
+          "edgeContrast": 6.62,
+          "localContrast": 2.2,
+          "w": 824,
+          "h": 774
+        },
+        "settingsPage": {
+          "mean": 196.53,
+          "specular": 11.47,
+          "edgeContrast": 2.92,
+          "localContrast": 3.24,
+          "w": 564,
+          "h": 528
+        },
+        "card": {
+          "mean": 200.24,
+          "specular": 39,
+          "edgeContrast": 5.1,
+          "localContrast": 3.78,
+          "w": 532,
+          "h": 142
+        },
+        "nav": {
+          "mean": 190.61,
+          "specular": 10.29,
+          "edgeContrast": 0.29,
+          "localContrast": 4.44,
+          "w": 532,
+          "h": 68
+        }
+      }
+    },
+    "liquid-pointer-a": {
+      "rects": {
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 142
+        }
+      },
+      "regions": {
+        "card": {
+          "mean": 204.47,
+          "specular": 32.49,
+          "edgeContrast": 5.26,
+          "localContrast": 4.11,
+          "w": 532,
+          "h": 142
+        }
+      }
+    },
+    "liquid-pointer-b": {
+      "rects": {
+        "card": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 142
+        }
+      },
+      "regions": {
+        "card": {
+          "mean": 205.44,
+          "specular": 31.57,
+          "edgeContrast": 5.13,
+          "localContrast": 4.02,
+          "w": 532,
+          "h": 142
+        }
+      }
+    }
+  },
+  "pointer": {
+    "frost": {
+      "from": {
+        "x": 613,
+        "y": 219
+      },
+      "to": {
+        "x": 813,
+        "y": 219
+      },
+      "distance": 200,
+      "lightA": {
+        "x": "133px",
+        "y": "45px",
+        "angle": "-79deg"
+      },
+      "lightB": {
+        "x": "333px",
+        "y": "45px",
+        "angle": "69deg"
+      },
+      "cardDiff": {
+        "meanAbs": 0.008,
+        "meanLow": 0.008,
+        "lowPct": 100,
+        "median": 0,
+        "max": 0.93,
+        "changedPct": 0.8
+      },
+      "edgeDelta": 0
+    },
+    "liquid": {
+      "from": {
+        "x": 613,
+        "y": 219
+      },
+      "to": {
+        "x": 813,
+        "y": 219
+      },
+      "distance": 200,
+      "lightA": {
+        "x": "133px",
+        "y": "45px",
+        "angle": "-79deg"
+      },
+      "lightB": {
+        "x": "333px",
+        "y": "45px",
+        "angle": "69deg"
+      },
+      "cardDiff": {
+        "meanAbs": 4.653,
+        "meanLow": 4.606,
+        "lowPct": 99.5,
+        "median": 4.285,
+        "max": 20.49,
+        "changedPct": 80
+      },
+      "edgeDelta": -0.92
+    }
+  },
+  "lenses": {
+    "maxObserved": 2,
+    "events": [
+      {
+        "label": "frost-session",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-folders-popover",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-ask-dialog",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-quick-appearance-popover",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-prompt-popover",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-template-dialog",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-balance-popover",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-command-palette",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-appearance",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-folders",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-folder-dialog",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-prompts",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-search",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-export",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-extensions",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-usage",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-settings-data",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-pointer-a",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-pointer-b",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "frost-popover-plus-focused-input",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-session",
+        "count": 1,
+        "urlFilters": 1,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-folders-popover",
+        "count": 2,
+        "urlFilters": 2,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          },
+          {
+            "cls": "vx-popover vx-folders-pop",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 8,
+              "y": 598,
+              "w": 300,
+              "h": 142
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-ask-dialog",
+        "count": 2,
+        "urlFilters": 2,
+        "lensed": [
+          {
+            "cls": "vx-popover vx-folders-pop",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-300x142-r16-b10\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 8,
+              "y": 598,
+              "w": 300,
+              "h": 142
+            }
+          },
+          {
+            "cls": "vx-dialog vx-dialog-sm",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 460,
+              "y": 330,
+              "w": 360,
+              "h": 162
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-quick-appearance-popover",
+        "count": 1,
+        "urlFilters": 1,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-prompt-popover",
+        "count": 2,
+        "urlFilters": 2,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          },
+          {
+            "cls": "vx-popover vx-prompt-pop",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-340x243-r16-b13\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 645,
+              "y": 47,
+              "w": 340,
+              "h": 243
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-template-dialog",
+        "count": 2,
+        "urlFilters": 2,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          },
+          {
+            "cls": "vx-dialog vx-dialog-md",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-520x188-r20-b12\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 380,
+              "y": 317,
+              "w": 520,
+              "h": 188
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-balance-popover",
+        "count": 2,
+        "urlFilters": 2,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          },
+          {
+            "cls": "vx-popover vx-balance-pop",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-380x317-r16-b16\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 816,
+              "y": 47,
+              "w": 380,
+              "h": 317
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-command-palette",
+        "count": 1,
+        "urlFilters": 1,
+        "lensed": [
+          {
+            "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-520x489-r20-b21\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 380,
+              "y": 167,
+              "w": 520,
+              "h": 489
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-settings-appearance",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-folders",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-folder-dialog",
+        "count": 1,
+        "urlFilters": 1,
+        "lensed": [
+          {
+            "cls": "vx-dialog vx-dialog-sm",
+            "kind": null,
+            "tag": "div",
+            "filter": "url(\"#vx-lg-360x162-r20-b11\") blur(2px) saturate(1.75) brightness(1.05",
+            "rect": {
+              "x": 460,
+              "y": 330,
+              "w": 360,
+              "h": 162
+            }
+          }
+        ]
+      },
+      {
+        "label": "liquid-settings-prompts",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-search",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-export",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-extensions",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-usage",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-settings-data",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-pointer-a",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-pointer-b",
+        "count": 0,
+        "urlFilters": 0,
+        "lensed": []
+      },
+      {
+        "label": "liquid-popover-plus-focused-input",
+        "count": 1,
+        "urlFilters": 1,
+        "lensed": [
+          {
+            "cls": "uV2eYG_card",
+            "kind": "input",
+            "tag": "div",
+            "filter": "url(\"#vx-lg-712x100-r28-b9\") blur(2px) saturate(1.75) brightness(1.05)",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "frost-session": {
+      "frames": 474,
+      "durationMs": 8008,
+      "fps": 59.2,
+      "p95IntervalMs": 16.8,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 45.77
+        },
+        {
+          "t": 500,
+          "usedMB": 48.79
+        },
+        {
+          "t": 1000,
+          "usedMB": 49.33
+        },
+        {
+          "t": 1500,
+          "usedMB": 49.88
+        },
+        {
+          "t": 2000,
+          "usedMB": 50.42
+        },
+        {
+          "t": 2500,
+          "usedMB": 50.97
+        },
+        {
+          "t": 3000,
+          "usedMB": 51.51
+        },
+        {
+          "t": 3500,
+          "usedMB": 52.06
+        },
+        {
+          "t": 4000,
+          "usedMB": 52.61
+        },
+        {
+          "t": 4500,
+          "usedMB": 53.15
+        },
+        {
+          "t": 5000,
+          "usedMB": 53.7
+        },
+        {
+          "t": 5500,
+          "usedMB": 54.24
+        },
+        {
+          "t": 6000,
+          "usedMB": 54.79
+        },
+        {
+          "t": 6500,
+          "usedMB": 55.33
+        },
+        {
+          "t": 7000,
+          "usedMB": 55.88
+        },
+        {
+          "t": 7500,
+          "usedMB": 56.42
+        },
+        {
+          "t": 8000,
+          "usedMB": 44.25
+        },
+        {
+          "t": 8008,
+          "usedMB": 44.27
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "frost-settings-hover": {
+      "frames": 473,
+      "durationMs": 8013,
+      "fps": 59,
+      "p95IntervalMs": 16.7,
+      "maxIntervalMs": 33.4,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 82.05
+        },
+        {
+          "t": 500,
+          "usedMB": 82.6
+        },
+        {
+          "t": 1000,
+          "usedMB": 83.15
+        },
+        {
+          "t": 1500,
+          "usedMB": 71.35
+        },
+        {
+          "t": 2000,
+          "usedMB": 71.91
+        },
+        {
+          "t": 2500,
+          "usedMB": 72.75
+        },
+        {
+          "t": 3000,
+          "usedMB": 73.29
+        },
+        {
+          "t": 3500,
+          "usedMB": 73.82
+        },
+        {
+          "t": 4000,
+          "usedMB": 74.37
+        },
+        {
+          "t": 4500,
+          "usedMB": 74.92
+        },
+        {
+          "t": 5000,
+          "usedMB": 75.47
+        },
+        {
+          "t": 5500,
+          "usedMB": 76.02
+        },
+        {
+          "t": 6000,
+          "usedMB": 76.56
+        },
+        {
+          "t": 6500,
+          "usedMB": 76.97
+        },
+        {
+          "t": 7000,
+          "usedMB": 77.06
+        },
+        {
+          "t": 7500,
+          "usedMB": 77.15
+        },
+        {
+          "t": 8000,
+          "usedMB": 77.24
+        },
+        {
+          "t": 8013,
+          "usedMB": 77.24
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "frost-dialog-open": {
+      "frames": 474,
+      "durationMs": 8015,
+      "fps": 59.1,
+      "p95IntervalMs": 16.7,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 76.03
+        },
+        {
+          "t": 500,
+          "usedMB": 76.57
+        },
+        {
+          "t": 1000,
+          "usedMB": 77.12
+        },
+        {
+          "t": 1500,
+          "usedMB": 77.67
+        },
+        {
+          "t": 2000,
+          "usedMB": 78.22
+        },
+        {
+          "t": 2500,
+          "usedMB": 78.76
+        },
+        {
+          "t": 3000,
+          "usedMB": 79.31
+        },
+        {
+          "t": 3500,
+          "usedMB": 79.86
+        },
+        {
+          "t": 4000,
+          "usedMB": 80.41
+        },
+        {
+          "t": 4500,
+          "usedMB": 80.95
+        },
+        {
+          "t": 5000,
+          "usedMB": 81.5
+        },
+        {
+          "t": 5500,
+          "usedMB": 82.05
+        },
+        {
+          "t": 6000,
+          "usedMB": 82.59
+        },
+        {
+          "t": 6500,
+          "usedMB": 83.14
+        },
+        {
+          "t": 7000,
+          "usedMB": 83.69
+        },
+        {
+          "t": 7501,
+          "usedMB": 84
+        },
+        {
+          "t": 8001,
+          "usedMB": 43.68
+        },
+        {
+          "t": 8015,
+          "usedMB": 43.68
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "frost-command-open": {
+      "frames": 474,
+      "durationMs": 8015,
+      "fps": 59.1,
+      "p95IntervalMs": 16.8,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 54.28
+        },
+        {
+          "t": 500,
+          "usedMB": 54.83
+        },
+        {
+          "t": 1000,
+          "usedMB": 55.37
+        },
+        {
+          "t": 1500,
+          "usedMB": 55.91
+        },
+        {
+          "t": 2000,
+          "usedMB": 56.46
+        },
+        {
+          "t": 2500,
+          "usedMB": 57
+        },
+        {
+          "t": 3000,
+          "usedMB": 57.55
+        },
+        {
+          "t": 3500,
+          "usedMB": 58.09
+        },
+        {
+          "t": 4000,
+          "usedMB": 46.02
+        },
+        {
+          "t": 4500,
+          "usedMB": 46.56
+        },
+        {
+          "t": 5000,
+          "usedMB": 47.1
+        },
+        {
+          "t": 5500,
+          "usedMB": 47.65
+        },
+        {
+          "t": 6000,
+          "usedMB": 43.9
+        },
+        {
+          "t": 6500,
+          "usedMB": 44.44
+        },
+        {
+          "t": 7000,
+          "usedMB": 44.18
+        },
+        {
+          "t": 7500,
+          "usedMB": 44.62
+        },
+        {
+          "t": 8000,
+          "usedMB": 44.7
+        },
+        {
+          "t": 8015,
+          "usedMB": 44.7
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "liquid-session": {
+      "frames": 474,
+      "durationMs": 8012,
+      "fps": 59.2,
+      "p95IntervalMs": 16.8,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 64.14
+        },
+        {
+          "t": 501,
+          "usedMB": 64.69
+        },
+        {
+          "t": 1001,
+          "usedMB": 65.24
+        },
+        {
+          "t": 1501,
+          "usedMB": 65.79
+        },
+        {
+          "t": 2001,
+          "usedMB": 66.33
+        },
+        {
+          "t": 2501,
+          "usedMB": 66.88
+        },
+        {
+          "t": 3001,
+          "usedMB": 67.43
+        },
+        {
+          "t": 3501,
+          "usedMB": 67.98
+        },
+        {
+          "t": 4001,
+          "usedMB": 68.53
+        },
+        {
+          "t": 4501,
+          "usedMB": 69.07
+        },
+        {
+          "t": 5001,
+          "usedMB": 69.62
+        },
+        {
+          "t": 5501,
+          "usedMB": 70.16
+        },
+        {
+          "t": 6001,
+          "usedMB": 70.71
+        },
+        {
+          "t": 6501,
+          "usedMB": 71.26
+        },
+        {
+          "t": 7001,
+          "usedMB": 71.81
+        },
+        {
+          "t": 7501,
+          "usedMB": 72.35
+        },
+        {
+          "t": 8001,
+          "usedMB": 72.65
+        },
+        {
+          "t": 8013,
+          "usedMB": 72.66
+        }
+      ],
+      "lensCount": 1,
+      "lensed": [
+        {
+          "cls": "uV2eYG_card",
+          "kind": "input"
+        }
+      ]
+    },
+    "liquid-settings-hover": {
+      "frames": 473,
+      "durationMs": 8013,
+      "fps": 59,
+      "p95IntervalMs": 16.7,
+      "maxIntervalMs": 33.3,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 83.55
+        },
+        {
+          "t": 500,
+          "usedMB": 84.1
+        },
+        {
+          "t": 1000,
+          "usedMB": 84.63
+        },
+        {
+          "t": 1500,
+          "usedMB": 85.18
+        },
+        {
+          "t": 2000,
+          "usedMB": 85.74
+        },
+        {
+          "t": 2500,
+          "usedMB": 86.56
+        },
+        {
+          "t": 3000,
+          "usedMB": 87.11
+        },
+        {
+          "t": 3500,
+          "usedMB": 87.66
+        },
+        {
+          "t": 4000,
+          "usedMB": 88.21
+        },
+        {
+          "t": 4500,
+          "usedMB": 88.75
+        },
+        {
+          "t": 5000,
+          "usedMB": 89.3
+        },
+        {
+          "t": 5500,
+          "usedMB": 89.84
+        },
+        {
+          "t": 6000,
+          "usedMB": 90.39
+        },
+        {
+          "t": 6500,
+          "usedMB": 90.92
+        },
+        {
+          "t": 7000,
+          "usedMB": 91.01
+        },
+        {
+          "t": 7500,
+          "usedMB": 91.1
+        },
+        {
+          "t": 8000,
+          "usedMB": 91.19
+        },
+        {
+          "t": 8013,
+          "usedMB": 91.19
+        }
+      ],
+      "lensCount": 0,
+      "lensed": []
+    },
+    "liquid-dialog-open": {
+      "frames": 474,
+      "durationMs": 8007,
+      "fps": 59.2,
+      "p95IntervalMs": 16.8,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 68.49
+        },
+        {
+          "t": 500,
+          "usedMB": 69.04
+        },
+        {
+          "t": 1000,
+          "usedMB": 69.58
+        },
+        {
+          "t": 1500,
+          "usedMB": 70.13
+        },
+        {
+          "t": 2000,
+          "usedMB": 70.68
+        },
+        {
+          "t": 2500,
+          "usedMB": 71.23
+        },
+        {
+          "t": 3000,
+          "usedMB": 72.19
+        },
+        {
+          "t": 3500,
+          "usedMB": 72.74
+        },
+        {
+          "t": 4000,
+          "usedMB": 73.29
+        },
+        {
+          "t": 4500,
+          "usedMB": 73.83
+        },
+        {
+          "t": 5000,
+          "usedMB": 74.38
+        },
+        {
+          "t": 5500,
+          "usedMB": 74.93
+        },
+        {
+          "t": 6000,
+          "usedMB": 43.69
+        },
+        {
+          "t": 6500,
+          "usedMB": 43.37
+        },
+        {
+          "t": 7000,
+          "usedMB": 43.92
+        },
+        {
+          "t": 7500,
+          "usedMB": 43.56
+        },
+        {
+          "t": 8000,
+          "usedMB": 43.65
+        },
+        {
+          "t": 8008,
+          "usedMB": 43.65
+        }
+      ],
+      "lensCount": 2,
+      "lensed": [
+        {
+          "cls": "vx-popover vx-folders-pop",
+          "kind": null
+        },
+        {
+          "cls": "vx-dialog vx-dialog-sm",
+          "kind": null
+        }
+      ]
+    },
+    "liquid-command-open": {
+      "frames": 473,
+      "durationMs": 8002,
+      "fps": 59.1,
+      "p95IntervalMs": 16.7,
+      "maxIntervalMs": 16.8,
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "memory": [
+        {
+          "t": 0,
+          "usedMB": 53.23
+        },
+        {
+          "t": 500,
+          "usedMB": 53.77
+        },
+        {
+          "t": 1000,
+          "usedMB": 54.32
+        },
+        {
+          "t": 1500,
+          "usedMB": 54.87
+        },
+        {
+          "t": 2000,
+          "usedMB": 55.42
+        },
+        {
+          "t": 2500,
+          "usedMB": 55.96
+        },
+        {
+          "t": 3000,
+          "usedMB": 56.51
+        },
+        {
+          "t": 3500,
+          "usedMB": 57.06
+        },
+        {
+          "t": 4000,
+          "usedMB": 57.61
+        },
+        {
+          "t": 4500,
+          "usedMB": 58.15
+        },
+        {
+          "t": 5000,
+          "usedMB": 58.7
+        },
+        {
+          "t": 5500,
+          "usedMB": 59.25
+        },
+        {
+          "t": 6000,
+          "usedMB": 59.79
+        },
+        {
+          "t": 6500,
+          "usedMB": 45.05
+        },
+        {
+          "t": 7000,
+          "usedMB": 45.6
+        },
+        {
+          "t": 7500,
+          "usedMB": 46.06
+        },
+        {
+          "t": 8000,
+          "usedMB": 46.15
+        },
+        {
+          "t": 8003,
+          "usedMB": 46.15
+        }
+      ],
+      "lensCount": 1,
+      "lensed": [
+        {
+          "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
+          "kind": null
+        }
+      ]
+    }
+  },
+  "degradation": {
+    "noUrlSupport": {
+      "html": "vx-light vx-glass-on vx-liquid",
+      "modes": [
+        {
+          "cls": "hHd-Xa_root hHd-Xa_quietBars",
+          "mode": "liquid-body",
+          "filter": ""
+        },
+        {
+          "cls": "wSkVaW_root",
+          "mode": "liquid-body",
+          "filter": ""
+        },
+        {
+          "cls": "uV2eYG_card",
+          "mode": "liquid-body",
+          "filter": ""
+        }
+      ],
+      "urlInline": 0,
+      "defs": 0,
+      "popFill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,25"
+    },
+    "reducedMotion": {
+      "html": "vx-light vx-glass-on vx-liquid",
+      "modes": [
+        {
+          "cls": "hHd-Xa_root hHd-Xa_quietBars",
+          "mode": "liquid-body",
+          "filter": ""
+        },
+        {
+          "cls": "wSkVaW_root",
+          "mode": "liquid-body",
+          "filter": ""
+        },
+        {
+          "cls": "uV2eYG_card",
+          "mode": "liquid-body",
+          "filter": ""
+        }
+      ],
+      "urlInline": 0,
+      "reduced": true
+    }
+  },
+  "errors": []
+}
