@@ -16,11 +16,12 @@ import { mountAmbient, unmountAmbient } from './ambient.ts'
 export interface GlassAppearanceInput {
   readonly mode: GlassMode
   readonly glassOn: boolean
-  readonly globalGlass: boolean
   readonly bg: string | undefined
   readonly dark: boolean
   /** A page renderer is mounted behind the surfaces. */
   readonly backdrop: boolean
+  /** Whether `backdrop-filter: url(#…)` is supported (SVG displacement). */
+  readonly displacement: boolean
 }
 
 /** Pure material decision for one repaint. */
@@ -32,11 +33,21 @@ export interface GlassAppearancePlan {
   readonly tokens: GlassTokenSet | null
   readonly tokenKey: string
   readonly ambient: { readonly mount: boolean; readonly base: string; readonly dark: boolean }
-  readonly engine: { readonly liquid: boolean; readonly fills: Rgba[]; readonly dark: boolean; readonly hostSurfaces: boolean }
+  readonly engine: {
+    readonly liquid: boolean
+    readonly displacement: boolean
+    readonly fills: Rgba[]
+    readonly dark: boolean
+    readonly hostSurfaces: boolean
+  }
 }
 
 export function planGlassAppearance(input: GlassAppearanceInput): GlassAppearancePlan {
-  const hostGlass = input.glassOn && input.globalGlass
+  // Glass is one unified switch now: turning it on covers the plugin surfaces
+  // and the host's own surfaces (settings, sidebar, cards, inputs, dialogs,
+  // menus, tooltips, toasts) with the same material. There is no separate
+  // "global glass" toggle anymore.
+  const hostGlass = input.glassOn
   const family = paletteFamily(input.bg)
   const tokens = glassTokenSet({ mode: input.mode, family, backdrop: input.backdrop, hostSurfaces: hostGlass })
   const tokenKey = appearanceTokenKey(input.bg, input.mode, input.backdrop) + (hostGlass ? '|host:1' : '|host:0')
@@ -55,6 +66,7 @@ export function planGlassAppearance(input: GlassAppearanceInput): GlassAppearanc
     },
     engine: {
       liquid: input.mode === 'liquid',
+      displacement: input.displacement,
       fills,
       dark: input.dark,
       hostSurfaces: hostGlass,
@@ -63,8 +75,9 @@ export function planGlassAppearance(input: GlassAppearanceInput): GlassAppearanc
 }
 
 /** Whether this engine can reference an SVG filter from `backdrop-filter`.
- * Chromium can; Safari / Firefox cannot and keep the frost blur. The probe is
- * cached for the page lifetime (it creates a throwaway check, not a context). */
+ * Chromium can; Safari / Firefox cannot and keep the liquid body without the
+ * displacement lens (never the frost material). The probe is cached for the
+ * page lifetime (it creates a throwaway check, not a context). */
 let liquidUrlSupported: boolean | null = null
 export function liquidUrlSupportedNow(): boolean {
   if (liquidUrlSupported !== null) return liquidUrlSupported
@@ -92,6 +105,7 @@ export function applyGlassDocument(doc: Document, plan: GlassAppearancePlan, ign
   if (plan.glassOn) {
     syncGlassDocument(doc, {
       liquid: plan.engine.liquid,
+      displacement: plan.engine.displacement,
       fills: plan.engine.fills,
       dark: plan.engine.dark,
       hostSurfaces: plan.engine.hostSurfaces,

@@ -25,12 +25,12 @@ export function useSettingsGlassDocument(
   glassMode: 'frost' | 'liquid',
   dark: boolean,
 ): boolean {
-  const liquid = resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow()) === 'liquid'
+  const liquid = resolveGlassMode(glassOn, glassMode) === 'liquid'
   React.useEffect(() => {
     const doc = pageRef.current?.ownerDocument
     const main = typeof document !== 'undefined' ? document : null
     if (doc === undefined || doc === null || doc === main || !glassOn) return
-    syncGlassDocument(doc, { liquid, fills: [], dark, hostSurfaces: false })
+    syncGlassDocument(doc, { liquid, displacement: liquidUrlSupportedNow(), fills: [], dark, hostSurfaces: false })
     return () => { disposeGlassDocument(doc) }
   }, [glassOn, liquid, dark])
   return liquid

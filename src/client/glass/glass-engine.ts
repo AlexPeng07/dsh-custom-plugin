@@ -29,6 +29,10 @@ import type { Rgba } from './glass-tokens.ts'
 
 export interface GlassSyncOptions {
   readonly liquid: boolean
+  /** Whether the runtime supports `backdrop-filter: url(#…)`. When false the
+   * surfaces keep the liquid body (clear fill, rim, pointer highlight) and
+   * only skip the SVG displacement lens. */
+  readonly displacement?: boolean
   /** The translucent fills the token set installed, for surface discovery. An
    * empty list means the host's own surfaces are not part of the material. */
   readonly fills: readonly Rgba[]
@@ -40,10 +44,13 @@ export interface GlassSyncOptions {
   readonly ignoreIds?: readonly string[]
 }
 
-/** Plugin-owned surfaces that take the material directly. */
-export const PLUGIN_SURFACE_SELECTOR = '.vx-popover, .vx-dialog, .vx-toast, .vx-settings-page.vx-glass-on'
+/** Plugin-owned surfaces that take the material directly. Settings cards are
+ * glass surfaces too: they keep the liquid body at rest and take the lens
+ * while hovered or focused. */
+export const PLUGIN_SURFACE_SELECTOR = '.vx-popover, .vx-dialog, .vx-toast, .vx-settings-page.vx-glass-on, .vx-settings-page.vx-glass-on .vx-card'
 const HOST_SURFACE_SELECTOR = '[data-vx-glass]'
 const SURFACE_SELECTOR = `${PLUGIN_SURFACE_SELECTOR}, ${HOST_SURFACE_SELECTOR}`
+const SETTINGS_CARD_SELECTOR = '.vx-settings-page.vx-glass-on .vx-card'
 
 /** DOM id of the owned filter host. */
 export const GLASS_DEFS_ID = 'vx-glass-defs'
@@ -75,6 +82,12 @@ interface EngineState {
   resize: ResizeObserver | null
   mutation: MutationObserver | null
   onPointer: ((event: PointerEvent) => void) | null
+  onPointerLeave: (() => void) | null
+  onFocusChange: (() => void) | null
+  onMotionChange: (() => void) | null
+  motionQuery: MediaQueryList | null
+  /** The surface under the pointer, for hover-only lens cards/inputs. */
+  hovered: HTMLElement | null
   onVisibility: (() => void) | null
   healTimer: ReturnType<typeof setTimeout> | null
   healAttempts: number
@@ -135,16 +148,26 @@ function ensureFilter(state: EngineState, id: string, geometry: LiquidGeometry):
   }
 }
 
+function dropEmptyStyle(el: HTMLElement): void {
+  // Removing our last inline property can leave an empty `style=""` attribute
+  // on a surface that never had one; drop it so the host DOM stays clean.
+  try {
+    if (el.getAttribute('style') === '') el.removeAttribute('style')
+  } catch { /* style attribute unavailable */ }
+}
+
 function clearInline(el: HTMLElement): void {
   el.style.removeProperty('backdrop-filter')
   el.style.removeProperty('-webkit-backdrop-filter')
   el.style.removeProperty('--vx-glass-filter')
+  dropEmptyStyle(el)
 }
 
 function clearLight(el: HTMLElement): void {
   el.style.removeProperty('--vx-light-x')
   el.style.removeProperty('--vx-light-y')
   el.style.removeProperty('--vx-light-angle')
+  dropEmptyStyle(el)
 }
 
 function watchGeometry(state: EngineState, el: HTMLElement, watch: boolean): void {
@@ -191,6 +214,34 @@ function hasGlassAncestor(el: HTMLElement): boolean {
 
 function isFloatingSurface(el: HTMLElement): boolean {
   return el.matches("[role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [role='alertdialog'], [data-menu-material]")
+}
+
+/** Host kind recorded on a surface, or the plugin kind derived from its class. */
+function surfaceKindOf(el: HTMLElement): string | null {
+  const hostKind = el.getAttribute('data-vx-glass')
+  if (hostKind !== null) return hostKind
+  if (el.matches(SETTINGS_CARD_SELECTOR)) return 'card'
+  if (el.matches('.vx-settings-page')) return 'panel'
+  return null
+}
+
+/** Whether the surface is the current hover/focus card or input. Hover is
+ * tracked from pointer events (deterministic in both the live shell and the
+ * fake-DOM tests); focus is read from the document's active element. */
+function isActiveSurface(el: HTMLElement, state: EngineState, doc: Document): boolean {
+  if (state.hovered === el) return true
+  const active = (doc as { activeElement?: HTMLElement | null }).activeElement ?? null
+  return active !== null && (active === el || el.contains(active))
+}
+
+function prefersReducedMotion(view: Window | null): boolean {
+  try {
+    return view !== null
+      && typeof view.matchMedia === 'function'
+      && view.matchMedia('(prefers-reduced-motion: reduce)').matches === true
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -325,9 +376,12 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   // a menu over a glass panel stops producing frames), and Apple's own
   // guidance is "no glass on glass". The loser of an overlap keeps the liquid
   // body, rim and pointer highlight and only loses the lens.
+  const reducedMotion = prefersReducedMotion(view)
+  const displacement = options.displacement !== false && !reducedMotion
   const used = new Set<string>()
   const entries: Array<{ el: HTMLElement; rect: DOMRect; area: number; kind: string | null; paintOrder: number }> = []
   const matched = new Set<HTMLElement>()
+  if (state.hovered !== null && !state.hovered.isConnected) state.hovered = null
   for (const el of doc.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
     if (!el.isConnected) continue
     const rect = el.getBoundingClientRect()
@@ -343,7 +397,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       el,
       rect,
       area: rect.width * rect.height,
-      kind: el.getAttribute('data-vx-glass'),
+      kind: surfaceKindOf(el),
       paintOrder: paintOrderOf(el, rect, doc, styleOf),
     })
   }
@@ -368,16 +422,22 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   const claimed: DOMRect[] = []
   for (const entry of entries) {
     const { el, rect, area, kind } = entry
-    const floating = isFloatingSurface(el) || el.matches(PLUGIN_SURFACE_SELECTOR)
+    const settingsPage = el.matches('.vx-settings-page')
+    const settingsCard = el.matches(SETTINGS_CARD_SELECTOR)
+    const floating = !settingsPage && !settingsCard && (isFloatingSurface(el) || el.matches(PLUGIN_SURFACE_SELECTOR))
     // The settings sheet is a plugin surface, but when it sits inside a host
     // panel that already carries glass it must not stack a second lens: its
-    // own material is the clear fill plus the panel's blur.
-    const nested = hasGlassAncestor(el) && (!floating || el.matches('.vx-settings-page'))
+    // own material is the clear fill plus the panel's material. Cards inside
+    // it are separate panes and may take a lens on hover/focus.
+    const nested = settingsPage && hasGlassAncestor(el)
+    const active = isActiveSurface(el, state, doc)
     const blocked = backdropRootBlocked(el, view, styleOf)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
     const wantLiquid = lensEligible({
       liquid: options.liquid,
+      displacement,
       floating,
+      active,
       blocked,
       nested,
       overlaps,
@@ -392,10 +452,8 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       if (ensureFilter(state, id, geometry)) {
         used.add(id)
         claimed.push(rect)
-        // A large sheet almost always sits behind its own dim mask, and that
-        // mask already blurs the page; a second double-digit lens blur made the
-        // settings panel read as fog (live report). Small floating panels sit
-        // directly over content and keep the blur that keeps their copy legible.
+        // Liquid is clear glass: the lens keeps the backdrop sharp (0–2px),
+        // never the old 10px blur that erased the refraction.
         const chain = liquidFilterChain(id, liquidBlurForArea(area))
         // Writing an identical inline value still invalidates style for the
         // subtree, and this runs on every DOM mutation while a turn streams.
@@ -414,10 +472,17 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
       state.modeMarked.add(el)
     }
-    // Only lens candidates (or a surface still carrying an inline lens) take
-    // part in displacement geometry decisions; static shells and frost-only
-    // cards do not need a ResizeObserver.
-    watchGeometry(state, el, watchesGeometry({ liquid: options.liquid, floating, kind, blocked, nested }))
+    // Only potential lens candidates (or a surface still carrying an inline
+    // lens) take part in displacement geometry decisions; static shells and
+    // frost-only cards do not need a ResizeObserver.
+    watchGeometry(state, el, watchesGeometry({
+      liquid: options.liquid,
+      displacement,
+      floating,
+      kind,
+      blocked,
+      nested,
+    }))
   }
   for (const el of Array.from(state.observed)) {
     if (!matched.has(el) || !el.isConnected) watchGeometry(state, el, false)
@@ -520,6 +585,11 @@ function createState(doc: Document): EngineState {
     resize: null,
     mutation: null,
     onPointer: null,
+    onPointerLeave: null,
+    onFocusChange: null,
+    onMotionChange: null,
+    motionQuery: null,
+    hovered: null,
     onVisibility: null,
     healTimer: null,
     healAttempts: 0,
@@ -561,7 +631,13 @@ function createState(doc: Document): EngineState {
     state.onPointer = (event: PointerEvent): void => {
       const target = event.target instanceof Element ? event.target : null
       const surface = target === null ? null : (target.closest(SURFACE_SELECTOR) as HTMLElement | null)
-      if (surface === null || state.raf !== 0) return
+      // Hover only matters for cards/inputs (the lens is granted to the
+      // current hover/focus card), so a surface change schedules one rescan.
+      if (surface !== state.hovered) {
+        state.hovered = surface
+        schedule(state)
+      }
+      if (surface === null || state.raf !== 0 || prefersReducedMotion(view)) return
       const x = event.clientX
       const y = event.clientY
       state.raf = view.requestAnimationFrame(() => {
@@ -577,6 +653,27 @@ function createState(doc: Document): EngineState {
       })
     }
     doc.addEventListener('pointermove', state.onPointer, { passive: true })
+    state.onPointerLeave = (): void => {
+      if (state.hovered === null) return
+      state.hovered = null
+      schedule(state)
+    }
+    const root = doc.documentElement
+    if (root !== null && typeof root.addEventListener === 'function') {
+      root.addEventListener('pointerleave', state.onPointerLeave, { passive: true })
+    }
+    state.onFocusChange = (): void => { schedule(state) }
+    doc.addEventListener('focusin', state.onFocusChange, true)
+    doc.addEventListener('focusout', state.onFocusChange, true)
+    if (typeof view.matchMedia === 'function') {
+      try {
+        const query = view.matchMedia('(prefers-reduced-motion: reduce)')
+        state.motionQuery = query
+        state.onMotionChange = (): void => { if (state.options !== null) runSync(state, true) }
+        if (typeof query.addEventListener === 'function') query.addEventListener('change', state.onMotionChange)
+        else if (typeof query.addListener === 'function') query.addListener(state.onMotionChange)
+      } catch { /* matchMedia unavailable */ }
+    }
     // A window that starts hidden skips the mutation-driven scans (see
     // `runSync`), so coming back to the foreground must trigger one full pass.
     state.onVisibility = (): void => {
@@ -599,7 +696,7 @@ export function syncGlassDocument(doc: Document, options: GlassSyncOptions): voi
     engines.set(doc, state)
   }
   const fillsKey = options.fills.map((fill) => `${fill.r},${fill.g},${fill.b},${fill.a}`).join(';')
-  const key = `${options.liquid ? 1 : 0}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${fillsKey}`
+  const key = `${options.liquid ? 1 : 0}|${options.displacement === false ? 0 : 1}|${options.dark ? 1 : 0}|${options.hostSurfaces ? 1 : 0}|${fillsKey}`
   const now = Date.now()
   const unchanged = key === state.lastOptionsKey && now - state.lastRunAt < SYNC_THROTTLE_MS
   const materialChanged = state.lastLiquid !== null && state.lastLiquid !== options.liquid
@@ -637,7 +734,24 @@ export function disposeGlassDocument(doc: Document): void {
     if (state.raf !== 0) view.cancelAnimationFrame(state.raf)
     if (state.onPointer !== null) doc.removeEventListener('pointermove', state.onPointer)
   }
+  if (state.onPointerLeave !== null) {
+    const root = doc.documentElement
+    if (root !== null && typeof root.removeEventListener === 'function') {
+      root.removeEventListener('pointerleave', state.onPointerLeave)
+    }
+  }
+  if (state.onFocusChange !== null) {
+    doc.removeEventListener('focusin', state.onFocusChange, true)
+    doc.removeEventListener('focusout', state.onFocusChange, true)
+  }
+  if (state.motionQuery !== null && state.onMotionChange !== null) {
+    try {
+      if (typeof state.motionQuery.removeEventListener === 'function') state.motionQuery.removeEventListener('change', state.onMotionChange)
+      else if (typeof state.motionQuery.removeListener === 'function') state.motionQuery.removeListener(state.onMotionChange)
+    } catch { /* already removed */ }
+  }
   if (state.onVisibility !== null) doc.removeEventListener('visibilitychange', state.onVisibility)
+  state.hovered = null
   state.resize?.disconnect()
   state.mutation?.disconnect()
   for (const el of Array.from(state.tagged)) untag(el, state)

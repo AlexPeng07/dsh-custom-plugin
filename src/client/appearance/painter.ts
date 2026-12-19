@@ -99,7 +99,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     const d = typeof document !== 'undefined' ? document : null
     const dEl = d !== null ? d.documentElement : null
     const glassOn = cfg.glass === true
-    const mode: GlassMode = resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())
+    const mode: GlassMode = resolveGlassMode(glassOn, cfg.glassMode)
     const theme = deps.getTheme()
     // The layer verdict is computed before the token override: a layer behind
     // the shell's stacked translucent surfaces only transmits ~10% of its ink,
@@ -124,10 +124,10 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     const glassPlan = planGlassAppearance({
       mode,
       glassOn,
-      globalGlass: cfg.globalGlass === true,
       bg: cfg.bg,
       dark,
       backdrop,
+      displacement: liquidUrlSupportedNow(),
     })
     applyGlassRootClasses(dEl, glassPlan)
     const family = glassPlan.family

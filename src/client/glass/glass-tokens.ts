@@ -20,12 +20,13 @@ import { hexToRgb, parseLegacyRgba, rgba, shade, type Rgba } from '../shared/col
 
 export type { GlassMode }
 
-/** Resolve the material actually applied by CSS/glass engine. Liquid requires
- *  `backdrop-filter: url(#…)`; browsers without it fall back to frost. */
-export function resolveGlassMode(glassOn: boolean, requested: string | undefined, liquidUrlSupported: boolean): GlassMode {
+/** Resolve the material actually applied by CSS/glass engine. Liquid is a
+ *  material in its own right: a browser without `backdrop-filter: url(#…)`
+ *  keeps the liquid body (clear fill, specular rim, pointer highlight) and
+ *  simply skips the displacement lens — it never falls back to frost. */
+export function resolveGlassMode(glassOn: boolean, requested: string | undefined): GlassMode {
   if (!glassOn) return 'off'
-  if (requested !== 'liquid') return 'frost'
-  return liquidUrlSupported ? 'liquid' : 'frost'
+  return requested === 'liquid' ? 'liquid' : 'frost'
 }
 
 /** Palette family the fills are tinted with (null = the host's own colours). */
@@ -136,16 +137,16 @@ export const GLASS_ALPHA: Record<Exclude<GlassMode, 'off'>, Record<GlassSurfaceK
   liquid: {
     base: 0.25,
     layer1: 0.27,
-    layer2: 0.46,
-    layer3: 0.42,
-    overlay: 0.38,
+    layer2: 0.34,
+    layer3: 0.30,
+    overlay: 0.28,
     sidebar: 0.27,
-    input: 0.36,
-    card: 0.26,
-    settingsCard: 0.4,
-    toast: 0.5,
-    tooltip: 0.52,
-    menu: 0.32,
+    input: 0.30,
+    card: 0.20,
+    settingsCard: 0.26,
+    toast: 0.42,
+    tooltip: 0.44,
+    menu: 0.24,
   },
 }
 
@@ -155,7 +156,9 @@ export const GLASS_ALPHA: Record<Exclude<GlassMode, 'off'>, Record<GlassSurfaceK
  * "设置界面异常模糊" report from the live Desktop. */
 export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
   frost: 'blur(16px) saturate(1.15)',
-  liquid: 'blur(8px) saturate(1.1)',
+  // Liquid is clear glass: the page veil keeps only a 2px softening so the
+  // material in front stays transparent and crisp instead of reading as fog.
+  liquid: 'blur(2px) saturate(1.1)',
 }
 
 /**

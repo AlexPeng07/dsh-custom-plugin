@@ -115,13 +115,19 @@ export function keepsHostSurface(alreadyTagged: boolean, liquid: boolean, selfBa
 /**
  * Whether a surface of this kind suppresses the glass of the surfaces nested
  * inside it. This is the "no glass on glass" rule for one pane inside another:
- * a card inside a glass panel does not need its own backdrop pass. The
- * full-window frame is the exception — it deliberately carries no filter
- * (kind `surface`), so it must never silence the sidebar and the centre panel
- * inside it. That exact case removed every real surface on Desktop 0.2.2-rc.5.
+ * a card inside a glass panel does not need its own backdrop pass.
+ *
+ * The persistent shells (frame, sidebar, panel) carry no backdrop-filter in
+ * either material — the frame deliberately has none, and a filter on the
+ * sidebar becomes the containing block of the host's fixed toggle. They must
+ * therefore never silence the cards and inputs inside them: those surfaces
+ * take the liquid body (clear fill, rim, shadows, pointer highlight) and are
+ * the ones that receive a lens on hover/focus. Only a surface that already
+ * owns a backdrop pass (dialog/menu/tooltip/toast/card/input) suppresses a
+ * nested non-floating child.
  */
 export function suppressesDescendants(kind: HostGlassKind): boolean {
-  return kind !== 'surface'
+  return kind !== 'surface' && kind !== 'sidebar' && kind !== 'panel'
 }
 
 /**

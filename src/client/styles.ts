@@ -176,13 +176,21 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
    Frost is the matte acrylic pane — a milk tint, a 30px blur, a saturation
    lift and a monochrome noise grain, with no directional specular and no rim
-   dispersion. Liquid is Apple's clear glass — a lighter body, a moderate blur,
-   the per-surface displacement filter the glass engine installs, a specular rim
-   with a faint dispersion fringe and a highlight that follows the pointer.
-
-   Both are translucent: an opaque fill is what made the previous materials
-   indistinguishable from "glass off", because a backdrop filter on an opaque
-   element cannot change a pixel. */
+   dispersion. Liquid is Apple's clear glass, split into three role tiers over
+   the same optical tokens:
+     base    — sidebar, panel, settings-page background, frame root: clear
+               fill, 0–2px blur (persistent shells stay 0px so a backdrop
+               filter cannot become the containing block of the host's fixed
+               sidebar toggle), very light inner shadow, no lens.
+     raised  — cards, inputs, list surfaces: base plus the white specular ring,
+               soft outer shadow and pointer highlight (CSS variables only),
+               no per-frame SVG displacement.
+     floating— dialogs, popovers, menus, command palette, toasts: the engine
+               adds the per-surface SDF displacement lens, at most two
+               non-overlapping surfaces at once.
+   Both materials stay translucent: an opaque fill is what made the previous
+   materials indistinguishable from "glass off", because a backdrop filter on
+   an opaque element cannot change a pixel. */
 :root {
   --vx-frost-fill: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(247, 249, 252, .56));
   --vx-frost-filter: blur(30px) saturate(1.45) brightness(1.03);
@@ -191,28 +199,48 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     inset 0 0 0 .5px rgba(255, 255, 255, .4),
     0 0 0 .5px rgba(15, 23, 42, .1),
     0 18px 44px rgba(15, 23, 42, .12);
-  --vx-liquid-fill:
-    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(246, 249, 252, .32));
-  --vx-liquid-filter: blur(10px) saturate(1.6) brightness(1.05);
+  /* Plain colour/gradient tokens only: a var(--vx-light-*) declared here would
+     resolve on the root and freeze the pointer highlight. The radial highlight
+     is built in the surface rule below so each surface's own --vx-light-x/y
+     drives it. */
+  --vx-liquid-fill: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(246, 249, 252, .16));
+  --vx-liquid-highlight: rgba(255, 255, 255, .42);
+  --vx-liquid-filter: blur(2px) saturate(1.8) brightness(1.06);
   --vx-liquid-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .5),
-    inset 0 -12px 22px -16px rgba(22, 32, 52, .18),
-    inset 0 0 0 1px rgba(255, 255, 255, .42),
-    0 0 0 .5px rgba(18, 28, 45, .2),
-    0 26px 60px rgba(15, 25, 45, .2);
+    inset 0 12px 20px -16px rgba(255, 255, 255, .55),
+    inset 0 -14px 24px -18px rgba(22, 32, 52, .22),
+    inset 0 0 0 1px rgba(255, 255, 255, .46),
+    0 0 0 .5px rgba(18, 28, 45, .22),
+    0 24px 56px rgba(15, 25, 45, .22);
+  --vx-host-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .82),
+    inset 0 12px 20px -16px rgba(255, 255, 255, .45),
+    inset 0 -14px 24px -18px rgba(22, 32, 52, .2),
+    inset 0 0 0 1px rgba(255, 255, 255, .38),
+    0 0 0 .5px rgba(18, 28, 45, .18),
+    0 16px 40px rgba(15, 25, 45, .16);
+  --vx-host-shell-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -10px 18px -16px rgba(22, 32, 52, .12),
+    inset 0 0 0 .5px rgba(255, 255, 255, .28);
+  --vx-host-highlight: rgba(255, 255, 255, .34);
+  --vx-toast-filter: blur(20px) saturate(1.3);
+  --vx-toast-highlight: transparent;
   /* Neutral specular rim: only white stops. The earlier cyan/pink arcs read as
      a coloured fringe along card and window edges ("边缘异常泛色"), which is
      what a lens highlight must never look like. */
-  --vx-rim-bg: conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%),
-    rgba(255, 255, 255, .95) 0deg,
-    rgba(255, 255, 255, .55) 45deg,
-    rgba(255, 255, 255, .12) 110deg,
-    rgba(255, 255, 255, .42) 180deg,
-    rgba(255, 255, 255, .1) 250deg,
-    rgba(255, 255, 255, .5) 315deg,
-    rgba(255, 255, 255, .95) 360deg);
+  --vx-rim-strong: rgba(255, 255, 255, .95);
+  --vx-rim-soft: rgba(255, 255, 255, .55);
+  --vx-rim-faint: rgba(255, 255, 255, .12);
+  --vx-rim-bg: conic-gradient(from 140deg at 50% 0%,
+    var(--vx-rim-strong) 0deg,
+    var(--vx-rim-soft) 45deg,
+    var(--vx-rim-faint) 110deg,
+    var(--vx-rim-soft) 180deg,
+    var(--vx-rim-faint) 250deg,
+    var(--vx-rim-soft) 315deg,
+    var(--vx-rim-strong) 360deg);
   --vx-mat-fill: var(--vx-frost-fill);
   --vx-mat-filter: var(--vx-frost-filter);
   --vx-mat-shadow: var(--vx-frost-shadow);
@@ -233,24 +261,32 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     inset 0 0 0 .5px rgba(255, 255, 255, .08),
     0 0 0 .5px rgba(0, 0, 0, .4),
     0 18px 44px rgba(0, 0, 0, .42);
-  --vx-liquid-fill:
-    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, rgba(34, 36, 42, .38), rgba(24, 26, 31, .3));
+  --vx-liquid-fill: linear-gradient(180deg, rgba(34, 36, 42, .22), rgba(24, 26, 31, .16));
+  --vx-liquid-highlight: rgba(255, 255, 255, .20);
   --vx-liquid-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .3),
-    inset 0 10px 18px -14px rgba(255, 255, 255, .12),
-    inset 0 -12px 22px -16px rgba(0, 0, 0, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 12px 20px -16px rgba(255, 255, 255, .16),
+    inset 0 -14px 24px -18px rgba(0, 0, 0, .55),
+    inset 0 0 0 1px rgba(255, 255, 255, .16),
+    0 0 0 .5px rgba(0, 0, 0, .45),
+    0 24px 56px rgba(0, 0, 0, .5);
+  --vx-host-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 12px 20px -16px rgba(255, 255, 255, .12),
+    inset 0 -14px 24px -18px rgba(0, 0, 0, .55),
     inset 0 0 0 1px rgba(255, 255, 255, .14),
     0 0 0 .5px rgba(0, 0, 0, .45),
-    0 26px 60px rgba(0, 0, 0, .5);
-  --vx-rim-bg: conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%),
-    rgba(255, 255, 255, .4) 0deg,
-    rgba(255, 255, 255, .16) 45deg,
-    rgba(255, 255, 255, .05) 110deg,
-    rgba(255, 255, 255, .2) 180deg,
-    rgba(255, 255, 255, .04) 250deg,
-    rgba(255, 255, 255, .14) 315deg,
-    rgba(255, 255, 255, .4) 360deg);
+    0 18px 44px rgba(0, 0, 0, .46);
+  --vx-host-shell-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -10px 18px -16px rgba(0, 0, 0, .35),
+    inset 0 0 0 .5px rgba(255, 255, 255, .1);
+  --vx-host-highlight: rgba(255, 255, 255, .16);
+  --vx-toast-filter: blur(20px) saturate(1.3);
+  --vx-toast-highlight: transparent;
+  --vx-rim-strong: rgba(255, 255, 255, .4);
+  --vx-rim-soft: rgba(255, 255, 255, .16);
+  --vx-rim-faint: rgba(255, 255, 255, .05);
 }
 .vx-glass-on {
   --vx-noise-display: block;
@@ -262,6 +298,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   --vx-mat-shadow: var(--vx-liquid-shadow);
   --vx-rim: '';
   --vx-noise-display: none;
+  --vx-toast-filter: blur(2px) saturate(1.7) brightness(1.05);
+  --vx-toast-highlight: rgba(255, 255, 255, .16);
 }
 .vx-glass-off {
   --vx-mat-filter: none;
@@ -282,13 +320,43 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   box-shadow: var(--vx-mat-shadow);
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
+/* The pointer highlight is built on each surface from its own --vx-light-x/y,
+   so the sheen follows the pointer instead of being frozen at the root. */
+.vx-liquid .vx-glass,
+.vx-liquid .vx-popover,
+.vx-liquid .vx-dialog,
+.vx-liquid .vx-settings-page {
+  background-image:
+    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-liquid-highlight), transparent 60%),
+    var(--vx-liquid-fill);
+}
+/* Liquid specular rim gradient is declared on the surface so the conic angle
+   and centre follow that surface's pointer light. Frost keeps the static root
+   gradient above. */
+.vx-liquid .vx-glass,
+.vx-liquid .vx-popover,
+.vx-liquid .vx-dialog,
+.vx-liquid .vx-toast,
+.vx-liquid .vx-settings-page,
+.vx-liquid .vx-card,
+.vx-liquid [data-vx-glass] {
+  --vx-rim-bg: conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%),
+    var(--vx-rim-strong) 0deg,
+    var(--vx-rim-soft) 45deg,
+    var(--vx-rim-faint) 110deg,
+    var(--vx-rim-soft) 180deg,
+    var(--vx-rim-faint) 250deg,
+    var(--vx-rim-soft) 315deg,
+    var(--vx-rim-strong) 360deg);
+}
 /* The engine never lenses a nested sheet, but an important declaration keeps
    this rule in front of the inline filter chain in case a race installs one:
    two stacked displacement backdrops stall the compositor. The sheet also drops
    its own fill here: the tagged host panel behind it already carries the
    material, and stacking panel + sheet + card fills is what made the settings
    page read as fog instead of glass. */
-[data-vx-glass] .vx-settings-page {
+[data-vx-glass] .vx-settings-page,
+[role='dialog'][data-shortcut-modal='settings'] .vx-settings-page {
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none !important;
@@ -333,7 +401,9 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-glass::after,
 .vx-popover::after,
 .vx-dialog::after,
-.vx-settings-page::after {
+.vx-toast::after,
+.vx-settings-page::after,
+.vx-settings-page.vx-glass-on .vx-card::after {
   content: var(--vx-rim, none);
   position: absolute;
   inset: 0;
@@ -366,22 +436,45 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    element a containing block for position:fixed descendants, and the host
    places its sidebar collapse toggle fixed against the viewport: with the
    filter on the sidebar the button dropped by the sidebar's 40px top offset
-   (reported live). The translucent token fill and the specular rim carry the
-   material; frost's blur lives on the floating surfaces. */
+   (reported live). The translucent token fill, inner shadow and specular rim
+   carry the material; frost's blur lives on the floating surfaces. */
 [data-vx-glass='sidebar'],
 [data-vx-glass='panel'] { --vx-host-filter: none; }
 .vx-glass-on [data-vx-glass='card'],
 .vx-glass-on [data-vx-glass='input'] { --vx-host-filter: blur(14px) saturate(1.3); }
 .vx-liquid [data-vx-glass='card'],
-.vx-liquid [data-vx-glass='input'] { --vx-host-filter: blur(2px) saturate(1.6) brightness(1.02); }
+.vx-liquid [data-vx-glass='input'] { --vx-host-filter: blur(2px) saturate(1.8) brightness(1.06); }
 .vx-glass-on [data-vx-glass='tooltip'],
 .vx-glass-on [data-vx-glass='toast'] { --vx-host-filter: blur(20px) saturate(1.3); }
 .vx-liquid [data-vx-glass='tooltip'],
-.vx-liquid [data-vx-glass='toast'] { --vx-host-filter: blur(6px) saturate(1.5); }
+.vx-liquid [data-vx-glass='toast'] { --vx-host-filter: blur(2px) saturate(1.75) brightness(1.05); }
 /* Floating layers sit above page content, not above the animated background,
-   so they take the full budget. Declared last so it wins over the kind rules. */
+   so they take the full budget. The persistent shells stay filter-free even
+   when a large host dialog is classified as a floating panel (the settings
+   sheet): a filter there would block every card inside it and become the
+   containing block of the host's fixed sidebar toggle. */
 .vx-glass-on [data-vx-glass-float] { --vx-host-filter: blur(24px) saturate(1.35); }
-.vx-liquid [data-vx-glass-float] { --vx-host-filter: blur(6px) saturate(1.5); }
+.vx-liquid [data-vx-glass-float] { --vx-host-filter: blur(2px) saturate(1.8) brightness(1.06); }
+.vx-glass-on [data-vx-glass='surface'],
+.vx-glass-on [data-vx-glass='sidebar'],
+.vx-glass-on [data-vx-glass='panel'],
+.vx-liquid [data-vx-glass='surface'],
+.vx-liquid [data-vx-glass='sidebar'],
+.vx-liquid [data-vx-glass='panel'] { --vx-host-filter: none; }
+/* Unified liquid body for the host's own surfaces: clear token fill (already
+   lowered by the token set), low blur, pointer highlight, inner top light,
+   inner bottom shade, white ring and soft outer shadow. Persistent shells
+   keep only the inner ring and top light (no outer drop shadow on a
+   full-height sidebar/panel) and never get a backdrop-filter. */
+.vx-liquid [data-vx-glass] {
+  background-image: radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-host-highlight), transparent 60%);
+  box-shadow: var(--vx-host-shadow);
+}
+.vx-liquid [data-vx-glass='surface'],
+.vx-liquid [data-vx-glass='sidebar'],
+.vx-liquid [data-vx-glass='panel'] {
+  box-shadow: var(--vx-host-shell-shadow);
+}
 /* The rim is only installed where a pseudo-element is free; the engine records
    which one (after preferred, before as the fallback). Only liquid renders
    it (--vx-rim is none in frost and when glass is off). */
@@ -755,6 +848,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
 /* ---------- cards ---------- */
 .vx-card {
+  position: relative;
   background: var(--dsw-alias-bg-layer-3, var(--dsw-alias-settings-card-fill, #fff));
   border-radius: var(--dsw-radius-lg, 16px);
   box-shadow: 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
@@ -789,25 +883,28 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     inset 0 1px 0 rgba(255, 255, 255, .5),
     inset 0 0 0 .5px rgba(255, 255, 255, .3);
 }
-.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
-  background: rgba(255, 255, 255, .58);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .8),
-    inset 0 0 0 1px rgba(255, 255, 255, .4),
-    0 0 0 .5px rgba(15, 25, 45, .08);
-}
 .vx-dark .vx-settings-page.vx-glass-on .vx-card {
   background: rgba(255, 255, 255, .05);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .12),
     inset 0 0 0 .5px rgba(255, 255, 255, .1);
 }
+/* Liquid settings cards are raised glass panes, not a static milky fill:
+   clear liquid body, rim, inner/outer shadows and pointer highlight. Their
+   backdrop blur is 0px: measured on dsh 0.3.0-rc.4, even a static 2px
+   backdrop-filter on the 532x142 settings card dropped 58.9 -> 45.7 fps
+   (-22.4%), while 0px holds 59 fps. Raised surfaces are not lensed either. */
+.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
+  background: var(--vx-mat-fill);
+  background-image:
+    radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-liquid-highlight), transparent 60%),
+    var(--vx-liquid-fill);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--vx-mat-shadow);
+}
 .vx-dark.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
-  background: rgba(255, 255, 255, .12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .2),
-    inset 0 0 0 1px rgba(255, 255, 255, .12),
-    0 0 0 .5px rgba(0, 0, 0, .35);
+  box-shadow: var(--vx-mat-shadow);
 }
 .vx-settings-page.vx-glass-off .vx-card {
   background: transparent;
@@ -1418,6 +1515,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   z-index: 80;
 }
 .vx-toast {
+  position: relative;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1433,8 +1531,12 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    translucent; the blur is what turns that into a material. Gated on the root
    class so glass off keeps the plain chip. */
 :root:not(.vx-glass-off) .vx-toast {
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
-  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: var(--vx-toast-filter, blur(20px) saturate(1.3));
+  backdrop-filter: var(--vx-toast-filter, blur(20px) saturate(1.3));
+}
+.vx-liquid .vx-toast {
+  background-image: radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-toast-highlight), transparent 60%);
+  box-shadow: var(--vx-mat-shadow);
 }
 .vx-toast[data-state='open'] { animation: vx-toast-in .22s var(--vx-ease-out); }
 .vx-toast[data-state='closed'] { animation: vx-toast-out .16s var(--vx-ease-in) forwards; }
@@ -1561,6 +1663,20 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+  /* Static material only: freeze the pointer highlight at its resting
+     position. The engine also skips the displacement lens under reduced
+     motion (no SVG filter is referenced from backdrop-filter). */
+  [data-vx-glass],
+  .vx-glass,
+  .vx-popover,
+  .vx-dialog,
+  .vx-toast,
+  .vx-settings-page,
+  .vx-card {
+    --vx-light-x: 14% !important;
+    --vx-light-y: -12% !important;
+    --vx-light-angle: 140deg !important;
   }
 }
 `
