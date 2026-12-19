@@ -1,0 +1,49 @@
+{
+  "note": "Before-change diagnostic values recorded in the previous evidence round (light settings card, same row y=420 / card edge x=480).",
+  "light": {
+    "singlePixelStep": 76.1,
+    "edgePeakLuma": 235.7,
+    "outsideLuma": 155.65,
+    "insideLuma": 205.86,
+    "topPeakLuma": 255.0,
+    "interiorLuma": 220.7,
+    "saturated": true,
+    "experiments": {
+      "baseline": {
+        "left": 175.5,
+        "edge": 233.7,
+        "right": 213.9,
+        "jump": 38.4,
+        "maxStep": 76.1
+      },
+      "no-card-fill": {
+        "jump": 16.2,
+        "maxStep": 66.3
+      },
+      "no-card-rim": {
+        "edge": 230.9,
+        "jump": 38.4,
+        "maxStep": 73.3
+      },
+      "no-backdrop": {
+        "jump": 38.4,
+        "maxStep": 76.1
+      },
+      "no-card-shadow": {
+        "left": 192.5,
+        "edge": 219.6,
+        "right": 215.5,
+        "jump": 23.0,
+        "maxStep": 27.1
+      }
+    }
+  },
+  "dark": {
+    "singlePixelStep": null,
+    "leftPeakLuma": 86.3,
+    "interiorLuma": 45.3,
+    "topPeakLuma": 158.0,
+    "topInteriorLuma": 46.1,
+    "topPeakRatio": 3.43
+  }
+}

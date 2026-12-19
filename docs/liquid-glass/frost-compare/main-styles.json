@@ -1,0 +1,133 @@
+{
+  "sessionStyles": {
+    "tokens": {
+      "menuBlur": "blur(40px) saturate(150%)",
+      "specificMenu": "rgba(252,253,254,0.5)",
+      "menuFill": "rgba(252,253,254,0.5)",
+      "maskBlur": "blur(16px) saturate(1.15)",
+      "html": "vx-light vx-glass-on"
+    },
+    "composerSeat": {
+      "cls": "wSkVaW_composerSeat",
+      "attrs": {
+        "data-composer-seat": ""
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+      "filter": "none",
+      "shadow": "none",
+      "overflow": "visible"
+    },
+    "composerCard": {
+      "cls": "uV2eYG_card",
+      "attrs": {
+        "data-composer-card": "true"
+      },
+      "bg": "rgba(255, 255, 255, 0.6)",
+      "bgImg": "none",
+      "filter": "none",
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 4px 16px 0px, rgba(0, 0, 0, 0.03) 0px 0px 24px 0px",
+      "overflow": "visible"
+    },
+    "panel": {
+      "cls": "wSkVaW_root",
+      "attrs": {
+        "data-vx-glass": "panel",
+        "data-vx-glass-rim": "after",
+        "data-vx-glass-mode": "frost"
+      },
+      "bg": "rgba(233, 235, 238, 0.25)",
+      "bgImg": "none",
+      "filter": "none",
+      "shadow": "none",
+      "overflow": "hidden"
+    },
+    "sidebar": {
+      "cls": "hHd-Xa_root hHd-Xa_quietBars",
+      "attrs": {
+        "data-vx-glass": "sidebar",
+        "data-vx-glass-mode": "frost"
+      },
+      "bg": "rgba(214, 218, 223, 0.27)",
+      "bgImg": "none",
+      "filter": "none",
+      "shadow": "none",
+      "overflow": "visible"
+    },
+    "liquidFilter": "blur(10px) saturate(1.6) brightness(1.05)"
+  },
+  "menuStyles": {
+    "rootAttrs": [
+      "data-menu-material",
+      "data-vx-glass",
+      "data-vx-glass-float",
+      "data-vx-glass-rim",
+      "data-vx-glass-mode"
+    ],
+    "rootFilter": "blur(24px) saturate(1.35)",
+    "childBg": "rgba(252, 253, 254, 0.5)",
+    "childFilter": "blur(40px) saturate(1.5)"
+  },
+  "settingsStyles": {
+    "panel": {
+      "cls": "VOzbGW_panel",
+      "attrs": {
+        "data-shortcut-modal": "settings",
+        "data-vx-glass": "panel",
+        "data-vx-glass-float": "1",
+        "data-vx-glass-rim": "after",
+        "data-vx-glass-mode": "frost"
+      },
+      "bg": "rgba(224, 226, 228, 0.58)",
+      "bgImg": "none",
+      "filter": "blur(24px) saturate(1.35)",
+      "webkitFilter": "",
+      "cssFilter": "none",
+      "isolation": "auto",
+      "transform": "none",
+      "opacity": "1",
+      "willChange": "auto",
+      "shadow": "rgba(0, 0, 0, 0.16) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.04) 0px 3px 8px 0px, rgba(0, 0, 0, 0.05) 0px 0px 20px 0px",
+      "radius": "28px"
+    },
+    "page": {
+      "cls": "vx-settings-page vx-settings-shell vx-glass-on",
+      "attrs": {
+        "data-vx-glass-mode": "frost"
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "filter": "none",
+      "webkitFilter": "",
+      "cssFilter": "none",
+      "isolation": "auto",
+      "transform": "none",
+      "opacity": "1",
+      "willChange": "auto",
+      "shadow": "none",
+      "radius": "22px"
+    },
+    "card": {
+      "cls": "vx-card",
+      "attrs": {},
+      "bg": "rgba(255, 255, 255, 0.16)",
+      "bgImg": "none",
+      "filter": "none",
+      "webkitFilter": "",
+      "cssFilter": "none",
+      "isolation": "auto",
+      "transform": "none",
+      "opacity": "1",
+      "willChange": "auto",
+      "shadow": "rgba(255, 255, 255, 0.5) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.3) 0px 0px 0px 0.5px inset",
+      "radius": "16px"
+    },
+    "mask": {
+      "cls": "VOzbGW_mask",
+      "bg": "rgba(0, 0, 0, 0.24)",
+      "filter": "blur(16px) saturate(1.15)",
+      "isolation": "auto",
+      "transform": "none"
+    }
+  }
+}
