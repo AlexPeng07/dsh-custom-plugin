@@ -20,14 +20,14 @@ export interface InputBridgeWiring {
 }
 
 export function createInputBridgeWiring(deps: InputBridgeWiringDeps): InputBridgeWiring {
-  const { S } = deps.store
+  const { setS } = deps.store
   const useViewedSession = deps.useViewedSession
   function InputBridge(props: InputBridgeProps): React.ReactElement | null {
     useViewedSession(props)
     return React.createElement(InputBridgeView, {
       input: props.input,
       inputActions: props.inputActions,
-      onBind: (insert) => { S.insertDraft = insert },
+      onBind: (insert) => { setS({ insertDraft: insert }) },
     })
   }
   return { InputBridge }

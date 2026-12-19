@@ -30,11 +30,12 @@ export function createCommandPaletteWiring(deps: CommandPaletteWiringDeps): Comm
 
   function CommandPalette(props: { useSessions: OverlayProps['useSessions']; useWorkspaces: OverlayProps['useWorkspaces'] }): React.ReactElement | null {
     const commandOpen = useSSelector((state) => state.commandOpen === true)
+    const hasInsertDraft = useSSelector((state) => state.insertDraft !== null)
     return React.createElement(CommandPaletteView, {
       open: commandOpen,
       sessionId: S.sessionId,
       prompts: S.prompts,
-      hasInsertDraft: S.insertDraft !== null,
+      hasInsertDraft,
       useSessions: props.useSessions,
       useWorkspaces: props.useWorkspaces,
       getRemote: deps.sessionRemote,
