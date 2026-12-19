@@ -36,6 +36,12 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
       if (typeof value === 'string') (cfg as Record<string, unknown>)[key] = value
     }
   }
+  // Legacy `globalGlass` was folded into the single master `glass` switch:
+  // host surfaces always follow glass now. Read an old document that only had
+  // `globalGlass` so its on/off intent is kept, and drop the retired key from
+  // the normalized document (it is not in DEFAULT_CONFIG). A missing legacy
+  // field never resets the other stored values to defaults.
+  if (src.glass === undefined && typeof src.globalGlass === 'boolean') cfg.glass = src.globalGlass
   // Background mode is an enum, not "any string". A missing key uses the
   // factory default (天青灰 + 鲨群 → 'ascii'); a Phase 1 archive stored it as a
   // boolean, so map that first; any other present value is not a mode and must

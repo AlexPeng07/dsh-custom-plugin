@@ -162,12 +162,6 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
         ariaLabel: '玻璃模式',
       })
       : null,
-    React.createElement(Switch, {
-      label: '全局界面玻璃',
-      checked: cfg.globalGlass === true,
-      onChange: (value) => onSet('globalGlass', value),
-      hint: '让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射',
-    }),
     cfg.glass === true && cfg.bgFx === 'none'
       ? React.createElement('div', { className: 'vx-muted' }, '未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。')
       : null,

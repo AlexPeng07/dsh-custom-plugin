@@ -98,12 +98,10 @@ export interface CustomPluginConfig {
   bgLagoonInk?: boolean
   /** Weather overlay: 'none' | 'snow' | 'rain' | 'sakura'. */
   weather?: string
-  /** Master glass toggle for the plugin's own surfaces. */
+  /** Master glass toggle for every glass surface (plugin and host). */
   glass?: boolean
-  /** 'frost' frosted glass or 'liquid' displacement glass. */
+  /** 'frost' matte acrylic or 'liquid' Apple-style clear glass. */
   glassMode?: 'frost' | 'liquid'
-  /** Apply backdrop blur to global dialogs/menus/tooltips as well. */
-  globalGlass?: boolean
   /** Force `scroll-behavior: auto` to stop automatic jump-to-bottom. */
   antiScroll?: boolean
   /** Show LaTeX / MathML copy chips under matching messages. */
@@ -135,7 +133,6 @@ export const DEFAULT_CONFIG: CustomPluginConfig = {
   weather: 'none',
   glass: true,
   glassMode: 'frost',
-  globalGlass: true,
   antiScroll: false,
   mermaid: true,
   formula: true,
