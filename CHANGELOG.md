@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.13.4 — 2026-12-19
+
+#### 架构解耦
+
+- 完成渲染层、Host 与客户端功能的解耦拆分：背景、玻璃、天气与 Mermaid 子系统
+  与协调层分离；Host 拆出 state / backup / credentials / usage / extract /
+  account / mermaid-service 子系统；客户端控制器与 wiring 集中到
+  `src/client/features/*`，页面级外观副作用集中到 `src/client/appearance/*`。
+- 消除 `bg-scene.ts` 与 `scene-loader.ts` 之间的类型循环（`ScenePreset` 移至
+  `src/protocol.ts`），清理零引用转发导出，并把边界测试的重复导入扫描收敛到
+  `tests/source-graph.ts`。
+
+#### 测试
+
+- 新增全仓架构守护测试 `tests/architecture.spec.ts`：固定六层分类与全仓相对
+  import 图，校验分层依赖方向、Host/客户端子系统隔离、
+  background/glass/weather/Mermaid 相互隔离、UI 反向依赖与循环依赖，违规按
+  `importer -> target` 输出。
+
+#### 文档
+
+- 校正文档与 README 中的构建体积数据（`lib/client.js` 601,629 字节、
+  `lib/index.js` 125,414 字节）。
+
 ## 0.13.3 — 2026-12-17
 
 #### 状态与数据安全
