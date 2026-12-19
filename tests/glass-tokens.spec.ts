@@ -94,13 +94,16 @@ describe('glass token set', () => {
     expect(liquid?.['--dsw-mask-blur'].light).toContain('blur(2px)')
   })
 
-  it('overrides the host official menu/popover/composer tokens through the same entry', () => {
+  it('overrides the host official menu/popover/composer tokens only in liquid', () => {
     const frost = glassTokenSet({ mode: 'frost', family: null, backdrop: false, hostSurfaces: true })
     const liquid = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
     expect(frost?.['--dsw-menu-surface-fill']).toBeDefined()
+    // Frost keeps the host's original menu blur/specific-menu tokens.
+    expect(frost?.['--dsw-menu-backdrop-filter']).toBeUndefined()
+    expect(frost?.['--dsw-specific-menu']).toBeUndefined()
     expect(liquid?.['--dsw-specific-menu']).toEqual(liquid?.['--dsw-menu-surface-fill'])
-    expect(liquid?.['--dsw-menu-backdrop-filter'].light).toBe('blur(2px) saturate(1.8) brightness(1.06)')
-    expect(frost?.['--dsw-menu-backdrop-filter'].light).toBe('blur(30px) saturate(1.45) brightness(1.03)')
+    expect(liquid?.['--dsw-menu-backdrop-filter'].light).toBe('blur(6px) saturate(1.20) brightness(1.01)')
+    expect(liquid?.['--dsw-menu-backdrop-filter'].dark).toBe('blur(6px) saturate(1.20) brightness(1.02)')
     expect(glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: false })?.['--dsw-specific-menu']).toBeUndefined()
   })
 })

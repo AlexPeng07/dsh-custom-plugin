@@ -141,12 +141,12 @@ export const GLASS_ALPHA: Record<Exclude<GlassMode, 'off'>, Record<GlassSurfaceK
     layer3: 0.30,
     overlay: 0.28,
     sidebar: 0.27,
-    input: 0.30,
-    card: 0.20,
-    settingsCard: 0.26,
-    toast: 0.42,
-    tooltip: 0.44,
-    menu: 0.24,
+    input: 0.32,
+    card: 0.32,
+    settingsCard: 0.32,
+    toast: 0.46,
+    tooltip: 0.50,
+    menu: 0.49,
   },
 }
 
@@ -168,7 +168,11 @@ export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
  * optical parameters as our plugin surfaces without a second filter layer. */
 export const GLASS_MENU_FILTER: Record<Exclude<GlassMode, 'off'>, string> = {
   frost: 'blur(30px) saturate(1.45) brightness(1.03)',
-  liquid: 'blur(2px) saturate(1.8) brightness(1.06)',
+  liquid: 'blur(6px) saturate(1.20) brightness(1.01)',
+}
+export const GLASS_MENU_FILTER_DARK: Record<Exclude<GlassMode, 'off'>, string> = {
+  frost: 'blur(30px) saturate(1.45) brightness(1.03)',
+  liquid: 'blur(6px) saturate(1.20) brightness(1.02)',
 }
 
 /**
@@ -210,9 +214,13 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
     // --dsw-specific-menu + the same blur token. Overriding these tokens is
     // the single entry point (ctx.theme.overrideTokens), so the host material
     // follows our optical parameters without us tagging or filtering it again.
-    const menuEntry = out[GLASS_TOKEN_OF.menu]
-    if (menuEntry !== undefined) out['--dsw-specific-menu'] = { light: menuEntry.light, dark: menuEntry.dark }
-    out['--dsw-menu-backdrop-filter'] = { light: GLASS_MENU_FILTER[input.mode], dark: GLASS_MENU_FILTER[input.mode] }
+    // Frost keeps the host's original menu blur (40px) and specific-menu
+    // tokens; only liquid overrides this official material group.
+    if (input.mode === 'liquid') {
+      const menuEntry = out[GLASS_TOKEN_OF.menu]
+      if (menuEntry !== undefined) out['--dsw-specific-menu'] = { light: menuEntry.light, dark: menuEntry.dark }
+      out['--dsw-menu-backdrop-filter'] = { light: GLASS_MENU_FILTER.liquid, dark: GLASS_MENU_FILTER_DARK.liquid }
+    }
     out['--dsw-mask-blur'] = { light: GLASS_MASK_BLUR[input.mode], dark: GLASS_MASK_BLUR[input.mode] }
   }
   return out

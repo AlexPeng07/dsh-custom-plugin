@@ -53,8 +53,9 @@ describe('STATIC_CSS invariants', () => {
     // filter on an opaque element cannot change a pixel.
     expect(STATIC_CSS).toContain('--vx-frost-filter: blur(30px)')
     expect(STATIC_CSS).toContain('rgba(255, 255, 255, .62)')
-    expect(STATIC_CSS).toContain('--vx-liquid-filter: blur(2px)')
-    expect(STATIC_CSS).toContain('rgba(255, 255, 255, .22)')
+    expect(STATIC_CSS).toContain('--vx-liquid-filter: blur(6px) saturate(1.20) brightness(1.01)')
+    expect(STATIC_CSS).toContain('rgba(248, 250, 253, .52)')
+    expect(STATIC_CSS).toContain('rgba(242, 246, 250, .34)')
     expect(STATIC_CSS).not.toContain('--vx-liquid-filter: blur(10px)')
     // Frost carries the noise grain, liquid carries the specular rim.
     const noise = all.find((r) => r.selector.includes('.vx-popover::before'))
@@ -62,10 +63,16 @@ describe('STATIC_CSS invariants', () => {
     const rim = all.find((r) => r.selector.includes('.vx-popover::after'))
     expect(rim?.body).toContain('content: var(--vx-rim, none)')
     expect(rim?.body).toContain('var(--vx-rim-bg)')
-    // Pointer highlight and rim gradients are built on each surface so the
-    // surface's own --vx-light-* drives them (a root-level var() would freeze).
-    expect(STATIC_CSS).toContain('radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-liquid-highlight)')
+    // Pointer highlight and directional rim gradients are built on each
+    // surface so the surface's own --vx-light-* drives them.
+    expect(STATIC_CSS).toContain('radial-gradient(180px circle at var(--vx-light-x, 50%) var(--vx-light-y, 0%), var(--vx-liquid-highlight)')
+    expect(STATIC_CSS).toContain('radial-gradient(circle closest-side, var(--vx-base-highlight), transparent 100%)')
+    expect(STATIC_CSS).toContain('transform: translate3d(calc(var(--vx-light-x, 50%) - 240px), calc(var(--vx-light-y, 0%) - 240px), 0)')
     expect(STATIC_CSS).toContain('conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%)')
+    // Directional rim has 13 stops and no 1px hard rings on raised cards.
+    expect(STATIC_CSS).toContain('calc(var(--vx-rim-alpha) * .78)')
+    expect(STATIC_CSS).not.toContain('inset 0 0 0 1px rgba(255, 255, 255, .46)')
+    expect(STATIC_CSS).not.toContain('0 0 0 .5px rgba(18, 28, 45, .22)')
     // The shared displacement filter is gone: the engine installs a
     // per-surface one now.
     expect(STATIC_CSS).not.toContain('url(#vx-lg)')
@@ -125,7 +132,7 @@ describe('STATIC_CSS invariants', () => {
     expect(composer?.body).toContain('background-color: var(--dsw-specific-menu)')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
-    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('blur(2px)')
+    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('var(--vx-liquid-filter)')
     // Every tagged surface can take the rim through either pseudo-element.
     expect(STATIC_CSS).toContain("[data-vx-glass-rim='after']::after")
     expect(STATIC_CSS).toContain("[data-vx-glass-rim='before']::before")
@@ -177,7 +184,7 @@ describe('STATIC_CSS invariants', () => {
     expect(popover?.body).toContain('overflow: hidden')
     // The radius also feeds the liquid filter's geometry; losing it produced a
     // square card and an r0 lens on the live Desktop host.
-    expect(popover?.body).toContain('border-radius: var(--dsw-radius-lg, 16px)')
+    expect(popover?.body).toContain('border-radius: 18px')
     expect(all.find((r) => r.selector === '.vx-pop-head')?.body).toContain('padding: 12px 14px 6px')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('overflow: auto')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('padding: 4px 14px 10px')

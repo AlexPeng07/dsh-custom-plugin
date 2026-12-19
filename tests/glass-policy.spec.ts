@@ -4,9 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { appearanceTokenKey } from '../src/client/palette.ts'
 import {
-  GLASS_MAX_ACTIVE_PIXELS,
   GLASS_MAX_LIQUID_SURFACES,
-  lensActiveKind,
   lensEligible,
   lensExcludedKind,
   liquidBlurForArea,
@@ -25,14 +23,14 @@ describe('glass policy', () => {
     expect(rimPseudoFor(true, false, false)).toBe('none')
   })
 
-  it('keeps liquid blur low: 2px on small surfaces, 0px on a large sheet', () => {
-    expect(liquidBlurForArea(400_000)).toBe(2)
-    expect(liquidBlurForArea(400_001)).toBe(0)
-    expect(liquidFilterChain('vx-lg-1', 2)).toBe('url(#vx-lg-1) blur(2px) saturate(1.8) brightness(1.06)')
-    expect(liquidFilterChain('vx-lg-1', 0)).toBe('url(#vx-lg-1) blur(0px) saturate(1.8) brightness(1.06)')
+  it('keeps floating lens blur at 6px and shares the floating optical signature', () => {
+    expect(liquidBlurForArea(400_000)).toBe(6)
+    expect(liquidBlurForArea(400_001)).toBe(6)
+    expect(liquidFilterChain('vx-lg-1', 6)).toBe('url(#vx-lg-1) blur(6px) saturate(1.20) brightness(1.01)')
+    expect(liquidFilterChain('vx-lg-1', 6, true)).toBe('url(#vx-lg-1) blur(6px) saturate(1.20) brightness(1.02)')
   })
 
-  it('excludes persistent shells and only lets the input take an active lens', () => {
+  it('excludes persistent shells and the composer; cards/inputs never lens', () => {
     expect(lensExcludedKind('surface')).toBe(true)
     expect(lensExcludedKind('sidebar')).toBe(true)
     expect(lensExcludedKind('panel')).toBe(true)
@@ -40,15 +38,11 @@ describe('glass policy', () => {
     expect(lensExcludedKind('card')).toBe(false)
     expect(lensExcludedKind('input')).toBe(false)
     expect(lensExcludedKind(null)).toBe(false)
-    expect(lensActiveKind('input')).toBe(true)
-    expect(lensActiveKind('card')).toBe(false)
-    expect(lensActiveKind('dialog')).toBe(false)
-    expect(lensActiveKind(null)).toBe(false)
   })
 
-  it('grants the lens only to floating surfaces and the hovered/focused input', () => {
+  it('grants the lens only to floating surfaces', () => {
     const base = {
-      liquid: true, displacement: true, floating: true, active: false,
+      liquid: true, displacement: true, floating: true,
       blocked: false, nested: false, overlaps: false, kind: 'card', area: 10_000, claimedCount: 0,
     }
     expect(lensEligible(base)).toBe(true)
@@ -63,21 +57,13 @@ describe('glass policy', () => {
     expect(lensEligible({ ...base, kind: 'surface' })).toBe(false)
     expect(lensEligible({ ...base, kind: 'sidebar' })).toBe(false)
     expect(lensEligible({ ...base, kind: 'panel' })).toBe(false)
-    // Raised cards never take a lens, hovered/focused or not.
-    const card = { ...base, floating: false, kind: 'card', active: false }
-    expect(lensEligible(card)).toBe(false)
-    expect(lensEligible({ ...card, active: true })).toBe(false)
-    // The input is the measured exception: hover/focus lenses up to the cap.
-    const input = { ...card, kind: 'input' }
-    expect(lensEligible(input)).toBe(false)
-    expect(lensEligible({ ...input, active: true })).toBe(true)
-    expect(lensEligible({ ...input, active: true, area: GLASS_MAX_ACTIVE_PIXELS })).toBe(true)
-    expect(lensEligible({ ...input, active: true, area: GLASS_MAX_ACTIVE_PIXELS + 1 })).toBe(false)
-    // Other non-floating kinds never take the hover lens.
-    expect(lensEligible({ ...card, kind: 'dialog', active: true })).toBe(false)
+    // Raised cards/inputs never take a lens.
+    expect(lensEligible({ ...base, floating: false, kind: 'card' })).toBe(false)
+    expect(lensEligible({ ...base, floating: false, kind: 'input' })).toBe(false)
+    expect(lensEligible({ ...base, floating: false, kind: 'composer' })).toBe(false)
   })
 
-  it('observes geometry only for potential lens candidates and labels the surface mode', () => {
+  it('observes geometry only for floating lens candidates and labels the surface mode', () => {
     const base = { liquid: true, displacement: true, floating: true, blocked: false, nested: false, kind: 'card' }
     expect(watchesGeometry(base)).toBe(true)
     expect(watchesGeometry({ ...base, displacement: false })).toBe(false)
@@ -86,10 +72,9 @@ describe('glass policy', () => {
     expect(watchesGeometry({ ...base, kind: 'panel' })).toBe(false)
     expect(watchesGeometry({ ...base, blocked: true })).toBe(false)
     expect(watchesGeometry({ ...base, liquid: false })).toBe(false)
-    // Cards are raised glass with no lens, so their geometry is not observed.
+    // Cards/inputs are raised static material with no lens.
     expect(watchesGeometry({ ...base, floating: false, kind: 'card' })).toBe(false)
-    // The input is the only non-floating lens candidate.
-    expect(watchesGeometry({ ...base, floating: false, kind: 'input' })).toBe(true)
+    expect(watchesGeometry({ ...base, floating: false, kind: 'input' })).toBe(false)
     expect(surfaceMode(false, false)).toBe('frost')
     expect(surfaceMode(true, true)).toBe('liquid')
     expect(surfaceMode(true, false)).toBe('liquid-body')

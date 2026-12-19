@@ -213,6 +213,9 @@ export interface HostScanOptions {
   readonly ignore?: (el: Element) => boolean
   /** Shared per-run computed-style cache (one style read per hit element). */
   readonly styleOf?: ComputedStyleReader
+  /** Skip official `[data-menu-material]` roots (liquid reuses their token
+   * material directly; frost keeps the legacy tagged root). */
+  readonly skipOfficialMenus?: boolean
 }
 
 /** Host-owned official-material menus (`data-menu-material="translucent"`):
@@ -240,14 +243,15 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
   if (view === null) return []
   const ignore = options.ignore ?? ((): boolean => false)
   const styleOf: ComputedStyleReader = options.styleOf ?? ((el) => view.getComputedStyle(el))
+  const skipOfficialMenus = options.skipOfficialMenus !== false
   const accepted = new Map<HTMLElement, HostGlassTarget>()
 
   for (const { selector, kind } of HOST_FLOATING_SELECTORS) {
     for (const el of doc.querySelectorAll<HTMLElement>(selector)) {
       if (ignore(el)) continue
-      // Menus and their `.material` child follow the host's official token
-      // material; tagging the root would stack a second filter over it.
-      if (el.closest(HOST_OFFICIAL_MATERIAL_SELECTOR) !== null) continue
+      // In liquid the official menu root is left alone: its `.material` child
+      // consumes the overridden tokens and tagging would stack a second filter.
+      if (skipOfficialMenus && el.closest(HOST_OFFICIAL_MATERIAL_SELECTOR) !== null) continue
       if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
       const rect = el.getBoundingClientRect()
       if (rect.width < 24 || rect.height < 20) continue
@@ -264,7 +268,9 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
         const y = ((row + 0.5) / HOST_SCAN_ROWS) * viewport.height
         for (const hit of doc.elementsFromPoint(x, y)) {
           if (!(hit instanceof HTMLElement) || ignore(hit)) continue
-          if (hit.closest(HOST_OFFICIAL_MATERIAL_SELECTOR) !== null) continue
+          const officialRoot = hit.closest(HOST_OFFICIAL_MATERIAL_SELECTOR)
+          if (skipOfficialMenus && officialRoot !== null) continue
+          if (officialRoot !== null && officialRoot !== hit) continue
           if (hit.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
           const color = parseCssColor(styleOf(hit).backgroundColor)
           if (color === null || color.a < 0.04 || !matchesFill(color, fills)) continue

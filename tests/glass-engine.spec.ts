@@ -572,7 +572,12 @@ describe('glass engine performance guards', () => {
     syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: hostFills, dark: false, hostSurfaces: true })
     expect(modal.style.getPropertyValue('backdrop-filter')).toBe('none')
     expect(modal.style.getPropertyValue('backdrop-filter')).not.toContain('url(#')
-    expect(modal.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    // Inline-filter host surfaces are left completely untouched: no tag, no
+    // rim, no float, no mode.
+    expect(modal.hasAttribute('data-vx-glass')).toBe(false)
+    expect(modal.hasAttribute('data-vx-glass-rim')).toBe(false)
+    expect(modal.hasAttribute('data-vx-glass-float')).toBe(false)
+    expect(modal.hasAttribute('data-vx-glass-mode')).toBe(false)
     disposeGlassDocument(doc as never)
   })
 
@@ -608,7 +613,7 @@ describe('glass engine performance guards', () => {
     disposeGlassDocument(doc as never)
   })
 
-  it('never lenses a focused card but lenses a focused input up to the cap', () => {
+  it('never lenses raised cards or inputs and keeps them on the static liquid body', () => {
     installHTMLElement()
     const doc = new GlassDocument()
     const card = new GlassElement(doc, 'div')
@@ -619,19 +624,13 @@ describe('glass engine performance guards', () => {
     input.setAttribute('data-vx-glass', 'input')
     input.setRect(712, 100, 100, 400)
     doc.body.appendChild(input)
-    ;(doc as unknown as { activeElement: GlassElement | null }).activeElement = card
     vi.spyOn(Date, 'now').mockReturnValue(1000)
 
     syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
     expect(card.style.getPropertyValue('backdrop-filter')).toBe('')
     expect(card.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
-
-    ;(doc as unknown as { activeElement: GlassElement | null }).activeElement = input
-    vi.spyOn(Date, 'now').mockReturnValue(2000)
-    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
-    expect(card.style.getPropertyValue('backdrop-filter')).toBe('')
-    expect(input.style.getPropertyValue('backdrop-filter')).toContain('url(#')
-    expect(input.getAttribute('data-vx-glass-mode')).toBe('liquid')
+    expect(input.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(input.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
     disposeGlassDocument(doc as never)
   })
 

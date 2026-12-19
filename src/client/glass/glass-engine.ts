@@ -82,12 +82,8 @@ interface EngineState {
   resize: ResizeObserver | null
   mutation: MutationObserver | null
   onPointer: ((event: PointerEvent) => void) | null
-  onPointerLeave: (() => void) | null
-  onFocusChange: (() => void) | null
   onMotionChange: (() => void) | null
   motionQuery: MediaQueryList | null
-  /** The surface under the pointer, for hover-only lens cards/inputs. */
-  hovered: HTMLElement | null
   onVisibility: (() => void) | null
   healTimer: ReturnType<typeof setTimeout> | null
   healAttempts: number
@@ -97,6 +93,13 @@ interface EngineState {
   mutationCount: number
   mutationWindowStart: number
   raf: number
+  pendingPointer: { x: number; y: number; target: EventTarget | null } | null
+  lightSurface: HTMLElement | null
+  lightRect: DOMRect | null
+  pointerIdle: ReturnType<typeof setTimeout> | null
+  lastPointerAt: number
+  /** Lensed surfaces whose displacement is frozen while the pointer moves. */
+  frozen: Set<HTMLElement>
   lastOptionsKey: string
   lastRunAt: number
   /** Previous material tier, to detect a liquid -> frost switch. */
@@ -170,6 +173,29 @@ function clearLight(el: HTMLElement): void {
   dropEmptyStyle(el)
 }
 
+function materialFilterFor(options: GlassSyncOptions): string {
+  return options.dark ? 'blur(6px) saturate(1.20) brightness(1.02)' : 'blur(6px) saturate(1.20) brightness(1.01)'
+}
+
+/** While the pointer keeps moving, swap every lensed surface's SVG filter for
+ * the plain material blur so the highlight can update without rebuilding the
+ * displacement pass every frame. The idle timer restores the lens after the
+ * pointer stops. */
+function freezeLenses(state: EngineState): void {
+  const options = state.options
+  if (options === null || !options.liquid || state.inlined.size === 0) return
+  const token = materialFilterFor(options)
+  for (const el of state.inlined) {
+    if (!el.isConnected || state.frozen.has(el)) continue
+    state.frozen.add(el)
+    if (el.style.getPropertyValue('backdrop-filter') !== token) {
+      el.style.setProperty('backdrop-filter', token)
+      el.style.setProperty('-webkit-backdrop-filter', token)
+    }
+    if (el.getAttribute('data-vx-glass-mode') === 'liquid') el.setAttribute('data-vx-glass-mode', 'liquid-body')
+  }
+}
+
 function watchGeometry(state: EngineState, el: HTMLElement, watch: boolean): void {
   const observer = state.resize
   if (observer === null) return
@@ -186,8 +212,10 @@ function untag(el: HTMLElement, state: EngineState): void {
   el.removeAttribute('data-vx-glass')
   el.removeAttribute('data-vx-glass-rim')
   el.removeAttribute('data-vx-glass-float')
+  el.removeAttribute('data-vx-glass-light')
   el.removeAttribute('data-vx-glass-mode')
   state.modeMarked.delete(el)
+  state.frozen.delete(el)
   if (state.inlined.delete(el)) clearInline(el)
   clearLight(el)
   watchGeometry(state, el, false)
@@ -225,13 +253,17 @@ function surfaceKindOf(el: HTMLElement): string | null {
   return null
 }
 
-/** Whether the surface is the current hover/focus card or input. Hover is
- * tracked from pointer events (deterministic in both the live shell and the
- * fake-DOM tests); focus is read from the document's active element. */
-function isActiveSurface(el: HTMLElement, state: EngineState, doc: Document): boolean {
-  if (state.hovered === el) return true
-  const active = (doc as { activeElement?: HTMLElement | null }).activeElement ?? null
-  return active !== null && (active === el || el.contains(active))
+/** Pointer highlight belongs to the outermost material face: raised cards and
+ * inputs pass the light up to their base panel/sheet, while floating surfaces
+ * own it directly. */
+function lightTargetFor(surface: HTMLElement): HTMLElement | null {
+  const kind = surfaceKindOf(surface)
+  const raised = kind === 'card' || kind === 'input' || kind === 'composer' || surface.matches(SETTINGS_CARD_SELECTOR)
+  if (!raised) return surface
+  const base = surface.closest("[data-vx-glass='panel'], [data-vx-glass='sidebar'], [data-vx-glass='surface']")
+  if (base instanceof HTMLElement) return base
+  const sheet = surface.closest('.vx-settings-page')
+  return sheet instanceof HTMLElement ? sheet : null
 }
 
 function prefersReducedMotion(view: Window | null): boolean {
@@ -247,6 +279,16 @@ function prefersReducedMotion(view: Window | null): boolean {
 /** Structural shells and base kinds never carry a filter or rim. */
 function isBaseKind(kind: string | null): boolean {
   return kind === 'surface' || kind === 'sidebar' || kind === 'panel'
+}
+
+/** Raised surfaces use the soft multi-stop card edge instead of a hard 1px
+ * `::after` specular ring; structural shells stay rim-free, while a floating
+ * base panel (the settings sheet) keeps the directional base rim. */
+function isRimlessTarget(kind: string | null, floating: boolean): boolean {
+  if (kind === 'surface' || kind === 'sidebar') return true
+  if (kind === 'card' || kind === 'input' || kind === 'composer') return true
+  if (kind === 'panel') return !floating
+  return false
 }
 
 /** A host Modal can carry an inline `backdrop-filter: none`; never overwrite
@@ -299,6 +341,10 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   if (doc.hidden === true && !force) return
   // A resize gesture is in flight: let it settle before rebuilding SDF maps.
   if (!force && state.resizeTimer !== null) return
+  // Surface geometry may have moved since the last pointer frame; the next
+  // pointer rAF reads one fresh rect and caches it again.
+  state.lightRect = null
+  if (state.lightSurface !== null && !state.lightSurface.isConnected) state.lightSurface = null
   // Merge computed-style reads across the whole pass: host grid sampling hits
   // the same element dozens of times, and every surface reads several styles.
   const styleCache = new Map<Element, CSSStyleDeclaration>()
@@ -330,10 +376,28 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   const viewport = { width: view.innerWidth || 1280, height: view.innerHeight || 800 }
   const ignoreIds = options.ignoreIds ?? []
   const targets: HostGlassTarget[] = options.hostSurfaces && options.fills.length > 0
-    ? scanHostSurfaces({ doc, viewport, fills: options.fills, ignore: (el) => isPluginOwned(el, ignoreIds), styleOf })
+    ? scanHostSurfaces({
+      doc, viewport, fills: options.fills, styleOf,
+      skipOfficialMenus: options.liquid,
+      ignore: (el) => isPluginOwned(el, ignoreIds)
+        || (!options.liquid && el.closest('[data-composer-card]') !== null),
+    })
     : []
   const next = new Set<HTMLElement>()
   for (const target of targets) {
+    // A host surface with its own inline backdrop-filter (Modal's inline
+    // `backdrop-filter: none`) is left completely untouched: no tag, no float,
+    // no rim, no ::after.
+    if (hasInlineBackdropFilter(target.el) && !state.inlined.has(target.el)) {
+      target.el.removeAttribute('data-vx-glass')
+      target.el.removeAttribute('data-vx-glass-rim')
+      target.el.removeAttribute('data-vx-glass-float')
+      target.el.removeAttribute('data-vx-glass-light')
+      target.el.removeAttribute('data-vx-glass-mode')
+      state.modeMarked.delete(target.el)
+      state.tagged.delete(target.el)
+      continue
+    }
     const alreadyTagged = target.el.hasAttribute('data-vx-glass')
     let selfBlur: string
     if (alreadyTagged && reevaluateHosts) {
@@ -357,8 +421,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // panels). Persistent shells sit directly on the page-level animated
     // background, and blurring them erases that animation — so the stylesheet
     // gives the two groups different budgets, keyed by this attribute.
-    const baseKind = isBaseKind(target.kind)
-    if (target.floating && !baseKind) {
+    if (target.floating) {
       if (target.el.getAttribute('data-vx-glass-float') !== '1') target.el.setAttribute('data-vx-glass-float', '1')
     } else if (target.el.hasAttribute('data-vx-glass-float')) {
       target.el.removeAttribute('data-vx-glass-float')
@@ -367,7 +430,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // the specular rim belongs to raised/floating surfaces where a
     // pseudo-element is free. `inset: 0` resolves against the nearest
     // positioned ancestor, hence the static-position check.
-    if (baseKind) {
+    if (isRimlessTarget(target.kind, target.floating)) {
       if (target.el.hasAttribute('data-vx-glass-rim')) target.el.removeAttribute('data-vx-glass-rim')
     } else {
       const positioned = styleOf(target.el).position !== 'static'
@@ -381,6 +444,30 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       } else if (target.el.hasAttribute('data-vx-glass-rim')) {
         target.el.removeAttribute('data-vx-glass-rim')
       }
+    }
+    // Base shells drive their pointer highlight through a dedicated composited
+    // pseudo-element (transform-only) so pointer movement never repaints the
+    // panel's fill/shadow. Pick a free pseudo that is not used by the rim.
+    if (isBaseKind(target.kind)) {
+      const positioned = styleOf(target.el).position !== 'static'
+      const free = (pseudo: '::after' | '::before'): boolean => {
+        const content = pseudoContent(target.el, pseudo)
+        return content === 'none' || content === 'normal' || content === '""'
+      }
+      const rim = target.el.getAttribute('data-vx-glass-rim')
+      let light = 'none'
+      if (positioned) {
+        if (rim !== 'after' && free('::after')) light = 'after'
+        else if (rim !== 'before' && free('::before')) light = 'before'
+        else if (rim !== 'after' && free('::after')) light = 'after'
+      }
+      if (light === 'none') {
+        if (target.el.hasAttribute('data-vx-glass-light')) target.el.removeAttribute('data-vx-glass-light')
+      } else if (target.el.getAttribute('data-vx-glass-light') !== light) {
+        target.el.setAttribute('data-vx-glass-light', light)
+      }
+    } else if (target.el.hasAttribute('data-vx-glass-light')) {
+      target.el.removeAttribute('data-vx-glass-light')
     }
   }
   for (const el of Array.from(state.tagged)) {
@@ -401,7 +488,6 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   const used = new Set<string>()
   const entries: Array<{ el: HTMLElement; rect: DOMRect; area: number; kind: string | null; paintOrder: number }> = []
   const matched = new Set<HTMLElement>()
-  if (state.hovered !== null && !state.hovered.isConnected) state.hovered = null
   for (const el of doc.querySelectorAll<HTMLElement>(SURFACE_SELECTOR)) {
     if (!el.isConnected) continue
     const rect = el.getBoundingClientRect()
@@ -447,10 +533,8 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     const floating = !settingsPage && !settingsCard && (isFloatingSurface(el) || el.matches(PLUGIN_SURFACE_SELECTOR))
     // The settings sheet is a plugin surface, but when it sits inside a host
     // panel that already carries glass it must not stack a second lens: its
-    // own material is the clear fill plus the panel's material. Cards inside
-    // it are separate panes and may take a lens on hover/focus.
+    // own material is the clear fill plus the panel's material.
     const nested = settingsPage && hasGlassAncestor(el)
-    const active = isActiveSurface(el, state, doc)
     const blocked = backdropRootBlocked(el, view, styleOf)
     // Only a host-provided inline filter blocks the lens; our own lensed
     // surface carries an inline url(#vx-lg-…) chain between scans.
@@ -460,7 +544,6 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       liquid: options.liquid,
       displacement,
       floating,
-      active,
       blocked: blocked || inlineFilter,
       nested,
       overlaps,
@@ -468,16 +551,15 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       area,
       claimedCount: claimed.length,
     })
-    if (wantLiquid) {
+    const frozen = state.frozen.has(el)
+    if (wantLiquid && !frozen) {
       const radius = parseFloat(styleOf(el).borderTopLeftRadius) || 0
-      const geometry = liquidGeometry(rect.width, rect.height, radius)
+      const geometry = liquidGeometry(rect.width, rect.height, radius, 'floating')
       const id = liquidFilterId(geometry)
       if (ensureFilter(state, id, geometry)) {
         used.add(id)
         claimed.push(rect)
-        // Liquid is clear glass: the lens keeps the backdrop sharp (0–2px),
-        // never the old 10px blur that erased the refraction.
-        const chain = liquidFilterChain(id, liquidBlurForArea(area))
+        const chain = liquidFilterChain(id, liquidBlurForArea(area), options.dark)
         // Writing an identical inline value still invalidates style for the
         // subtree, and this runs on every DOM mutation while a turn streams.
         if (el.style.getPropertyValue('backdrop-filter') !== chain) {
@@ -489,7 +571,20 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
         if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
         state.modeMarked.add(el)
       }
+    } else if (wantLiquid && frozen) {
+      // Pointer is moving: keep the plain material blur (no displacement)
+      // until the idle timer restores the lens.
+      const token = materialFilterFor(options)
+      if (el.style.getPropertyValue('backdrop-filter') !== token) {
+        el.style.setProperty('backdrop-filter', token)
+        el.style.setProperty('-webkit-backdrop-filter', token)
+      }
+      state.inlined.add(el)
+      const mode = surfaceMode(options.liquid, false)
+      if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
+      state.modeMarked.add(el)
     } else {
+      state.frozen.delete(el)
       if (state.inlined.delete(el)) clearInline(el)
       const mode = surfaceMode(options.liquid, false)
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
@@ -608,11 +703,8 @@ function createState(doc: Document): EngineState {
     resize: null,
     mutation: null,
     onPointer: null,
-    onPointerLeave: null,
-    onFocusChange: null,
     onMotionChange: null,
     motionQuery: null,
-    hovered: null,
     onVisibility: null,
     healTimer: null,
     healAttempts: 0,
@@ -622,6 +714,12 @@ function createState(doc: Document): EngineState {
     mutationCount: 0,
     mutationWindowStart: 0,
     raf: 0,
+    pendingPointer: null,
+    lightSurface: null,
+    lightRect: null,
+    pointerIdle: null,
+    lastPointerAt: 0,
+    frozen: new Set(),
     lastOptionsKey: '',
     lastRunAt: 0,
     lastLiquid: null,
@@ -652,42 +750,56 @@ function createState(doc: Document): EngineState {
   const view = doc.defaultView
   if (view !== null) {
     state.onPointer = (event: PointerEvent): void => {
-      const target = event.target instanceof Element ? event.target : null
-      const surface = target === null ? null : (target.closest(SURFACE_SELECTOR) as HTMLElement | null)
-      // Hover only matters for cards/inputs (the lens is granted to the
-      // current hover/focus card), so a surface change schedules one rescan.
-      if (surface !== state.hovered) {
-        state.hovered = surface
-        schedule(state)
-      }
-      if (surface === null || state.raf !== 0 || prefersReducedMotion(view)) return
-      const x = event.clientX
-      const y = event.clientY
+      // Coalesce every pointermove into one rAF: the handler only records the
+      // latest coordinates; target lookup, rect read and style writes happen
+      // once per frame.
+      state.pendingPointer = { x: event.clientX, y: event.clientY, target: event.target }
+      if (state.raf !== 0) return
       state.raf = view.requestAnimationFrame(() => {
         state.raf = 0
-        if (!surface.isConnected) return
-        const rect = surface.getBoundingClientRect()
-        const px = x - rect.left
-        const py = y - rect.top
+        const pending = state.pendingPointer
+        state.pendingPointer = null
+        if (pending === null || prefersReducedMotion(view)) return
+        const target = pending.target instanceof Element ? pending.target : null
+        const hit = target === null ? null : (target.closest(SURFACE_SELECTOR) as HTMLElement | null)
+        const surface = hit === null ? null : lightTargetFor(hit)
+        if (surface === null || !surface.isConnected) return
+        // Read layout once per surface (or after a resize/mutation), never on
+        // every pointer frame.
+        if (state.lightSurface !== surface || state.lightRect === null) {
+          state.lightSurface = surface
+          state.lightRect = surface.getBoundingClientRect()
+        }
+        const rect = state.lightRect
+        const px = pending.x - rect.left
+        const py = pending.y - rect.top
         surface.style.setProperty('--vx-light-x', `${Math.round(px)}px`)
         surface.style.setProperty('--vx-light-y', `${Math.round(py)}px`)
         const angle = (Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180) / Math.PI + 90
         surface.style.setProperty('--vx-light-angle', `${Math.round(angle)}deg`)
+        // Freeze lens displacement while the pointer is moving; restore the
+        // lens after the pointer settles. One self-rescheduling timer avoids
+        // clearing and recreating a timeout on every frame.
+        freezeLenses(state)
+        state.lastPointerAt = performance.now()
+        if (state.pointerIdle === null) {
+          const settle = (): void => {
+            const idle = performance.now() - state.lastPointerAt
+            if (idle < 150) {
+              state.pointerIdle = setTimeout(settle, 150 - idle)
+              return
+            }
+            state.pointerIdle = null
+            if (state.frozen.size > 0) {
+              state.frozen.clear()
+              if (state.options !== null) runSync(state, true)
+            }
+          }
+          state.pointerIdle = setTimeout(settle, 150)
+        }
       })
     }
     doc.addEventListener('pointermove', state.onPointer, { passive: true })
-    state.onPointerLeave = (): void => {
-      if (state.hovered === null) return
-      state.hovered = null
-      schedule(state)
-    }
-    const root = doc.documentElement
-    if (root !== null && typeof root.addEventListener === 'function') {
-      root.addEventListener('pointerleave', state.onPointerLeave, { passive: true })
-    }
-    state.onFocusChange = (): void => { schedule(state) }
-    doc.addEventListener('focusin', state.onFocusChange, true)
-    doc.addEventListener('focusout', state.onFocusChange, true)
     if (typeof view.matchMedia === 'function') {
       try {
         const query = view.matchMedia('(prefers-reduced-motion: reduce)')
@@ -757,16 +869,6 @@ export function disposeGlassDocument(doc: Document): void {
     if (state.raf !== 0) view.cancelAnimationFrame(state.raf)
     if (state.onPointer !== null) doc.removeEventListener('pointermove', state.onPointer)
   }
-  if (state.onPointerLeave !== null) {
-    const root = doc.documentElement
-    if (root !== null && typeof root.removeEventListener === 'function') {
-      root.removeEventListener('pointerleave', state.onPointerLeave)
-    }
-  }
-  if (state.onFocusChange !== null) {
-    doc.removeEventListener('focusin', state.onFocusChange, true)
-    doc.removeEventListener('focusout', state.onFocusChange, true)
-  }
   if (state.motionQuery !== null && state.onMotionChange !== null) {
     try {
       if (typeof state.motionQuery.removeEventListener === 'function') state.motionQuery.removeEventListener('change', state.onMotionChange)
@@ -774,7 +876,11 @@ export function disposeGlassDocument(doc: Document): void {
     } catch { /* already removed */ }
   }
   if (state.onVisibility !== null) doc.removeEventListener('visibilitychange', state.onVisibility)
-  state.hovered = null
+  if (state.pointerIdle !== null) { clearTimeout(state.pointerIdle); state.pointerIdle = null }
+  state.frozen.clear()
+  state.pendingPointer = null
+  state.lightSurface = null
+  state.lightRect = null
   state.resize?.disconnect()
   state.mutation?.disconnect()
   for (const el of Array.from(state.tagged)) untag(el, state)

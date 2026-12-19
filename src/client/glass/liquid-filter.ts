@@ -44,29 +44,24 @@ export interface LiquidGeometry {
  * sheet from spending 800k SDF evaluations on every resize. */
 export const LIQUID_MAP_MAX_PIXELS = 240_000
 
-/** Hard floor/ceiling for the edge band, px. */
-export const LIQUID_BEVEL_MIN = 8
-export const LIQUID_BEVEL_MAX = 26
+/** Material-spec lens geometry: base bevel 6px / shift 2px, floating bevel
+ * 8px / shift 4px. */
+export const LIQUID_BASE_BEVEL = 6
+export const LIQUID_BASE_SHIFT = 2
+export const LIQUID_FLOATING_BEVEL = 8
+export const LIQUID_FLOATING_SHIFT = 4
 
 import { clamp } from '../shared/color.ts'
 
-/**
- * Size-adaptive geometry: a larger surface is a thicker material with a
- * stronger lens, which is what Apple's material does ("larger elements get
- * thicker material, deeper shadows, stronger refraction"). The steps are
- * deliberately gentle so a 380px card and a 900px sheet still read as the same
- * glass.
- */
-export function liquidGeometry(width: number, height: number, radius: number): LiquidGeometry {
+export type LiquidVariant = 'base' | 'floating'
+
+export function liquidGeometry(width: number, height: number, radius: number, variant: LiquidVariant = 'floating'): LiquidGeometry {
   const w = Math.max(8, Math.round(width))
   const h = Math.max(8, Math.round(height))
   const minSide = Math.min(w, h)
   const r = clamp(Number.isFinite(radius) ? radius : 0, 0, minSide / 2)
-  const bevel = clamp(6 + minSide * 0.03, LIQUID_BEVEL_MIN, LIQUID_BEVEL_MAX)
-  // Apple's lens is a few pixels of bend at the very edge, not a warp of the
-  // whole bevel: a tighter shift reads as glass, a wide one as a funhouse
-  // mirror. 0.55 x the bevel lands at ~8px on a card and ~12px on a sheet.
-  const maxShift = bevel * 0.55
+  const bevel = variant === 'base' ? LIQUID_BASE_BEVEL : LIQUID_FLOATING_BEVEL
+  const maxShift = variant === 'base' ? LIQUID_BASE_SHIFT : LIQUID_FLOATING_SHIFT
   return {
     width: w,
     height: h,
@@ -108,10 +103,16 @@ export function liquidMapSize(g: LiquidGeometry): { width: number; height: numbe
   }
 }
 
-/** Signed distance to the rounded rect, negative inside. */
+/** CSS `corner-shape: superellipse(1.7)` geometry, matched by the SDF map. */
+export const SUPERELLIPSE_EXPONENT = 1.7
+
+/** Signed distance to the rounded rect / superellipse corners, negative inside. */
 function roundedRectSdf(x: number, y: number, halfW: number, halfH: number, radius: number): number {
   const qx = Math.abs(x) - (halfW - radius)
   const qy = Math.abs(y) - (halfH - radius)
+  if (qx > 0 && qy > 0) {
+    return Math.pow(Math.pow(qx, SUPERELLIPSE_EXPONENT) + Math.pow(qy, SUPERELLIPSE_EXPONENT), 1 / SUPERELLIPSE_EXPONENT) - radius
+  }
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius
 }
 

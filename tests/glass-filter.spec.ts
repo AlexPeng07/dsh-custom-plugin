@@ -12,8 +12,10 @@ import {
   liquidFilterId,
   liquidGeometry,
   liquidMapSize,
-  LIQUID_BEVEL_MAX,
-  LIQUID_BEVEL_MIN,
+  LIQUID_BASE_BEVEL,
+  LIQUID_BASE_SHIFT,
+  LIQUID_FLOATING_BEVEL,
+  LIQUID_FLOATING_SHIFT,
   LIQUID_MAP_MAX_PIXELS,
   type LiquidCanvasLike,
 } from '../src/client/glass/liquid-filter.ts'
@@ -43,13 +45,13 @@ function fakeCanvas(): FakeCanvas {
 }
 
 describe('liquid geometry', () => {
-  it('is size adaptive: a larger surface is a thicker material', () => {
-    const small = liquidGeometry(200, 120, 12)
-    const large = liquidGeometry(900, 700, 20)
-    expect(large.bevel).toBeGreaterThan(small.bevel)
-    expect(large.scale).toBeGreaterThan(small.scale)
-    expect(small.bevel).toBeGreaterThanOrEqual(LIQUID_BEVEL_MIN)
-    expect(large.bevel).toBeLessThanOrEqual(LIQUID_BEVEL_MAX)
+  it('uses the material-spec lens geometry: base 6/2, floating 8/4', () => {
+    const base = liquidGeometry(380, 300, 16, 'base')
+    const floating = liquidGeometry(380, 300, 16, 'floating')
+    expect(base.bevel).toBe(LIQUID_BASE_BEVEL)
+    expect(base.scale).toBe(LIQUID_BASE_SHIFT * 4)
+    expect(floating.bevel).toBe(LIQUID_FLOATING_BEVEL)
+    expect(floating.scale).toBe(LIQUID_FLOATING_SHIFT * 4)
   })
 
   it('clamps the radius to half the shorter side and never returns a tiny box', () => {
@@ -59,13 +61,9 @@ describe('liquid geometry', () => {
     expect(tiny.radius).toBeLessThanOrEqual(4)
   })
 
-  it('lands the outermost displacement on a tight, Apple-sized shift', () => {
-    const g = liquidGeometry(380, 300, 16)
-    // The map's channel offset peaks at 0.25 of the range, so a scale of four
-    // times the shift reproduces it exactly.
-    expect(g.scale).toBe(Math.round(g.bevel * 0.55 * 4))
-    // A few pixels of bend at the edge, never a warp of the whole bevel.
-    expect(g.scale / 4).toBeLessThanOrEqual(14)
+  it('lands the outermost displacement on the spec shift (4px floating, 2px base)', () => {
+    expect(liquidGeometry(380, 300, 16).scale / 4).toBe(LIQUID_FLOATING_SHIFT)
+    expect(liquidGeometry(380, 300, 16, 'base').scale / 4).toBe(LIQUID_BASE_SHIFT)
   })
 })
 
