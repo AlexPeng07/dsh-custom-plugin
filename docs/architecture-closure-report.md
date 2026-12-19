@@ -10,7 +10,7 @@
 
 | 分层 | 文件数 | 行数 | 包含范围 |
 | --- | ---: | ---: | --- |
-| 协议/中性层 | 14 | 1,253 | Host：`protocol.ts`、`loopback.ts`、`dsh-home.ts`、`mount-once.ts`、`temp-path.ts`、`host-errors.ts`、`package-version.ts`、`pending-usage.ts`；客户端：`client/shared/color.ts`、`client/palette.ts`、`client/api.ts`、`client/state-sync.ts`、`client/timeline-diff.ts`、`client/anti-scroll.ts` |
+| 协议/中性层 | 14 | 1,253 | Host：`protocol.ts`、`loopback.ts`、`dsh-home.ts`、`mount-once.ts`、`temp-path.ts`、`host-errors.ts`、`package-version.ts`、`pending-usage.ts`；共享：`shared/usage.ts`、`shared/pricing.ts`、`shared/productivity.ts`；客户端：`client/shared/color.ts`、`client/palette.ts`、`client/api.ts`、`client/state-sync.ts`、`client/timeline-diff.ts`、`client/anti-scroll.ts` |
 | Host 子系统 | 15 | 2,626 | `state`（4 文件，752 行）、`backup`（1，235）、`credentials`（3，274）、`usage`（3，496，含 `pricing`/`productivity`）、`extract`（2，574，含 `session-service`）、`account`（1，133）、`mermaid-service`（1，162） |
 | 客户端子系统 | 39 | 5,417 | 背景 `background`（26 文件，3,023 行，含 `bg-*`、`scene-loader.ts`、`scenes/*`、`noise-texture.ts`）、玻璃 `glass`（7，1,596）、天气 `weather`（2，312）、Mermaid `mermaid`（4，486） |
 | 协调层 | 8 | 1,348 | Host：`host-service.ts`、`route-handlers.ts`、`status-tool.ts`；客户端：`appearance/*`（4）、`glass/glass-coordination.ts` |

@@ -59,9 +59,9 @@ daily token usage.
   tokens — Flash 2 / 0.04 / 8 and Pro 9 / 0.30 / 27 for input / cache-hit /
   output — and off-peak is exactly half. Peak = Beijing weekdays 09–12 / 14–18
   **excluding Chinese statutory holidays**; weekends and holidays are off-peak
-  all day. `src/usage.ts` carries the holiday ranges (2026/2027, checked from
+  all day. `src/shared/usage.ts` carries the holiday ranges (2026/2027, checked from
   the State Council notices) and must be extended when the next notice ships.
-  `src/pricing.ts` is the single source (checked date + one-line note); `peak*`
+  `src/shared/pricing.ts` is the single source (checked date + one-line note); `peak*`
   counters drive the split and `exact` stays false until a rescan fills them.
   The docs page's markdown conversion can collapse the table and drop the peak
   rows and footnote — verify against the raw HTML/curl, never WebFetch alone.
