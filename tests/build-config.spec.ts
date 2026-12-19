@@ -41,7 +41,10 @@ describe('build and publish configuration', () => {
       expect(facade, `src/${name}.ts`).toContain(`export * from './shared/${name}.ts'`)
     }
     const smoke = await source('../scripts/smoke.mjs')
-    expect(smoke).toContain('lib/types deep paths usage/pricing/productivity')
+    expect(smoke).toContain('lib/types deep paths usage/pricing/productivity + package root compile under TS node10')
+    expect(smoke).toContain('bundler deep imports were also unavailable in')
+    expect(smoke).toContain('0.13.4 because `exports` does not expose `./lib/types/*`')
+    expect(smoke).not.toContain("paths: { '@alexpeng/dsh-custom-plugin/*'")
   })
 
   it('appends SMOKE_ARGS to the browser launch arguments', async () => {

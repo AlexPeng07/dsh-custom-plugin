@@ -22,8 +22,9 @@
  * @module dsh-custom-plugin/scripts/smoke
  */
 
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -404,7 +405,11 @@ for (const entry of manifest.files ?? []) {
 
 // Deep type paths that existed before the shared-module move must keep
 // resolving for node10 consumers (`@alexpeng/dsh-custom-plugin/lib/types/usage`
-// etc). Compile a throwaway consumer with the real TypeScript node10 resolver.
+// etc). Compatibility scope note: bundler deep imports were also unavailable in
+// 0.13.4 because `exports` does not expose `./lib/types/*`; this fix restores
+// node10 compatibility only and must not widen the public `exports` surface.
+// Exercise it like a real consumer: npm pack, unpack into a temp project's
+// node_modules, then compile with moduleResolution=node10 and no baseUrl/paths.
 {
   const sharedTypeFacades = ['usage', 'pricing', 'productivity']
   const missingFacades = sharedTypeFacades.filter((name) => !existsSync(join(root, 'lib/types', `${name}.d.ts`)))
@@ -413,28 +418,59 @@ for (const entry of manifest.files ?? []) {
   } else {
     const temp = mkdtempSync(join(tmpdir(), 'dsh-type-paths-'))
     try {
-      const consumer = join(temp, 'consumer.ts')
-      writeFileSync(consumer, [
-        "import { dayKey } from '@alexpeng/dsh-custom-plugin/lib/types/usage'",
-        "import { priceOf } from '@alexpeng/dsh-custom-plugin/lib/types/pricing'",
-        "import { usageCsv } from '@alexpeng/dsh-custom-plugin/lib/types/productivity'",
-        'export const probe = { dayKey, priceOf, usageCsv }',
-      ].join('\n'))
-      const program = ts.createProgram([consumer], {
-        noEmit: true,
-        strict: true,
-        skipLibCheck: true,
-        module: ts.ModuleKind.CommonJS,
-        moduleResolution: ts.ModuleResolutionKind.Node10,
-        target: ts.ScriptTarget.ES2020,
-        baseUrl: root,
-        paths: { '@alexpeng/dsh-custom-plugin/*': ['./*'] },
-      })
-      const diagnostics = ts.getPreEmitDiagnostics(program)
-      if (diagnostics.length > 0) {
-        bad(`lib/types deep paths fail TS node10 compile: ${diagnostics.map((item) => ts.flattenDiagnosticMessageText(item.messageText, ' ')).join('; ')}`)
+      const packDir = join(temp, 'pack')
+      const consumerDir = join(temp, 'consumer')
+      const packageDir = join(consumerDir, 'node_modules', '@alexpeng', 'dsh-custom-plugin')
+      mkdirSync(packDir, { recursive: true })
+      mkdirSync(packageDir, { recursive: true })
+      const packed = spawnSync('npm', ['pack', '--pack-destination', packDir], { cwd: root, encoding: 'utf8' })
+      const tarballName = packed.status === 0
+        ? readdirSync(packDir).find((name) => name.endsWith('.tgz'))
+        : undefined
+      if (packed.status !== 0 || tarballName === undefined) {
+        bad(`npm pack failed for the type-path consumer: ${packed.status} ${packed.stderr.trim()}`)
       } else {
-        ok('lib/types deep paths usage/pricing/productivity compile under TS node10')
+        const extracted = spawnSync('tar', ['-xzf', join(packDir, tarballName), '-C', packageDir, '--strip-components=1'], { encoding: 'utf8' })
+        if (extracted.status !== 0) {
+          bad(`could not unpack the npm tarball: ${extracted.status} ${extracted.stderr.trim()}`)
+        } else {
+          const tarballFacades = sharedTypeFacades.filter((name) => !existsSync(join(packageDir, 'lib/types', `${name}.d.ts`)))
+          if (tarballFacades.length > 0) {
+            bad(`packed tarball lacks lib/types deep paths: ${tarballFacades.join(', ')}`)
+          } else {
+            writeFileSync(join(consumerDir, 'package.json'), JSON.stringify({ name: 'dsh-type-path-consumer', private: true }))
+            writeFileSync(join(consumerDir, 'tsconfig.json'), JSON.stringify({
+              compilerOptions: {
+                target: 'ES2020',
+                module: 'CommonJS',
+                moduleResolution: 'node10',
+                strict: true,
+                noEmit: true,
+                skipLibCheck: true,
+              },
+              include: ['index.ts'],
+            }, null, 2))
+            writeFileSync(join(consumerDir, 'index.ts'), [
+              "import { packageVersion } from '@alexpeng/dsh-custom-plugin'",
+              "import { dayKey, createUsageRow } from '@alexpeng/dsh-custom-plugin/lib/types/usage'",
+              "import { priceOf, usageCostBreakdown } from '@alexpeng/dsh-custom-plugin/lib/types/pricing'",
+              "import { usageCsv, promptVariables } from '@alexpeng/dsh-custom-plugin/lib/types/productivity'",
+              'const row = createUsageRow()',
+              "const cost = usageCostBreakdown(row, 'deepseek-flash')",
+              "export const probe = { version: packageVersion(), day: dayKey(0), unit: priceOf('deepseek-flash'), csv: usageCsv({ [dayKey(0)]: { 'deepseek-flash': row } }), vars: promptVariables('hi {{name}}'), total: cost.totalCostCny }",
+            ].join('\n'))
+            const compiled = spawnSync(process.execPath, [
+              localRequire.resolve('typescript/bin/tsc'),
+              '-p',
+              join(consumerDir, 'tsconfig.json'),
+            ], { cwd: consumerDir, encoding: 'utf8' })
+            if (compiled.status !== 0) {
+              bad(`packed type paths fail TS node10 consumer compile: ${compiled.stdout.trim()} ${compiled.stderr.trim()}`)
+            } else {
+              ok('lib/types deep paths usage/pricing/productivity + package root compile under TS node10')
+            }
+          }
+        }
       }
     } finally {
       rmSync(temp, { recursive: true, force: true })
