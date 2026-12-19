@@ -43,9 +43,12 @@ export function liquidBlurForArea(area: number): number {
   return area > GLASS_LARGE_SHEET_PIXELS ? 0 : 2
 }
 
-/** The inline `backdrop-filter` chain for one lensed surface. */
+/** The inline `backdrop-filter` chain for one lensed surface. The optical
+ * parameters match `--vx-liquid-filter` / `--dsw-menu-backdrop-filter`
+ * (`blur(2px) saturate(1.8) brightness(1.06)`) so a lensed floating surface
+ * and a token-driven host surface share the same material signature. */
 export function liquidFilterChain(id: string, blur: number): string {
-  return `url(#${id}) blur(${blur}px) saturate(1.75) brightness(1.05)`
+  return `url(#${id}) blur(${blur}px) saturate(1.8) brightness(1.06)`
 }
 
 export interface LensCandidate {
@@ -70,7 +73,9 @@ export interface LensCandidate {
  * backdrop-filter at all, because a filter there erases the page animation or
  * becomes the containing block of the host's fixed sidebar toggle. */
 export function lensExcludedKind(kind: string | null): boolean {
-  return kind === 'surface' || kind === 'sidebar' || kind === 'panel'
+  // Composer is the host's official token-material surface: it follows the
+  // menu fill/blur tokens and must not take our SDF lens.
+  return kind === 'surface' || kind === 'sidebar' || kind === 'panel' || kind === 'composer'
 }
 
 /** Whether a non-floating surface may take the lens while hovered/focused.

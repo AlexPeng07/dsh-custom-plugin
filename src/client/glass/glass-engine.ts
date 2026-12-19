@@ -244,6 +244,22 @@ function prefersReducedMotion(view: Window | null): boolean {
   }
 }
 
+/** Structural shells and base kinds never carry a filter or rim. */
+function isBaseKind(kind: string | null): boolean {
+  return kind === 'surface' || kind === 'sidebar' || kind === 'panel'
+}
+
+/** A host Modal can carry an inline `backdrop-filter: none`; never overwrite
+ * it (and never lens that surface). */
+function hasInlineBackdropFilter(el: HTMLElement): boolean {
+  try {
+    return el.style.getPropertyValue('backdrop-filter') !== ''
+      || el.style.getPropertyValue('-webkit-backdrop-filter') !== ''
+  } catch {
+    return false
+  }
+}
+
 /**
  * Paint order of a surface, read from the real hit-test stack at its centre:
  * the lower the index, the later it paints. A z-index alone is not enough —
@@ -341,26 +357,30 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // panels). Persistent shells sit directly on the page-level animated
     // background, and blurring them erases that animation — so the stylesheet
     // gives the two groups different budgets, keyed by this attribute.
-    if (target.floating) {
+    const baseKind = isBaseKind(target.kind)
+    if (target.floating && !baseKind) {
       if (target.el.getAttribute('data-vx-glass-float') !== '1') target.el.setAttribute('data-vx-glass-float', '1')
     } else if (target.el.hasAttribute('data-vx-glass-float')) {
       target.el.removeAttribute('data-vx-glass-float')
     }
-    // The specular rim is what makes a large pane read as glass instead of
-    // fog, so every tagged surface takes it where a pseudo-element is free.
-    // `inset: 0` resolves against the nearest positioned ancestor, hence the
-    // static-position check; and a host surface that uses ::after for its own
-    // decoration falls back to ::before.
-    const positioned = styleOf(target.el).position !== 'static'
-    const free = (pseudo: '::after' | '::before'): boolean => {
-      const content = pseudoContent(target.el, pseudo)
-      return content === 'none' || content === 'normal' || content === '""'
-    }
-    const rim = rimPseudoFor(positioned, free('::after'), free('::before'))
-    if (rim !== 'none') {
-      if (target.el.getAttribute('data-vx-glass-rim') !== rim) target.el.setAttribute('data-vx-glass-rim', rim)
-    } else if (target.el.hasAttribute('data-vx-glass-rim')) {
-      target.el.removeAttribute('data-vx-glass-rim')
+    // Base shells (frame/sidebar/panel) only keep fill, border and shadows;
+    // the specular rim belongs to raised/floating surfaces where a
+    // pseudo-element is free. `inset: 0` resolves against the nearest
+    // positioned ancestor, hence the static-position check.
+    if (baseKind) {
+      if (target.el.hasAttribute('data-vx-glass-rim')) target.el.removeAttribute('data-vx-glass-rim')
+    } else {
+      const positioned = styleOf(target.el).position !== 'static'
+      const free = (pseudo: '::after' | '::before'): boolean => {
+        const content = pseudoContent(target.el, pseudo)
+        return content === 'none' || content === 'normal' || content === '""'
+      }
+      const rim = rimPseudoFor(positioned, free('::after'), free('::before'))
+      if (rim !== 'none') {
+        if (target.el.getAttribute('data-vx-glass-rim') !== rim) target.el.setAttribute('data-vx-glass-rim', rim)
+      } else if (target.el.hasAttribute('data-vx-glass-rim')) {
+        target.el.removeAttribute('data-vx-glass-rim')
+      }
     }
   }
   for (const el of Array.from(state.tagged)) {
@@ -432,13 +452,16 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     const nested = settingsPage && hasGlassAncestor(el)
     const active = isActiveSurface(el, state, doc)
     const blocked = backdropRootBlocked(el, view, styleOf)
+    // Only a host-provided inline filter blocks the lens; our own lensed
+    // surface carries an inline url(#vx-lg-…) chain between scans.
+    const inlineFilter = !state.inlined.has(el) && hasInlineBackdropFilter(el)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
     const wantLiquid = lensEligible({
       liquid: options.liquid,
       displacement,
       floating,
       active,
-      blocked,
+      blocked: blocked || inlineFilter,
       nested,
       overlaps,
       kind,

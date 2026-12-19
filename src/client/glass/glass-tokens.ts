@@ -161,6 +161,16 @@ export const GLASS_MASK_BLUR: Record<Exclude<GlassMode, 'off'>, string> = {
   liquid: 'blur(2px) saturate(1.1)',
 }
 
+/** The official host material blur token (`--dsw-menu-backdrop-filter`). It
+ * drives `[data-menu-material] > .material` menus and every host popover /
+ * composer surface that consumes `--dsw-specific-menu`, so overriding it via
+ * `ctx.theme.overrideTokens` makes the host's own material follow the same
+ * optical parameters as our plugin surfaces without a second filter layer. */
+export const GLASS_MENU_FILTER: Record<Exclude<GlassMode, 'off'>, string> = {
+  frost: 'blur(30px) saturate(1.45) brightness(1.03)',
+  liquid: 'blur(2px) saturate(1.8) brightness(1.06)',
+}
+
 /**
  * The token override a repaint installs while glass is on, or `null` when glass
  * is off (the painter then keeps its non-glass behaviour).
@@ -193,7 +203,18 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
     else if (key === 'sidebar') alpha = BACKDROP_ALPHA_SIDEBAR
     out[GLASS_TOKEN_OF[key]] = { light: rgba(light, alpha), dark: rgba(dark, alpha) }
   }
-  if (input.hostSurfaces) out['--dsw-mask-blur'] = { light: GLASS_MASK_BLUR[input.mode], dark: GLASS_MASK_BLUR[input.mode] }
+  if (input.hostSurfaces) {
+    // Host official menu/popover/composer material: menus read
+    // --dsw-menu-surface-fill + --dsw-menu-backdrop-filter through their
+    // `.material` child, while popovers and the composer dock card read
+    // --dsw-specific-menu + the same blur token. Overriding these tokens is
+    // the single entry point (ctx.theme.overrideTokens), so the host material
+    // follows our optical parameters without us tagging or filtering it again.
+    const menuEntry = out[GLASS_TOKEN_OF.menu]
+    if (menuEntry !== undefined) out['--dsw-specific-menu'] = { light: menuEntry.light, dark: menuEntry.dark }
+    out['--dsw-menu-backdrop-filter'] = { light: GLASS_MENU_FILTER[input.mode], dark: GLASS_MENU_FILTER[input.mode] }
+    out['--dsw-mask-blur'] = { light: GLASS_MASK_BLUR[input.mode], dark: GLASS_MASK_BLUR[input.mode] }
+  }
   return out
 }
 

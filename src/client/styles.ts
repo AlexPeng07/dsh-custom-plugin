@@ -220,10 +220,15 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     inset 0 0 0 1px rgba(255, 255, 255, .38),
     0 0 0 .5px rgba(18, 28, 45, .18),
     0 16px 40px rgba(15, 25, 45, .16);
-  --vx-host-shell-shadow:
+  --vx-base-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .55),
     inset 0 -10px 18px -16px rgba(22, 32, 52, .12),
     inset 0 0 0 .5px rgba(255, 255, 255, .28);
+  --vx-host-shell-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -10px 18px -16px rgba(22, 32, 52, .12),
+    inset 0 0 0 .5px rgba(255, 255, 255, .28),
+    0 0 0 .5px rgba(18, 28, 45, .12);
   --vx-host-highlight: rgba(255, 255, 255, .34);
   --vx-toast-filter: blur(20px) saturate(1.3);
   --vx-toast-highlight: transparent;
@@ -277,10 +282,15 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     inset 0 0 0 1px rgba(255, 255, 255, .14),
     0 0 0 .5px rgba(0, 0, 0, .45),
     0 18px 44px rgba(0, 0, 0, .46);
-  --vx-host-shell-shadow:
+  --vx-base-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .16),
     inset 0 -10px 18px -16px rgba(0, 0, 0, .35),
     inset 0 0 0 .5px rgba(255, 255, 255, .1);
+  --vx-host-shell-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -10px 18px -16px rgba(0, 0, 0, .35),
+    inset 0 0 0 .5px rgba(255, 255, 255, .1),
+    0 0 0 .5px rgba(0, 0, 0, .35);
   --vx-host-highlight: rgba(255, 255, 255, .16);
   --vx-toast-filter: blur(20px) saturate(1.3);
   --vx-toast-highlight: transparent;
@@ -320,15 +330,21 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   box-shadow: var(--vx-mat-shadow);
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
-/* The pointer highlight is built on each surface from its own --vx-light-x/y,
-   so the sheen follows the pointer instead of being frozen at the root. */
+/* The pointer highlight is built on each raised/floating surface from its own
+   --vx-light-x/y, so the sheen follows the pointer instead of being frozen at
+   the root. Base shells and the settings-page background keep fill + shadow
+   only (no highlight). */
 .vx-liquid .vx-glass,
 .vx-liquid .vx-popover,
 .vx-liquid .vx-dialog,
-.vx-liquid .vx-settings-page {
+.vx-liquid .vx-toast {
   background-image:
     radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-liquid-highlight), transparent 60%),
     var(--vx-liquid-fill);
+}
+.vx-liquid .vx-settings-page {
+  background-image: none;
+  box-shadow: var(--vx-base-shadow);
 }
 /* Liquid specular rim gradient is declared on the surface so the conic angle
    and centre follow that surface's pointer light. Frost keeps the static root
@@ -402,7 +418,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-popover::after,
 .vx-dialog::after,
 .vx-toast::after,
-.vx-settings-page::after,
 .vx-settings-page.vx-glass-on .vx-card::after {
   content: var(--vx-rim, none);
   position: absolute;
@@ -442,12 +457,16 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 [data-vx-glass='panel'] { --vx-host-filter: none; }
 .vx-glass-on [data-vx-glass='card'],
 .vx-glass-on [data-vx-glass='input'] { --vx-host-filter: blur(14px) saturate(1.3); }
+/* Raised cards/inputs are static glass (ring + shadow + pointer highlight);
+   they carry no backdrop-filter in liquid, matching the measured 59fps
+   settings-card budget. The composer card follows the host's official
+   --dsw-specific-menu / --dsw-menu-backdrop-filter tokens below. */
 .vx-liquid [data-vx-glass='card'],
-.vx-liquid [data-vx-glass='input'] { --vx-host-filter: blur(2px) saturate(1.8) brightness(1.06); }
+.vx-liquid [data-vx-glass='input'] { --vx-host-filter: none; }
 .vx-glass-on [data-vx-glass='tooltip'],
 .vx-glass-on [data-vx-glass='toast'] { --vx-host-filter: blur(20px) saturate(1.3); }
 .vx-liquid [data-vx-glass='tooltip'],
-.vx-liquid [data-vx-glass='toast'] { --vx-host-filter: blur(2px) saturate(1.75) brightness(1.05); }
+.vx-liquid [data-vx-glass='toast'] { --vx-host-filter: blur(2px) saturate(1.8) brightness(1.06); }
 /* Floating layers sit above page content, not above the animated background,
    so they take the full budget. The persistent shells stay filter-free even
    when a large host dialog is classified as a floating panel (the settings
@@ -455,24 +474,53 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    containing block of the host's fixed sidebar toggle. */
 .vx-glass-on [data-vx-glass-float] { --vx-host-filter: blur(24px) saturate(1.35); }
 .vx-liquid [data-vx-glass-float] { --vx-host-filter: blur(2px) saturate(1.8) brightness(1.06); }
+.vx-glass-on [data-vx-glass='composer'],
+.vx-liquid [data-vx-glass='composer'] {
+  --vx-host-filter: var(--dsw-menu-backdrop-filter);
+  background-color: var(--dsw-specific-menu);
+}
 .vx-glass-on [data-vx-glass='surface'],
 .vx-glass-on [data-vx-glass='sidebar'],
 .vx-glass-on [data-vx-glass='panel'],
 .vx-liquid [data-vx-glass='surface'],
 .vx-liquid [data-vx-glass='sidebar'],
 .vx-liquid [data-vx-glass='panel'] { --vx-host-filter: none; }
+/* Structural shells must never get a backdrop-filter: even blur(0px) creates
+   a containing block / backdrop root for fixed descendants (sidebar collapse
+   toggle, message tooltips, slash popovers, Dockkit floats). Only fill,
+   border and shadows stay on these shells; material lives on leaf surfaces. */
+[data-conversation-scroll],
+[data-composer-seat],
+[data-dockkit-pane],
+[data-dockkit-float],
+[data-sidebar-right-session],
+[data-shell-overlay],
+[data-shell-bottom],
+[data-vx-glass='surface'],
+[data-vx-glass='sidebar'],
+[data-vx-glass='panel'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 /* Unified liquid body for the host's own surfaces: clear token fill (already
    lowered by the token set), low blur, pointer highlight, inner top light,
    inner bottom shade, white ring and soft outer shadow. Persistent shells
    keep only the inner ring and top light (no outer drop shadow on a
    full-height sidebar/panel) and never get a backdrop-filter. */
-.vx-liquid [data-vx-glass] {
+.vx-liquid [data-vx-glass='card'],
+.vx-liquid [data-vx-glass='input'],
+.vx-liquid [data-vx-glass='composer'],
+.vx-liquid [data-vx-glass='dialog'],
+.vx-liquid [data-vx-glass='menu'],
+.vx-liquid [data-vx-glass='tooltip'],
+.vx-liquid [data-vx-glass='toast'] {
   background-image: radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-host-highlight), transparent 60%);
   box-shadow: var(--vx-host-shadow);
 }
 .vx-liquid [data-vx-glass='surface'],
 .vx-liquid [data-vx-glass='sidebar'],
 .vx-liquid [data-vx-glass='panel'] {
+  background-image: none;
   box-shadow: var(--vx-host-shell-shadow);
 }
 /* The rim is only installed where a pseudo-element is free; the engine records

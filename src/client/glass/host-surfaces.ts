@@ -26,6 +26,7 @@ export type HostGlassKind =
   | 'toast'
   | 'card'
   | 'input'
+  | 'composer'
 
 export interface HostGlassTarget {
   readonly el: HTMLElement
@@ -94,20 +95,18 @@ export function matchesFill(color: Rgba, fills: readonly Rgba[]): boolean {
 }
 
 /**
- * Whether a discovered surface keeps the material. Frost leaves a surface that
- * already carries its own backdrop filter alone (the shell's menu material),
- * but that check must not run on a surface we tagged in an earlier pass: our
- * own `[data-vx-glass]` rule supplies the blur, so reading the computed filter
- * would classify it as "host-provided" and untag it again. That exact
- * re-scan flipped the sidebar and centre panel off 250 ms after they came on.
+ * Whether a discovered surface keeps the material. A host surface that already
+ * carries its own backdrop filter (the official menu/popover material driven by
+ * `--dsw-menu-backdrop-filter`) is left alone in both materials: the token
+ * override already gives it our optical parameters, and tagging it would stack
+ * a second filter layer on top of the host's material. The check must not run
+ * on a surface we tagged in an earlier pass: our own `[data-vx-glass]` rule
+ * supplies the blur, so reading the computed filter would classify it as
+ * "host-provided" and untag it again (live Desktop 0.2.2-rc.5). When the
+ * material tier changes the engine reads the host's own filter with our
+ * attributes temporarily removed and passes `reevaluate`.
  */
-export function keepsHostSurface(alreadyTagged: boolean, liquid: boolean, selfBackdropFilter: string, reevaluate = false): boolean {
-  if (liquid) return true
-  // Keep an already-tagged surface on ordinary re-scans: its computed filter is
-  // our own stylesheet blur, not a host-provided one. When the material tier
-  // changed (liquid -> frost), the engine reads the host's own filter with our
-  // attributes temporarily removed and passes `reevaluate`, so the frost rule
-  // gets a fresh verdict instead of unconditionally keeping the surface.
+export function keepsHostSurface(alreadyTagged: boolean, _liquid: boolean, selfBackdropFilter: string, reevaluate = false): boolean {
   if (alreadyTagged && !reevaluate) return true
   return selfBackdropFilter === 'none' || selfBackdropFilter === ''
 }
@@ -216,6 +215,24 @@ export interface HostScanOptions {
   readonly styleOf?: ComputedStyleReader
 }
 
+/** Host-owned official-material menus (`data-menu-material="translucent"`):
+ * their child `.material` already consumes the overridden menu tokens, so the
+ * engine must never tag the root or stack a second filter on it. */
+export const HOST_OFFICIAL_MATERIAL_SELECTOR = '[data-menu-material]'
+
+/** Structural shells that must never receive a backdrop-filter (even
+ * `blur(0px)` creates a containing block / backdrop root for fixed
+ * descendants such as the sidebar collapse toggle, tooltips and `/` menus). */
+export const HOST_STRUCTURAL_SHELL_SELECTOR = [
+  '[data-conversation-scroll]',
+  '[data-composer-seat]',
+  '[data-dockkit-pane]',
+  '[data-dockkit-float]',
+  '[data-sidebar-right-session]',
+  '[data-shell-overlay]',
+  '[data-shell-bottom]',
+].join(', ')
+
 /** Every glass surface currently in the document, floating ones included. */
 export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
   const { doc, viewport, fills } = options
@@ -228,6 +245,10 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
   for (const { selector, kind } of HOST_FLOATING_SELECTORS) {
     for (const el of doc.querySelectorAll<HTMLElement>(selector)) {
       if (ignore(el)) continue
+      // Menus and their `.material` child follow the host's official token
+      // material; tagging the root would stack a second filter over it.
+      if (el.closest(HOST_OFFICIAL_MATERIAL_SELECTOR) !== null) continue
+      if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
       const rect = el.getBoundingClientRect()
       if (rect.width < 24 || rect.height < 20) continue
       const area = rect.width * rect.height
@@ -243,10 +264,14 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
         const y = ((row + 0.5) / HOST_SCAN_ROWS) * viewport.height
         for (const hit of doc.elementsFromPoint(x, y)) {
           if (!(hit instanceof HTMLElement) || ignore(hit)) continue
+          if (hit.closest(HOST_OFFICIAL_MATERIAL_SELECTOR) !== null) continue
+          if (hit.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
           const color = parseCssColor(styleOf(hit).backgroundColor)
           if (color === null || color.a < 0.04 || !matchesFill(color, fills)) continue
           const rect = hit.getBoundingClientRect()
-          const kind = classifyContainer(rect, viewport, hit.querySelector("[role='textbox'], textarea, input[type='text']") !== null)
+          const kind: HostGlassKind | null = hit.matches('[data-composer-card]')
+            ? 'composer'
+            : classifyContainer(rect, viewport, hit.querySelector("[role='textbox'], textarea, input[type='text']") !== null)
           if (kind !== null && !accepted.has(hit)) accepted.set(hit, { el: hit, kind, floating: false })
           // The nearest translucent container at this point is the surface; its
           // ancestors are the same material one level up.
