@@ -36,6 +36,7 @@ export interface SearchTabViewProps {
   onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void
   onActiveChange: (index: number) => void
   onOpenRow: (row: SearchTabRow) => void
+  inputRef?: React.RefObject<HTMLInputElement | null>
 }
 
 export const SEARCH_KIND_NAMES: Record<ConversationSearchKind, string> = {
@@ -75,6 +76,7 @@ export function SearchTabView(props: SearchTabViewProps): React.ReactElement {
       ariaLabel: '搜索范围',
     }),
     React.createElement('input', {
+      ref: props.inputRef,
       className: 'vx-input',
       autoFocus: true,
       placeholder: scope === 'all' ? '搜索全部会话…' : '搜索当前会话…',

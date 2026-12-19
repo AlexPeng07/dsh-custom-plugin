@@ -46,6 +46,7 @@ export function CommandPalette(props: CommandPaletteProps): React.ReactElement |
   const [remote, setRemote] = React.useState<Array<{ sessionId: string; snippet: string }>>([])
   const [remoteStatus, setRemoteStatus] = React.useState('')
   const [recent, setRecent] = React.useState<string[]>([])
+  const inputRef = React.useRef<HTMLInputElement>(null)
   React.useEffect(() => {
     if (!commandOpen) return
     const storage = typeof window === 'undefined' ? null : window.localStorage
@@ -104,7 +105,8 @@ export function CommandPalette(props: CommandPaletteProps): React.ReactElement |
     command.run()
   }
   React.useEffect(() => {
-    const node = document.getElementById(`vx-cmd-${chosen}`)
+    const doc = inputRef.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
+    const node = doc === null ? null : doc.getElementById(`vx-cmd-${chosen}`)
     if (node !== null) node.scrollIntoView({ block: 'nearest' })
   }, [chosen])
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -133,6 +135,7 @@ export function CommandPalette(props: CommandPaletteProps): React.ReactElement |
     ),
   },
     React.createElement('input', {
+      ref: inputRef,
       className: 'vx-input vx-command-input',
       autoFocus: true,
       'data-autofocus': true,

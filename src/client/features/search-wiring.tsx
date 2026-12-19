@@ -57,6 +57,7 @@ export function createSearchWiring(deps: SearchWiringDeps): SearchWiring {
   }
 
   function SearchTab(): React.ReactElement {
+    const inputRef = React.useRef<HTMLInputElement>(null)
     const [scope, setScope] = React.useState<'current' | 'all'>('current')
     const [query, setQuery] = React.useState('')
     const [kinds, setKinds] = React.useState<ConversationSearchKind[]>(['user', 'assistant', 'tool'])
@@ -125,7 +126,8 @@ export function createSearchWiring(deps: SearchWiringDeps): SearchWiring {
     }, [query, kinds.join(','), scope, S.sessionId])
     React.useEffect(() => { setActive(0) }, [rows])
     React.useEffect(() => {
-      const node = document.getElementById(`vx-search-row-${active}`)
+      const doc = inputRef.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
+      const node = doc === null ? null : doc.getElementById(`vx-search-row-${active}`)
       if (node !== null) node.scrollIntoView({ block: 'nearest' })
     }, [active])
     const toggle = (kind: ConversationSearchKind): void => setKinds((old) => toggleSearchKind(old, kind))
@@ -157,6 +159,7 @@ export function createSearchWiring(deps: SearchWiringDeps): SearchWiring {
       onKeyDown,
       onActiveChange: setActive,
       onOpenRow: openRow,
+      inputRef,
     })
   }
 
