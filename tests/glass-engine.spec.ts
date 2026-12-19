@@ -396,7 +396,7 @@ describe('glass engine cleanup', () => {
 
     syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
     expect(host.getAttribute('data-vx-glass')).toBe('card')
-    expect(host.getAttribute('data-vx-glass-mode')).toBe('liquid-blur')
+    expect(host.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
 
     syncGlassDocument(doc as never, { liquid: false, fills, dark: false, hostSurfaces: true })
     expect(host.hasAttribute('data-vx-glass')).toBe(false)
@@ -449,6 +449,7 @@ describe('glass engine performance guards', () => {
     syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
     const observed = FakeResizeObserver.instances[0].observed
     expect(observed.has(popover)).toBe(true)
+    // Cards are raised glass without a lens, so they are not observed.
     expect(observed.has(host)).toBe(false)
     disposeGlassDocument(doc as never)
   })
@@ -536,6 +537,65 @@ describe('glass engine performance guards', () => {
     }
     expect(defs.children.length).toBeLessThanOrEqual(GLASS_FILTER_CACHE_SIZE)
     expect(filterId()).not.toBe('')
+    disposeGlassDocument(doc as never)
+  })
+
+  it('degrades to liquid-body without displacement support or under reduced motion', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const surface = new GlassElement(doc, 'div').addClass('vx-popover')
+    surface.setRect(200, 160, 100, 100)
+    doc.body.appendChild(surface)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    // No SVG displacement capability: keep the clear liquid material, skip the lens.
+    syncGlassDocument(doc as never, { liquid: true, displacement: false, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(surface.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+
+    // Capability present: the floating surface takes the lens.
+    vi.spyOn(Date, 'now').mockReturnValue(2000)
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.style.getPropertyValue('backdrop-filter')).toContain('url(#')
+    expect(surface.getAttribute('data-vx-glass-mode')).toBe('liquid')
+
+    // Reduced motion disables displacement while keeping the liquid body.
+    ;(doc.defaultView as unknown as { matchMedia: unknown }).matchMedia = () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })
+    vi.spyOn(Date, 'now').mockReturnValue(3000)
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(surface.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(surface.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    disposeGlassDocument(doc as never)
+  })
+
+  it('never lenses a focused card but lenses a focused input up to the cap', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const card = new GlassElement(doc, 'div')
+    card.setAttribute('data-vx-glass', 'card')
+    card.setRect(320, 180, 100, 100)
+    doc.body.appendChild(card)
+    const input = new GlassElement(doc, 'div')
+    input.setAttribute('data-vx-glass', 'input')
+    input.setRect(712, 100, 100, 400)
+    doc.body.appendChild(input)
+    ;(doc as unknown as { activeElement: GlassElement | null }).activeElement = card
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(card.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(card.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+
+    ;(doc as unknown as { activeElement: GlassElement | null }).activeElement = input
+    vi.spyOn(Date, 'now').mockReturnValue(2000)
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(card.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(input.style.getPropertyValue('backdrop-filter')).toContain('url(#')
+    expect(input.getAttribute('data-vx-glass-mode')).toBe('liquid')
     disposeGlassDocument(doc as never)
   })
 

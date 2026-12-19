@@ -109,9 +109,9 @@ describe('AppearanceControls: palette, weather and glass', () => {
     glassSwitch.click()
     expect(handlers.onSet).toHaveBeenLastCalledWith('glass', false)
 
-    const globalSwitch = switchByLabel(view, '全局界面玻璃')
-    globalSwitch.click()
-    expect(handlers.onSet).toHaveBeenLastCalledWith('globalGlass', false)
+    // The old independent "global glass" toggle is folded into the single
+    // glass switch; it must not render anymore.
+    expect(view.textContent).not.toContain('全局界面玻璃')
 
     rerender(React.createElement(AppearanceControls, props({ glass: false, bgFx: 'none' }, false, handlers)))
     expect(view.querySelector('[role="radiogroup"][aria-label="玻璃模式"]')).toBeNull()

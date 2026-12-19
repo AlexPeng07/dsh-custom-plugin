@@ -91,7 +91,7 @@ describe('glass token set', () => {
     // The settings panel itself is now clear; a 16px mask blur behind it
     // stacks into fog, so liquid only softens the page a little.
     const liquid = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
-    expect(liquid?.['--dsw-mask-blur'].light).toContain('blur(8px)')
+    expect(liquid?.['--dsw-mask-blur'].light).toContain('blur(2px)')
   })
 })
 

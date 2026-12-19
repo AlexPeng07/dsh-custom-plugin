@@ -12,11 +12,13 @@ import {
 } from '../src/client/ui/flow-model.ts'
 
 describe('resolveGlassMode', () => {
-  it('falls back to frost when liquid url filters are unsupported', () => {
-    expect(resolveGlassMode(true, 'liquid', true)).toBe('liquid')
-    expect(resolveGlassMode(true, 'liquid', false)).toBe('frost')
-    expect(resolveGlassMode(true, 'frost', true)).toBe('frost')
-    expect(resolveGlassMode(false, 'liquid', true)).toBe('off')
+  it('keeps liquid as a material even when url filters are unsupported', () => {
+    // The engine degrades to the liquid body (clear fill + highlight) without
+    // displacement; it never falls back to frost.
+    expect(resolveGlassMode(true, 'liquid')).toBe('liquid')
+    expect(resolveGlassMode(true, 'frost')).toBe('frost')
+    expect(resolveGlassMode(true, undefined)).toBe('frost')
+    expect(resolveGlassMode(false, 'liquid')).toBe('off')
   })
 })
 
@@ -97,8 +99,8 @@ describe('client wiring for fourth batch', () => {
       + '\n' + readFileSync(new URL('../src/client/appearance/painter.ts', import.meta.url), 'utf8')
       + '\n' + readFileSync(new URL('../src/client/appearance/controller.ts', import.meta.url), 'utf8')
       + '\n' + readFileSync(new URL('../src/client/glass/glass-coordination.ts', import.meta.url), 'utf8')
-    expect(source).toContain('resolveGlassMode(glassOn, cfg.glassMode, liquidUrlSupportedNow())')
-    expect(source).toContain('resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow())')
+    expect(source).toContain('resolveGlassMode(glassOn, cfg.glassMode)')
+    expect(source).toContain('resolveGlassMode(glassOn, glassMode)')
     expect(source).toContain("from '../anti-scroll.ts'")
     expect(source).not.toContain("const liquid = useSSelector((state) => state.cfg.glass === true && state.cfg.glassMode === 'liquid')")
   })

@@ -45,9 +45,9 @@ describe('client entry boundaries', () => {
 
   it('moves settings-document glass sync into the glass coordination layer', () => {
     const coordination = readFileSync(join(CLIENT, 'glass/glass-coordination.ts'), 'utf8')
-    expect(coordination).toContain('syncGlassDocument(doc, { liquid, fills: [], dark, hostSurfaces: false })')
+    expect(coordination).toContain('syncGlassDocument(doc, { liquid, displacement: liquidUrlSupportedNow(), fills: [], dark, hostSurfaces: false })')
     expect(coordination).toContain('disposeGlassDocument(doc)')
-    expect(coordination).toContain('resolveGlassMode(glassOn, glassMode, liquidUrlSupportedNow())')
+    expect(coordination).toContain('resolveGlassMode(glassOn, glassMode)')
     const settingsWiring = readFileSync(join(CLIENT, 'features/settings-wiring.tsx'), 'utf8')
     expect(settingsWiring).toContain("from '../glass/glass-coordination.ts'")
     expect(settingsWiring).not.toContain('glass-engine')

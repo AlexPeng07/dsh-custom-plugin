@@ -54,6 +54,22 @@ describe('normalizeCfg', () => {
     expect((cfg as Record<string, unknown>).quote).toBeUndefined()
   })
 
+  it('reads the retired globalGlass field into the unified glass switch and drops it', () => {
+    // A full old document keeps its master glass choice; the retired key is
+    // not persisted anymore and never resets other fields to defaults.
+    const full = normalizeCfg({ bg: '雾蓝', glass: true, glassMode: 'liquid', globalGlass: false })
+    expect(full.glass).toBe(true)
+    expect(full.glassMode).toBe('liquid')
+    expect(full.bg).toBe('雾蓝')
+    expect((full as Record<string, unknown>).globalGlass).toBeUndefined()
+    // A partial legacy document that only stored globalGlass keeps its intent.
+    expect(normalizeCfg({ globalGlass: false }).glass).toBe(false)
+    expect(normalizeCfg({ globalGlass: true }).glass).toBe(true)
+    // Missing legacy fields use the shipped defaults without errors.
+    expect(normalizeCfg({}).glass).toBe(true)
+    expect(normalizeCfg({}).glassMode).toBe('frost')
+  })
+
   it('normalizes numeric budget fields', () => {
     expect(normalizeCfg({ monthlyBudgetCny: 120, budgetWarningPercent: 75 })).toMatchObject({ monthlyBudgetCny: 120, budgetWarningPercent: 75 })
     expect(normalizeCfg({ monthlyBudgetCny: '120' }).monthlyBudgetCny).toBe(0)

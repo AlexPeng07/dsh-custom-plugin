@@ -69,33 +69,40 @@ describe('keepsHostSurface', () => {
 })
 
 describe('nested surface suppression', () => {
-  it('lets the full-window frame coexist with the sidebar and panel inside it', () => {
-    // The regression: the frame has no filter of its own, but it was treated
-    // like a glass pane and deleted every surface nested in it — the live
-    // Desktop session page ended up with only the frame tagged.
+  it('lets the filter-free persistent shells keep the cards and inputs inside them', () => {
+    // The frame, sidebar and panel carry no backdrop-filter in either
+    // material, so a card/input inside them is a separate glass surface and
+    // must stay discoverable (cards take a lens on hover/focus).
     expect(suppressesDescendants('surface')).toBe(false)
-    expect(suppressesDescendants('panel')).toBe(true)
-    expect(suppressesDescendants('sidebar')).toBe(true)
+    expect(suppressesDescendants('sidebar')).toBe(false)
+    expect(suppressesDescendants('panel')).toBe(false)
     expect(suppressesDescendants('card')).toBe(true)
+    expect(suppressesDescendants('dialog')).toBe(true)
+    expect(suppressesDescendants('menu')).toBe(true)
   })
 
-  it('drops a card inside a glass panel but keeps both children of the frame', () => {
+  it('keeps a card inside a panel and still drops a card inside a card', () => {
     const frame = {} as Element
     const sidebar = {} as Element
     const panel = {} as Element
     const card = {} as Element
+    const nested = {} as Element
     const nodes = new Map<Element, { kind: HostGlassKind; floating: boolean }>([
       [frame, { kind: 'surface', floating: false }],
       [sidebar, { kind: 'sidebar', floating: false }],
       [panel, { kind: 'panel', floating: false }],
       [card, { kind: 'card', floating: false }],
+      [nested, { kind: 'card', floating: false }],
     ])
-    const parents = new Map<Element, Element | null>([[frame, null], [sidebar, frame], [panel, frame], [card, panel]])
+    const parents = new Map<Element, Element | null>([
+      [frame, null], [sidebar, frame], [panel, frame], [card, panel], [nested, card],
+    ])
     dropNestedSurfaces(nodes, (el) => parents.get(el) ?? null)
     expect(nodes.has(frame)).toBe(true)
     expect(nodes.has(sidebar)).toBe(true)
     expect(nodes.has(panel)).toBe(true)
-    expect(nodes.has(card)).toBe(false)
+    expect(nodes.has(card)).toBe(true)
+    expect(nodes.has(nested)).toBe(false)
   })
 })
 

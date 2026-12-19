@@ -53,14 +53,19 @@ describe('STATIC_CSS invariants', () => {
     // filter on an opaque element cannot change a pixel.
     expect(STATIC_CSS).toContain('--vx-frost-filter: blur(30px)')
     expect(STATIC_CSS).toContain('rgba(255, 255, 255, .62)')
-    expect(STATIC_CSS).toContain('--vx-liquid-filter: blur(10px)')
-    expect(STATIC_CSS).toContain('rgba(255, 255, 255, .32)')
+    expect(STATIC_CSS).toContain('--vx-liquid-filter: blur(2px)')
+    expect(STATIC_CSS).toContain('rgba(255, 255, 255, .22)')
+    expect(STATIC_CSS).not.toContain('--vx-liquid-filter: blur(10px)')
     // Frost carries the noise grain, liquid carries the specular rim.
     const noise = all.find((r) => r.selector.includes('.vx-popover::before'))
     expect(noise?.body).toContain('display: var(--vx-noise-display, none)')
     const rim = all.find((r) => r.selector.includes('.vx-popover::after'))
     expect(rim?.body).toContain('content: var(--vx-rim, none)')
     expect(rim?.body).toContain('var(--vx-rim-bg)')
+    // Pointer highlight and rim gradients are built on each surface so the
+    // surface's own --vx-light-* drives them (a root-level var() would freeze).
+    expect(STATIC_CSS).toContain('radial-gradient(120% 90% at var(--vx-light-x, 14%) var(--vx-light-y, -12%), var(--vx-liquid-highlight)')
+    expect(STATIC_CSS).toContain('conic-gradient(from var(--vx-light-angle, 140deg) at var(--vx-light-x, 50%) var(--vx-light-y, 0%)')
     // The shared displacement filter is gone: the engine installs a
     // per-surface one now.
     expect(STATIC_CSS).not.toContain('url(#vx-lg)')
@@ -98,24 +103,32 @@ describe('STATIC_CSS invariants', () => {
     // Persistent shells take no backdrop-filter at all: it would become the
     // containing block of the host's fixed-position sidebar toggle and shift
     // the button (live report). Fill + rim still carry the material.
-    const shellRules = all.filter((r) => r.selector.includes("[data-vx-glass='sidebar']") || r.selector.includes("[data-vx-glass='panel']"))
+    const shellRules = all.filter((r) => (r.selector.includes("[data-vx-glass='sidebar']") || r.selector.includes("[data-vx-glass='panel']")) && r.body.includes('--vx-host-filter'))
     expect(shellRules.length).toBeGreaterThan(0)
     for (const rule of shellRules) expect(rule.body, rule.selector).toContain('--vx-host-filter: none')
-    expect(STATIC_CSS).not.toContain(".vx-glass-on [data-vx-glass='sidebar']")
+    // The sidebar/panel exclusion is repeated after the floating rule (a large
+    // host dialog is classified as a floating panel); every matching rule must
+    // still resolve to `none`, never a blur.
+    const shellFilterRules = all.filter((r) => r.body.includes('--vx-host-filter') && (r.selector.includes("[data-vx-glass='sidebar']") || r.selector.includes("[data-vx-glass='panel']")))
+    expect(shellFilterRules.length).toBeGreaterThanOrEqual(2)
+    for (const rule of shellFilterRules) expect(rule.body, rule.selector).toContain('--vx-host-filter: none')
     const liquidCard = all.find((r) => r.selector.startsWith('.vx-liquid') && r.selector.includes("[data-vx-glass='card']"))
     // A card inside an already-glassed panel must stay nearly sharp: a second
     // blur pass there is the reported "设置界面卡片异常模糊".
     expect(liquidCard?.body).toContain('blur(2px)')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
-    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('blur(6px)')
+    expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('blur(2px)')
     // Every tagged surface can take the rim through either pseudo-element.
     expect(STATIC_CSS).toContain("[data-vx-glass-rim='after']::after")
     expect(STATIC_CSS).toContain("[data-vx-glass-rim='before']::before")
-    // A sheet inside a glassed host panel must not stack another fill.
-    const nested = all.find((r) => r.selector === '[data-vx-glass] .vx-settings-page')
+    // A sheet inside a glassed host panel (or the host settings dialog that
+    // owns it) must not stack another fill or a second backdrop pass.
+    const nested = all.find((r) => r.selector.includes('[data-vx-glass] .vx-settings-page'))
     expect(nested?.body).toContain('background: none')
     expect(nested?.body).toContain('box-shadow: none')
+    expect(nested?.body).toContain('backdrop-filter: none !important')
+    expect(nested?.selector).toContain("[role='dialog'][data-shortcut-modal='settings'] .vx-settings-page")
     const ambient = all.find((r) => r.selector === '.vx-ambient')
     expect(ambient?.body).toContain('z-index: -1')
     expect(ambient?.body).toContain('pointer-events: none')
@@ -143,10 +156,12 @@ describe('STATIC_CSS invariants', () => {
     expect(all.some((r) => r.selector === ".vx-dialog-mask[data-state='closed']")).toBe(true)
   })
 
-  it('honours prefers-reduced-motion', () => {
+  it('honours prefers-reduced-motion and freezes the liquid highlight', () => {
     expect(STATIC_CSS).toContain('@media (prefers-reduced-motion: reduce)')
     expect(STATIC_CSS).toContain('animation: none !important')
     expect(STATIC_CSS).toContain('transition: none !important')
+    expect(STATIC_CSS).toContain('--vx-light-x: 14% !important')
+    expect(STATIC_CSS).toContain('--vx-light-y: -12% !important')
   })
 
   it('shares one head/body/foot shell across every anchored card', () => {
