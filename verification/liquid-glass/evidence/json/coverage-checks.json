@@ -1,0 +1,1439 @@
+{
+  "source": "docs/liquid-glass/coverage.json (18 checks) independently re-run live on dsh 0.3.0-rc.4 + feat 6025439",
+  "checks": [
+    {
+      "name": "structural shells backdrop-filter none",
+      "pass": true,
+      "detail": [
+        {
+          "sel": "[class*=\"_frame\"]",
+          "cls": "pI_x6G_frame",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"_frame\"]",
+          "cls": "EvIC1a_frame",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"sidebarCol\"]",
+          "cls": "pI_x6G_sidebarCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"centerCol\"]",
+          "cls": "pI_x6G_centerCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"rightbarCol\"]",
+          "cls": "pI_x6G_rightbarCol",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"bottomRow\"]",
+          "cls": "pI_x6G_bottomRow",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"overlayLayer\"]",
+          "cls": "pI_x6G_overlayLayer",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[class*=\"mainPanel\"]",
+          "cls": "pI_x6G_mainPanel",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": ".wSkVaW_root",
+          "cls": "wSkVaW_root",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-conversation-scroll]",
+          "cls": "wSkVaW_scrollBody",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-composer-seat]",
+          "cls": "wSkVaW_composerSeat",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-dockkit-pane]",
+          "cls": "RifKSG_pane",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-dockkit-surface]",
+          "cls": "RifKSG_surface",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-dockkit-pane-body]",
+          "cls": "RifKSG_paneBody",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-sidebar-right-session]",
+          "cls": "P3OORG_session",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-sidebar-right-session]",
+          "cls": "P3OORG_panel",
+          "filter": "none",
+          "webkit": ""
+        },
+        {
+          "sel": "[data-vx-glass=\"sidebar\"]",
+          "cls": "hHd-Xa_root hHd-Xa_quietBars",
+          "filter": "none",
+          "webkit": ""
+        }
+      ]
+    },
+    {
+      "name": "liquid menu blur token = plugin liquid filter",
+      "pass": true,
+      "detail": {
+        "menuBlur": "blur(2px) saturate(1.8) brightness(1.06)",
+        "liquidFilter": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "composer card uses --dsw-specific-menu fill",
+      "pass": true,
+      "detail": {
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "specificMenu": "rgba(252,253,254,0.24)"
+      }
+    },
+    {
+      "name": "composer card uses --dsw-menu-backdrop-filter",
+      "pass": true,
+      "detail": {
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "composer card has no overflow hidden",
+      "pass": true,
+      "detail": "visible"
+    },
+    {
+      "name": "composer seat has no material/filter",
+      "pass": true,
+      "detail": {
+        "sel": "[data-composer-seat]",
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "attrs": {
+          "data-composer-seat": "",
+          "data-conversation-region": "composer"
+        },
+        "filter": "none",
+        "webkit": "",
+        "bg": "rgba(0, 0, 0, 0)",
+        "position": "sticky",
+        "overflow": "visible",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "transform",
+        "rect": {
+          "x": 280,
+          "y": 692,
+          "w": 993,
+          "h": 130
+        }
+      }
+    },
+    {
+      "name": "official menu root has no filter and is not tagged",
+      "pass": true,
+      "detail": {
+        "tag": "div",
+        "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRNjzW_portal",
+        "attrs": {
+          "data-anchor-side": "top",
+          "data-anchor-align": "start",
+          "role": "menu",
+          "data-menu-material": "translucent"
+        },
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "rect": {
+          "x": 12,
+          "y": 648,
+          "w": 124,
+          "h": 128
+        },
+        "hasGlass": false,
+        "insideTagged": false
+      }
+    },
+    {
+      "name": "official menu .material consumes menu fill token",
+      "pass": true,
+      "detail": {
+        "childBg": "rgba(252, 253, 254, 0.24)",
+        "menuFill": "rgba(252,253,254,0.24)"
+      }
+    },
+    {
+      "name": "official menu .material consumes menu blur token",
+      "pass": true,
+      "detail": {
+        "childFilter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "expected": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "plugin floating surfaces share the liquid blur signature",
+      "pass": true,
+      "detail": {
+        "normalizedFilters": [
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)",
+          "blur(2px) saturate(1.8) brightness(1.06)"
+        ],
+        "expectedMenuBlur": "blur(2px) saturate(1.8) brightness(1.06)"
+      }
+    },
+    {
+      "name": "plugin floating surfaces all carry the specular rim",
+      "pass": true,
+      "detail": [
+        "\"\"",
+        "\"\"",
+        "\"\"",
+        "\"\"",
+        "\"\"",
+        "\"\""
+      ]
+    },
+    {
+      "name": "plugin floating surfaces share one shadow signature",
+      "pass": true,
+      "detail": [
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px"
+      ]
+    },
+    {
+      "name": "settings panel lives under body > [data-document-portal]",
+      "pass": true,
+      "detail": {
+        "tag": "div",
+        "display": "contents",
+        "containsPanel": true,
+        "panelClosestPortal": true,
+        "panelInsidePortal": true
+      }
+    },
+    {
+      "name": "settings base panel has no backdrop-filter/rim",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "attrs": {
+          "data-shortcut-modal": "settings",
+          "role": "dialog",
+          "data-vx-glass": "panel",
+          "data-vx-glass-mode": "liquid-body"
+        }
+      }
+    },
+    {
+      "name": "settings page background is base (no filter/shadow)",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "shadow": "none"
+      }
+    },
+    {
+      "name": "settings card is raised static glass (no backdrop-filter, has rim/shadow/highlight)",
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "first": {
+          "filter": "none",
+          "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 2",
+          "after": "\"\"",
+          "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0"
+        }
+      }
+    },
+    {
+      "name": "inline Modal backdrop-filter none is preserved (two roots)",
+      "pass": true,
+      "detail": {
+        "a": {
+          "inline": "none",
+          "inlineWebkit": "",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog",
+          "float": "1",
+          "rim": "after",
+          "inlineUrl": false,
+          "computedUrl": false,
+          "afterContent": "\"\"",
+          "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+          "rect": {
+            "x": 300,
+            "y": 200,
+            "w": 200,
+            "h": 120
+          }
+        },
+        "b": {
+          "inline": "none",
+          "inlineWebkit": "",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog",
+          "float": "1",
+          "rim": "after",
+          "inlineUrl": false,
+          "computedUrl": false,
+          "afterContent": "\"\"",
+          "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+          "rect": {
+            "x": 300,
+            "y": 200,
+            "w": 200,
+            "h": 120
+          }
+        }
+      }
+    },
+    {
+      "name": "inline Modal roots are not lensed",
+      "pass": true,
+      "detail": {
+        "a": {
+          "inline": "none",
+          "inlineWebkit": "",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog",
+          "float": "1",
+          "rim": "after",
+          "inlineUrl": false,
+          "computedUrl": false,
+          "afterContent": "\"\"",
+          "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+          "rect": {
+            "x": 300,
+            "y": 200,
+            "w": 200,
+            "h": 120
+          }
+        },
+        "b": {
+          "inline": "none",
+          "inlineWebkit": "",
+          "computed": "none",
+          "mode": "liquid-body",
+          "glass": "dialog",
+          "float": "1",
+          "rim": "after",
+          "inlineUrl": false,
+          "computedUrl": false,
+          "afterContent": "\"\"",
+          "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+          "rect": {
+            "x": 300,
+            "y": 200,
+            "w": 200,
+            "h": 120
+          }
+        }
+      }
+    }
+  ],
+  "roleConsistency": {
+    "floating": [
+      {
+        "cls": "vx-popover",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      },
+      {
+        "cls": "vx-popover vx-prompt-pop",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      },
+      {
+        "cls": "vx-popover vx-balance-pop",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      },
+      {
+        "cls": "vx-popover vx-folders-pop",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      },
+      {
+        "cls": "vx-dialog vx-dialog-sm",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      },
+      {
+        "cls": "vx-dialog vx-dialog-lg vx-command-dialog",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 255, 0.22), rgba(246, 249, 252, 0.16))",
+        "after": "\"\""
+      }
+    ],
+    "baseShells": [
+      {
+        "sel": "[class*=\"_frame\"]",
+        "cls": "pI_x6G_frame",
+        "filter": "none",
+        "attrs": {
+          "data-rightbar-collapsed": "true"
+        }
+      },
+      {
+        "sel": "[class*=\"_frame\"]",
+        "cls": "EvIC1a_frame",
+        "filter": "none",
+        "attrs": {}
+      },
+      {
+        "sel": "[class*=\"sidebarCol\"]",
+        "cls": "pI_x6G_sidebarCol",
+        "filter": "none",
+        "attrs": {}
+      },
+      {
+        "sel": "[class*=\"centerCol\"]",
+        "cls": "pI_x6G_centerCol",
+        "filter": "none",
+        "attrs": {}
+      },
+      {
+        "sel": "[class*=\"rightbarCol\"]",
+        "cls": "pI_x6G_rightbarCol",
+        "filter": "none",
+        "attrs": {
+          "data-rightbar-col": "true"
+        }
+      },
+      {
+        "sel": "[class*=\"bottomRow\"]",
+        "cls": "pI_x6G_bottomRow",
+        "filter": "none",
+        "attrs": {
+          "data-shell-bottom": "true"
+        }
+      },
+      {
+        "sel": "[class*=\"overlayLayer\"]",
+        "cls": "pI_x6G_overlayLayer",
+        "filter": "none",
+        "attrs": {
+          "data-shell-overlay": "true"
+        }
+      },
+      {
+        "sel": "[class*=\"mainPanel\"]",
+        "cls": "pI_x6G_mainPanel",
+        "filter": "none",
+        "attrs": {}
+      },
+      {
+        "sel": ".wSkVaW_root",
+        "cls": "wSkVaW_root",
+        "filter": "none",
+        "attrs": {
+          "data-phase": "active",
+          "data-vx-glass": "panel",
+          "data-vx-glass-mode": "liquid-body"
+        }
+      },
+      {
+        "sel": "[data-conversation-scroll]",
+        "cls": "wSkVaW_scrollBody",
+        "filter": "none",
+        "attrs": {
+          "data-conversation-scroll": ""
+        }
+      },
+      {
+        "sel": "[data-composer-seat]",
+        "cls": "wSkVaW_composerSeat",
+        "filter": "none",
+        "attrs": {
+          "data-composer-seat": "",
+          "data-conversation-region": "composer"
+        }
+      },
+      {
+        "sel": "[data-dockkit-pane]",
+        "cls": "RifKSG_pane",
+        "filter": "none",
+        "attrs": {
+          "data-dockkit-pane": "pane1",
+          "data-dockkit-pane-active": "true"
+        }
+      },
+      {
+        "sel": "[data-dockkit-surface]",
+        "cls": "RifKSG_surface",
+        "filter": "none",
+        "attrs": {
+          "data-dockkit-surface": "true",
+          "data-dockkit-drop-zones": "horizontal"
+        }
+      },
+      {
+        "sel": "[data-dockkit-pane-body]",
+        "cls": "RifKSG_paneBody",
+        "filter": "none",
+        "attrs": {
+          "data-dockkit-pane-body": ""
+        }
+      },
+      {
+        "sel": "[data-sidebar-right-session]",
+        "cls": "P3OORG_session",
+        "filter": "none",
+        "attrs": {
+          "data-sidebar-right-session": "session-71078ec8-ca25-478a-aa9f-27fdd26da777"
+        }
+      },
+      {
+        "sel": "[data-sidebar-right-session]",
+        "cls": "P3OORG_panel",
+        "filter": "none",
+        "attrs": {
+          "data-sidebar-right-session": "session-71078ec8-ca25-478a-aa9f-27fdd26da777",
+          "data-sidebar-right-panel": "push"
+        }
+      },
+      {
+        "sel": "[data-vx-glass=\"sidebar\"]",
+        "cls": "hHd-Xa_root hHd-Xa_quietBars",
+        "filter": "none",
+        "attrs": {
+          "data-vx-glass": "sidebar",
+          "data-vx-glass-mode": "liquid-body"
+        }
+      }
+    ],
+    "officialMenus": {
+      "account": {
+        "tag": "div",
+        "cls": "_62tZbq_material",
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "bgImg": "none",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "none",
+        "attrs": [
+          "aria-hidden=true",
+          "class=_62tZbq_material"
+        ],
+        "hasGlass": false
+      },
+      "slash": {
+        "cls": "_62tZbq_material",
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "none",
+        "attrs": [
+          "aria-hidden=true",
+          "class=_62tZbq_material"
+        ]
+      },
+      "slashRoot": {
+        "tag": "div",
+        "cls": "_62tZbq_surface _3e4SsG_menu",
+        "attrs": {
+          "data-trigger-menu": "",
+          "data-menu-material": "translucent",
+          "data-overflow-below": "true"
+        },
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "rect": {
+          "x": 421,
+          "y": 288,
+          "w": 712,
+          "h": 400
+        },
+        "overflow": "hidden",
+        "hasGlass": false,
+        "insideTagged": true,
+        "filteredAncestors": [
+          {
+            "tag": "div",
+            "cls": "uV2eYG_card",
+            "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+            "transform": "none",
+            "overflow": "visible"
+          }
+        ]
+      }
+    },
+    "composer": {
+      "sel": "[data-composer-card]",
+      "tag": "div",
+      "cls": "uV2eYG_card",
+      "attrs": {
+        "data-composer-card": "true",
+        "data-vx-glass": "composer",
+        "data-vx-glass-rim": "after",
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "webkit": "",
+      "bg": "rgba(252, 253, 254, 0.24)",
+      "position": "relative",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 421,
+        "y": 692,
+        "w": 712,
+        "h": 100
+      }
+    },
+    "settingsCards": [
+      {
+        "filter": "none",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 2",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "after": "\"\""
+      }
+    ]
+  },
+  "modalGuard": {
+    "a": {
+      "inline": "none",
+      "inlineWebkit": "",
+      "computed": "none",
+      "mode": "liquid-body",
+      "glass": "dialog",
+      "float": "1",
+      "rim": "after",
+      "inlineUrl": false,
+      "computedUrl": false,
+      "afterContent": "\"\"",
+      "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+      "rect": {
+        "x": 300,
+        "y": 200,
+        "w": 200,
+        "h": 120
+      }
+    },
+    "b": {
+      "inline": "none",
+      "inlineWebkit": "",
+      "computed": "none",
+      "mode": "liquid-body",
+      "glass": "dialog",
+      "float": "1",
+      "rim": "after",
+      "inlineUrl": false,
+      "computedUrl": false,
+      "afterContent": "\"\"",
+      "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+      "rect": {
+        "x": 300,
+        "y": 200,
+        "w": 200,
+        "h": 120
+      }
+    }
+  },
+  "coordinateParity": {
+    "collapse": true,
+    "tooltip": true,
+    "slash": true
+  },
+  "glassOff": {
+    "collapse": {
+      "position": "relative",
+      "rect": {
+        "x": 244,
+        "y": 22,
+        "w": 28,
+        "h": 28
+      }
+    },
+    "tooltip": [
+      {
+        "text": "复制",
+        "rect": {
+          "x": 1082,
+          "y": 176,
+          "w": 40,
+          "h": 26
+        },
+        "filter": "none",
+        "position": "fixed"
+      }
+    ],
+    "slash": {
+      "rect": {
+        "x": 421,
+        "y": 288,
+        "w": 712,
+        "h": 400
+      },
+      "filter": "none"
+    }
+  },
+  "tooltip": [
+    {
+      "tag": "span",
+      "cls": "GmDIwq_bubble",
+      "text": "复制",
+      "position": "fixed",
+      "filter": "url(\"#vx-lg-40x26-r8-b8\") blur(2px) saturate(1.8) brightness(1.06)",
+      "bg": "rgba(44, 44, 46, 0.44)",
+      "visibility": "visible",
+      "rect": {
+        "x": 1082,
+        "y": 176,
+        "w": 40,
+        "h": 26
+      },
+      "filteredAncestors": [
+        {
+          "tag": "span",
+          "cls": "GmDIwq_bubble",
+          "filter": "url(\"#vx-lg-40x26-r8-b8\") blur(2px) saturate(1.8) brightness(1.06)",
+          "transform": "matrix(1, 0, 0, 1, -20.0078, 0)"
+        }
+      ],
+      "attrs": {
+        "data-side": "bottom",
+        "data-align": "center",
+        "data-vx-glass": "tooltip",
+        "data-vx-glass-float": "1",
+        "data-vx-glass-rim": "after",
+        "data-vx-glass-mode": "liquid"
+      }
+    }
+  ],
+  "collapse": {
+    "label": "收起侧边栏",
+    "position": "relative",
+    "filter": "none",
+    "rect": {
+      "x": 244,
+      "y": 22,
+      "w": 28,
+      "h": 28
+    },
+    "chain": [
+      {
+        "tag": "button",
+        "cls": "hHd-Xa_iconButton hHd-Xa_toggle",
+        "position": "relative",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "hHd-Xa_logoRow",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "hHd-Xa_root hHd-Xa_quietBars",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_sidebarCol",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_frame",
+        "position": "relative",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "div",
+        "cls": "",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      },
+      {
+        "tag": "body",
+        "cls": "",
+        "position": "static",
+        "filter": "none",
+        "transform": "none",
+        "contain": "none",
+        "willChange": "auto",
+        "perspective": "none"
+      }
+    ]
+  },
+  "shells": [
+    {
+      "sel": "[class*=\"_frame\"]",
+      "tag": "div",
+      "cls": "pI_x6G_frame",
+      "attrs": {
+        "data-rightbar-collapsed": "true"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(233, 235, 238, 0.25)",
+      "position": "relative",
+      "overflow": "hidden",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[class*=\"_frame\"]",
+      "tag": "div",
+      "cls": "EvIC1a_frame",
+      "attrs": {},
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "relative",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 280,
+        "y": 76,
+        "w": 993,
+        "h": 270
+      }
+    },
+    {
+      "sel": "[class*=\"sidebarCol\"]",
+      "tag": "div",
+      "cls": "pI_x6G_sidebarCol",
+      "attrs": {},
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(214, 218, 223, 0.27)",
+      "position": "static",
+      "overflow": "hidden",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 280,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[class*=\"centerCol\"]",
+      "tag": "div",
+      "cls": "pI_x6G_centerCol",
+      "attrs": {},
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "hidden",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 280,
+        "y": 0,
+        "w": 1000,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[class*=\"rightbarCol\"]",
+      "tag": "div",
+      "cls": "pI_x6G_rightbarCol",
+      "attrs": {
+        "data-rightbar-col": "true"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "relative",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 1280,
+        "y": 0,
+        "w": 0,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[class*=\"bottomRow\"]",
+      "tag": "div",
+      "cls": "pI_x6G_bottomRow",
+      "attrs": {
+        "data-shell-bottom": "true"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(233, 235, 238, 0.25)",
+      "position": "static",
+      "overflow": "auto",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 822,
+        "w": 1280,
+        "h": 0
+      }
+    },
+    {
+      "sel": "[class*=\"overlayLayer\"]",
+      "tag": "div",
+      "cls": "pI_x6G_overlayLayer",
+      "attrs": {
+        "data-shell-overlay": "true"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "absolute",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[class*=\"mainPanel\"]",
+      "tag": "div",
+      "cls": "pI_x6G_mainPanel",
+      "attrs": {},
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 280,
+        "y": 0,
+        "w": 1000,
+        "h": 822
+      }
+    },
+    {
+      "sel": ".wSkVaW_root",
+      "tag": "div",
+      "cls": "wSkVaW_root",
+      "attrs": {
+        "data-phase": "active",
+        "data-vx-glass": "panel",
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(233, 235, 238, 0.25)",
+      "position": "relative",
+      "overflow": "hidden",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 280,
+        "y": 0,
+        "w": 1000,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[data-conversation-scroll]",
+      "tag": "div",
+      "cls": "wSkVaW_scrollBody",
+      "attrs": {
+        "data-conversation-scroll": ""
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "auto",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 280,
+        "y": 76,
+        "w": 998,
+        "h": 746
+      }
+    },
+    {
+      "sel": "[data-composer-seat]",
+      "tag": "div",
+      "cls": "wSkVaW_composerSeat",
+      "attrs": {
+        "data-composer-seat": "",
+        "data-conversation-region": "composer"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "sticky",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "transform",
+      "rect": {
+        "x": 280,
+        "y": 692,
+        "w": 993,
+        "h": 130
+      }
+    },
+    {
+      "sel": "[data-composer-card]",
+      "tag": "div",
+      "cls": "uV2eYG_card",
+      "attrs": {
+        "data-composer-card": "true",
+        "data-vx-glass": "composer",
+        "data-vx-glass-rim": "after",
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "webkit": "",
+      "bg": "rgba(252, 253, 254, 0.24)",
+      "position": "relative",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 421,
+        "y": 692,
+        "w": 712,
+        "h": 100
+      }
+    },
+    {
+      "sel": "[data-dockkit-pane]",
+      "tag": "section",
+      "cls": "RifKSG_pane",
+      "attrs": {
+        "data-dockkit-pane": "pane1",
+        "data-dockkit-pane-active": "true"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "hidden",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 1280,
+        "y": 0,
+        "w": 576,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[data-dockkit-surface]",
+      "tag": "div",
+      "cls": "RifKSG_surface",
+      "attrs": {
+        "data-dockkit-surface": "true",
+        "data-dockkit-drop-zones": "horizontal"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 704,
+        "y": 0,
+        "w": 576,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[data-dockkit-pane-body]",
+      "tag": "div",
+      "cls": "RifKSG_paneBody",
+      "attrs": {
+        "data-dockkit-pane-body": ""
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "relative",
+      "overflow": "auto",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 1280,
+        "y": 38,
+        "w": 576,
+        "h": 784
+      }
+    },
+    {
+      "sel": "[data-sidebar-right-session]",
+      "tag": "div",
+      "cls": "P3OORG_session",
+      "attrs": {
+        "data-sidebar-right-session": "session-71078ec8-ca25-478a-aa9f-27fdd26da777"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "static",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "sel": "[data-sidebar-right-session]",
+      "tag": "div",
+      "cls": "P3OORG_panel",
+      "attrs": {
+        "data-sidebar-right-session": "session-71078ec8-ca25-478a-aa9f-27fdd26da777",
+        "data-sidebar-right-panel": "push"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(0, 0, 0, 0)",
+      "position": "absolute",
+      "overflow": "clip",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 704,
+        "y": 0,
+        "w": 576,
+        "h": 822
+      }
+    },
+    {
+      "sel": "[data-vx-glass=\"sidebar\"]",
+      "tag": "div",
+      "cls": "hHd-Xa_root hHd-Xa_quietBars",
+      "attrs": {
+        "data-vx-glass": "sidebar",
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "none",
+      "webkit": "",
+      "bg": "rgba(214, 218, 223, 0.27)",
+      "position": "static",
+      "overflow": "visible",
+      "transform": "none",
+      "contain": "none",
+      "willChange": "auto",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 280,
+        "h": 822
+      }
+    }
+  ],
+  "menu": [
+    {
+      "root": {
+        "tag": "div",
+        "cls": "_62tZbq_surface hRNjzW_list yHnPSG_signedOutMenu hRNjzW_scrollable hRNjzW_portal",
+        "attrs": {
+          "data-anchor-side": "top",
+          "data-anchor-align": "start",
+          "role": "menu",
+          "data-menu-material": "translucent"
+        },
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "rect": {
+          "x": 12,
+          "y": 648,
+          "w": 124,
+          "h": 128
+        },
+        "hasGlass": false,
+        "insideTagged": false
+      },
+      "child": {
+        "tag": "div",
+        "cls": "_62tZbq_material",
+        "bg": "rgba(252, 253, 254, 0.24)",
+        "bgImg": "none",
+        "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+        "shadow": "none",
+        "attrs": [
+          "aria-hidden=true",
+          "class=_62tZbq_material"
+        ],
+        "hasGlass": false
+      },
+      "filteredDescendants": [
+        {
+          "tag": "div",
+          "cls": "_62tZbq_material",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)"
+        }
+      ]
+    }
+  ],
+  "slash": {
+    "root": {
+      "tag": "div",
+      "cls": "_62tZbq_surface _3e4SsG_menu",
+      "attrs": {
+        "data-trigger-menu": "",
+        "data-menu-material": "translucent",
+        "data-overflow-below": "true"
+      },
+      "filter": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "rect": {
+        "x": 421,
+        "y": 288,
+        "w": 712,
+        "h": 400
+      },
+      "overflow": "hidden",
+      "hasGlass": false,
+      "insideTagged": true,
+      "filteredAncestors": [
+        {
+          "tag": "div",
+          "cls": "uV2eYG_card",
+          "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+          "transform": "none",
+          "overflow": "visible"
+        }
+      ]
+    },
+    "child": {
+      "cls": "_62tZbq_material",
+      "bg": "rgba(252, 253, 254, 0.24)",
+      "filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "shadow": "none",
+      "attrs": [
+        "aria-hidden=true",
+        "class=_62tZbq_material"
+      ]
+    }
+  },
+  "settings": {
+    "panel": {
+      "tag": "div",
+      "cls": "VOzbGW_panel",
+      "attrs": {
+        "data-shortcut-modal": "settings",
+        "role": "dialog",
+        "data-vx-glass": "panel",
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "none",
+      "bg": "rgba(224, 226, 228, 0.34)",
+      "bgImg": "none",
+      "shadow": "rgba(255, 255, 255, 0.55) 0px 1px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -10px 18px -16px inset, rgba(255, 255, 255, 0.28) 0px 0px 0px 0.5px inset, rgba(18, 28, 45, 0.12) 0px 0px 0px 0.5px",
+      "afterContent": "none",
+      "afterBg": "none",
+      "rect": {
+        "x": 228,
+        "y": 24,
+        "w": 824,
+        "h": 774
+      },
+      "parent": "div.VOzbGW_overlay"
+    },
+    "page": {
+      "tag": "div",
+      "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid",
+      "attrs": {
+        "data-vx-glass-mode": "liquid-body"
+      },
+      "filter": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "shadow": "none",
+      "afterContent": "none",
+      "afterBg": "none",
+      "rect": {
+        "x": 464,
+        "y": 78,
+        "w": 564,
+        "h": 989
+      },
+      "parent": "div."
+    },
+    "cards": [
+      {
+        "tag": "section",
+        "cls": "vx-card",
+        "attrs": {
+          "data-vx-glass-mode": "liquid-body"
+        },
+        "filter": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "radial-gradient(120% 90% at 14% -12%, rgba(255, 255, 255, 0.42), rgba(0, 0, 0, 0) 60%), linear-gradient(rgba(255, 255, 2",
+        "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.55) 0px 12px 20px -16px inset, rgba(22, 32, 52, 0.22) 0px -14px 24px -18px inset, rgba(255, 255, 255, 0.46) 0px 0px 0px 1px inset, rgba(18, 28, 45, 0.22) 0px 0px 0px 0.5px, rgba(15, 25, 45, 0.22) 0px 24px 56px 0px",
+        "afterContent": "\"\"",
+        "afterBg": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.95) 0deg, rgba(255, ",
+        "rect": {
+          "x": 480,
+          "y": 174,
+          "w": 532,
+          "h": 877
+        },
+        "parent": "div.vx-section-in"
+      }
+    ],
+    "portal": {
+      "tag": "div",
+      "display": "contents",
+      "containsPanel": true,
+      "panelClosestPortal": true,
+      "panelInsidePortal": true
+    },
+    "tokens": {
+      "--dsw-menu-surface-fill": "rgba(252,253,254,0.24)",
+      "--dsw-specific-menu": "rgba(252,253,254,0.24)",
+      "--dsw-menu-backdrop-filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "--dsw-mask-blur": "blur(2px) saturate(1.1)",
+      "--vx-liquid-filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "--vx-liquid-fill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,252,.16))",
+      "--vx-mat-fill": "linear-gradient(180deg,rgba(255,255,255,.22),rgba(246,249,252,.16))",
+      "--vx-mat-filter": "blur(2px) saturate(1.8) brightness(1.06)",
+      "--vx-rim": "''",
+      "--vx-base-shadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28)",
+      "--vx-host-shadow": "inset 0 1px 0 rgba(255,255,255,.82),inset 0 12px 20px -16px rgba(255,255,255,.45),inset 0 -14px 24px -18px rgba(22,32,52,.2),inset 0 0 0 1px rgba(255,255,255,.38),0 0 0 .5px rgba(18,28,45,.18),0 16px 40px rgba(15,25,45,.16)",
+      "--vx-host-shell-shadow": "inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px -16px rgba(22,32,52,.12),inset 0 0 0 .5px rgba(255,255,255,.28),0 0 0 .5px rgba(18,28,45,.12)"
+    }
+  }
+}

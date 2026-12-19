@@ -1,0 +1,206 @@
+{
+  "frost-command-static-0": {
+    "frames": 481,
+    "durationMs": 8014,
+    "fps": 60.02,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 71.16
+  },
+  "frost-command-moving-0": {
+    "frames": 480,
+    "durationMs": 8013,
+    "fps": 59.9,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 73.21
+  },
+  "frost-command-static-1": {
+    "frames": 481,
+    "durationMs": 8011,
+    "fps": 60.04,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 40.38
+  },
+  "frost-command-moving-1": {
+    "frames": 478,
+    "durationMs": 8014,
+    "fps": 59.65,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 33.4,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 40.49
+  },
+  "frost-dialog-static": {
+    "frames": 481,
+    "durationMs": 8014,
+    "fps": 60.02,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 41.21
+  },
+  "frost-settings-static": {
+    "frames": 481,
+    "durationMs": 8012,
+    "fps": 60.04,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 41.65
+  },
+  "liquid-command-static-0": {
+    "frames": 481,
+    "durationMs": 8003,
+    "fps": 60.1,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 1,
+    "lensEnd": 1,
+    "memStart": 63.98
+  },
+  "liquid-command-moving-0": {
+    "frames": 449,
+    "durationMs": 8012,
+    "fps": 56.04,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 33.4,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 1,
+    "lensEnd": 1,
+    "memStart": 65.95
+  },
+  "liquid-command-static-1": {
+    "frames": 480,
+    "durationMs": 8003,
+    "fps": 59.98,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.4,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 1,
+    "lensEnd": 1,
+    "memStart": 40.75
+  },
+  "liquid-command-moving-1": {
+    "frames": 445,
+    "durationMs": 8014,
+    "fps": 55.53,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 33.4,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 1,
+    "lensEnd": 1,
+    "memStart": 41.13
+  },
+  "liquid-dialog-static": {
+    "frames": 481,
+    "durationMs": 8006,
+    "fps": 60.08,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 2,
+    "lensEnd": 2,
+    "memStart": 42.01
+  },
+  "liquid-settings-static": {
+    "frames": 481,
+    "durationMs": 8010,
+    "fps": 60.05,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8,
+    "frameGapsOver50": 0,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "lensMax": 0,
+    "lensEnd": 0,
+    "memStart": 41.71
+  }
+}

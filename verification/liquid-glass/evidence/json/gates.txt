@@ -1,0 +1,13 @@
+Clean clone: /tmp/lg-verify/feat @ 6025439039423d4f98451dce716f38420131d3c1 (base f06a154)
+pnpm install --frozen-lockfile: OK (pnpm 11.28.5, node v22.23.4)
+pnpm check:readme: PASS (README.md fcd9b0b7f122eab7cf22e28c9c9e9d5e31f48d90, README.zh.md 52104b46b755b0e85b9fc4113c9b5b2b8edf4b44, 2 hashes consistent)
+pnpm typecheck: PASS (tsc --noEmit, exit 0)
+pnpm test: PASS (77 test files, 697 tests passed, duration 24.22s)
+pnpm build: PASS
+  lib/client.js: 615,893 bytes
+  lib/index.js: 125,497 bytes
+  lib total: 3,011,979 bytes, 204 files
+  client build output: 42 files, total 2.63 MB
+  packed tarball: 482,085 bytes (alexpeng-dsh-custom-plugin-0.13.5.tgz)
+pnpm smoke (SMOKE_BROWSER=/opt/google/chrome/chrome): PASS (all checks passed; includes headless browser registration + Mermaid DOM/scan)
+git status after build: clean (no tracked changes)

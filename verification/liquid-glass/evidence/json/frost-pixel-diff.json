@@ -1,0 +1,112 @@
+{
+  "ask-dialog.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.07,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 73.7,
+    "sidebarMean": 0,
+    "centerMean": 0.09
+  },
+  "balance-popover.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.11,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 13,
+    "sidebarMean": 0,
+    "centerMean": 0.14
+  },
+  "command-palette.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.07,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 73.7,
+    "sidebarMean": 0,
+    "centerMean": 0.09
+  },
+  "folders-popover.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.11,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 96.7,
+    "sidebarMean": 0,
+    "centerMean": 0.14
+  },
+  "menu.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.15,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 96.7,
+    "sidebarMean": 0.21,
+    "centerMean": 0.14
+  },
+  "prompt-popover.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.11,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 96.7,
+    "sidebarMean": 0,
+    "centerMean": 0.14
+  },
+  "quick-popover.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 1.3,
+    "pctOver8": 2.01,
+    "pctOver20": 1.48,
+    "max": 225,
+    "sidebarMean": 0.32,
+    "centerMean": 1.57
+  },
+  "session.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.11,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 96.7,
+    "sidebarMean": 0,
+    "centerMean": 0.14
+  },
+  "settings-appearance.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.44,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 12,
+    "sidebarMean": 0.09,
+    "centerMean": 0.54
+  },
+  "slash.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 1.54,
+    "pctOver8": 0.5,
+    "pctOver20": 0.29,
+    "max": 96.7,
+    "sidebarMean": 0,
+    "centerMean": 1.97
+  },
+  "tooltip.png": {
+    "w": 1280,
+    "h": 822,
+    "meanAbs": 0.11,
+    "pctOver8": 0,
+    "pctOver20": 0,
+    "max": 96.7,
+    "sidebarMean": 0,
+    "centerMean": 0.14
+  }
+}

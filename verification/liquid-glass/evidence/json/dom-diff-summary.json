@@ -1,0 +1,31 @@
+{
+  "run": "scripts/dom-snapshot.mjs copied to harness, feat 6025439 vs tests/fixtures/dom-baseline.json (captured on main f06a154, dsh 0.3.0-rc.4)",
+  "states": 30,
+  "run1_total_diffs": 279,
+  "run1_categories": {
+    "rim": 56,
+    "float": 16,
+    "mode": 40,
+    "style": 61,
+    "composerTag": 12,
+    "switchDelete": 93,
+    "text": 1,
+    "other": 0
+  },
+  "branch_expected_total_excluding_env_flake": 278,
+  "env_flake": "settings-export-done text 3,934 字节 -> 3,912 字节 (export markdown embeds current time/session; identical 1 diff reproduced when running main f06a154 against its own baseline)",
+  "main_self_diff": {
+    "totalDiffs": 1,
+    "allDiffs": {
+      "settings-export-done": [
+        {
+          "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[0].children[3].children[1].children[1].children[0]",
+          "expected": "3,934 字节 · 已开始下载",
+          "actual": "3,912 字节 · 已开始下载"
+        }
+      ]
+    }
+  },
+  "run2_note": "second feat run produced 344 diffs due to host nondeterminism: async settings nav plugin order (@alexpeng vs dsh-client-ui-schedule) and late greeting toast; no product structure change",
+  "structure_verification": 9
+}

@@ -1,0 +1,2159 @@
+{
+  "totalDiffs": 279,
+  "allDiffs": {
+    "boot-toast": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      }
+    ],
+    "page-default": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[1].children[0].children[0].children[0].children[3].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      }
+    ],
+    "session-page": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "overlay-folders-popover": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "modal-ask": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "overlay-quick-appearance": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children.length",
+        "expected": 16,
+        "actual": 15
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[9].attributes.class",
+        "expected": "vx-switch-row",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[9].children.length",
+        "expected": 2,
+        "actual": 1
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[9].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "全局界面玻璃"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[10].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-section-title"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[10].children[0]",
+        "expected": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。",
+        "actual": "背景动效"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[11].attributes.class",
+        "expected": "vx-section-title",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[11].children[0]",
+        "expected": "背景动效",
+        "actual": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[12].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-segmented"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[12].attributes.aria-label",
+        "actual": "背景动效档位"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[12].attributes.role",
+        "actual": "radiogroup"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[12].children[0]",
+        "expected": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。",
+        "actual": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[13].attributes.aria-label",
+        "expected": "背景动效档位"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[13].attributes.class",
+        "expected": "vx-segmented",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[13].attributes.role",
+        "expected": "radiogroup"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[13].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效已关闭，页面只用当前色板的底色。"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[14].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-switch-row"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[14].children.length",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[1].children[14].children[0]",
+        "expected": "背景动效已关闭，页面只用当前色板的底色。",
+        "actual": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "避让正文"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "打开时内容区域会更淡、四周更浓；关掉则整页均匀。"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        }
+      }
+    ],
+    "overlay-prompt-popover": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "modal-template": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "overlay-balance-popover": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "overlay-command-palette": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.style",
+        "actual": "--vx-light-x: 354px; --vx-light-y: 34px; --vx-light-angle: -5deg;"
+      }
+    ],
+    "settings-appearance": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children.length",
+        "expected": 16,
+        "actual": 15
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].attributes.class",
+        "expected": "vx-switch-row",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children.length",
+        "expected": 2,
+        "actual": 1
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "全局界面玻璃"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-section-title"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].children[0]",
+        "expected": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。",
+        "actual": "背景动效"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.class",
+        "expected": "vx-section-title",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].children[0]",
+        "expected": "背景动效",
+        "actual": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-segmented"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.aria-label",
+        "actual": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.role",
+        "actual": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].children[0]",
+        "expected": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。",
+        "actual": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.aria-label",
+        "expected": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.class",
+        "expected": "vx-segmented",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.role",
+        "expected": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效已关闭，页面只用当前色板的底色。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-switch-row"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children.length",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children[0]",
+        "expected": "背景动效已关闭，页面只用当前色板的底色。",
+        "actual": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "避让正文"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "打开时内容区域会更淡、四周更浓；关掉则整页均匀。"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        }
+      }
+    ],
+    "settings-folders": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "modal-ask-settings": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-prompts": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-search-idle": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-search-results": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-export-idle": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-export-done": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[0].children[3].children[1].children[1].children[0]",
+        "expected": "3,934 字节 · 已开始下载",
+        "actual": "3,912 字节 · 已开始下载"
+      }
+    ],
+    "settings-extensions": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[1].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "modal-batch": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[1].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "modal-confirm": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[1].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-usage": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "settings-data": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[1].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "overlay-command-in-settings": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.style",
+        "expected": "--vx-light-x: 495px; --vx-light-y: 437px; --vx-light-angle: 192deg;"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[1].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      }
+    ],
+    "glass-off-settings-appearance": [
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children.length",
+        "expected": 14,
+        "actual": 13
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[8].attributes.class",
+        "expected": "vx-switch-row",
+        "actual": "vx-section-title"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[8].children.length",
+        "expected": 2,
+        "actual": 1
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[8].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "全局界面玻璃"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].attributes.class",
+        "expected": "vx-section-title",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children[0]",
+        "expected": "背景动效",
+        "actual": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-segmented"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.aria-label",
+        "actual": "背景动效档位"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.role",
+        "actual": "radiogroup"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].children[0]",
+        "expected": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。",
+        "actual": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.aria-label",
+        "expected": "背景动效档位"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.class",
+        "expected": "vx-segmented",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.role",
+        "expected": "radiogroup"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效已关闭，页面只用当前色板的底色。"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-switch-row"
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].children.length",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "path": "body.children[2].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].children[0]",
+        "expected": "背景动效已关闭，页面只用当前色板的底色。",
+        "actual": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "避让正文"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "打开时内容区域会更淡、四周更浓；关掉则整页均匀。"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        }
+      }
+    ],
+    "glass-frost-default": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      }
+    ],
+    "glass-frost-settings-appearance": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:1e4c9139",
+        "actual": "long:828:6e3eeeb9"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "frost"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children.length",
+        "expected": 16,
+        "actual": 15
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].attributes.class",
+        "expected": "vx-switch-row",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children.length",
+        "expected": 2,
+        "actual": 1
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "全局界面玻璃"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-section-title"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].children[0]",
+        "expected": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。",
+        "actual": "背景动效"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.class",
+        "expected": "vx-section-title",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].children[0]",
+        "expected": "背景动效",
+        "actual": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-segmented"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.aria-label",
+        "actual": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.role",
+        "actual": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].children[0]",
+        "expected": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。",
+        "actual": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.aria-label",
+        "expected": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.class",
+        "expected": "vx-segmented",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.role",
+        "expected": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效已关闭，页面只用当前色板的底色。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-switch-row"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children.length",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children[0]",
+        "expected": "背景动效已关闭，页面只用当前色板的底色。",
+        "actual": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "避让正文"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "打开时内容区域会更淡、四周更浓；关掉则整页均匀。"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        }
+      }
+    ],
+    "glass-liquid-default": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:5273c8a0",
+        "actual": "long:826:6a0b9b44"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[0].children[0].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass",
+        "actual": "composer"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-rim",
+        "actual": "after"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[4].children[0].children[22].children[0].children[1].children[0].attributes.style",
+        "expected": "backdrop-filter: url(\"#vx-lg-181x36-r12-b8\") blur(10px) saturate(1.6) brightness(1.05);",
+        "actual": "backdrop-filter: url(\"#vx-lg-181x36-r12-b8\") blur(2px) saturate(1.8) brightness(1.06);"
+      }
+    ],
+    "glass-liquid-settings-appearance": [
+      {
+        "path": "body.attributes.style",
+        "expected": "long:712:5273c8a0",
+        "actual": "long:826:6a0b9b44"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[0].children[0].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[1].children[0].children[0].children[1].children[0].children[0].children[0].children[0].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-float",
+        "expected": "1"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-mode",
+        "expected": "liquid",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.data-vx-glass-rim",
+        "expected": "after"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].attributes.style",
+        "expected": "backdrop-filter: url(\"#vx-lg-824x774-r28-b26\") blur(2px) saturate(1.6) brightness(1.05);"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].attributes.data-vx-glass-mode",
+        "actual": "liquid-body"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children.length",
+        "expected": 16,
+        "actual": 15
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].attributes.class",
+        "expected": "vx-switch-row",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children.length",
+        "expected": 2,
+        "actual": 1
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[9].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "全局界面玻璃"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "让官方设置、侧边栏、对话框、菜单、提示与输入框一起使用同一种玻璃材质；液态玻璃模式下弹窗与菜单还会在边缘位移折射"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-section-title"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[10].children[0]",
+        "expected": "未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。",
+        "actual": "背景动效"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].attributes.class",
+        "expected": "vx-section-title",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[11].children[0]",
+        "expected": "背景动效",
+        "actual": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-segmented"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.aria-label",
+        "actual": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].attributes.role",
+        "actual": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[12].children[0]",
+        "expected": "整页铺一层很淡的背景动效，垫在内容下面，不挡任何操作。",
+        "actual": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.aria-label",
+        "expected": "背景动效档位"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.class",
+        "expected": "vx-segmented",
+        "actual": "vx-muted"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].attributes.role",
+        "expected": "radiogroup"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[13].children[0]",
+        "expected": {
+          "attributes": {
+            "class": "vx-segmented-track"
+          },
+          "children": [
+            {
+              "attributes": {
+                "aria-checked": "true",
+                "class": "vx-segmented-item on",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "关闭"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "字符"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            },
+            {
+              "attributes": {
+                "aria-checked": "false",
+                "class": "vx-segmented-item",
+                "role": "radio",
+                "type": "button"
+              },
+              "children": [
+                {
+                  "attributes": {},
+                  "children": [
+                    "光影"
+                  ],
+                  "tag": "span"
+                }
+              ],
+              "tag": "button"
+            }
+          ],
+          "tag": "div"
+        },
+        "actual": "背景动效已关闭，页面只用当前色板的底色。"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].attributes.class",
+        "expected": "vx-muted",
+        "actual": "vx-switch-row"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children.length",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[0].children[1].children[0].children[0].children[1].children[14].children[0]",
+        "expected": "背景动效已关闭，页面只用当前色板的底色。",
+        "actual": {
+          "attributes": {
+            "class": "vx-switch-copy"
+          },
+          "children": [
+            {
+              "attributes": {
+                "class": "vx-switch-label"
+              },
+              "children": [
+                "避让正文"
+              ],
+              "tag": "label"
+            },
+            {
+              "attributes": {
+                "class": "vx-switch-hint",
+                "id": "vx-switch-_r_<ID>_-hint"
+              },
+              "children": [
+                "打开时内容区域会更淡、四周更浓；关掉则整页均匀。"
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "div"
+        }
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[1].children[0].attributes.data-vx-glass-mode",
+        "expected": "liquid-blur",
+        "actual": "liquid"
+      },
+      {
+        "path": "body.children[3].children[0].children[1].children[3].children[0].children[0].children[0].children[1].children[0].attributes.style",
+        "actual": "backdrop-filter: url(\"#vx-lg-181x34-r12-b8\") blur(2px) saturate(1.8) brightness(1.06);"
+      }
+    ]
+  }
+}
