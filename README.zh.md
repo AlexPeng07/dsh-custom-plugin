@@ -13,7 +13,7 @@
 
 [English](README.md) | 中文
 
-DeepSeek Harness（DSH）Web GUI 的 Custom 便利套件：个性化外观、天气特效、背景动效、玻璃效果、项目文件夹、增强提示词库、会话导出与会话搜索、Mermaid 渲染、7/30/90 天用量分析、预算与无密钥本地备份，以及 Ctrl/Cmd+K 快捷面板。
+DeepSeek Harness（DSH）Web GUI 的 Custom 便利套件：个性化外观、天气特效、背景动效、高级材质、项目文件夹、增强提示词库、会话导出与会话搜索、Mermaid 渲染、7/30/90 天用量分析、预算与无密钥本地备份，以及 Ctrl/Cmd+K 快捷面板。
 
 插件为双半区架构：宿主半区（`src/`）持有状态文档、注册 `/api/custom-plugin` 路由与 `custom_plugin_status` 智能体工具；浏览器半区（`src/client/`）通过 7 个官方 slot 的 8 处注入挂载 UI，以同源 fetch 与宿主通信。经官方 profile 机制挂载，不改 DSH 源码。
 
@@ -29,7 +29,7 @@ DeepSeek Harness（DSH）Web GUI 的 Custom 便利套件：个性化外观、天
 <td width="50%" valign="top"><b>会话头部弹出的同一套面板（浅色主题）</b><br><img src="https://github.com/AlexPeng07/dsh-custom-plugin/raw/main/docs/personalization-panel.png" alt="个性化弹窗面板" width="100%"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>液态玻璃（逐表面位移折射，全界面材质）</b><br><img src="https://github.com/AlexPeng07/dsh-custom-plugin/raw/main/docs/liquid-glass.png" alt="液态玻璃" width="100%"></td>
+<td width="50%" valign="top"><b>高级材质 · 液态（逐表面位移折射，全界面材质）</b><br><img src="https://github.com/AlexPeng07/dsh-custom-plugin/raw/main/docs/liquid-glass.png" alt="高级材质 · 液态" width="100%"></td>
 <td width="50%" valign="top"><b>多级项目文件夹</b><br><img src="https://github.com/AlexPeng07/dsh-custom-plugin/raw/main/docs/project-folders.png" alt="项目文件夹" width="100%"></td>
 </tr>
 <tr>
@@ -53,7 +53,7 @@ DeepSeek Harness（DSH）Web GUI 的 Custom 便利套件：个性化外观、天
 
 - **背景颜色**：20 组低饱和典雅色（每组合配 tab 栏色，默认「天青灰」），另有「无颜色」（跟随 GUI 默认主题）。深浅色模式均可选用；深色模式自动派生同色系的深色变体（保留色相与低饱和，落到深色明度档）。色块改为「左浅右深」双色预览：左半是原始浅色家族，右半是暗色派生值，暗色下不再是一排黑块。
 - **天气特效**：画布渲染、不挡交互，一键切换——飘雪、电影感雨滴（三层景深 + 地面溅起）、樱花飘落；关闭时自动清空画布。
-- **玻璃效果**：两套真材质，不再是「近白半透明」。毛玻璃＝乳白哑光（30px 模糊 + 提饱和 + 单色噪点颗粒 + 顶部柔光，无方向性高光）；液态玻璃＝Apple Liquid Glass 式清透材质（逐表面圆角 SDF 位移图，单通道、无色散，只在边缘折射、中心保持干净，纯白 1px 高光边随鼠标指针移动）。两种材质都保持半透明：不透明填充会让背景滤镜完全失效，这正是之前「开不开一样」的根因。开关玻璃且没有背景动效时，页面底部自动铺一层跟随当前色板的极淡静态柔光，玻璃始终有内容可模糊、可折射；有背景动效时直接透出动画纹理。「全局界面玻璃」把同一套材质扩展到官方设置面板、侧边栏、会话框架、卡片、输入框、对话框、菜单、提示与通知：运行时按「计算背景色等于我们下发的半透明 token」识别宿主表面（宿主类名是构建哈希，不能写选择器），按表面类型分配模糊预算，液态模式下弹窗与菜单额外获得逐表面折射；同时给宿主遮罩补上背景模糊。透明表面最多同时两个参与折射（Chromium 上第三个会直接卡死合成器，这也符合 Apple 不叠玻璃的规则），其余保留清透填充与高光边。
+- **高级材质**：一个总开关、两档材质——雾面与液态。雾面是 30px 模糊的乳白哑光（提饱和 + 单色噪点 + 顶部柔光）；液态用同一套光学令牌按角色分三档：**base**（壳层与设置页底）保持清透填充、常驻壳层不挂滤镜、极轻内阴影与方向性高光边；**raised**（卡片与输入区）增加顶部 1.25px 线性薄光、4px 内侧渐隐、spread 为 0 的柔和外阴影与纯 CSS hover 扫光，不做 backdrop-filter、不做透镜、不用闭合 conic rim；**floating**（对话框、popover、命令面板）保留 SDF 位移折射（8px bevel / 4px shift，最多两个互不重叠表面）、6px 模糊与 13 段方向性 rim，受光弧随指针移动。宿主官方材质通过 `ctx.theme.overrideTokens` 复用：`[data-menu-material]` 菜单与 `--dsw-specific-menu` 的 popover/composer 跟随同一组填充与模糊令牌，不叠第二层滤镜；结构壳层永远不挂 backdrop-filter。未开启背景动效时，页面底部自动铺一层跟随当前色板的极淡静态柔光；有背景动效时直接透出动画纹理。高级材质覆盖设置页、侧边栏、卡片、输入区、对话框、浮层、菜单、提示与通知的浅色/深色主题；不支持 `backdrop-filter: url()` 或开启「减少动态效果」时，液态降级为无位移的清透液态本体，不退回雾面。
 - **原生入口**：头部「个性化」按钮只打开一个紧凑的外观浮层，锚定在按钮下方、空间不足时自动上翻，不再有可拖拽窗口；项目、提示词、搜索、导出、Mermaid、效率、额度与数据管理全部收进 dsh 设置页的「个性化」分区。浮层、菜单与设置卡片统一使用宿主菜单材质、抬升阴影、圆角与字号阶梯，开合有 150–220ms 的淡入/缩放动效（浮层从锚定方向进入），通知在原位退出，并遵循系统的「减少动态效果」设置。
 - **背景动效**：内容层下方的整页动态背景，全部由开源渲染器承担。字符档挂载 `ascii-things` 场景，分为三组：墨色 `sharks`、`jellyfish`、`robots`、`dog`，整幅彩色插画 `reef`、`night`、`turtle`、`manta`、`dolphin`、`seahorse`、`hammerhead`、`tang`，以及夜色 `koi`、`starlings`、`fireflies`、`city`、`servers`。夜色场景只在深色主题渲染；浅色下临时显示 `sharks` 并给出说明，不改变已保存的选择。「单色印刷」仅在浅色下把插画压成当前底色的双色调；深色保留原作彩色（按统一的暗色目标亮度全局压暗），因为把浅底插画反相放到深色页面上会呈现大片灰雾。光影档挂载 Paper Shaders 的 `mesh`、`smoke`、`rays`、`dither`、`grain`、`warp`、`swirl`、`metaballs`、`voronoi`、`spiral`、`neuro`。面板按组展示预设，两个档位各自记住上次的预设，切换档位时恢复。墨色场景可调密度、速度与浓度，插画与夜色场景可调速度与浓度，光影档可调速度、强度与浓度；「恢复默认参数」只恢复这些参数覆盖值，不改变档位与预设。所有滑块值一律 clamp 到当前预设声明的范围。墨色强度是另一条独立的轴（柔和 / 标准 / 强烈），只改墨色深浅、不动密度与速度；「避让正文」默认打开：在中间内容列上覆盖一层矩形遮罩（含顶部空白与工具栏区域）。浅色模式下它是「28% 页面底色、不叠加背景模糊」；深色模式下改为按场景族设置配方的「当前场景自身可见底色」遮罩：插画 40% / 3px / 28px，墨色 34% / 0px / 24px，夜色 18% / 0px / 28px；明亮的插画做全局曝光压暗，萤火虫等夜色场景则做亮度提升，矩形只降低局部对比，不压黑或提亮画面。这样矩形只降低局部对比、不改变画面明暗，左右侧边栏、logo 区与右侧面板保持清晰完整。遮罩通过 `ResizeObserver` 跟随中间列逐帧变化，开合侧栏、拖动分栏时与布局同步移动。两档都会在页面隐藏时暂停、遵循系统「减少动态效果」，并在卸载时销毁；渲染分辨率跟随设备像素比并设上限（插画 1.5×、光影 400 万像素）。光影档需要 WebGL2，不可用或上下文丢失时会回退字符档并提示一次。场景目录与光影着色器分别来自 `ascii-things`（MIT）与 Paper Shaders（Apache-2.0），归属见 NOTICE。
 
@@ -170,7 +170,7 @@ dsh 桌面版是同一套 Web 应用外面的一层 Electron 壳，截至 2026-1
 逐路由实测过**（state / debug / backup / 用量扫描 / Mermaid 引擎预加载与脚本路由
 全部 200，异源与跨站仍 403）；0.8.0 在冷启动的 0.2.1-rc.2 宿主上复跑了同一套形状，
 0.9.0 在 rc.3 上、0.9.3 在 rc.5 的真实桌面上再跑一遍（11 通过 / 0 失败）。
-桌面窗口内的视觉验收（液态玻璃观感、面板布局、点阵清除）归装它的人过目。
+桌面窗口内的视觉验收（高级材质观感、面板布局、点阵清除）归装它的人过目。
 
 管桌面 profile 要用桌面版自带的 `dsh` 命令，不是 npm 装的那个——公开 CLI 拒绝
 保留的 `desktop` profile：
@@ -228,9 +228,8 @@ dsh plugin --profile web add link:F:/dsh-plugin-dev
 | `bgFocus` | `true` | 避让正文：在中间内容列（含顶部空白）上覆盖矩形遮罩；浅色用 28% 页面底色、不叠加背景模糊、16px 羽化，深色按场景族用当前场景自身可见底色：插画 40% + 3px 模糊、墨色 34% + 0px、夜色 18% + 0px（羽化分别为 28px / 24px / 28px）；矩形只降低局部对比，明亮插画全局压暗、夜色场景适度提亮；左右侧边栏、logo 区与右侧面板保持清晰；`ResizeObserver` 让遮罩逐帧跟随内容列；`false` 时整页均匀，遮罩隐藏 |
 | `bgDensity`、`bgSpeed`、`bgFps`、`bgFontPx`、`bgOpacity`、`bgIntensity` | `-1` | 面板覆盖值；`-1` 表示跟随预设，其余值一律 clamp 到当前预设声明的范围（字符档用密度/速度/浓度，光影档用速度/强度/浓度） |
 | `weather` | `none` | `none` / `snow` / `rain` / `sakura` |
-| `glass` | `true` | 玻璃总开关（同时决定是否铺静态柔光底层） |
-| `glassMode` | `frost` | `frost` 毛玻璃 / `liquid` 液态玻璃 |
-| `globalGlass` | `true` | 全局界面玻璃：官方设置、侧边栏、卡片、输入框、对话框、菜单、提示与通知一并应用同一材质 |
+| `glass` | `true` | 启用高级材质：总开关（同时决定是否铺静态柔光底层） |
+| `glassMode` | `frost` | `frost` 雾面 / `liquid` 液态 |
 | `antiScroll` | `false` | 防自动跳底 |
 | `mermaid` | `true` | Mermaid 图表自动就地渲染（含消息下方渲染按钮） |
 | `formula` | `true` | LaTeX / MathML 复制按钮 |

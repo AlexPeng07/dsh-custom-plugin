@@ -99,7 +99,7 @@ export function SettingsPageView(props: SettingsPageViewProps): React.ReactEleme
     }
     return sectionCard({
       title: '外观',
-      description: '主题背景、天气特效、背景动效与玻璃质感，选择后即时生效。',
+      description: '主题背景、天气特效、背景动效与高级材质，选择后即时生效。',
     }, sections.appearance)
   }
   return React.createElement('div', {

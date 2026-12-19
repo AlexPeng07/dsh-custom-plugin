@@ -148,22 +148,22 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
       ariaLabel: '天气特效',
     }),
 
-    React.createElement('div', { className: 'vx-section-title' }, '玻璃效果'),
+    React.createElement('div', { className: 'vx-section-title' }, '高级材质'),
     React.createElement(Switch, {
-      label: '启用玻璃',
+      label: '启用高级材质',
       checked: cfg.glass === true,
       onChange: (value) => onSet('glass', value),
     }),
     cfg.glass === true
       ? React.createElement(Segmented, {
         value: cfg.glassMode === 'liquid' ? 'liquid' : 'frost',
-        options: [{ value: 'frost', label: '毛玻璃' }, { value: 'liquid', label: '液态玻璃' }],
+        options: [{ value: 'frost', label: '雾面' }, { value: 'liquid', label: '液态' }],
         onChange: (value) => onSet('glassMode', value),
-        ariaLabel: '玻璃模式',
+        ariaLabel: '高级材质模式',
       })
       : null,
     cfg.glass === true && cfg.bgFx === 'none'
-      ? React.createElement('div', { className: 'vx-muted' }, '未开启背景动效时，玻璃下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。')
+      ? React.createElement('div', { className: 'vx-muted' }, '未开启背景动效时，高级材质下方会自动铺一层很淡的静态柔光，开关前后的差异才看得出来。')
       : null,
 
     React.createElement('div', { className: 'vx-section-title' }, '背景动效'),

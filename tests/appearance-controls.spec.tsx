@@ -99,12 +99,12 @@ describe('AppearanceControls: palette, weather and glass', () => {
   it('toggles glass controls and shows the mode selector only while glass is on', () => {
     const handlers = makeHandlers()
     const view = mount(React.createElement(AppearanceControls, props({ glass: true, glassMode: 'frost' }, false, handlers)))
-    expect(view.querySelector('[role="radiogroup"][aria-label="玻璃模式"]')).not.toBeNull()
-    const liquid = buttonByText(view, '液态玻璃')
+    expect(view.querySelector('[role="radiogroup"][aria-label="高级材质模式"]')).not.toBeNull()
+    const liquid = buttonByText(view, '液态')
     liquid.click()
     expect(handlers.onSet).toHaveBeenLastCalledWith('glassMode', 'liquid')
 
-    const glassSwitch = switchByLabel(view, '启用玻璃')
+    const glassSwitch = switchByLabel(view, '启用高级材质')
     expect(glassSwitch.getAttribute('aria-checked')).toBe('true')
     glassSwitch.click()
     expect(handlers.onSet).toHaveBeenLastCalledWith('glass', false)
@@ -114,7 +114,7 @@ describe('AppearanceControls: palette, weather and glass', () => {
     expect(view.textContent).not.toContain('全局界面玻璃')
 
     rerender(React.createElement(AppearanceControls, props({ glass: false, bgFx: 'none' }, false, handlers)))
-    expect(view.querySelector('[role="radiogroup"][aria-label="玻璃模式"]')).toBeNull()
+    expect(view.querySelector('[role="radiogroup"][aria-label="高级材质模式"]')).toBeNull()
     expect(view.textContent).toContain('背景动效已关闭')
   })
 })
