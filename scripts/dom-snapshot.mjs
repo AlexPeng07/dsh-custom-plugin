@@ -291,6 +291,10 @@ function normalizeTree(value, replacements) {
     text = text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<UUID>')
     text = text.replace(/_r_[a-z0-9]+_/g, '_r_<ID>_')
     text = text.replace(/custom-conversation-\d{4}-\d{2}-\d{2}-\d+/g, 'custom-conversation-<STAMP>')
+    // Export byte counts depend on environment-specific paths/timestamps in the
+    // exported conversation; normalize the displayed size so the snapshot is
+    // identical on any machine.
+    text = text.replace(/\b\d[\d,]* 字节/g, '<BYTES> 字节')
     text = text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/g, '<TIMESTAMP>')
     text = text.replace(/\d{4}-\d{2}-\d{2}/g, '<DATE>')
     text = text.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '<TIME>')

@@ -5377,12 +5377,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -5395,8 +5400,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -13819,12 +13822,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -13837,8 +13845,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -22228,12 +22234,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -22246,8 +22257,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -32398,12 +32407,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -32416,8 +32430,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -43221,12 +43233,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -43239,8 +43256,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -54150,12 +54165,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -54168,8 +54188,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -65454,12 +65472,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -65472,8 +65495,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -75873,12 +75894,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -75891,8 +75917,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -86167,12 +86191,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -86185,8 +86214,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -96789,12 +96816,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -96807,8 +96839,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -107473,12 +107503,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -107491,8 +107526,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -119445,12 +119478,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -119463,8 +119501,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -131020,12 +131056,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -131038,8 +131079,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -142700,12 +142739,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -142718,8 +142762,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -154283,12 +154325,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -154301,8 +154348,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -165406,12 +165451,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -165424,8 +165474,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -176601,12 +176649,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -176619,8 +176672,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -187737,12 +187788,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -187755,8 +187811,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -193475,7 +193529,7 @@
                                                                           "class": "vx-muted"
                                                                         },
                                                                         "children": [
-                                                                          "3,934 字节 · 已开始下载"
+                                                                          "<BYTES> 字节 · 已开始下载"
                                                                         ],
                                                                         "tag": "div"
                                                                       }
@@ -198952,12 +199006,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -198970,8 +199029,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -210247,12 +210304,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -210265,8 +210327,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -221740,12 +221800,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -221758,8 +221823,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -233337,12 +233400,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -233355,8 +233423,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -245238,12 +245304,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -245256,8 +245327,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -251013,10 +251082,10 @@
                                                                       {
                                                                         "attributes": {
                                                                           "class": "vx-muted vx-ellipsis",
-                                                                          "title": "3572661 字节"
+                                                                          "title": "<BYTES> 字节"
                                                                         },
                                                                         "children": [
-                                                                          "3572661 字节"
+                                                                          "<BYTES> 字节"
                                                                         ],
                                                                         "tag": "span"
                                                                       },
@@ -256571,12 +256640,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -256589,8 +256663,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -262346,10 +262418,10 @@
                                                                       {
                                                                         "attributes": {
                                                                           "class": "vx-muted vx-ellipsis",
-                                                                          "title": "3572661 字节"
+                                                                          "title": "<BYTES> 字节"
                                                                         },
                                                                         "children": [
-                                                                          "3572661 字节"
+                                                                          "<BYTES> 字节"
                                                                         ],
                                                                         "tag": "span"
                                                                       },
@@ -290520,12 +290592,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -290538,8 +290615,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -300721,12 +300796,17 @@
                     "attributes": {
                       "class": "pI_x6G_frame",
                       "data-rightbar-collapsed": "true",
+                      "data-vx-glass": "surface",
+                      "data-vx-glass-light": "after",
+                      "data-vx-glass-mode": "frost",
                       "style": "grid-template-columns: 280px minmax(0px, 1fr) minmax(0px, 0px);"
                     },
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "frost"
                         },
                         "children": [
                           {
@@ -300739,8 +300819,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "frost",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -312732,7 +312810,9 @@
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "liquid-body"
                         },
                         "children": [
                           {
@@ -312745,8 +312825,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "liquid-body",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -322939,7 +323017,9 @@
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol"
+                          "class": "pI_x6G_sidebarCol",
+                          "data-vx-glass": "sidebar",
+                          "data-vx-glass-mode": "liquid-body"
                         },
                         "children": [
                           {
@@ -322952,8 +323032,6 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
-                                  "data-vx-glass": "sidebar",
-                                  "data-vx-glass-mode": "liquid-body",
                                   "style": "width: 280px;"
                                 },
                                 "children": [

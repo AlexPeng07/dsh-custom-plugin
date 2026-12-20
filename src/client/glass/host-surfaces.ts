@@ -227,7 +227,10 @@ export function dropNestedSurfaces<T extends { kind: HostGlassKind; floating: bo
     let parent = parentOf(el)
     while (parent !== null) {
       const ancestor = accepted.get(parent)
-      if (ancestor !== undefined && suppressesDescendants(ancestor.kind)) {
+      // A floating layer owns its own backdrop pass, so a nested non-floating
+      // surface would stack glass on glass (e.g. a settings card inside the
+      // floating settings dialog).
+      if (ancestor !== undefined && (ancestor.floating || suppressesDescendants(ancestor.kind))) {
         accepted.delete(el)
         break
       }
@@ -242,7 +245,7 @@ export function classifyContainer(
 ): HostGlassKind | null {
   const { width, height } = rect
   if (width < 48 || height < 32) return null
-  if (width >= viewport.width * 0.92 && height >= viewport.height * 0.92) return 'surface'
+  if (width >= viewport.width * 0.98 && height >= viewport.height * 0.98) return 'surface'
   if (height >= viewport.height * 0.6 && width <= viewport.width * 0.5) return 'sidebar'
   if (width >= viewport.width * 0.45 && height >= viewport.height * 0.45) return 'panel'
   if (hasTextbox) return 'input'
@@ -350,8 +353,9 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
       for (let column = 0; column < HOST_SCAN_COLUMNS; column++) {
         const x = ((column + 0.5) / HOST_SCAN_COLUMNS) * viewport.width
         const y = ((row + 0.5) / HOST_SCAN_ROWS) * viewport.height
+        let foundBase = false
         for (const hit of doc.elementsFromPoint(x, y)) {
-          if (!(hit instanceof HTMLElement) || ignore(hit)) continue
+          if (!(hit instanceof HTMLElement) || hit === doc.body || hit === doc.documentElement || ignore(hit)) continue
           const officialRoot = hit.closest(HOST_OFFICIAL_MATERIAL_SELECTOR)
           if (skipOfficialMenus && officialRoot !== null) continue
           if (officialRoot !== null && officialRoot !== hit) continue
@@ -362,7 +366,22 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
           const kind: HostGlassKind | null = hit.matches(HOST_COMPOSER_SELECTOR)
             ? 'composer'
             : classifyContainer(rect, viewport, hit.querySelector("[role='textbox'], textarea, input[type='text']") !== null)
-          if (kind !== null && !accepted.has(hit)) accepted.set(hit, { el: hit, kind, floating: false })
+          if (kind === null) {
+            if (!foundBase) break
+            continue
+          }
+          const base = kind === 'surface' || kind === 'sidebar' || kind === 'panel'
+          if (foundBase && !base) continue
+          if (!accepted.has(hit)) accepted.set(hit, { el: hit, kind, floating: false })
+          // Base shells nest wrappers with the same translucent token fill
+          // (e.g. sidebar column + inner sidebar root). Collect every matching
+          // base ancestor along this hit chain so the engine can apply its
+          // deterministic outermost-owner rule in one pass instead of
+          // discovering the inner wrapper first and switching later.
+          if (base) {
+            foundBase = true
+            continue
+          }
           // The nearest translucent container at this point is the surface; its
           // ancestors are the same material one level up.
           break

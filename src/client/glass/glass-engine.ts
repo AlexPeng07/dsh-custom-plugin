@@ -104,9 +104,6 @@ interface EngineState {
   /** Floating surfaces carrying `data-vx-glass-frozen` while the pointer moves. */
   frozen: Set<HTMLElement>
   lastOptionsKey: string
-  /** Fill-set signature of the last host scan; a changed fill set invalidates
-   * preserved host tags so a re-themed material is re-discovered. */
-  lastFillsKey: string
   lastRunAt: number
   /** Previous material tier, to detect a liquid -> frost switch. */
   lastLiquid: boolean | null
@@ -412,6 +409,25 @@ function rectsIntersect(a: DOMRect, b: DOMRect): boolean {
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 }
 
+/** Intersection area as a fraction of the smaller rect (0 when either is empty). */
+function rectOverlapRatio(a: DOMRect, b: DOMRect): number {
+  const width = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
+  const height = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+  const smaller = Math.min(a.width * a.height, b.width * b.height)
+  return smaller > 0 ? (width * height) / smaller : 0
+}
+
+/** DOM depth from the document root: the outermost wrapper has the smallest value. */
+function domDepth(el: Element): number {
+  let depth = 0
+  let node: Element | null = el.parentElement
+  while (node !== null) {
+    depth++
+    node = node.parentElement
+  }
+  return depth
+}
+
 function runSync(state: EngineState, force = false, reevaluateHosts = false): void {
   const options = state.options
   const doc = state.doc
@@ -467,52 +483,52 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     : []
   const preserved: HostGlassTarget[] = []
   if (options.hostSurfaces && options.fills.length > 0) {
-    const fillsKey = options.fills.map((fill) => `${fill.r},${fill.g},${fill.b},${fill.a}`).join(';')
-    const sameFills = fillsKey === state.lastFillsKey
-    state.lastFillsKey = fillsKey
-    if (sameFills) {
-      // Keep surfaces already carrying our tag even when a scan cannot see them
-      // (our own stylesheet replaced their background, or a modal covers the
-      // viewport). Dropping and re-adding the tag on alternating passes
-      // flickers every base shell's fill/shadow and the settings sheet's
-      // material. A changed fill set re-discovers from scratch.
-      const known = new Set(targets.map((target) => target.el))
-      for (const el of state.tagged) {
-        if (!el.isConnected || known.has(el)) continue
-        const kind = el.getAttribute('data-vx-glass')
-        if (!isHostGlassKind(kind)) continue
-        if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
-        const rect = el.getBoundingClientRect()
-        if (rect.width < 8 || rect.height < 8) continue
-        preserved.push({ el, kind, floating: el.hasAttribute('data-vx-glass-float') })
-        known.add(el)
-      }
+    // Keep surfaces already carrying our tag even when a scan cannot see them
+    // (our own stylesheet replaced their background, or a modal covers the
+    // viewport) and across a fill-set change (light/dark theme switch). Dropping
+    // and re-adding the tag flickers every base shell's fill/shadow, the
+    // settings sheet's material, and lost the full-window frame until a sidebar
+    // collapse/expand forced a rediscovery.
+    const known = new Set(targets.map((target) => target.el))
+    for (const el of state.tagged) {
+      if (!el.isConnected || known.has(el)) continue
+      const kind = el.getAttribute('data-vx-glass')
+      if (!isHostGlassKind(kind)) continue
+      if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width < 8 || rect.height < 8) continue
+      preserved.push({ el, kind, floating: el.hasAttribute('data-vx-glass-float') })
+      known.add(el)
     }
-  } else {
-    state.lastFillsKey = ''
   }
-  // Tagged surfaces win over a newly probed wrapper with the same geometry:
-  // host shells nest wrapper + inner root that share one rect, and tagging
-  // both would stack two base fills/shadows on the same region. A genuinely
-  // different region (full-window frame vs sidebar/centre panel) still keeps
-  // both surfaces.
+  // Deterministic base-shell ownership: host shells nest wrapper + inner root
+  // with the same translucent fill and nearly identical rect (sidebar column +
+  // inner sidebar root). Group non-floating base candidates of the same kind
+  // and region and keep exactly the outermost element (smallest DOM depth), so
+  // light/dark switches, resize, sidebar collapse/expand and settings
+  // open/close always resolve to the same owner without untag/retag churn.
+  // A genuinely different region (full-window frame vs sidebar/centre panel)
+  // still keeps its own owner.
   const mergedTargets: HostGlassTarget[] = []
-  const baseRects: Array<{ kind: HostGlassKind; rect: DOMRect }> = []
+  const baseGroups: Array<{ kind: HostGlassKind; rect: DOMRect; items: Array<{ target: HostGlassTarget; depth: number; order: number }> }> = []
+  let targetOrder = 0
   for (const target of [...preserved, ...targets]) {
     const base = target.kind === 'surface' || target.kind === 'sidebar' || target.kind === 'panel'
     if (!base || target.floating) {
       mergedTargets.push(target)
+      targetOrder++
       continue
     }
     const rect = target.el.getBoundingClientRect()
-    const duplicate = baseRects.some((other) => other.kind === target.kind
-      && Math.abs(other.rect.left - rect.left) <= 8
-      && Math.abs(other.rect.top - rect.top) <= 8
-      && Math.abs(other.rect.right - rect.right) <= 8
-      && Math.abs(other.rect.bottom - rect.bottom) <= 8)
-    if (duplicate) continue
-    baseRects.push({ kind: target.kind, rect })
-    mergedTargets.push(target)
+    const kind = target.kind
+    const item = { target: { el: target.el, kind, floating: target.floating }, depth: domDepth(target.el), order: targetOrder++ }
+    const group = baseGroups.find((candidate) => candidate.kind === kind && rectOverlapRatio(candidate.rect, rect) >= 0.9)
+    if (group !== undefined) group.items.push(item)
+    else baseGroups.push({ kind, rect, items: [item] })
+  }
+  for (const group of baseGroups) {
+    group.items.sort((a, b) => a.depth - b.depth || a.order - b.order)
+    mergedTargets.push(group.items[0].target)
   }
   const next = new Set<HTMLElement>()
   for (const target of mergedTargets) {
@@ -854,7 +870,6 @@ function createState(doc: Document): EngineState {
     motionActive: false,
     frozen: new Set(),
     lastOptionsKey: '',
-    lastFillsKey: '',
     lastRunAt: 0,
     lastLiquid: null,
   }

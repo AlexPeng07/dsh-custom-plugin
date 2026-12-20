@@ -233,10 +233,17 @@ daily token usage.
   `data-vx-glass-mode`: doing that on every move rebuilt the filter chain and
   re-rasterized the backdrop (the 0.14.0 Desktop jitter). After 150ms idle the
   marker is removed and the final highlight is written once. Host surfaces
-  already carrying `data-vx-glass` are preserved across scans (and duplicate
-  base wrappers with the same rect are dropped) because the tagged stylesheet
-  makes their background transparent, which otherwise made the colour probe
-  untag/retag frame/sidebar/panel on every scan. Frost never gets the marker
+  already carrying `data-vx-glass` are preserved across scans **and across
+  fill-set changes** (light ↔ dark theme) because the tagged stylesheet makes
+  their background transparent, so the colour probe cannot rediscover them.
+  Base-shell ownership is deterministic: candidates are grouped by kind and
+  overlapping region, and the outermost wrapper (smallest DOM depth) wins
+  (frame surface, sidebar column, centre panel; the nested sidebar root never
+  alternates with the outer column). `body`/`documentElement` are never host
+  surfaces, and a floating host layer suppresses nested non-floating surfaces
+  (no glass on glass inside the settings dialog). `scripts/dom-snapshot.mjs`
+  normalizes exported byte counts to `<BYTES>` so the 30-state baseline is
+  machine-independent. Frost never gets the marker
   and keeps main's radii (popover 16px / dialog 20px); liquid uses 18px / 22px.
   Settings cards carry no diagonal sweep in either material (static rim, top
   thin light and bevel stay). Settings page under SwiftShader is ~54–56fps in

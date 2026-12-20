@@ -105,6 +105,19 @@ describe('nested surface suppression', () => {
     expect(nodes.has(card)).toBe(true)
     expect(nodes.has(nested)).toBe(false)
   })
+
+  it('drops a non-floating surface nested inside a floating panel', () => {
+    const dialog = {} as Element
+    const card = {} as Element
+    const nodes = new Map<Element, { kind: HostGlassKind; floating: boolean }>([
+      [dialog, { kind: 'panel', floating: true }],
+      [card, { kind: 'sidebar', floating: false }],
+    ])
+    const parents = new Map<Element, Element | null>([[dialog, null], [card, dialog]])
+    dropNestedSurfaces(nodes, (el) => parents.get(el) ?? null)
+    expect(nodes.has(dialog)).toBe(true)
+    expect(nodes.has(card)).toBe(false)
+  })
 })
 
 describe('classifyContainer', () => {
@@ -112,6 +125,9 @@ describe('classifyContainer', () => {
     expect(classifyContainer({ width: 1280, height: 800 }, viewport, false)).toBe('surface')
     expect(classifyContainer({ width: 260, height: 760 }, viewport, false)).toBe('sidebar')
     expect(classifyContainer({ width: 900, height: 700 }, viewport, false)).toBe('panel')
+    // With the sidebar collapsed the centre panel spans 95.6% of the viewport;
+    // it is still a panel, not a second full-window frame.
+    expect(classifyContainer({ width: 1224, height: 822 }, { width: 1280, height: 822 }, false)).toBe('panel')
   })
 
   it('falls back to input and card for the smaller surfaces', () => {

@@ -664,46 +664,170 @@ describe('glass engine performance guards', () => {
     disposeGlassDocument(doc as never)
   })
 
-  it('drops a duplicate base wrapper with the same rect instead of stacking two base fills', () => {
-    installHTMLElement()
-    const doc = new GlassDocument()
-    const outer = new GlassElement(doc, 'div').addClass('host-sidebar')
-    outer.backgroundColor = 'rgba(255, 255, 255, 0.62)'
-    outer.setRect(280, 822, 0, 0)
-    doc.body.appendChild(outer)
-    const inner = new GlassElement(doc, 'div').addClass('host-sidebar-inner')
-    inner.backgroundColor = 'rgba(255, 255, 255, 0.62)'
-    inner.setRect(280, 822, 0, 0)
-    outer.appendChild(inner)
-    doc.hitStack = [inner]
-    const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
-    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
-    expect(inner.getAttribute('data-vx-glass')).toBe('sidebar')
-
-    // The tagged inner root is transparent now, so the colour probe finds the
-    // outer wrapper; it shares the exact rect and must be dropped.
-    inner.backgroundColor = 'rgba(0, 0, 0, 0)'
-    doc.hitStack = [outer]
-    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
-    expect(inner.getAttribute('data-vx-glass')).toBe('sidebar')
-    expect(outer.getAttribute('data-vx-glass')).toBeNull()
-    disposeGlassDocument(doc as never)
-  })
-
-  it('re-runs sync when fill colours change even if their count is unchanged', () => {
+  it('keeps tagged host surfaces across a fill-set change and discovers new ones with the new fills', () => {
     installHTMLElement()
     const doc = new GlassDocument()
     const { host } = setupHostAndPopover(doc)
     vi.spyOn(Date, 'now').mockReturnValue(1000)
     syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
     expect(host.getAttribute('data-vx-glass')).not.toBeNull()
+
+    const newcomer = new GlassElement(doc, 'div').addClass('host-card-new')
+    newcomer.backgroundColor = 'rgba(10, 20, 30, 0.5)'
+    newcomer.setRect(160, 120, 300, 300)
+    doc.body.appendChild(newcomer)
+    doc.hitStack = [newcomer]
     syncGlassDocument(doc as never, {
       liquid: true,
       fills: [{ r: 10, g: 20, b: 30, a: 0.5 }],
-      dark: false,
+      dark: true,
       hostSurfaces: true,
     })
-    expect(host.getAttribute('data-vx-glass')).toBeNull()
+    // A theme switch changes the fill set but must not drop the already tagged
+    // surface; the new fill set still discovers surfaces that were untagged.
+    expect(host.getAttribute('data-vx-glass')).not.toBeNull()
+    expect(newcomer.getAttribute('data-vx-glass')).toBe('card')
+    disposeGlassDocument(doc as never)
+  })
+})
+
+describe('host surface deterministic ownership', () => {
+  const LIGHT_FRAME = { r: 233, g: 235, b: 238, a: 0.25 }
+  const LIGHT_SIDEBAR = { r: 214, g: 218, b: 223, a: 0.27 }
+  const DARK_FRAME = { r: 28, g: 33, b: 43, a: 0.46 }
+  const DARK_SIDEBAR = { r: 20, g: 24, b: 32, a: 0.48 }
+
+  function setupShell(doc: GlassDocument) {
+    const frame = new GlassElement(doc, 'div').addClass('host-frame')
+    frame.setRect(1280, 822, 0, 0)
+    doc.body.appendChild(frame)
+    const sidebarCol = new GlassElement(doc, 'div').addClass('host-sidebar-col')
+    sidebarCol.setRect(280, 822, 0, 0)
+    frame.appendChild(sidebarCol)
+    const wrapper = new GlassElement(doc, 'div').addClass('host-sidebar-wrapper')
+    wrapper.setRect(0, 0, 0, 0)
+    sidebarCol.appendChild(wrapper)
+    const sidebarInner = new GlassElement(doc, 'div').addClass('host-sidebar-inner')
+    sidebarInner.setRect(280, 822, 0, 0)
+    wrapper.appendChild(sidebarInner)
+    const panel = new GlassElement(doc, 'div').addClass('host-panel')
+    panel.setRect(1000, 822, 280, 0)
+    frame.appendChild(panel)
+    doc.hitStack = [sidebarInner, sidebarCol, panel, frame]
+
+    let theme: 'light' | 'dark' = 'light'
+    const hostFill = (el: GlassElement): string => {
+      const sidebar = el === sidebarCol || el === sidebarInner
+      const fill = theme === 'dark'
+        ? (sidebar ? DARK_SIDEBAR : DARK_FRAME)
+        : (sidebar ? LIGHT_SIDEBAR : LIGHT_FRAME)
+      return `rgba(${fill.r}, ${fill.g}, ${fill.b}, ${fill.a})`
+    }
+    // Emulate the production stylesheet: a tagged base shell becomes transparent
+    // (plus a gradient fill), so the colour probe can no longer see it.
+    const reflect = (): void => {
+      for (const el of [frame, sidebarCol, sidebarInner, panel]) {
+        el.backgroundColor = el.hasAttribute('data-vx-glass') ? 'rgba(0, 0, 0, 0)' : hostFill(el)
+      }
+    }
+    const sync = (dark: boolean): void => {
+      theme = dark ? 'dark' : 'light'
+      syncGlassDocument(doc as never, {
+        liquid: true,
+        fills: dark ? [DARK_FRAME, DARK_SIDEBAR] : [LIGHT_FRAME, LIGHT_SIDEBAR],
+        dark,
+        hostSurfaces: true,
+      })
+      reflect()
+    }
+    const owners = () => ({
+      frame: frame.getAttribute('data-vx-glass'),
+      sidebarCol: sidebarCol.getAttribute('data-vx-glass'),
+      sidebarInner: sidebarInner.getAttribute('data-vx-glass'),
+      panel: panel.getAttribute('data-vx-glass'),
+      sidebarTags: [sidebarCol, sidebarInner].filter((el) => el.hasAttribute('data-vx-glass')).length,
+    })
+    reflect()
+    // The document body can carry the same translucent token fill; it is the
+    // page canvas, never a host surface, and must be skipped even when sampled.
+    doc.body.backgroundColor = 'rgba(233, 235, 238, 0.25)'
+    doc.body.setRect(1280, 822, 0, 0)
+    doc.hitStack = [sidebarInner, sidebarCol, panel, frame, doc.body]
+    return { frame, sidebarCol, sidebarInner, panel, sync, owners }
+  }
+
+  it('keeps exactly one frame/sidebar/panel tag across light → dark → light, resize, collapse/expand and settings open/close', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const shell = setupShell(doc)
+    let now = 1000
+    vi.spyOn(Date, 'now').mockImplementation(() => { now += 1000; return now })
+    const removals: string[] = []
+    for (const el of [shell.frame, shell.sidebarCol, shell.panel]) {
+      vi.spyOn(el, 'removeAttribute').mockImplementation((name: string) => {
+        removals.push(name)
+        el.attrs.delete(name)
+      })
+    }
+
+    shell.sync(false)
+    expect(shell.owners()).toEqual({
+      frame: 'surface',
+      sidebarCol: 'sidebar',
+      sidebarInner: null,
+      panel: 'panel',
+      sidebarTags: 1,
+    })
+    removals.length = 0
+
+    // Light → dark → light: fill set changes every time; the tagged owners must
+    // survive because their CSS background is transparent, and the sidebar
+    // owner must not switch to the inner root.
+    shell.sync(true)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+    shell.sync(false)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+    expect(removals).not.toContain('data-vx-glass')
+
+    // Resize: geometry and classification change, ownership stays put.
+    doc.defaultView.innerWidth = 1440
+    doc.defaultView.innerHeight = 900
+    shell.frame.setRect(1440, 900, 0, 0)
+    shell.sidebarCol.setRect(300, 900, 0, 0)
+    shell.sidebarInner.setRect(300, 900, 0, 0)
+    shell.panel.setRect(1140, 900, 300, 0)
+    shell.sync(false)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+
+    // Settings open/close adds and removes a floating host panel; the three
+    // base shells keep their tags throughout.
+    const settings = new GlassElement(doc, 'div')
+    settings.setAttribute('role', 'dialog')
+    settings.setRect(980, 700, 200, 80)
+    doc.body.appendChild(settings)
+    shell.sync(false)
+    expect(settings.getAttribute('data-vx-glass')).toBe('panel')
+    expect(settings.getAttribute('data-vx-glass-float')).toBe('1')
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+    settings.remove()
+    shell.sync(false)
+    expect(settings.hasAttribute('data-vx-glass')).toBe(false)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+
+    // Sidebar collapse shrinks the column to its rail (56px) and adds the
+    // collapsed class to the inner root; the outer column keeps the single
+    // sidebar tag and frame/panel stay put. Expanding keeps the same owners.
+    shell.sidebarCol.setRect(56, 900, 0, 0)
+    shell.sidebarInner.setRect(55, 900, 0, 0)
+    shell.sync(false)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+    shell.sidebarCol.setRect(300, 900, 0, 0)
+    shell.sidebarInner.setRect(300, 900, 0, 0)
+    shell.sync(false)
+    expect(shell.owners()).toEqual({ frame: 'surface', sidebarCol: 'sidebar', sidebarInner: null, panel: 'panel', sidebarTags: 1 })
+    expect(doc.body.hasAttribute('data-vx-glass')).toBe(false)
+    // No core shell lost its tag at any point in the whole sequence.
+    expect(removals).not.toContain('data-vx-glass')
     disposeGlassDocument(doc as never)
   })
 })

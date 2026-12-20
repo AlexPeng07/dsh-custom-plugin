@@ -643,7 +643,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    highlight (::before) without adding a second backdrop pass. */
 .vx-liquid [data-vx-glass='composer'] {
   --vx-host-filter: var(--dsw-menu-backdrop-filter);
-  --vx-rim-bg: var(--vx-rim-bg-static);
   position: relative;
   isolation: isolate;
   overflow: visible;
