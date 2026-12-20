@@ -73,7 +73,7 @@ export function lensExcludedKind(kind: string | null): boolean {
  *
  * Only topmost floating layers (dialogs, menus, popovers, toasts, tooltips)
  * receive the SVG SDF lens. Raised cards/inputs stay on the static raised
- * material (fill, top thin light, 4px bevel, soft shadows, hover sweep) with
+ * material (fill, top thin light, 4px bevel, soft shadows) with
  * no per-frame displacement. Blocked backdrop roots, nested sheets,
  * overlapping clusters, oversized surfaces, excluded shells and the
  * two-surface budget all keep the liquid body without a lens. */

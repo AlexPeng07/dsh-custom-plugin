@@ -225,17 +225,22 @@ daily token usage.
   menus/dialogs are not tagged and get no specular rim either. The page renderer also gets a bounded self-heal
   (three retries) if its first DOM append is lost while the shell settles.
 - **Pointer motion and row hover (2026-12-20).** While the pointer moves in
-  liquid mode, floating surfaces carry `data-vx-glass-frozen`: their
-  `backdrop-filter` drops to a pure `blur(4px)` (no saturate/brightness, no
-  inline SVG lens), `--vx-light-*` is not written, and list rows use a
-  composited `::before` hover highlight with both the row and pseudo
-  transitions set to `none` (instant hover switch). This prevents row hover
-  transitions from repainting the dialog and re-rasterizing its backdrop pass.
-  After 150ms idle the attribute is removed, the final highlight is committed
-  once and the full lens/filter is restored. Frost never gets the frozen
-  attribute and keeps main's radii (popover 16px / dialog 20px); liquid uses
-  18px / 22px. Settings page under SwiftShader is ~54–56fps in both materials
-  (baseline limitation, not a blocker).
+  liquid mode, floating surfaces carry `data-vx-glass-frozen` only as a
+  motion marker: list rows use a composited `::before` hover highlight with
+  both the row and pseudo transitions set to `none` (instant hover switch), and
+  `--vx-light-*` is not written until the pointer settles. The marker must
+  **not** swap `backdrop-filter`, drop the inline SVG lens or change
+  `data-vx-glass-mode`: doing that on every move rebuilt the filter chain and
+  re-rasterized the backdrop (the 0.14.0 Desktop jitter). After 150ms idle the
+  marker is removed and the final highlight is written once. Host surfaces
+  already carrying `data-vx-glass` are preserved across scans (and duplicate
+  base wrappers with the same rect are dropped) because the tagged stylesheet
+  makes their background transparent, which otherwise made the colour probe
+  untag/retag frame/sidebar/panel on every scan. Frost never gets the marker
+  and keeps main's radii (popover 16px / dialog 20px); liquid uses 18px / 22px.
+  Settings cards carry no diagonal sweep in either material (static rim, top
+  thin light and bevel stay). Settings page under SwiftShader is ~54–56fps in
+  both materials (baseline limitation, not a blocker).
 - Every anchored card shares one shell in `styles.ts`: `.vx-popover` is a flex
   column with `overflow:hidden`, the head is `12px 14px 6px`, the single
   scrolling `.vx-pop-body` is `4px 14px 10px`, and an optional `.vx-pop-foot`

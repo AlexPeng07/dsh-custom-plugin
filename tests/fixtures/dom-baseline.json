@@ -312732,9 +312732,7 @@
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol",
-                          "data-vx-glass": "sidebar",
-                          "data-vx-glass-mode": "liquid-body"
+                          "class": "pI_x6G_sidebarCol"
                         },
                         "children": [
                           {
@@ -312747,6 +312745,8 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
+                                  "data-vx-glass": "sidebar",
+                                  "data-vx-glass-mode": "liquid-body",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -314279,7 +314279,10 @@
                                       {
                                         "attributes": {
                                           "class": "wSkVaW_root",
-                                          "data-phase": "active"
+                                          "data-phase": "active",
+                                          "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "liquid-body"
                                         },
                                         "children": [
                                           {
@@ -322936,9 +322939,7 @@
                     "children": [
                       {
                         "attributes": {
-                          "class": "pI_x6G_sidebarCol",
-                          "data-vx-glass": "sidebar",
-                          "data-vx-glass-mode": "liquid-body"
+                          "class": "pI_x6G_sidebarCol"
                         },
                         "children": [
                           {
@@ -322951,6 +322952,8 @@
                               {
                                 "attributes": {
                                   "class": "hHd-Xa_root hHd-Xa_quietBars",
+                                  "data-vx-glass": "sidebar",
+                                  "data-vx-glass-mode": "liquid-body",
                                   "style": "width: 280px;"
                                 },
                                 "children": [
@@ -324483,7 +324486,10 @@
                                       {
                                         "attributes": {
                                           "class": "wSkVaW_root",
-                                          "data-phase": "active"
+                                          "data-phase": "active",
+                                          "data-vx-glass": "panel",
+                                          "data-vx-glass-light": "after",
+                                          "data-vx-glass-mode": "liquid-body"
                                         },
                                         "children": [
                                           {

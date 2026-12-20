@@ -182,13 +182,12 @@ describe('STATIC_CSS invariants', () => {
     expect(mask?.body).not.toContain('backdrop-filter')
   })
 
-  it('suspends the full floating backdrop pass while the pointer is moving', () => {
-    const frozen = all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen]')
-    expect(frozen).toBeDefined()
-    expect(frozen?.body).toContain('backdrop-filter: blur(4px) !important')
-    expect(frozen?.body).not.toContain('saturate')
-    expect(frozen?.body).not.toContain('brightness')
-    // Row hover inside the frozen surface uses an instant composited opacity
+  it('keeps the floating backdrop chain stable while the pointer is moving', () => {
+    // Motion must never swap the filter chain: a frozen backdrop-filter override
+    // rebuilt the filter chain and re-rasterized the backdrop on every move.
+    expect(all.some((r) => r.selector === '.vx-liquid [data-vx-glass-frozen]')).toBe(false)
+    expect(STATIC_CSS).not.toContain('backdrop-filter: blur(4px) !important')
+    // Row hover inside the moving surface uses an instant composited opacity
     // switch (no transition) so sweeping the list cannot repaint the dialog.
     const row = all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen] .vx-list-item')
     expect(row?.body).toContain('transition: none !important')
@@ -202,6 +201,15 @@ describe('STATIC_CSS invariants', () => {
     expect(pseudo?.body).toContain('will-change: opacity')
     expect(pseudo?.body).toContain('z-index: -1')
     expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-frozen] .vx-list-item:hover::before')?.body).toContain('opacity: 1')
+  })
+
+  it('does not paint a diagonal sweep on settings cards', () => {
+    expect(STATIC_CSS).not.toContain('115deg')
+    expect(STATIC_CSS).not.toContain('background-position: 120% 0')
+    const cardBefore = all.find((r) => r.selector === '.vx-liquid .vx-settings-page.vx-glass-on .vx-card::before')
+    expect(cardBefore?.body).toContain('--vx-liquid-card-top-light')
+    expect(cardBefore?.body).toContain('--vx-liquid-card-fill')
+    expect(cardBefore?.body).not.toContain('linear-gradient(115deg')
   })
 
   it('ships entrance/exit motion for every floating surface', () => {

@@ -23,7 +23,7 @@
  */
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
-import { HOST_COMPOSER_SELECTOR, PLUGIN_OWNED_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
+import { HOST_COMPOSER_SELECTOR, HOST_STRUCTURAL_SHELL_SELECTOR, PLUGIN_OWNED_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassKind, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
 import { liquidBlurForArea, liquidFilterChain, lensEligible, pluginSurfacePolicy, pluginSurfaceRole, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
@@ -104,6 +104,9 @@ interface EngineState {
   /** Floating surfaces carrying `data-vx-glass-frozen` while the pointer moves. */
   frozen: Set<HTMLElement>
   lastOptionsKey: string
+  /** Fill-set signature of the last host scan; a changed fill set invalidates
+   * preserved host tags so a re-themed material is re-discovered. */
+  lastFillsKey: string
   lastRunAt: number
   /** Previous material tier, to detect a liquid -> frost switch. */
   lastLiquid: boolean | null
@@ -192,11 +195,12 @@ const MOTION_FROZEN_SELECTOR = [
   "[data-vx-glass='toast']",
 ].join(', ')
 
-/** Enter pointer motion: suspend every floating backdrop pass down to a pure
- * 4px blur (the fill, rim and highlight stay) and stop writing light
- * variables. A continuous move then costs no per-frame displacement rebuild,
- * saturation/brightness pass or gradient repaint; the idle timer restores the
- * full material after the pointer settles. */
+/** Enter pointer motion: mark floating surfaces as moving so descendant row
+ * hover switches instantly (no transition frames) and no highlight variables
+ * are written until the pointer settles. The backdrop-filter chain, the
+ * inline SVG lens and the material mode are deliberately left untouched:
+ * swapping them on every move re-rasterized the backdrop and rebuilt layers
+ * on each interaction. */
 function freezeFloatingSurfaces(state: EngineState): void {
   const options = state.options
   if (options === null || !options.liquid) return
@@ -205,8 +209,6 @@ function freezeFloatingSurfaces(state: EngineState): void {
     if (!el.isConnected || state.frozen.has(el)) continue
     state.frozen.add(el)
     el.setAttribute('data-vx-glass-frozen', '1')
-    if (el.getAttribute('data-vx-glass-mode') === 'liquid') el.setAttribute('data-vx-glass-mode', 'liquid-body')
-    if (state.inlined.delete(el)) clearInline(el)
   }
 }
 
@@ -229,14 +231,18 @@ function applyPointerHighlight(state: EngineState): void {
   const rect = state.lightRect
   const px = pending.x - rect.left
   const py = pending.y - rect.top
-  surface.style.setProperty('--vx-light-x', `${Math.round(px)}px`)
-  surface.style.setProperty('--vx-light-y', `${Math.round(py)}px`)
-  const angle = (Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180) / Math.PI + 90
-  surface.style.setProperty('--vx-light-angle', `${Math.round(angle)}deg`)
+  const x = `${Math.round(px)}px`
+  const y = `${Math.round(py)}px`
+  const angle = `${Math.round((Math.atan2(py - rect.height / 2, px - rect.width / 2) * 180) / Math.PI + 90)}deg`
+  // Write only changed values: a repeated click at the same spot must not
+  // invalidate the surface's inline style again.
+  if (surface.style.getPropertyValue('--vx-light-x') !== x) surface.style.setProperty('--vx-light-x', x)
+  if (surface.style.getPropertyValue('--vx-light-y') !== y) surface.style.setProperty('--vx-light-y', y)
+  if (surface.style.getPropertyValue('--vx-light-angle') !== angle) surface.style.setProperty('--vx-light-angle', angle)
 }
 
-/** Pointer stopped: restore the full floating material and commit the final
- * highlight once. */
+/** Pointer stopped: clear the motion marker and commit the final highlight
+ * once (the filter chain never left its resting state). */
 function settlePointer(state: EngineState): void {
   state.motionActive = false
   const frozen = Array.from(state.frozen)
@@ -244,7 +250,6 @@ function settlePointer(state: EngineState): void {
   for (const el of frozen) el.removeAttribute('data-vx-glass-frozen')
   applyPointerHighlight(state)
   state.pendingPointer = null
-  if (frozen.length > 0 && state.options !== null) runSync(state, true)
 }
 
 function watchGeometry(state: EngineState, el: HTMLElement, watch: boolean): void {
@@ -297,6 +302,14 @@ function isFloatingSurface(el: HTMLElement): boolean {
 
 function isPluginSurfaceKind(kind: string | null): kind is PluginSurfaceKind {
   return kind !== null && PLUGIN_SURFACE_MANIFEST.some((entry) => entry.id === kind)
+}
+
+const HOST_GLASS_KINDS: readonly HostGlassKind[] = [
+  'surface', 'sidebar', 'panel', 'dialog', 'menu', 'tooltip', 'toast', 'card', 'input', 'composer',
+]
+
+function isHostGlassKind(kind: string | null): kind is HostGlassKind {
+  return kind !== null && (HOST_GLASS_KINDS as readonly string[]).includes(kind)
 }
 
 /** Host kind recorded on a surface, or the plugin kind resolved from the
@@ -452,8 +465,57 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
         || (!options.liquid && el.closest(HOST_COMPOSER_SELECTOR) !== null),
     })
     : []
+  const preserved: HostGlassTarget[] = []
+  if (options.hostSurfaces && options.fills.length > 0) {
+    const fillsKey = options.fills.map((fill) => `${fill.r},${fill.g},${fill.b},${fill.a}`).join(';')
+    const sameFills = fillsKey === state.lastFillsKey
+    state.lastFillsKey = fillsKey
+    if (sameFills) {
+      // Keep surfaces already carrying our tag even when a scan cannot see them
+      // (our own stylesheet replaced their background, or a modal covers the
+      // viewport). Dropping and re-adding the tag on alternating passes
+      // flickers every base shell's fill/shadow and the settings sheet's
+      // material. A changed fill set re-discovers from scratch.
+      const known = new Set(targets.map((target) => target.el))
+      for (const el of state.tagged) {
+        if (!el.isConnected || known.has(el)) continue
+        const kind = el.getAttribute('data-vx-glass')
+        if (!isHostGlassKind(kind)) continue
+        if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.width < 8 || rect.height < 8) continue
+        preserved.push({ el, kind, floating: el.hasAttribute('data-vx-glass-float') })
+        known.add(el)
+      }
+    }
+  } else {
+    state.lastFillsKey = ''
+  }
+  // Tagged surfaces win over a newly probed wrapper with the same geometry:
+  // host shells nest wrapper + inner root that share one rect, and tagging
+  // both would stack two base fills/shadows on the same region. A genuinely
+  // different region (full-window frame vs sidebar/centre panel) still keeps
+  // both surfaces.
+  const mergedTargets: HostGlassTarget[] = []
+  const baseRects: Array<{ kind: HostGlassKind; rect: DOMRect }> = []
+  for (const target of [...preserved, ...targets]) {
+    const base = target.kind === 'surface' || target.kind === 'sidebar' || target.kind === 'panel'
+    if (!base || target.floating) {
+      mergedTargets.push(target)
+      continue
+    }
+    const rect = target.el.getBoundingClientRect()
+    const duplicate = baseRects.some((other) => other.kind === target.kind
+      && Math.abs(other.rect.left - rect.left) <= 8
+      && Math.abs(other.rect.top - rect.top) <= 8
+      && Math.abs(other.rect.right - rect.right) <= 8
+      && Math.abs(other.rect.bottom - rect.bottom) <= 8)
+    if (duplicate) continue
+    baseRects.push({ kind: target.kind, rect })
+    mergedTargets.push(target)
+  }
   const next = new Set<HTMLElement>()
-  for (const target of targets) {
+  for (const target of mergedTargets) {
     // A host surface with its own inline backdrop-filter (Modal's inline
     // `backdrop-filter: none`) is left completely untouched: no tag, no float,
     // no rim, no ::after.
@@ -621,7 +683,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     const blocked = backdropRootBlocked(el, view, styleOf)
     // Only a host-provided inline filter blocks the lens; our own lensed
     // surface carries an inline url(#vx-lg-…) chain between scans.
-    const inlineFilter = !state.inlined.has(el) && !state.frozen.has(el) && hasInlineBackdropFilter(el)
+    const inlineFilter = !state.inlined.has(el) && hasInlineBackdropFilter(el)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
     const policyAllowsLens = pluginPolicy === null || pluginPolicy.lens
     const wantLiquid = policyAllowsLens && lensEligible({
@@ -635,15 +697,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       area,
       claimedCount: claimed.length,
     })
-    const frozen = state.frozen.has(el) && options.liquid
-    if (frozen) {
-      // Pointer is moving: the frozen attribute reduces the floating filter to
-      // pure blur(4px), and no inline lens is kept until the idle restore.
-      if (state.inlined.delete(el)) clearInline(el)
-      const mode = surfaceMode(options.liquid, false)
-      if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
-      state.modeMarked.add(el)
-    } else if (wantLiquid) {
+    if (wantLiquid) {
       const radius = parseFloat(styleOf(el).borderTopLeftRadius) || 0
       const geometry = liquidGeometry(rect.width, rect.height, radius, 'floating')
       const id = liquidFilterId(geometry)
@@ -800,6 +854,7 @@ function createState(doc: Document): EngineState {
     motionActive: false,
     frozen: new Set(),
     lastOptionsKey: '',
+    lastFillsKey: '',
     lastRunAt: 0,
     lastLiquid: null,
   }

@@ -636,6 +636,60 @@ describe('glass engine performance guards', () => {
     disposeGlassDocument(doc as never)
   })
 
+  it('keeps tagged host surfaces on repeated syncs when the tagged fill is transparent or covered', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const host = new GlassElement(doc, 'div').addClass('host-panel')
+    host.ownBackdrop = 'none'
+    host.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    host.setRect(160, 120, 200, 200)
+    doc.body.appendChild(host)
+    doc.hitStack = [host]
+    const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+
+    // Our tagged CSS replaces the host background with a transparent fill, so
+    // the colour probe can no longer see the element. It must keep its tag.
+    host.backgroundColor = 'rgba(0, 0, 0, 0)'
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+    expect(host.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+
+    // A covering modal hides it from the sampling grid; it still must not be
+    // untagged and re-tagged on every pass.
+    doc.hitStack = []
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(host.getAttribute('data-vx-glass')).toBe('card')
+    disposeGlassDocument(doc as never)
+  })
+
+  it('drops a duplicate base wrapper with the same rect instead of stacking two base fills', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    const outer = new GlassElement(doc, 'div').addClass('host-sidebar')
+    outer.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    outer.setRect(280, 822, 0, 0)
+    doc.body.appendChild(outer)
+    const inner = new GlassElement(doc, 'div').addClass('host-sidebar-inner')
+    inner.backgroundColor = 'rgba(255, 255, 255, 0.62)'
+    inner.setRect(280, 822, 0, 0)
+    outer.appendChild(inner)
+    doc.hitStack = [inner]
+    const fills = [{ r: 255, g: 255, b: 255, a: 0.62 }]
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(inner.getAttribute('data-vx-glass')).toBe('sidebar')
+
+    // The tagged inner root is transparent now, so the colour probe finds the
+    // outer wrapper; it shares the exact rect and must be dropped.
+    inner.backgroundColor = 'rgba(0, 0, 0, 0)'
+    doc.hitStack = [outer]
+    syncGlassDocument(doc as never, { liquid: true, fills, dark: false, hostSurfaces: true })
+    expect(inner.getAttribute('data-vx-glass')).toBe('sidebar')
+    expect(outer.getAttribute('data-vx-glass')).toBeNull()
+    disposeGlassDocument(doc as never)
+  })
+
   it('re-runs sync when fill colours change even if their count is unchanged', () => {
     installHTMLElement()
     const doc = new GlassDocument()
@@ -655,7 +709,7 @@ describe('glass engine performance guards', () => {
 })
 
 describe('glass engine pointer motion', () => {
-  it('suspends floating filters and highlight writes while moving, restoring after settle', async () => {
+  it('keeps the floating filter chain stable while moving and writes highlight only after settle', async () => {
     installHTMLElement()
     ;(globalThis as unknown as { Element: typeof GlassElement }).Element = GlassElement
     const doc = new GlassDocument()
@@ -671,8 +725,9 @@ describe('glass engine pointer motion', () => {
     expect(listener).toBeDefined()
     listener?.({ clientX: 300, clientY: 220, target: popover })
     expect(popover.getAttribute('data-vx-glass-frozen')).toBe('1')
-    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
-    expect(popover.style.getPropertyValue('backdrop-filter')).toBe('')
+    // Motion never swaps the backdrop chain, material mode or inline lens.
+    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid')
+    expect(popover.style.getPropertyValue('backdrop-filter')).toContain('url(#')
     // No per-frame highlight write during motion.
     expect(popover.style.getPropertyValue('--vx-light-x')).toBe('')
 

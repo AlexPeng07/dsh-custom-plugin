@@ -394,8 +394,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
 /* Pointer highlight lives on the outermost material face: base +.10 at a
-   240px radius (140ms interpolation), floating +.12 at 180px (120ms). Raised
-   cards only get the light hover sweep below. */
+   240px radius (140ms interpolation), floating +.12 at 180px. Raised cards
+   stay on the static pane below. */
 .vx-liquid .vx-glass,
 .vx-liquid .vx-popover,
 .vx-liquid .vx-dialog,
@@ -403,7 +403,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   background-image:
     radial-gradient(180px circle at var(--vx-light-x, 50%) var(--vx-light-y, 0%), var(--vx-liquid-highlight), transparent 70%),
     var(--vx-liquid-fill);
-  transition: --vx-light-x 120ms linear, --vx-light-y 120ms linear, --vx-light-angle 120ms linear;
 }
 .vx-liquid .vx-settings-page {
   background-color: transparent;
@@ -627,7 +626,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     radial-gradient(180px circle at var(--vx-light-x, 50%) var(--vx-light-y, 0%), var(--vx-liquid-highlight), transparent 70%),
     var(--vx-liquid-fill);
   box-shadow: var(--vx-liquid-shadow);
-  transition: --vx-light-x 120ms linear, --vx-light-y 120ms linear, --vx-light-angle 120ms linear;
 }
 .vx-liquid [data-vx-glass='surface'],
 .vx-liquid [data-vx-glass='sidebar'],
@@ -645,6 +643,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    highlight (::before) without adding a second backdrop pass. */
 .vx-liquid [data-vx-glass='composer'] {
   --vx-host-filter: var(--dsw-menu-backdrop-filter);
+  --vx-rim-bg: var(--vx-rim-bg-static);
   position: relative;
   isolation: isolate;
   overflow: visible;
@@ -764,7 +763,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     linear-gradient(180deg, var(--vx-liquid-card-top-light) 0 1.25px, transparent 1.25px),
     var(--vx-raised-fill);
   filter: blur(2.5px);
-  transition: filter .18s var(--vx-ease-out, ease);
 }
 .vx-liquid .vx-prompt-card::after,
 .vx-liquid .vx-format-card::after,
@@ -833,18 +831,12 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid .vx-settings-nav-item:hover::before {
   opacity: 1;
 }
-/* Pointer motion suspends the full floating backdrop pass: while the pointer
-   keeps moving, floating surfaces keep fill, rim and highlight with only a
-   pure 4px blur (no saturate/brightness, no displacement lens) and no per-frame
-   highlight repaint. The engine removes this attribute after the pointer
-   settles and the full material returns. A/B on SwiftShader showed no-filter
-   lost too much contrast (underlying copy showed through sharply), while
-   pure blur(4px) stayed at the 60fps budget. */
-.vx-liquid [data-vx-glass-frozen] {
-  -webkit-backdrop-filter: blur(4px) !important;
-  backdrop-filter: blur(4px) !important;
-}
-/* Row hover inside a frozen floating surface must not repaint the dialog:
+/* Pointer motion only marks floating surfaces as moving: the backdrop-filter
+   chain, inline SVG lens and material mode stay untouched (swapping them per
+   interaction rebuilt the filter chain and re-rasterized the backdrop on
+   Desktop). The marker only makes row hover inside the surface switch in one
+   composited frame instead of animating. */
+/* Row hover inside a moving floating surface must not repaint the dialog:
    a background-color transition on the row invalidated the dialog's paint
    every frame, and each paint re-rasterized its backdrop pass (traced: 42
    dialog paints / 247 ms raster in 2.5 s vs 1 paint / 7 ms after this rule).
@@ -1289,8 +1281,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 /* Liquid settings cards are raised glass panes: fill + 1.25px linear top light
    live on a blurred ::before so the boundary feathers over 4–6px; the shadow
    carries a 4px inner bevel, soft top highlight, bottom inner shade and
-   spread-0 outer shadows; hover adds a light CSS-only specular sweep. No 1px
-   white ring, no conic rim, no backdrop-filter. */
+   spread-0 outer shadows. No diagonal sweep, no 1px white ring, no conic rim,
+   no backdrop-filter. */
 .vx-liquid .vx-settings-page.vx-glass-on .vx-card {
   position: relative;
   background: transparent;
@@ -1308,17 +1300,9 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   border-radius: inherit;
   pointer-events: none;
   background-image:
-    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .08) 47%, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .08) 53%, transparent 62%),
     linear-gradient(180deg, var(--vx-liquid-card-top-light) 0 1.25px, transparent 1.25px),
     var(--vx-liquid-card-fill);
-  background-size: 220% 100%, auto, auto;
-  background-position: 120% 0, 0 0, 0 0;
   filter: blur(2.5px);
-  transition: background-position .45s var(--vx-ease-out, ease);
-}
-.vx-liquid .vx-settings-page.vx-glass-on .vx-card:hover::before,
-.vx-liquid .vx-settings-page.vx-glass-on .vx-card:focus-within::before {
-  background-position: 30% 0, 0 0, 0 0;
 }
 .vx-liquid .vx-settings-page.vx-glass-on .vx-card::after {
   content: '';
