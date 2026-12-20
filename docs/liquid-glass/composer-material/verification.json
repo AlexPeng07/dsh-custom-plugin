@@ -1,0 +1,289 @@
+{
+  "generatedAt": "2026-12-20",
+  "branch": "feat/composer-material",
+  "baseMain": "b5d48ea (workspace snapshot of main; tree equivalent to 8cc300e + showcase captures)",
+  "moduleDecoupling": {
+    "manifest": "src/client/glass/host-surfaces.ts: PLUGIN_SURFACE_MANIFEST (13 entries), HOST_COMPOSER_SELECTOR, HOST_COMPOSER_SEAT_SELECTOR",
+    "policy": "src/client/glass/glass-policy.ts: pluginSurfaceRole / pluginSurfacePolicy (base/raised/floating/flat; composer host-token policy; inputs inset rim; rows flat)",
+    "boundaries": "tests/architecture.spec.ts, client-boundaries.spec.ts, render-boundaries.spec.ts, host-boundaries.spec.ts all green; features/ui import glass-engine guard added; no new cross-layer imports"
+  },
+  "canaries": [
+    {
+      "version": "0.3.0-rc.4",
+      "verdict": "PASS",
+      "note": "1 probe skipped by the canary script (browser rendering pass is covered separately by the live dsh runs)"
+    },
+    {
+      "version": "0.3.0-rc.3",
+      "verdict": "PASS",
+      "note": "1 probe skipped by the canary script (browser rendering pass is covered separately by the live dsh runs)"
+    },
+    {
+      "version": "0.2.1-rc.5",
+      "verdict": "PASS",
+      "note": "1 probe skipped by the canary script (browser rendering pass is covered separately by the live dsh runs)"
+    }
+  ],
+  "frostParity": {
+    "computedStyles": "identical before/after in frost mode (only dynamic timestamp and Mermaid node id text differ)",
+    "screenshots": "settings pages differ by max 2-4/255 JPEG-level noise (live clock bleed through translucent panel); folders popover has one 6x11 CSS px region (85 pixels) from live caret/clock; no material property changed",
+    "mainVsBranchReference": "docs/liquid-glass/frost-compare/compare.json: popover/command/settings/session changed=0"
+  },
+  "performance": {
+    "config": {
+      "bgFx": "none"
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 822,
+      "dpr": 1
+    },
+    "scenarios": {
+      "frost-typing-8s": {
+        "frames": 487,
+        "durationMs": 8100,
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over20ms": 0,
+        "over33ms": 0,
+        "over33Pct": 0,
+        "wallMs": 8103
+      },
+      "frost-scroll-info": {
+        "x": 779,
+        "y": 449,
+        "scrollHeight": 2058,
+        "clientHeight": 746
+      },
+      "frost-scroll-8s": {
+        "frames": 489,
+        "durationMs": 8150,
+        "fps": 59.88,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 33.3,
+        "over20ms": 1,
+        "over33ms": 0,
+        "over33Pct": 0,
+        "wallMs": 8168
+      },
+      "frost-toggle-popover-8s": {
+        "frames": 516,
+        "durationMs": 8583,
+        "fps": 60,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over20ms": 0,
+        "over33ms": 0,
+        "over33Pct": 0,
+        "wallMs": 8601
+      },
+      "liquid-typing-8s": {
+        "frames": 487,
+        "durationMs": 8116,
+        "fps": 59.88,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.29,
+        "over20ms": 1,
+        "over33ms": 0,
+        "over33Pct": 0,
+        "wallMs": 8106
+      },
+      "liquid-scroll-info": {
+        "x": 779,
+        "y": 449,
+        "scrollHeight": 2198,
+        "clientHeight": 746
+      },
+      "liquid-scroll-8s": {
+        "frames": 489,
+        "durationMs": 8150,
+        "fps": 59.88,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.2,
+        "wallMs": 8166
+      },
+      "liquid-toggle-popover-8s": {
+        "frames": 515,
+        "durationMs": 8583,
+        "fps": 59.89,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over20ms": 1,
+        "over33ms": 1,
+        "over33Pct": 0.19,
+        "wallMs": 8599
+      }
+    },
+    "relativeDropPct": {
+      "typing": 0.2,
+      "scroll": 0,
+      "toggle": 0.18
+    },
+    "acceptance": {
+      "minFps": 59.88,
+      "maxP95": 16.8,
+      "maxRelativeDropPct": 0.2
+    },
+    "errors": {
+      "console": [],
+      "page": [],
+      "bad": []
+    }
+  },
+  "audit": {
+    "rows": 26,
+    "fixedSurfaces": [
+      "[data-vx-glass='composer']",
+      ".vx-header-btn（个性化 / 提示词）",
+      ".vx-balance-text",
+      ".vx-foot-btn",
+      ".vx-mmd-btn",
+      ".vx-input / .vx-textarea（搜索、提示词工具栏、重命名、弹窗、预算）",
+      ".vx-prompt-card",
+      ".vx-format-card",
+      ".vx-count-cell",
+      ".vx-card（用量 / 导出 / 备份）",
+      ".vx-dialog .vx-input",
+      ".vx-dialog .vx-button-ghost / .vx-button-secondary"
+    ],
+    "unchanged": [
+      {
+        "selector": "[data-composer-card] button",
+        "status": "host-owned-untouched"
+      },
+      {
+        "selector": ".vx-chip",
+        "status": "not-present-live"
+      },
+      {
+        "selector": ".vx-mmd-wrap / .vx-mmd-bar",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": "#vx-search-results .vx-list-item",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": ".vx-prompt-row",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": ".vx-folder-head / .vx-item-row",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": ".vx-table",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": ".vx-dialog",
+        "status": "floating-unchanged"
+      },
+      {
+        "selector": ".vx-toast",
+        "status": "floating-unchanged"
+      },
+      {
+        "selector": ".vx-empty",
+        "status": "flat-unchanged"
+      },
+      {
+        "selector": ".vx-settings-page",
+        "status": "base-unchanged"
+      },
+      {
+        "selector": ".vx-popover（余额 / 提示词 / 文件夹）",
+        "status": "floating-unchanged"
+      },
+      {
+        "selector": "[data-composer-seat]",
+        "status": "structural-untouched"
+      },
+      {
+        "selector": ".EvIC1a_toBottom（aria-label=回到底部）",
+        "status": "host-owned-untouched"
+      }
+    ],
+    "errors": {
+      "before": {
+        "console": [],
+        "page": [],
+        "bad": []
+      },
+      "after": {
+        "console": [],
+        "page": [],
+        "bad": []
+      }
+    }
+  },
+  "coverageAdditions": {
+    "roles": [
+      "raised-button-small",
+      "raised-input",
+      "raised-plugin-card",
+      "flat-plugin-row"
+    ],
+    "checks": [
+      {
+        "name": "composer raised family keeps host token filter + cool fill + bevel + rim + highlight",
+        "pass": true
+      },
+      {
+        "name": "composer seat remains a filter-free structural shell",
+        "pass": true
+      },
+      {
+        "name": "small buttons use liquid fill + static rim without backdrop-filter",
+        "pass": true
+      },
+      {
+        "name": "mermaid toolbar button uses small-button family fill + rim",
+        "pass": true
+      },
+      {
+        "name": "inputs use raised fill + bevel shadow without backdrop-filter",
+        "pass": true
+      },
+      {
+        "name": "prompt cards use raised fill/top light ::before + static rim ::after",
+        "pass": true
+      },
+      {
+        "name": "export format cards use raised family without backdrop-filter",
+        "pass": true
+      },
+      {
+        "name": "backup preview count cells use raised family without backdrop-filter",
+        "pass": true
+      },
+      {
+        "name": "settings cards carry static directional rim while staying filter-free",
+        "pass": true
+      },
+      {
+        "name": "list rows stay flat with no filter and no material fill",
+        "pass": true
+      }
+    ],
+    "totalChecks": 28,
+    "passed": 28
+  },
+  "screenshots": "docs/liquid-glass/composer-material/ before/after pairs (composer light/dark, slash popup, multiline focus, session, prompts, export, backup preview, search, usage, folders tab/popover, batch modal, slash popup)"
+}

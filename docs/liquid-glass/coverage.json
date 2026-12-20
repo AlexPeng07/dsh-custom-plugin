@@ -1,5 +1,5 @@
 {
-  "generatedFrom": "dsh 0.3.0-rc.4 + headless Chrome",
+  "generatedFrom": "feat/composer-material unified surface audit (real dsh 0.3.0-rc.4, headless Chrome 157 SwiftShader, liquid mode, computed styles)",
   "coverage": [
     {
       "role": "base-shell",
@@ -27,19 +27,19 @@
       "expected": {
         "filter": "none",
         "fill": "--vx-liquid-card-fill rgba(248,250,253,.30→.22) light / 6.5% cool white dark; no radial pointer highlight",
-        "rim": "none (no conic rim); top 1.25px linear thin light + 4px bevel",
+        "rim": ".vx-card: static directional 13-stop rim via ::after; host card/input: no conic rim; top 1.25px linear thin light + 4px bevel",
         "shadow": "--vx-liquid-card-shadow (spread 0); hover sweep only"
       }
     },
     {
       "role": "raised-composer",
-      "selector": "[data-composer-card]",
+      "selector": "[data-vx-glass=\"composer\"]",
       "expected": {
-        "filter": "var(--dsw-menu-backdrop-filter) = blur(6px) saturate(1.20) brightness(1.01)",
-        "fill": "var(--dsw-specific-menu) = rgba(252,253,254,0.49)",
-        "rim": "none",
-        "shadow": "--vx-host-shadow",
-        "overflow": "visible"
+        "filter": "host --dsw-menu-backdrop-filter only (no second backdrop-filter)",
+        "fill": "host --dsw-specific-menu + --vx-composer-fill cool gradient",
+        "rim": "directional 13-stop conic via ::after (pointer-following --vx-light-*)",
+        "shadow": "--vx-composer-shadow: 1.25px blurred top light + 4px bevel + spread-0 outer shadows",
+        "highlight": "::before 240px radial highlight following --vx-light-x/y; overflow visible; composer-seat untouched"
       }
     },
     {
@@ -70,6 +70,46 @@
         "fill": "host modal fill",
         "rim": "not forced",
         "shadow": "host elevation"
+      }
+    },
+    {
+      "role": "raised-button-small",
+      "selector": ".vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-chip, .vx-mmd-btn, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on",
+      "expected": {
+        "filter": "none",
+        "fill": "--vx-btn-fill / hover --vx-btn-fill-hover",
+        "rim": "static directional 13-stop via ::after",
+        "shadow": "--vx-btn-shadow (spread 0)"
+      }
+    },
+    {
+      "role": "raised-input",
+      "selector": ".vx-input, .vx-textarea",
+      "expected": {
+        "filter": "none",
+        "fill": "--vx-input-fill cool gradient",
+        "rim": "inset directional highlight (replaced elements cannot host pseudo-elements)",
+        "shadow": "--vx-input-shadow (bevel + top light)"
+      }
+    },
+    {
+      "role": "raised-plugin-card",
+      "selector": ".vx-prompt-card, .vx-format-card, .vx-count-cell",
+      "expected": {
+        "filter": "none",
+        "fill": "--vx-raised-fill on blurred ::before + 1.25px top light",
+        "rim": "static directional 13-stop via ::after",
+        "shadow": "--vx-raised-shadow (spread 0); hover light lift"
+      }
+    },
+    {
+      "role": "flat-plugin-row",
+      "selector": ".vx-list-item, .vx-prompt-row, .vx-folder-head, .vx-item-row, .vx-settings-nav-item, .vx-mini, .vx-table, .vx-empty",
+      "expected": {
+        "filter": "none",
+        "fill": "transparent; row hover is a composited opacity ::before",
+        "rim": "none",
+        "shadow": "none"
       }
     }
   ],
@@ -287,6 +327,91 @@
           "float": null,
           "afterContent": "none"
         }
+      }
+    },
+    {
+      "name": "composer raised family keeps host token filter + cool fill + bevel + rim + highlight",
+      "pass": true,
+      "detail": {
+        "filter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+        "before": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+        "after": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255,"
+      }
+    },
+    {
+      "name": "composer seat remains a filter-free structural shell",
+      "pass": true,
+      "detail": {
+        "filter": "none",
+        "shadow": "none"
+      }
+    },
+    {
+      "name": "small buttons use liquid fill + static rim without backdrop-filter",
+      "pass": true,
+      "detail": {
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "filter": "none",
+        "rim": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15d"
+      }
+    },
+    {
+      "name": "mermaid toolbar button uses small-button family fill + rim",
+      "pass": true,
+      "detail": {
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "filter": "none"
+      }
+    },
+    {
+      "name": "inputs use raised fill + bevel shadow without backdrop-filter",
+      "pass": true,
+      "detail": {
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0."
+      }
+    },
+    {
+      "name": "prompt cards use raised fill/top light ::before + static rim ::after",
+      "pass": true,
+      "detail": {
+        "before": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253,",
+        "rim": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15d"
+      }
+    },
+    {
+      "name": "export format cards use raised family without backdrop-filter",
+      "pass": true,
+      "detail": {
+        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.",
+        "rim": "\"\""
+      }
+    },
+    {
+      "name": "backup preview count cells use raised family without backdrop-filter",
+      "pass": true,
+      "detail": {
+        "before": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient",
+        "rim": "\"\""
+      }
+    },
+    {
+      "name": "settings cards carry static directional rim while staying filter-free",
+      "pass": true,
+      "detail": {
+        "rim": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15d",
+        "filter": "none"
+      }
+    },
+    {
+      "name": "list rows stay flat with no filter and no material fill",
+      "pass": true,
+      "detail": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "filter": "none"
       }
     }
   ],
@@ -817,6 +942,239 @@
         "rim": null,
         "float": null,
         "afterContent": "none"
+      }
+    },
+    "pluginSurfaces": {
+      "composer": {
+        "bg": "rgba(252, 253, 254, 0.49)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+        "filter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "shadow": "rgba(255, 255, 255, 0.24) 0px 1.25px 2px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.24) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.16) 0px -12px 20px -16px inset, rgba(15, 25, 45, ",
+        "before": {
+          "content": "\"\"",
+          "background": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        },
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "composerSeat": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+        "filter": "none",
+        "shadow": "none",
+        "before": null,
+        "after": null
+      },
+      "headerButton": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "before": null,
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "footButton": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "before": null,
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "mermaidButton": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "before": null,
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "mermaidButtonActive": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.56), rgba(248, 250, 253, 0.38))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "before": null,
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "searchInput": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+        "before": null,
+        "after": null
+      },
+      "promptCard": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "before": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "opacity": "1",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+        },
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "formatCard": {
+        "bg": "color(srgb 0.254902 0.462745 0.901961 / 0.08)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "before": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "opacity": "1",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+        },
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "countCell": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "before": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "opacity": "1",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+        },
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "settingsCard": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "before": {
+          "content": "\"\"",
+          "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+          "filter": "blur(2.5px)",
+          "opacity": "1",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+        },
+        "after": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "opacity": "1",
+          "zIndex": "auto",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "all"
+        }
+      },
+      "folderRow": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "none",
+        "before": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "opacity": "0",
+          "zIndex": "-1",
+          "pointerEvents": "none",
+          "inset": "0px",
+          "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+        },
+        "after": null
       }
     }
   }

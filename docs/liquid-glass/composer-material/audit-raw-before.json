@@ -1,0 +1,5186 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 822,
+    "dpr": 2
+  },
+  "groups": {
+    "session-liquid": {
+      "header-btn": {
+        "selector": ".vx-header-btn",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-header-btn",
+            "text": "个性化",
+            "rect": {
+              "x": 488,
+              "y": 11,
+              "w": 63,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-header-btn",
+            "text": "提示词",
+            "rect": {
+              "x": 561,
+              "y": 11,
+              "w": 63,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-header-btn vx-balance-text",
+            "text": "≈¥0.91今日 6 次",
+            "rect": {
+              "x": 1078,
+              "y": 11,
+              "w": 118,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "header-btn-personalize": {
+        "selector": ".vx-header-btn[title=\"个性化\"]",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-header-btn",
+            "text": "个性化",
+            "rect": {
+              "x": 488,
+              "y": 11,
+              "w": 63,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "header-btn-prompt": {
+        "selector": ".vx-header-btn[title=\"快速调用提示词\"]",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-header-btn",
+            "text": "提示词",
+            "rect": {
+              "x": 561,
+              "y": 11,
+              "w": 63,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "balance-pill": {
+        "selector": ".vx-balance-text",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-header-btn vx-balance-text",
+            "text": "≈¥0.91今日 6 次",
+            "rect": {
+              "x": 1078,
+              "y": 11,
+              "w": 118,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "foot-btn": {
+        "selector": ".vx-foot-btn",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-foot-btn",
+            "text": "项目",
+            "rect": {
+              "x": 8,
+              "y": 748,
+              "w": 68,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "composer-card": {
+        "selector": "[data-composer-card]",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "uV2eYG_card",
+            "text": "发消息或创建任务, / 调用指令, @ 文件或对话工作区内修改DeepSeek-",
+            "rect": {
+              "x": 421,
+              "y": 692,
+              "w": 712,
+              "h": 100
+            },
+            "bgColor": "rgba(252, 253, 254, 0.49)",
+            "bgImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+            "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1.25px 2px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.24) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.16) 0px -12px 20px -16px inset, rgba(15, 25, 45, ",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "28px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "composer-seat": {
+        "selector": "[data-composer-seat]",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "wSkVaW_composerSeat",
+            "text": "发消息或创建任务, / 调用指令, @ 文件或对话工作区内修改DeepSeek-",
+            "rect": {
+              "x": 280,
+              "y": 692,
+              "w": 993,
+              "h": 130
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "sticky",
+            "overflow": "visible",
+            "zIndex": "9",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "composer-tool-buttons": {
+        "selector": "[data-composer-card] button",
+        "count": 4,
+        "visible": 4,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "uV2eYG_add",
+            "text": "",
+            "rect": {
+              "x": 429,
+              "y": 752,
+              "w": 32,
+              "h": 32
+            },
+            "bgColor": "rgb(245, 246, 247)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "iWlSmW_trigger",
+            "text": "工作区内修改",
+            "rect": {
+              "x": 473,
+              "y": 754,
+              "w": 132,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "_7KE1Ra_trigger",
+            "text": "DeepSeek-V4.1-FlashHigh",
+            "rect": {
+              "x": 880,
+              "y": 754,
+              "w": 189,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "uV2eYG_primary",
+            "text": "",
+            "rect": {
+              "x": 1093,
+              "y": 752,
+              "w": 32,
+              "h": 32
+            },
+            "bgColor": "rgb(65, 118, 230)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(255, 255, 255)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "turn-tail-chip": {
+        "selector": ".vx-chip",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "turn-actions": {
+        "selector": ".vx-turn-actions",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "mermaid-wrap": {
+        "selector": ".vx-mmd-wrap",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-mmd-wrap",
+            "text": "图表代码mermaid.live#vx-mmd-1797746565710908",
+            "rect": {
+              "x": 437,
+              "y": 109,
+              "w": 680,
+              "h": 466
+            },
+            "bgColor": "rgb(249, 250, 251)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0.1)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "mermaid-bar": {
+        "selector": ".vx-mmd-bar",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-mmd-bar",
+            "text": "图表代码mermaid.live",
+            "rect": {
+              "x": 438,
+              "y": 110,
+              "w": 678,
+              "h": 43
+            },
+            "bgColor": "rgb(249, 250, 251)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "mermaid-btn": {
+        "selector": ".vx-mmd-btn",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-mmd-btn active",
+            "text": "图表",
+            "rect": {
+              "x": 444,
+              "y": 120,
+              "w": 44,
+              "h": 23
+            },
+            "bgColor": "rgb(255, 255, 255)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mmd-btn",
+            "text": "代码",
+            "rect": {
+              "x": 492,
+              "y": 120,
+              "w": 44,
+              "h": 23
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "mermaid-live": {
+        "selector": ".vx-mmd-live",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "a",
+            "cls": "vx-mmd-live",
+            "text": "mermaid.live",
+            "rect": {
+              "x": 537,
+              "y": 114,
+              "w": 84,
+              "h": 34
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "2px solid rgba(255, 255, 255, 0)",
+            "radius": "0px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "toast": {
+        "selector": ".vx-toast",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "host-scroll-bottom": {
+        "selector": "[data-scroll-to-bottom], button[aria-label*=\"回到底部\"], button[title*=\"回到底部\"]",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      }
+    },
+    "balance-popover-liquid": {
+      "balance-pop": {
+        "selector": ".vx-balance-pop",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-popover vx-balance-pop",
+            "text": "额度与用量DSH 账号未登录；请到 设置 → 账号与余额 登录，登录后自动显示官",
+            "rect": {
+              "x": 816,
+              "y": 47,
+              "w": 380,
+              "h": 436
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+            "backdropFilter": "url(\"#vx-lg-380x436-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "18px",
+            "position": "fixed",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+              "filter": "none",
+              "opacity": "0.07",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "balance-table": {
+        "selector": ".vx-balance-pop .vx-table",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "table",
+            "cls": "vx-table",
+            "text": "模型输入缓存输出调用费用 ¥deepseek-flash120,00020,00",
+            "rect": {
+              "x": 830,
+              "y": 207,
+              "w": 352,
+              "h": 87
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "balance-totals": {
+        "selector": ".vx-balance-totals",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-balance-totals",
+            "text": "237,000 token · 6 次调用 · 估算 ¥0.9062",
+            "rect": {
+              "x": 830,
+              "y": 177,
+              "w": 352,
+              "h": 20
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "prompt-popover-liquid": {
+      "prompt-pop": {
+        "selector": ".vx-prompt-pop",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-popover vx-prompt-pop",
+            "text": "提示词库3收藏代码审查请审查这段代码 {{language}}，指出潜在问题与改",
+            "rect": {
+              "x": 561,
+              "y": 47,
+              "w": 340,
+              "h": 405
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+            "backdropFilter": "url(\"#vx-lg-340x405-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "18px",
+            "position": "fixed",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+              "filter": "none",
+              "opacity": "0.07",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "prompt-row": {
+        "selector": ".vx-prompt-row",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-prompt-row",
+            "text": "代码审查请审查这段代码 {{language}}，指出潜在问题与改进建议。#re",
+            "rect": {
+              "x": 575,
+              "y": 171,
+              "w": 312,
+              "h": 64
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-prompt-row",
+            "text": "总结要点请用三条要点总结以下内容： {{content}}#summary",
+            "rect": {
+              "x": 575,
+              "y": 267,
+              "w": 312,
+              "h": 64
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-prompt-row",
+            "text": "会议纪要把下面的讨论整理成会议纪要，列出结论与待办。#meeting",
+            "rect": {
+              "x": 575,
+              "y": 333,
+              "w": 312,
+              "h": 64
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "pop-search": {
+        "selector": ".vx-pop-search",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-pop-search",
+            "text": "",
+            "rect": {
+              "x": 561,
+              "y": 89,
+              "w": 340,
+              "h": 48
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "pop-foot": {
+        "selector": ".vx-pop-foot",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-pop-foot",
+            "text": "管理提示词",
+            "rect": {
+              "x": 561,
+              "y": 407,
+              "w": 340,
+              "h": 45
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0.04)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "folders-popover-liquid": {
+      "folders-pop": {
+        "selector": ".vx-folders-pop",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-popover vx-folders-pop",
+            "text": "项目文件夹核心项目1子任务0 添加dsh-audit 添加临时实验1dsh-au",
+            "rect": {
+              "x": 8,
+              "y": 448,
+              "w": 300,
+              "h": 292
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+            "backdropFilter": "url(\"#vx-lg-300x292-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "18px",
+            "position": "fixed",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+              "filter": "none",
+              "opacity": "0.07",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "folder-head": {
+        "selector": ".vx-folder-head",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "核心项目1",
+            "rect": {
+              "x": 22,
+              "y": 494,
+              "w": 272,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "子任务0",
+            "rect": {
+              "x": 43,
+              "y": 522,
+              "w": 251,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "临时实验1",
+            "rect": {
+              "x": 22,
+              "y": 644,
+              "w": 272,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "folder-name": {
+        "selector": ".vx-folder-name",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "span",
+            "cls": "vx-folder-name",
+            "text": "核心项目",
+            "rect": {
+              "x": 68,
+              "y": 498,
+              "w": 109,
+              "h": 20
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-folder-name",
+            "text": "子任务",
+            "rect": {
+              "x": 89,
+              "y": 526,
+              "w": 88,
+              "h": 20
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-folder-name",
+            "text": "临时实验",
+            "rect": {
+              "x": 68,
+              "y": 648,
+              "w": 109,
+              "h": 20
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "item-row": {
+        "selector": ".vx-item-row",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-item-row",
+            "text": "dsh-audit",
+            "rect": {
+              "x": 43,
+              "y": 586,
+              "w": 251,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-item-row",
+            "text": "dsh-audit",
+            "rect": {
+              "x": 43,
+              "y": 672,
+              "w": 251,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "mini": {
+        "selector": ".vx-mini",
+        "count": 17,
+        "visible": 6,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 26,
+              "y": 499,
+              "w": 18,
+              "h": 18
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 207,
+              "y": 500,
+              "w": 17,
+              "h": 17
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 229,
+              "y": 500,
+              "w": 17,
+              "h": 17
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 251,
+              "y": 500,
+              "w": 17,
+              "h": 17
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 273,
+              "y": 500,
+              "w": 17,
+              "h": 17
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-mini",
+            "text": "",
+            "rect": {
+              "x": 47,
+              "y": 527,
+              "w": 18,
+              "h": 18
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "4px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "settings-appearance-liquid": {
+      "settings-page": {
+        "selector": ".vx-settings-page",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid vx-bg-live",
+            "text": "外观项目文件夹提示词搜索导出扩展用量与额度数据与关于外观主题背景、天气特效、背景",
+            "rect": {
+              "x": 464,
+              "y": 78,
+              "w": 564,
+              "h": 1269
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "22px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "外观主题背景、天气特效、背景动效与高级材质，选择后即时生效。背景颜色20 组低饱",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 1157
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "section-title": {
+        "selector": ".vx-section-title",
+        "count": 4,
+        "visible": 4,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-section-title",
+            "text": "背景颜色",
+            "rect": {
+              "x": 496,
+              "y": 248,
+              "w": 500,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-section-title",
+            "text": "天气特效",
+            "rect": {
+              "x": 496,
+              "y": 634,
+              "w": 500,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-section-title",
+            "text": "高级材质",
+            "rect": {
+              "x": 496,
+              "y": 710,
+              "w": 500,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-section-title",
+            "text": "背景动效",
+            "rect": {
+              "x": 496,
+              "y": 828,
+              "w": 500,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "segmented-track": {
+        "selector": ".vx-segmented-track",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-segmented-track",
+            "text": "无飘雪雨滴樱花",
+            "rect": {
+              "x": 496,
+              "y": 666,
+              "w": 174,
+              "h": 30
+            },
+            "bgColor": "rgba(38, 49, 72, 0.06)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-segmented-track",
+            "text": "雾面液态",
+            "rect": {
+              "x": 496,
+              "y": 784,
+              "w": 94,
+              "h": 30
+            },
+            "bgColor": "rgba(38, 49, 72, 0.06)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-segmented-track",
+            "text": "关闭字符光影",
+            "rect": {
+              "x": 496,
+              "y": 888,
+              "w": 140,
+              "h": 30
+            },
+            "bgColor": "rgba(38, 49, 72, 0.06)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "segmented-item": {
+        "selector": ".vx-segmented-item",
+        "count": 9,
+        "visible": 6,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item on",
+            "text": "无",
+            "rect": {
+              "x": 498,
+              "y": 668,
+              "w": 32,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "6px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item",
+            "text": "飘雪",
+            "rect": {
+              "x": 532,
+              "y": 668,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "6px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item",
+            "text": "雨滴",
+            "rect": {
+              "x": 578,
+              "y": 668,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "6px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item",
+            "text": "樱花",
+            "rect": {
+              "x": 624,
+              "y": 668,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "6px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item",
+            "text": "雾面",
+            "rect": {
+              "x": 498,
+              "y": 786,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "6px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-segmented-item on",
+            "text": "液态",
+            "rect": {
+              "x": 544,
+              "y": 786,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "6px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "input": {
+        "selector": ".vx-input",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "switch": {
+        "selector": ".vx-switch",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-switch on",
+            "text": "",
+            "rect": {
+              "x": 960,
+              "y": 748,
+              "w": 36,
+              "h": 20
+            },
+            "bgColor": "rgb(65, 118, 230)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(0, 0, 0)",
+            "radius": "999px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-switch on",
+            "text": "",
+            "rect": {
+              "x": 960,
+              "y": 1280,
+              "w": 36,
+              "h": 20
+            },
+            "bgColor": "rgb(65, 118, 230)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(0, 0, 0)",
+            "radius": "999px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "swatch": {
+        "selector": ".vx-swatch",
+        "count": 21,
+        "visible": 6,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-swatch",
+            "text": "无颜色",
+            "rect": {
+              "x": 496,
+              "y": 308,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-swatch on",
+            "text": "天青灰",
+            "rect": {
+              "x": 598,
+              "y": 308,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-swatch",
+            "text": "暖象牙",
+            "rect": {
+              "x": 699,
+              "y": 308,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-swatch",
+            "text": "雾灰绿",
+            "rect": {
+              "x": 801,
+              "y": 308,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-swatch",
+            "text": "烟熏玫瑰",
+            "rect": {
+              "x": 902,
+              "y": 308,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-swatch",
+            "text": "雾蓝",
+            "rect": {
+              "x": 496,
+              "y": 366,
+              "w": 94,
+              "h": 50
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "search-liquid": {
+      "search-input": {
+        "selector": ".vx-settings-page .vx-input",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "input",
+            "cls": "vx-input",
+            "text": "",
+            "rect": {
+              "x": 496,
+              "y": 284,
+              "w": 500,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "search-result": {
+        "selector": "#vx-search-results .vx-list-item",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-list-item on",
+            "text": "用户2026/12/20 14:02:44请帮我检查这个工作区的项目结构，并说明",
+            "rect": {
+              "x": 496,
+              "y": 400,
+              "w": 500,
+              "h": 52
+            },
+            "bgColor": "rgba(38, 49, 72, 0.1)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-list-item",
+            "text": "助手2026/12/20 14:02:44这个工作区目前是一个演示项目，主要结构",
+            "rect": {
+              "x": 496,
+              "y": 454,
+              "w": 500,
+              "h": 88
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "search-list": {
+        "selector": "#vx-search-results",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-list",
+            "text": "用户2026/12/20 14:02:44请帮我检查这个工作区的项目结构，并说明",
+            "rect": {
+              "x": 496,
+              "y": 400,
+              "w": 500,
+              "h": 142
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "auto",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "search-mark": {
+        "selector": "#vx-search-results mark",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "mark",
+            "cls": "",
+            "text": "项目",
+            "rect": {
+              "x": 636,
+              "y": 430,
+              "w": 24,
+              "h": 14
+            },
+            "bgColor": "rgb(255, 255, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(0, 0, 0)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "mark",
+            "cls": "",
+            "text": "项目",
+            "rect": {
+              "x": 648,
+              "y": 484,
+              "w": 24,
+              "h": 14
+            },
+            "bgColor": "rgb(255, 255, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(0, 0, 0)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "search-empty-liquid": {
+      "empty": {
+        "selector": ".vx-empty",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-empty",
+            "text": "没有匹配结果换个关键词或放宽角色筛选。",
+            "rect": {
+              "x": 496,
+              "y": 410,
+              "w": 500,
+              "h": 99
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "empty-title": {
+        "selector": ".vx-empty-title",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-empty-title",
+            "text": "没有匹配结果",
+            "rect": {
+              "x": 707,
+              "y": 438,
+              "w": 78,
+              "h": 19
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "empty-hint": {
+        "selector": ".vx-empty-hint",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-empty-hint",
+            "text": "换个关键词或放宽角色筛选。",
+            "rect": {
+              "x": 668,
+              "y": 463,
+              "w": 156,
+              "h": 18
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(129, 133, 140)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "prompts-liquid": {
+      "prompt-card": {
+        "selector": ".vx-prompt-card",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-prompt-card",
+            "text": "代码审查使用 3 次插入#review请审查这段代码 {{language}}，",
+            "rect": {
+              "x": 496,
+              "y": 296,
+              "w": 500,
+              "h": 88
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "vx-prompt-card",
+            "text": "总结要点使用 1 次插入#summary请用三条要点总结以下内容： {{cont",
+            "rect": {
+              "x": 496,
+              "y": 392,
+              "w": 500,
+              "h": 106
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "vx-prompt-card",
+            "text": "会议纪要使用 0 次插入#meeting把下面的讨论整理成会议纪要，列出结论与待",
+            "rect": {
+              "x": 496,
+              "y": 506,
+              "w": 500,
+              "h": 88
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "prompt-title": {
+        "selector": ".vx-prompt-title",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "span",
+            "cls": "vx-prompt-title",
+            "text": "代码审查",
+            "rect": {
+              "x": 539,
+              "y": 309,
+              "w": 52,
+              "h": 19
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-prompt-title",
+            "text": "总结要点",
+            "rect": {
+              "x": 539,
+              "y": 405,
+              "w": 52,
+              "h": 19
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-prompt-title",
+            "text": "会议纪要",
+            "rect": {
+              "x": 539,
+              "y": 519,
+              "w": 52,
+              "h": 19
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "prompt-body": {
+        "selector": ".vx-prompt-body",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-prompt-body",
+            "text": "请审查这段代码 {{language}}，指出潜在问题与改进建议。",
+            "rect": {
+              "x": 507,
+              "y": 357,
+              "w": 478,
+              "h": 18
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-prompt-body",
+            "text": "请用三条要点总结以下内容： {{content}}",
+            "rect": {
+              "x": 507,
+              "y": 453,
+              "w": 478,
+              "h": 36
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-prompt-body",
+            "text": "把下面的讨论整理成会议纪要，列出结论与待办。",
+            "rect": {
+              "x": 507,
+              "y": 567,
+              "w": 478,
+              "h": 18
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(97, 102, 107)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "toolbar": {
+        "selector": ".vx-toolbar",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-toolbar",
+            "text": "收藏全部标签meetingreviewsummary手动排序最近使用使用次数名称",
+            "rect": {
+              "x": 496,
+              "y": 244,
+              "w": 500,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 8,
+        "visible": 6,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "收藏",
+            "rect": {
+              "x": 698,
+              "y": 252,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-primary vx-button-sm",
+            "text": "新增",
+            "rect": {
+              "x": 952,
+              "y": 252,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgb(15, 17, 21)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "插入",
+            "rect": {
+              "x": 845,
+              "y": 305,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "插入",
+            "rect": {
+              "x": 845,
+              "y": 401,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "插入",
+            "rect": {
+              "x": 845,
+              "y": 515,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "导出 JSON",
+            "rect": {
+              "x": 498,
+              "y": 611,
+              "w": 79,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "input": {
+        "selector": ".vx-settings-page .vx-input",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "input",
+            "cls": "vx-input",
+            "text": "",
+            "rect": {
+              "x": 496,
+              "y": 244,
+              "w": 196,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "select",
+            "cls": "vx-input vx-select",
+            "text": "全部标签meetingreviewsummary",
+            "rect": {
+              "x": 748,
+              "y": 250,
+              "w": 96,
+              "h": 30
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "select",
+            "cls": "vx-input vx-select",
+            "text": "手动排序最近使用使用次数名称",
+            "rect": {
+              "x": 850,
+              "y": 250,
+              "w": 96,
+              "h": 30
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "folders-tab-liquid": {
+      "folder-head": {
+        "selector": ".vx-folder-head",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "核心项目1",
+            "rect": {
+              "x": 496,
+              "y": 296,
+              "w": 500,
+              "h": 27
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "子任务0",
+            "rect": {
+              "x": 517,
+              "y": 323,
+              "w": 479,
+              "h": 27
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-head",
+            "text": "临时实验1",
+            "rect": {
+              "x": 496,
+              "y": 446,
+              "w": 500,
+              "h": 27
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "folder-body": {
+        "selector": ".vx-folder-body",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-folder-body",
+            "text": "子任务0 添加dsh-audit 添加",
+            "rect": {
+              "x": 510,
+              "y": 323,
+              "w": 486,
+              "h": 121
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-body",
+            "text": "添加",
+            "rect": {
+              "x": 531,
+              "y": 350,
+              "w": 465,
+              "h": 34
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-folder-body",
+            "text": "dsh-audit 添加",
+            "rect": {
+              "x": 510,
+              "y": 473,
+              "w": 486,
+              "h": 58
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "item-row": {
+        "selector": ".vx-item-row",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-item-row",
+            "text": "dsh-audit",
+            "rect": {
+              "x": 517,
+              "y": 386,
+              "w": 479,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          },
+          {
+            "tag": "div",
+            "cls": "vx-item-row",
+            "text": "dsh-audit",
+            "rect": {
+              "x": 517,
+              "y": 473,
+              "w": 479,
+              "h": 22
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "rgba(38, 49, 72, 0.06)",
+              "filter": "none",
+              "opacity": "0",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1)"
+            },
+            "after": null
+          }
+        ]
+      },
+      "folder-card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "项目文件夹跨工作区共享的会话与工作区收藏夹，支持多级嵌套与拖拽排序。新建文件夹核",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 373
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "form": {
+        "selector": ".vx-form",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-primary vx-button-sm",
+            "text": "新建文件夹",
+            "rect": {
+              "x": 916,
+              "y": 252,
+              "w": 80,
+              "h": 26
+            },
+            "bgColor": "rgb(15, 17, 21)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "usage-liquid": {
+      "count-cell": {
+        "selector": ".vx-count-cell",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "usage-table": {
+        "selector": ".vx-table",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "table",
+            "cls": "vx-table",
+            "text": "模型Token调用费用 ¥deepseek-flash170,00040.360",
+            "rect": {
+              "x": 496,
+              "y": 615,
+              "w": 500,
+              "h": 78
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "table",
+            "cls": "vx-table",
+            "text": "模型输入缓存输出调用费用 ¥deepseek-flash120,00020,00",
+            "rect": {
+              "x": 496,
+              "y": 835,
+              "w": 500,
+              "h": 78
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "用量与额度本机会话记录统计；费用为按官方价目表折算的估算值。刷新余额扫描今日日志",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 827
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "bar-track": {
+        "selector": ".vx-bar-track",
+        "count": 7,
+        "visible": 6,
+        "samples": [
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 467,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 488,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 509,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 530,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 551,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "span",
+            "cls": "vx-bar-track",
+            "text": "",
+            "rect": {
+              "x": 550,
+              "y": 572,
+              "w": 446,
+              "h": 6
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "999px",
+            "position": "static",
+            "overflow": "hidden",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "刷新余额",
+            "rect": {
+              "x": 496,
+              "y": 244,
+              "w": 68,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "扫描今日日志",
+            "rect": {
+              "x": 572,
+              "y": 244,
+              "w": 92,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "btn-legacy": {
+        "selector": ".vx-settings-page .vx-btn",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-btn",
+            "text": "CSV",
+            "rect": {
+              "x": 930,
+              "y": 382,
+              "w": 66,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "input": {
+        "selector": ".vx-settings-page .vx-input",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "input",
+            "cls": "vx-input",
+            "text": "",
+            "rect": {
+              "x": 545,
+              "y": 747,
+              "w": 122,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          },
+          {
+            "tag": "input",
+            "cls": "vx-input",
+            "text": "",
+            "rect": {
+              "x": 703,
+              "y": 747,
+              "w": 94,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "export-liquid": {
+      "format-card": {
+        "selector": ".vx-format-card",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-format-card on",
+            "text": "Markdown便于阅读与分享",
+            "rect": {
+              "x": 496,
+              "y": 290,
+              "w": 161,
+              "h": 55
+            },
+            "bgColor": "color(srgb 0.254902 0.462745 0.901961 / 0.08)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgb(65, 118, 230)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-format-card",
+            "text": "JSON可导入其他工具",
+            "rect": {
+              "x": 665,
+              "y": 290,
+              "w": 161,
+              "h": 55
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-format-card",
+            "text": "HTML内嵌图片，可打印为 PDF",
+            "rect": {
+              "x": 835,
+              "y": 290,
+              "w": 161,
+              "h": 55
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "format-card-on": {
+        "selector": ".vx-format-card.on",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-format-card on",
+            "text": "Markdown便于阅读与分享",
+            "rect": {
+              "x": 496,
+              "y": 290,
+              "w": 161,
+              "h": 55
+            },
+            "bgColor": "color(srgb 0.254902 0.462745 0.901961 / 0.08)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "1px solid rgb(65, 118, 230)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-primary",
+            "text": "开始导出",
+            "rect": {
+              "x": 496,
+              "y": 355,
+              "w": 78,
+              "h": 30
+            },
+            "bgColor": "rgb(15, 17, 21)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "导出与备份把当前会话导出为 JSON、Markdown 或 HTML；备份非敏感",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 227
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      }
+    },
+    "backup-liquid": {
+      "count-cell": {
+        "selector": ".vx-count-cell",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "备份导出或导入不含账号凭据的本地状态。备份包含外观、文件夹、提示词、星标、用量和",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 142
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "关于版本、状态文件与诊断信息。Custom 便利套件：外观与天气特效、项目文件夹",
+            "rect": {
+              "x": 480,
+              "y": 330,
+              "w": 532,
+              "h": 260
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "导出 JSON 备份",
+            "rect": {
+              "x": 496,
+              "y": 273,
+              "w": 107,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "label",
+            "cls": "vx-button vx-button-secondary vx-button-sm",
+            "text": "选择备份文件",
+            "rect": {
+              "x": 611,
+              "y": 272,
+              "w": 92,
+              "h": 28
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "刷新信息",
+            "rect": {
+              "x": 496,
+              "y": 548,
+              "w": 68,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "file-input": {
+        "selector": ".vx-settings-page input[type=\"file\"]",
+        "count": 1,
+        "visible": 0,
+        "samples": []
+      }
+    },
+    "backup-preview-liquid": {
+      "count-cell": {
+        "selector": ".vx-count-cell",
+        "count": 4,
+        "visible": 4,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-count-cell",
+            "text": "1文件夹",
+            "rect": {
+              "x": 398,
+              "y": 335,
+              "w": 115,
+              "h": 62
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "vx-count-cell",
+            "text": "1提示词",
+            "rect": {
+              "x": 521,
+              "y": 335,
+              "w": 115,
+              "h": 62
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "vx-count-cell",
+            "text": "0星标会话",
+            "rect": {
+              "x": 644,
+              "y": 335,
+              "w": 115,
+              "h": 62
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "vx-count-cell",
+            "text": "0用量天数",
+            "rect": {
+              "x": 767,
+              "y": 335,
+              "w": 115,
+              "h": 62
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgba(0, 0, 0, 0)",
+            "radius": "12px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "filter 0.18s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "count-grid": {
+        "selector": ".vx-count-grid",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-count-grid",
+            "text": "1文件夹1提示词0星标会话0用量天数",
+            "rect": {
+              "x": 398,
+              "y": 335,
+              "w": 484,
+              "h": 62
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "dialog": {
+        "selector": ".vx-dialog",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-dialog vx-dialog-md",
+            "text": "导入备份dsh-audit-backup.json×1文件夹1提示词0星标会话0",
+            "rect": {
+              "x": 380,
+              "y": 259,
+              "w": 520,
+              "h": 304
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+            "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "22px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+              "filter": "none",
+              "opacity": "0.07",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "segmented": {
+        "selector": ".vx-segmented-track",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-segmented-track",
+            "text": "合并导入覆盖导入",
+            "rect": {
+              "x": 398,
+              "y": 439,
+              "w": 142,
+              "h": 30
+            },
+            "bgColor": "rgba(38, 49, 72, 0.06)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-dialog .vx-button",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost",
+            "text": "取消",
+            "rect": {
+              "x": 744,
+              "y": 517,
+              "w": 52,
+              "h": 30
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-primary",
+            "text": "合并导入",
+            "rect": {
+              "x": 804,
+              "y": 517,
+              "w": 78,
+              "h": 30
+            },
+            "bgColor": "rgb(15, 17, 21)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      }
+    },
+    "tools-liquid": {
+      "button": {
+        "selector": ".vx-settings-page .vx-button",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "btn-legacy": {
+        "selector": ".vx-settings-page .vx-btn",
+        "count": 3,
+        "visible": 3,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-btn",
+            "text": "引擎已就绪",
+            "rect": {
+              "x": 496,
+              "y": 349,
+              "w": 101,
+              "h": 29
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-btn",
+            "text": "打开快捷面板（Ctrl/⌘ K）",
+            "rect": {
+              "x": 498,
+              "y": 578,
+              "w": 183,
+              "h": 29
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-btn vx-btn-danger",
+            "text": "批量归档会话",
+            "rect": {
+              "x": 689,
+              "y": 578,
+              "w": 114,
+              "h": 29
+            },
+            "bgColor": "color(srgb 0.92549 0.0745098 0.0745098 / 0.12)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid color(srgb 0.92549 0.0745098 0.0745098 / 0.45)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "card": {
+        "selector": ".vx-settings-page .vx-card",
+        "count": 2,
+        "visible": 2,
+        "samples": [
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "Mermaid助手回复中的图表代码块自动就地渲染。助手回复与用户消息中的 Mer",
+            "rect": {
+              "x": 480,
+              "y": 174,
+              "w": 532,
+              "h": 220
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "section",
+            "cls": "vx-card",
+            "text": "效率工具防自动跳转、公式复制与批量归档。效率工具防自动跳转拦截发送后强制滚动到底",
+            "rect": {
+              "x": 480,
+              "y": 408,
+              "w": 532,
+              "h": 221
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "16px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+              "filter": "blur(2.5px)",
+              "opacity": "1",
+              "zIndex": "-1",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "background-position 0.45s cubic-bezier(0.16, 1, 0.3, 1)"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      }
+    },
+    "toast-liquid": {
+      "toast": {
+        "selector": ".vx-toast",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "toast-action": {
+        "selector": ".vx-toast-action",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      },
+      "toast-close": {
+        "selector": ".vx-toast-close",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      }
+    },
+    "batch-modal-liquid": {
+      "dialog": {
+        "selector": ".vx-dialog",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-dialog vx-dialog-lg",
+            "text": "批量归档会话运行中的会话不可选；DSH 当前未公开恢复接口，本插件不提供恢复入口",
+            "rect": {
+              "x": 380,
+              "y": 300,
+              "w": 520,
+              "h": 223
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+            "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+            "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "22px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": {
+              "content": "\"\"",
+              "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+              "filter": "none",
+              "opacity": "0.07",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            },
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          }
+        ]
+      },
+      "dialog-body": {
+        "selector": ".vx-dialog-body",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-dialog-body",
+            "text": "全选可归档清空项目结构检查",
+            "rect": {
+              "x": 380,
+              "y": 372,
+              "w": 520,
+              "h": 95
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "auto",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "check-row": {
+        "selector": ".vx-check-row",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "label",
+            "cls": "vx-check-row",
+            "text": "项目结构检查",
+            "rect": {
+              "x": 398,
+              "y": 430,
+              "w": 484,
+              "h": 29
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "list": {
+        "selector": ".vx-dialog .vx-list",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "div",
+            "cls": "vx-list",
+            "text": "项目结构检查",
+            "rect": {
+              "x": 398,
+              "y": 430,
+              "w": 484,
+              "h": 29
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "0px none rgb(15, 17, 21)",
+            "radius": "0px",
+            "position": "static",
+            "overflow": "auto",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "input": {
+        "selector": ".vx-dialog .vx-input",
+        "count": 1,
+        "visible": 1,
+        "samples": [
+          {
+            "tag": "input",
+            "cls": "vx-input",
+            "text": "",
+            "rect": {
+              "x": 417,
+              "y": 376,
+              "w": 329,
+              "h": 42
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "clip",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "button": {
+        "selector": ".vx-dialog .vx-button",
+        "count": 4,
+        "visible": 4,
+        "samples": [
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "全选可归档",
+            "rect": {
+              "x": 752,
+              "y": 384,
+              "w": 80,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost vx-button-sm",
+            "text": "清空",
+            "rect": {
+              "x": 838,
+              "y": 384,
+              "w": 44,
+              "h": 26
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-ghost",
+            "text": "取消",
+            "rect": {
+              "x": 724,
+              "y": 477,
+              "w": 52,
+              "h": 30
+            },
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+            "backdropFilter": "none",
+            "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+            "border": "1px solid rgba(0, 0, 0, 0)",
+            "radius": "8px",
+            "position": "relative",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "isolate",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": {
+              "content": "\"\"",
+              "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+              "filter": "none",
+              "opacity": "1",
+              "zIndex": "auto",
+              "pointerEvents": "none",
+              "inset": "0px",
+              "transition": "all"
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "vx-button vx-button-danger",
+            "text": "归档选中 (0)",
+            "rect": {
+              "x": 784,
+              "y": 477,
+              "w": 98,
+              "h": 30
+            },
+            "bgColor": "color(srgb 0.92549 0.0745098 0.0745098 / 0.12)",
+            "bgImage": "none",
+            "backdropFilter": "none",
+            "boxShadow": "none",
+            "border": "1px solid color(srgb 0.92549 0.0745098 0.0745098 / 0.45)",
+            "radius": "8px",
+            "position": "static",
+            "overflow": "visible",
+            "zIndex": "auto",
+            "isolation": "auto",
+            "pointerEvents": "auto",
+            "before": null,
+            "after": null
+          }
+        ]
+      },
+      "badge": {
+        "selector": ".vx-dialog .vx-badge",
+        "count": 0,
+        "visible": 0,
+        "samples": []
+      }
+    }
+  },
+  "mermaidDebug": {
+    "blocks": [
+      {
+        "cls": "Cv2Uha_block md-code-block Cv2Uha_card",
+        "target": "vx-mmdt-1",
+        "text": "代码块graph TD\n  A[Start] --> B[Session]\n  B --> C[Settings]\n  C --> D[Done]",
+        "html": "<div class=\"Cv2Uha_block md-code-block Cv2Uha_card\" data-code-wrap=\"true\" data-vx-mmd-target=\"vx-mmdt-1\" data-vx-mmd=\"1vyht7-1y\" style=\"display: none;\"><div class=\"Cv2Uha_bannerWrap\"><div class=\"Ju0oDa_header\" data-code-block-banner=\"true\"><div class=\"Ju0oDa_heading\"><span class=\"Ju0oDa_language\">代码块</span></div><div class=\"Ju0oDa_actions\"><button type=\"button\" class=\"Ju0oDa_action\" aria-label=\"自动"
+      }
+    ],
+    "anchors": 1
+  },
+  "scrollBottom": [
+    {
+      "cls": "EvIC1a_toBottom",
+      "aria": "回到底部",
+      "title": "",
+      "rect": {
+        "x": 1083,
+        "y": 642,
+        "w": 34,
+        "h": 34
+      },
+      "bg": "rgb(255, 255, 255)",
+      "bgImage": "none",
+      "filter": "none",
+      "shadow": "rgba(0, 0, 0, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+      "radius": "100px"
+    }
+  ],
+  "slashPopup": [
+    {
+      "tag": "div",
+      "cls": "wSkVaW_root",
+      "rect": {
+        "x": 280,
+        "y": 0,
+        "w": 1000,
+        "h": 822
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+      "filter": "none",
+      "shadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, ",
+      "zIndex": "auto",
+      "radius": "0px"
+    },
+    {
+      "tag": "div",
+      "cls": "pI_x6G_frame",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 822
+      },
+      "bg": "rgba(233, 235, 238, 0.25)",
+      "bgImage": "none",
+      "filter": "none",
+      "shadow": "none",
+      "zIndex": "auto",
+      "radius": "0px"
+    },
+    {
+      "tag": "div",
+      "cls": "vx-mmd-wrap",
+      "rect": {
+        "x": 437,
+        "y": 109,
+        "w": 680,
+        "h": 466
+      },
+      "bg": "rgb(249, 250, 251)",
+      "bgImage": "none",
+      "filter": "none",
+      "shadow": "none",
+      "zIndex": "auto",
+      "radius": "12px"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badResponses": []
+}

@@ -951,8 +951,8 @@
     }
   },
   "consistency": {
-    "checks": 18,
-    "passed": 18,
+    "checks": 28,
+    "passed": 28,
     "coverage": [
       "base-shell",
       "base-settings",
@@ -962,7 +962,9 @@
       "floating-plugin",
       "modal-inline-none"
     ],
-    "file": "coverage.json"
+    "file": "coverage.json",
+    "note": "coverage.json updated for feat/composer-material: composer raised family, small buttons, inputs, raised plugin cards, flat rows, and manifest policy checks",
+    "manifest": "src/client/glass/host-surfaces.ts PLUGIN_SURFACE_MANIFEST + src/client/glass/glass-policy.ts pluginSurfaceRole/pluginSurfacePolicy"
   },
   "performance": {
     "finalSweep8s": {
@@ -1384,7 +1386,8 @@
     "docs/liquid-glass/frost-command-palette.jpg",
     "docs/liquid-glass/liquid-command-palette.jpg",
     "docs/liquid-glass/frost-folders-popover.jpg",
-    "docs/liquid-glass/liquid-folders-popover.jpg"
+    "docs/liquid-glass/liquid-folders-popover.jpg",
+    "docs/liquid-glass/composer-material/ — audit JSON, perf JSON, verification JSON and before/after surface screenshots"
   ],
   "removedFromRepo": "Raw 38-screenshot sets, zoom/experiment PNGs, frost-compare PNGs, per-run perf/trace/candidate reports, old styles JSONs and duplicate diagnostics were removed; only the compact JSON reports and 8 representative frost/liquid comparison images above remain.",
   "domBaseline": {
@@ -1433,5 +1436,12 @@
       "remainingStructuralOrTextDiffsAfterExpectedTransform": 0,
       "note": "After removing the retired switch row from the old tree, applying the rename map, and excluding data-vx-glass*/style/date differences, the only remaining diff was the aria-label rename 玻璃模式→高级材质模式; no other structure or text changed."
     }
+  },
+  "composerMaterial": {
+    "directory": "docs/liquid-glass/composer-material/",
+    "audit": "audit.json + audit-raw-before.json + audit-raw-after.json",
+    "perf": "perf.json (DPR1, bgFx none, real CDP typing/scroll/popover toggle 8s; liquid vs frost)",
+    "verification": "verification.json (canaries rc.4/rc.3/0.2.1-rc.5 PASS, boundaries, frost parity, coverage additions)",
+    "screenshots": "before/after pairs for composer light/dark/slash/multiline, session, prompts, export, backup preview, search, usage, folders tab/popover, batch modal, slash popup"
   }
 }

@@ -1,0 +1,1287 @@
+{
+  "generatedAt": "2026-12-20",
+  "method": "Real dsh 0.3.0-rc.4 + headless Chrome 157 (SwiftShader), viewport 1280x822, DPR 2, liquid mode, computed styles read live via getComputedStyle before/after the composer-material branch.",
+  "manifest": "PLUGIN_SURFACE_MANIFEST in src/client/glass/host-surfaces.ts; roles/policies in src/client/glass/glass-policy.ts (pluginSurfaceRole / pluginSurfacePolicy).",
+  "rows": [
+    {
+      "selector": "[data-vx-glass='composer']",
+      "surfaces": "输入区 composer 卡片",
+      "role": "raised",
+      "bg": "session-liquid",
+      "bk": "composer-card",
+      "judgment": "只给卡片加完整 raised 液态材质：保留宿主 --dsw-specific-menu 填充与 --dsw-menu-backdrop-filter 单层模糊，叠加冷调 --vx-composer-fill、1.25px blur 顶部薄光 + 4px bevel、方向性 13-stop rim（::after）与跟随指针的 240px 高光（::before）；overflow 保持 visible，未碰 composer-seat。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "div",
+        "cls": "uV2eYG_card",
+        "background": "rgba(252, 253, 254, 0.49)",
+        "backgroundImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+        "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1.25px 2px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.24) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.16) 0px -12px 20px -16px inset, rgba(15, 25, 45, ",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "28px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "div",
+        "cls": "uV2eYG_card",
+        "background": "rgba(252, 253, 254, 0.49)",
+        "backgroundImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+        "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1.25px 2px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.24) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.16) 0px -12px 20px -16px inset, rgba(15, 25, 45, ",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "28px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-header-btn（个性化 / 提示词）",
+      "surfaces": "会话页顶部动作按钮",
+      "role": "raised-small-button",
+      "bg": "session-liquid",
+      "bk": "header-btn",
+      "judgment": "液态补齐小按钮家族：--vx-btn-fill 冷调填充 + --vx-btn-shadow + 静态方向性 rim（::after），无 backdrop-filter。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-header-btn",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-header-btn",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-balance-text",
+      "surfaces": "顶部余额按钮",
+      "role": "raised-small-button",
+      "bg": "session-liquid",
+      "bk": "balance-pill",
+      "judgment": "与顶部动作按钮共用小按钮填充 + rim。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-header-btn vx-balance-text",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-header-btn vx-balance-text",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-foot-btn",
+      "surfaces": "侧栏底部「项目」按钮",
+      "role": "raised-small-button",
+      "bg": "session-liquid",
+      "bk": "foot-btn",
+      "judgment": "与顶部动作按钮共用小按钮填充 + rim。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-foot-btn",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-foot-btn",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": "[data-composer-card] button",
+      "surfaces": "输入区工具按钮（宿主内部）",
+      "role": "host-owned / flat-control",
+      "bg": "session-liquid",
+      "bk": "composer-tool-buttons",
+      "judgment": "宿主自有按钮，位于 composer 材质面上；按要求不直接覆写宿主内部按钮样式。",
+      "status": "host-owned-untouched",
+      "before": {
+        "tag": "button",
+        "cls": "uV2eYG_add",
+        "background": "rgb(245, 246, 247)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "999px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "button",
+        "cls": "uV2eYG_add",
+        "background": "rgb(245, 246, 247)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "999px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-chip",
+      "surfaces": "turn-tail 芯片（公式 / Mermaid 复制）",
+      "role": "raised-small-button",
+      "bg": "session-liquid",
+      "bk": "turn-tail-chip",
+      "judgment": "命中与顶部按钮相同的 .vx-liquid 小按钮规则（填充 + 静态 rim）；本次 mock 会话未生成 turn-tail 条目，实时计算样式未采样，CSS 规则由样式单测覆盖。",
+      "status": "not-present-live",
+      "before": null,
+      "after": null,
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-mmd-btn",
+      "surfaces": "Mermaid 工具栏按钮",
+      "role": "raised-small-button",
+      "bg": "session-liquid",
+      "bk": "mermaid-btn",
+      "judgment": "液态补齐填充 + rim；active 状态用 --vx-btn-fill-hover，无 backdrop-filter。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-mmd-btn active",
+        "background": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "0px none rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-mmd-btn active",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.56), rgba(248, 250, 253, 0.38))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "0px none rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-mmd-wrap / .vx-mmd-bar",
+      "surfaces": "Mermaid 内容块",
+      "role": "flat",
+      "bg": "session-liquid",
+      "bk": "mermaid-wrap",
+      "judgment": "正文内容块保持平面，仅按钮使用小按钮材质。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-mmd-wrap",
+        "background": "rgb(249, 250, 251)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "1px solid rgba(0, 0, 0, 0.1)",
+        "radius": "12px",
+        "overflow": "hidden",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-mmd-wrap",
+        "background": "rgb(249, 250, 251)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "1px solid rgba(0, 0, 0, 0.1)",
+        "radius": "12px",
+        "overflow": "hidden",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-input / .vx-textarea（搜索、提示词工具栏、重命名、弹窗、预算）",
+      "surfaces": "插件输入框",
+      "role": "raised-input",
+      "bg": "search-liquid",
+      "bk": "search-input",
+      "judgment": "液态补齐 --vx-input-fill 冷调填充 + inset 方向性高光 + bevel（替换元素无法挂伪元素，rim 以 inset 方向性高光实现），无 backdrop-filter。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "input",
+        "cls": "vx-input",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "clip",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "input",
+        "cls": "vx-input",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "clip",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": "#vx-search-results .vx-list-item",
+      "surfaces": "搜索结果行",
+      "role": "flat-row",
+      "bg": "search-liquid",
+      "bk": "search-result",
+      "judgment": "列表行保持平面；hover 使用合成 opacity 伪元素高光，不逐行加滤镜。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "button",
+        "cls": "vx-list-item on",
+        "background": "rgba(38, 49, 72, 0.1)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-list-item on",
+        "background": "rgba(38, 49, 72, 0.1)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-prompt-card",
+      "surfaces": "提示词卡片",
+      "role": "raised-card",
+      "bg": "prompts-liquid",
+      "bk": "prompt-card",
+      "judgment": "液态补齐冷调 raised 填充（模糊 ::before + 顶部 1.25px 薄光）、4px bevel 阴影与静态方向性 rim（::after），hover 提亮。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "div",
+        "cls": "vx-prompt-card",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-prompt-card",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-prompt-row",
+      "surfaces": "提示词浮层列表行",
+      "role": "flat-row",
+      "bg": "prompt-popover-liquid",
+      "bk": "prompt-row",
+      "judgment": "列表行保持平面，hover 使用合成 opacity 伪元素。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "button",
+        "cls": "vx-prompt-row",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-prompt-row",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-folder-head / .vx-item-row",
+      "surfaces": "文件夹节点与条目行",
+      "role": "flat-row",
+      "bg": "folders-popover-liquid",
+      "bk": "folder-head",
+      "judgment": "节点行保持平面，hover 使用合成 opacity 伪元素；不新增滤镜。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-folder-head",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-folder-head",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "rgba(38, 49, 72, 0.06)",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-format-card",
+      "surfaces": "导出格式卡（Markdown / JSON / HTML）",
+      "role": "raised-card",
+      "bg": "export-liquid",
+      "bk": "format-card",
+      "judgment": "液态补齐 raised 填充 + 顶部薄光 + bevel + 方向性 rim；选中态保留主色描边与淡色底。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-format-card on",
+        "background": "color(srgb 0.254902 0.462745 0.901961 / 0.08)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "1px solid rgb(65, 118, 230)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-format-card on",
+        "background": "color(srgb 0.254902 0.462745 0.901961 / 0.08)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "1px solid rgb(65, 118, 230)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-count-cell",
+      "surfaces": "备份导入预览统计格",
+      "role": "raised-card",
+      "bg": "backup-preview-liquid",
+      "bk": "count-cell",
+      "judgment": "液态补齐 raised 填充 + 顶部薄光 + bevel + 方向性 rim。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "div",
+        "cls": "vx-count-cell",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "0px none rgba(0, 0, 0, 0)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-count-cell",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "0px none rgba(0, 0, 0, 0)",
+        "radius": "12px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient(rgba(248, 250, 253, 0.3), rgba(248, 250, 253, 0.22))",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-table",
+      "surfaces": "用量 / 余额表格",
+      "role": "flat",
+      "bg": "usage-liquid",
+      "bk": "usage-table",
+      "judgment": "表格保持平面，无滤镜无阴影。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "table",
+        "cls": "vx-table",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "table",
+        "cls": "vx-table",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-card（用量 / 导出 / 备份）",
+      "surfaces": "设置卡片容器",
+      "role": "raised-card",
+      "bg": "usage-liquid",
+      "bk": "card",
+      "judgment": "保留既有 raised 填充 + 顶部薄光 + bevel；本次统一补上静态方向性 rim（::after），hover 扫光移入 ::before。",
+      "status": "fixed",
+      "before": {
+        "tag": "section",
+        "cls": "vx-card",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "16px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "section",
+        "cls": "vx-card",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "16px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "linear-gradient(115deg, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, 0.08) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.08) 53%, rgba(0, 0, 0, 0) 62%), linear-gradient(rg",
+          "filter": "blur(2.5px)",
+          "pointerEvents": "none",
+          "zIndex": "-1"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-dialog",
+      "surfaces": "命令面板 / 询问确认 / 批量归档 / 导入备份",
+      "role": "floating",
+      "bg": "batch-modal-liquid",
+      "bk": "dialog",
+      "judgment": "沿用现有 floating 参数（填充 + 6px 滤镜 + 18px 透镜 + 方向性 rim + 指针高光），未改。",
+      "status": "floating-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-dialog vx-dialog-lg",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+        "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "22px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-dialog vx-dialog-lg",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+        "backdropFilter": "blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "22px",
+        "overflow": "visible",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-dialog .vx-input",
+      "surfaces": "批量弹窗 / 导入备份输入",
+      "role": "raised-input",
+      "bg": "batch-modal-liquid",
+      "bk": "input",
+      "judgment": "与搜索输入共用 raised 输入框材质。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "input",
+        "cls": "vx-input",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "clip",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "input",
+        "cls": "vx-input",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.38), rgba(248, 250, 253, 0.26))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.24) 0px 1px 2px 0px inset, rgba(255, 255, 255, 0.14) 1px 0px 0px 0px inset, rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset, rgba(22, 32, 52, 0.12) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.05) 0p",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "clip",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-dialog .vx-button-ghost / .vx-button-secondary",
+      "surfaces": "批量弹窗 / 导入备份按钮",
+      "role": "raised-small-button",
+      "bg": "batch-modal-liquid",
+      "bk": "button",
+      "judgment": "液态补齐小按钮填充 + rim，无 backdrop-filter。",
+      "missingBefore": true,
+      "status": "fixed",
+      "before": {
+        "tag": "button",
+        "cls": "vx-button vx-button-ghost vx-button-sm",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "button",
+        "cls": "vx-button vx-button-ghost vx-button-sm",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(rgba(248, 250, 253, 0.4), rgba(248, 250, 253, 0.24))",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(255, 255, 255, 0.28) 0px 1px 1px 0px inset, rgba(22, 32, 52, 0.1) 0px -1px 2px 0px inset, rgba(15, 25, 45, 0.06) 0px 2px 8px 0px",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "radius": "8px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-toast",
+      "surfaces": "toast",
+      "role": "floating",
+      "bg": "toast-liquid",
+      "bk": "toast",
+      "judgment": "沿用现有 floating 材质，未改。",
+      "status": "floating-unchanged",
+      "before": null,
+      "after": null,
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-empty",
+      "surfaces": "空状态",
+      "role": "flat",
+      "bg": "search-empty-liquid",
+      "bk": "empty",
+      "judgment": "空状态为正文/插画块，保持平面，不加材质。",
+      "status": "flat-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-empty",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(129, 133, 140)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-empty",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(129, 133, 140)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-settings-page",
+      "surfaces": "设置页底",
+      "role": "base",
+      "bg": "settings-appearance-liquid",
+      "bk": "settings-page",
+      "judgment": "沿用 base 材质（嵌套于宿主面板时透明），未改。",
+      "status": "base-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid vx-bg-live",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "22px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-settings-page vx-settings-shell vx-glass-on vx-liquid vx-bg-live",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "22px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".vx-popover（余额 / 提示词 / 文件夹）",
+      "surfaces": "插件浮层",
+      "role": "floating",
+      "bg": "balance-popover-liquid",
+      "bk": "balance-pop",
+      "judgment": "沿用现有 floating 参数，未改。",
+      "status": "floating-unchanged",
+      "before": {
+        "tag": "div",
+        "cls": "vx-popover vx-balance-pop",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+        "backdropFilter": "url(\"#vx-lg-380x436-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "18px",
+        "overflow": "hidden",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(255, ",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "after": {
+        "tag": "div",
+        "cls": "vx-popover vx-balance-pop",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "radial-gradient(180px at 50% 0%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 70%), linear-gradient(rgba(248, 250, 253, 0.52), rgba(248, 250, 253, 0.46))",
+        "backdropFilter": "url(\"#vx-lg-380x436-r18-b8\") blur(6px) saturate(1.2) brightness(1.01)",
+        "boxShadow": "rgba(255, 255, 255, 0.14) 0px 0px 6px 0px inset, rgba(255, 255, 255, 0.4) 0px 10px 14px -10px inset, rgba(22, 32, 52, 0.18) 0px -14px 22px -18px inset, rgba(15, 25, 45, 0.14) 0px 20px 56px 0px, rgba(15, 25, 45, 0.08) 0px",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "18px",
+        "overflow": "hidden",
+        "beforePseudo": {
+          "content": "\"\"",
+          "background": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'180'%20height%3D'180'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20hei",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        },
+        "afterPseudo": {
+          "content": "\"\"",
+          "background": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,",
+          "filter": "none",
+          "pointerEvents": "none",
+          "zIndex": "auto"
+        }
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": "[data-composer-seat]",
+      "surfaces": "composer 结构壳层",
+      "role": "structural-shell",
+      "bg": "session-liquid",
+      "bk": "composer-seat",
+      "judgment": "结构壳层保持 filter:none、无阴影/无材质，不碰。",
+      "status": "structural-untouched",
+      "before": {
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "after": {
+        "tag": "div",
+        "cls": "wSkVaW_composerSeat",
+        "background": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+        "backdropFilter": "none",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 17, 21)",
+        "radius": "0px",
+        "overflow": "visible",
+        "beforePseudo": null,
+        "afterPseudo": null
+      },
+      "missingBefore": false,
+      "missingAfter": false
+    },
+    {
+      "selector": ".EvIC1a_toBottom（aria-label=回到底部）",
+      "surfaces": "宿主回到底部按钮",
+      "role": "host-owned / flat-control",
+      "judgment": "宿主原生按钮（白色圆形），非插件表面，保持原样。",
+      "before": {
+        "background": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+        "radius": "100px"
+      },
+      "after": {
+        "background": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "backdropFilter": "none",
+        "boxShadow": "rgba(0, 0, 0, 0.12) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.03) 0px 3px 8px 0px, rgba(0, 0, 0, 0.02) 0px 0px 16px 0px",
+        "radius": "100px"
+      },
+      "status": "host-owned-untouched",
+      "missingBefore": false,
+      "missingAfter": false
+    }
+  ],
+  "slashPopup": {
+    "before": [
+      {
+        "tag": "div",
+        "cls": "wSkVaW_root",
+        "rect": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, ",
+        "zIndex": "auto",
+        "radius": "0px"
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_frame",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "bg": "rgba(233, 235, 238, 0.25)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "none",
+        "zIndex": "auto",
+        "radius": "0px"
+      },
+      {
+        "tag": "div",
+        "cls": "vx-mmd-wrap",
+        "rect": {
+          "x": 437,
+          "y": 109,
+          "w": 680,
+          "h": 466
+        },
+        "bg": "rgb(249, 250, 251)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "none",
+        "zIndex": "auto",
+        "radius": "12px"
+      }
+    ],
+    "after": [
+      {
+        "tag": "div",
+        "cls": "wSkVaW_root",
+        "rect": {
+          "x": 280,
+          "y": 0,
+          "w": 1000,
+          "h": 822
+        },
+        "bg": "rgba(233, 235, 238, 0.25)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "none",
+        "zIndex": "auto",
+        "radius": "0px"
+      },
+      {
+        "tag": "div",
+        "cls": "pI_x6G_frame",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 822
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(rgba(242, 246, 250, 0.34), rgba(242, 246, 250, 0.28))",
+        "filter": "none",
+        "shadow": "rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.35) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 18px -16px inset, rgba(15, ",
+        "zIndex": "auto",
+        "radius": "0px"
+      },
+      {
+        "tag": "div",
+        "cls": "vx-mmd-wrap",
+        "rect": {
+          "x": 437,
+          "y": 109,
+          "w": 680,
+          "h": 466
+        },
+        "bg": "rgb(249, 250, 251)",
+        "bgImage": "none",
+        "filter": "none",
+        "shadow": "none",
+        "zIndex": "auto",
+        "radius": "12px"
+      }
+    ],
+    "judgment": "宿主 / 菜单由宿主原生层渲染在 composer 上方；composer 的 ::before/::after 为 pointer-events:none，且未设置 overflow:hidden，/ 弹层未被裁切或遮挡。"
+  },
+  "errors": {
+    "before": {
+      "console": [],
+      "page": [],
+      "bad": []
+    },
+    "after": {
+      "console": [],
+      "page": [],
+      "bad": []
+    }
+  },
+  "screenshots": "See docs/liquid-glass/composer-material/*-before.jpg and *-after.jpg pairs."
+}

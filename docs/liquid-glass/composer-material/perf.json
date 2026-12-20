@@ -1,0 +1,112 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 822,
+    "dpr": 1
+  },
+  "config": {
+    "bgFx": "none"
+  },
+  "scenarios": {
+    "frost-typing-8s": {
+      "frames": 487,
+      "durationMs": 8100,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "over33Pct": 0,
+      "wallMs": 8103
+    },
+    "frost-scroll-info": {
+      "x": 779,
+      "y": 449,
+      "scrollHeight": 2058,
+      "clientHeight": 746
+    },
+    "frost-scroll-8s": {
+      "frames": 489,
+      "durationMs": 8150,
+      "fps": 59.88,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.3,
+      "over20ms": 1,
+      "over33ms": 0,
+      "over33Pct": 0,
+      "wallMs": 8168
+    },
+    "frost-toggle-popover-8s": {
+      "frames": 516,
+      "durationMs": 8583,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "over33Pct": 0,
+      "wallMs": 8601
+    },
+    "liquid-typing-8s": {
+      "frames": 487,
+      "durationMs": 8116,
+      "fps": 59.88,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.29,
+      "over20ms": 1,
+      "over33ms": 0,
+      "over33Pct": 0,
+      "wallMs": 8106
+    },
+    "liquid-scroll-info": {
+      "x": 779,
+      "y": 449,
+      "scrollHeight": 2198,
+      "clientHeight": 746
+    },
+    "liquid-scroll-8s": {
+      "frames": 489,
+      "durationMs": 8150,
+      "fps": 59.88,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.4,
+      "over20ms": 1,
+      "over33ms": 1,
+      "over33Pct": 0.2,
+      "wallMs": 8166
+    },
+    "liquid-toggle-popover-8s": {
+      "frames": 515,
+      "durationMs": 8583,
+      "fps": 59.89,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 33.4,
+      "over20ms": 1,
+      "over33ms": 1,
+      "over33Pct": 0.19,
+      "wallMs": 8599
+    }
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "bad": []
+  },
+  "relativeDropPct": {
+    "typing": 0.2,
+    "scroll": 0,
+    "toggle": 0.18
+  }
+}

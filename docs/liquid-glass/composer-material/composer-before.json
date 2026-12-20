@@ -1,0 +1,171 @@
+{
+  "composer-light": {
+    "rect": {
+      "x": 421,
+      "y": 692,
+      "w": 712,
+      "h": 100
+    },
+    "bgColor": "rgba(252, 253, 254, 0.49)",
+    "bgImage": "none",
+    "filter": "blur(6px) saturate(1.2) brightness(1.01)",
+    "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
+    "overflow": "visible",
+    "radius": "28px",
+    "isolation": "auto",
+    "position": "relative",
+    "before": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "zIndex": "auto"
+    },
+    "after": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "padding": "0px"
+    },
+    "light": {
+      "x": "",
+      "y": "",
+      "angle": ""
+    },
+    "seat": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+      "filter": "none"
+    },
+    "tag": "DIV",
+    "cls": "uV2eYG_card"
+  },
+  "slash": {
+    "cardTop": 692,
+    "stack": [
+      {
+        "tag": "span",
+        "cls": "_3e4SsG_itemDescription",
+        "text": "Use when a task needs facts ab"
+      },
+      {
+        "tag": "button",
+        "cls": "_3e4SsG_item",
+        "text": "dsh-docUse when a task needs f"
+      },
+      {
+        "tag": "div",
+        "cls": "_3e4SsG_viewport",
+        "text": "添加文件file目标goal设置或查看长期任务目标计划pla"
+      },
+      {
+        "tag": "div",
+        "cls": "_62tZbq_surface _3e4SsG_menu",
+        "text": "添加文件file目标goal设置或查看长期任务目标计划pla"
+      },
+      {
+        "tag": "div",
+        "cls": "xzv4MW_actions TS9iAW_actions",
+        "text": "用量 250 tok13:52"
+      },
+      {
+        "tag": "div",
+        "cls": "TS9iAW_root",
+        "text": "用量 250 tok13:52"
+      },
+      {
+        "tag": "div",
+        "cls": "EvIC1a_flowItem",
+        "text": "用量 250 tok13:52"
+      },
+      {
+        "tag": "div",
+        "cls": "EvIC1a_column",
+        "text": "请帮我检查这个工作区的项目结构，并说明主要模块。13:52已"
+      }
+    ]
+  },
+  "composer-multiline": {
+    "rect": {
+      "x": 421,
+      "y": 652,
+      "w": 712,
+      "h": 140
+    },
+    "bgColor": "rgba(252, 253, 254, 0.49)",
+    "bgImage": "none",
+    "filter": "blur(6px) saturate(1.2) brightness(1.01)",
+    "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
+    "overflow": "visible",
+    "radius": "28px",
+    "isolation": "auto",
+    "position": "relative",
+    "before": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "zIndex": "auto"
+    },
+    "after": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "padding": "0px"
+    },
+    "light": {
+      "x": "",
+      "y": "",
+      "angle": ""
+    },
+    "seat": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(233, 235, 238, 0.25) 36px)",
+      "filter": "none"
+    },
+    "tag": "DIV",
+    "cls": "uV2eYG_card"
+  },
+  "composer-dark": {
+    "rect": {
+      "x": 421,
+      "y": 692,
+      "w": 712,
+      "h": 100
+    },
+    "bgColor": "rgba(48, 49, 54, 0.49)",
+    "bgImage": "none",
+    "filter": "blur(6px) saturate(1.2) brightness(1.02)",
+    "shadow": "rgba(255, 255, 255, 0.04) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.1) 0px 8px 12px -10px inset, rgba(0, 0, 0, 0.3) 0px -12px 20px -16px inset, rgba(0, 0, 0, 0.34) 0px 20px 52px 0px, rgba(0, 0, 0, 0.22) 0px 4px 16px 0px",
+    "overflow": "visible",
+    "radius": "28px",
+    "isolation": "auto",
+    "position": "relative",
+    "before": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "zIndex": "auto"
+    },
+    "after": {
+      "content": "none",
+      "background": "none",
+      "pointerEvents": "auto",
+      "padding": "0px"
+    },
+    "light": {
+      "x": "",
+      "y": "",
+      "angle": ""
+    },
+    "seat": {
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "linear-gradient(color(srgb 0 0 0 / 0) 0px, rgba(33, 35, 38, 0.25) 36px)",
+      "filter": "none"
+    },
+    "tag": "DIV",
+    "cls": "uV2eYG_card"
+  },
+  "darkClass": "vx-bg-live vx-glass-on vx-liquid vx-dark",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badResponses": []
+}
