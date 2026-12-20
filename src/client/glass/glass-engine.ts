@@ -23,8 +23,8 @@
  */
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
-import { HOST_COMPOSER_SELECTOR, backdropRootBlocked, keepsHostSurface, scanHostSurfaces, type HostGlassTarget } from './host-surfaces.ts'
-import { liquidBlurForArea, liquidFilterChain, lensEligible, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
+import { HOST_COMPOSER_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
+import { liquidBlurForArea, liquidFilterChain, lensEligible, pluginSurfacePolicy, pluginSurfaceRole, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
 export interface GlassSyncOptions {
@@ -44,13 +44,15 @@ export interface GlassSyncOptions {
   readonly ignoreIds?: readonly string[]
 }
 
-/** Plugin-owned surfaces that take the material directly. Settings cards are
- * glass surfaces too: they keep the liquid body at rest and take the lens
- * while hovered or focused. */
-export const PLUGIN_SURFACE_SELECTOR = '.vx-popover, .vx-dialog, .vx-toast, .vx-settings-page.vx-glass-on, .vx-settings-page.vx-glass-on .vx-card'
+/** Plugin-owned surfaces that take the material directly. The selector set is
+ * derived from `PLUGIN_SURFACE_MANIFEST`, so the manifest is the single source
+ * of truth for which plugin elements the engine tags and observes. */
+const PLUGIN_OVERLAY_SELECTOR = pluginSurfaceSelector(['popover', 'dialog', 'toast'])
+const SETTINGS_SHEET_SELECTOR = `${pluginSurfaceSelector(['settings-sheet'])}.vx-glass-on`
+const SETTINGS_CARD_SELECTOR = `${SETTINGS_SHEET_SELECTOR} ${pluginSurfaceSelector(['settings-card'])}`
+export const PLUGIN_SURFACE_SELECTOR = `${PLUGIN_OVERLAY_SELECTOR}, ${SETTINGS_SHEET_SELECTOR}, ${SETTINGS_CARD_SELECTOR}`
 const HOST_SURFACE_SELECTOR = '[data-vx-glass]'
 const SURFACE_SELECTOR = `${PLUGIN_SURFACE_SELECTOR}, ${HOST_SURFACE_SELECTOR}`
-const SETTINGS_CARD_SELECTOR = '.vx-settings-page.vx-glass-on .vx-card'
 
 /** DOM id of the owned filter host. */
 export const GLASS_DEFS_ID = 'vx-glass-defs'
@@ -292,27 +294,33 @@ function isFloatingSurface(el: HTMLElement): boolean {
   return el.matches("[role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [role='alertdialog'], [data-menu-material]")
 }
 
-/** Host kind recorded on a surface, or the plugin kind derived from its class. */
+function isPluginSurfaceKind(kind: string | null): kind is PluginSurfaceKind {
+  return kind !== null && PLUGIN_SURFACE_MANIFEST.some((entry) => entry.id === kind)
+}
+
+/** Host kind recorded on a surface, or the plugin kind resolved from the
+ * manifest. */
 function surfaceKindOf(el: HTMLElement): string | null {
   const hostKind = el.getAttribute('data-vx-glass')
   if (hostKind !== null) return hostKind
-  if (el.matches(SETTINGS_CARD_SELECTOR)) return 'card'
-  if (el.matches('.vx-settings-page')) return 'panel'
-  return null
+  return pluginSurfaceKindOf(el)
 }
 
 /** Pointer highlight belongs to the outermost material face: raised cards and
  * inputs pass the light up to their base panel/sheet, while floating surfaces
  * and the composer own it directly (the composer's raised family draws its
- * own pointer-following highlight and directional rim). */
+ * own pointer-following highlight and directional rim). The decision for
+ * plugin-owned surfaces comes from `pluginSurfacePolicy`. */
 function lightTargetFor(surface: HTMLElement): HTMLElement | null {
   const kind = surfaceKindOf(surface)
+  if (isPluginSurfaceKind(kind) && pluginSurfacePolicy(kind).pointerHighlight) return surface
   if (kind === 'composer') return surface
   const raised = kind === 'card' || kind === 'input' || surface.matches(SETTINGS_CARD_SELECTOR)
+    || (isPluginSurfaceKind(kind) && pluginSurfaceRole(kind) === 'raised')
   if (!raised) return surface
   const base = surface.closest("[data-vx-glass='panel'], [data-vx-glass='sidebar'], [data-vx-glass='surface']")
   if (base instanceof HTMLElement) return base
-  const sheet = surface.closest('.vx-settings-page')
+  const sheet = surface.closest(pluginSurfaceSelector(['settings-sheet']))
   return sheet instanceof HTMLElement ? sheet : null
 }
 
@@ -328,13 +336,18 @@ function prefersReducedMotion(view: Window | null): boolean {
 
 /** Structural shells and base kinds never carry a filter or rim. */
 function isBaseKind(kind: string | null): boolean {
-  return kind === 'surface' || kind === 'sidebar' || kind === 'panel'
+  if (kind === 'surface' || kind === 'sidebar' || kind === 'panel') return true
+  return isPluginSurfaceKind(kind) && pluginSurfaceRole(kind) === 'base'
 }
 
 /** Raised surfaces use the soft multi-stop card edge instead of a hard 1px
  * `::after` specular ring; structural shells stay rim-free, while a floating
- * base panel (the settings sheet) keeps the directional base rim. */
+ * base panel (the settings sheet) keeps the directional base rim. Plugin
+ * surfaces follow `pluginSurfacePolicy`: only floating plugin layers take the
+ * engine's rim attribute (raised/base plugin surfaces render their own rim in
+ * CSS). */
 function isRimlessTarget(kind: string | null, floating: boolean): boolean {
+  if (isPluginSurfaceKind(kind)) return pluginSurfaceRole(kind) !== 'floating'
   if (kind === 'surface' || kind === 'sidebar') return true
   if (kind === 'card' || kind === 'input' || kind === 'composer') return true
   if (kind === 'panel') return !floating
@@ -578,9 +591,12 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   const claimed: DOMRect[] = []
   for (const entry of entries) {
     const { el, rect, area, kind } = entry
-    const settingsPage = el.matches('.vx-settings-page')
+    const pluginKind = pluginSurfaceKindOf(el)
+    const settingsPage = el.matches(pluginSurfaceSelector(['settings-sheet']))
     const settingsCard = el.matches(SETTINGS_CARD_SELECTOR)
-    const floating = !settingsPage && !settingsCard && (isFloatingSurface(el) || el.matches(PLUGIN_SURFACE_SELECTOR))
+    const floating = pluginKind !== null
+      ? pluginSurfaceRole(pluginKind) === 'floating'
+      : (!settingsPage && !settingsCard && isFloatingSurface(el))
     // The settings sheet is a plugin surface, but when it sits inside a host
     // panel that already carries glass it must not stack a second lens: its
     // own material is the clear fill plus the panel's material.

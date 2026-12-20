@@ -86,6 +86,29 @@ export const PLUGIN_SURFACE_MANIFEST: readonly PluginSurfaceManifestEntry[] = [
   { id: 'empty', selector: '.vx-empty', surfaces: '搜索等空状态' },
 ]
 
+
+/** Join manifest selectors for the requested surface ids. Production engine
+ * selectors are derived from the manifest, so changing an entry changes which
+ * elements the engine tags and observes. */
+export function pluginSurfaceSelector(ids: readonly PluginSurfaceKind[]): string {
+  return PLUGIN_SURFACE_MANIFEST
+    .filter((entry) => ids.includes(entry.id))
+    .map((entry) => entry.selector)
+    .join(', ')
+}
+
+/** Resolve the plugin-owned surface kind for an element from the manifest. */
+export function pluginSurfaceKindOf(el: Element): PluginSurfaceKind | null {
+  for (const entry of PLUGIN_SURFACE_MANIFEST) {
+    try {
+      if (el.matches(entry.selector)) return entry.id
+    } catch {
+      // A malformed or unsupported selector must never break a sync pass.
+    }
+  }
+  return null
+}
+
 /** Role / attribute selectors the shell's floating layers carry. */
 export const HOST_FLOATING_SELECTORS: Array<{ selector: string; kind: HostGlassKind }> = [
   { selector: "[role='tooltip']", kind: 'tooltip' },
