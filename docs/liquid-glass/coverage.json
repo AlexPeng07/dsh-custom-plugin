@@ -336,7 +336,7 @@
         "filter": "blur(6px) saturate(1.2) brightness(1.01)",
         "bgImage": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
         "before": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
-        "after": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255,"
+        "after": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25"
       }
     },
     {
@@ -386,7 +386,7 @@
       "pass": true,
       "detail": {
         "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.",
-        "rim": "\"\""
+        "rim": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,"
       }
     },
     {
@@ -394,7 +394,7 @@
       "pass": true,
       "detail": {
         "before": "linear-gradient(rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 1.25px, rgba(0, 0, 0, 0) 1.25px), linear-gradient",
-        "rim": "\"\""
+        "rim": "conic-gradient(from 140deg at 50% 0%, rgba(255, 255, 255, 0.44) 0deg, rgba(255, 255, 255, 0.345) 15deg, rgba(255, 255, 255, 0.243) 30deg, rgba(255, 255, 255, 0.15) 45deg, rgba(255,"
       }
     },
     {
@@ -583,14 +583,15 @@
         },
         "inlineFilter": "",
         "bg": "rgba(252, 253, 254, 0.49)",
-        "bgImg": "none",
-        "beforeBg": "none",
+        "bgImg": "linear-gradient(rgba(242, 246, 250, 0.16), rgba(242, 246, 250, 0.08))",
+        "beforeBg": "radial-gradient(240px at 50% 0%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 70%)",
+        "afterBg": "conic-gradient(from -5deg at 354px 34px, rgba(255, 255, 255, 0.4) 0deg, rgba(255, 255, 255, 0.314) 15deg, rgba(255, 255, 255, 0.22) 30deg, rgba(255, 255, 255, 0.137) 45deg, rgba(25",
         "filter": "blur(6px) saturate(1.2) brightness(1.01)",
         "webkit": "",
-        "shadow": "rgba(255, 255, 255, 0.08) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.22) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.14) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.09) 0px 18px 48px 0px, rgba(15, 25, 45, 0.04) 0px 4px 16px 0px",
+        "shadow": "rgba(255, 255, 255, 0.24) 0px 1.25px 2px 0px inset, rgba(255, 255, 255, 0.1) 0px 0px 4px 0px inset, rgba(255, 255, 255, 0.24) 0px 8px 12px -10px inset, rgba(22, 32, 52, 0.16) 0px -12px 20px -16px inset, rgba(15, 25, 45, 0.1) 0px 18px 48px 0px, rgba(15, 25, 45, 0.05) 0px 4px 16px 0px",
         "overflow": "visible",
-        "afterContent": "none",
-        "beforeContent": "none",
+        "afterContent": "\"\"",
+        "beforeContent": "\"\"",
         "rect": {
           "x": 421,
           "y": 692,
@@ -1177,5 +1178,6 @@
         "after": null
       }
     }
-  }
+  },
+  "observedAt": "feat/composer-material live audit (docs/liquid-glass/composer-material/audit-raw-after.json)"
 }

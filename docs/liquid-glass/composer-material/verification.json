@@ -3,9 +3,23 @@
   "branch": "feat/composer-material",
   "baseMain": "b5d48ea (workspace snapshot of main; tree equivalent to 8cc300e + showcase captures)",
   "moduleDecoupling": {
-    "manifest": "src/client/glass/host-surfaces.ts: PLUGIN_SURFACE_MANIFEST (13 entries), HOST_COMPOSER_SELECTOR, HOST_COMPOSER_SEAT_SELECTOR",
-    "policy": "src/client/glass/glass-policy.ts: pluginSurfaceRole / pluginSurfacePolicy (base/raised/floating/flat; composer host-token policy; inputs inset rim; rows flat)",
-    "boundaries": "tests/architecture.spec.ts, client-boundaries.spec.ts, render-boundaries.spec.ts, host-boundaries.spec.ts all green; features/ui import glass-engine guard added; no new cross-layer imports"
+    "manifest": "src/client/glass/host-surfaces.ts: PLUGIN_SURFACE_MANIFEST (13 entries), pluginSurfaceSelector, pluginSurfaceKindOf, HOST_COMPOSER_SELECTOR, HOST_COMPOSER_SEAT_SELECTOR",
+    "policy": "src/client/glass/glass-policy.ts: pluginSurfaceRole / pluginSurfacePolicy (base/raised/floating/flat; composer host-token; input inset rim; rows flat)",
+    "productionWiring": "glass-engine.ts derives PLUGIN_SURFACE_SELECTOR, SETTINGS_CARD_SELECTOR, surfaceKindOf, floating role, isBaseKind, isRimlessTarget and lightTargetFor from PLUGIN_SURFACE_MANIFEST + pluginSurfacePolicy; CSS drift is locked by tests/surface-manifest.spec.ts",
+    "driftGate": "tests/surface-manifest.spec.ts locks every manifest selector, role/policy tuple, CSS marker and engine selector derivation",
+    "mutationProof": {
+      "selectorMutation": {
+        "change": "PLUGIN_SURFACE_MANIFEST popover selector '.vx-popover' -> '.vx-popover-mutated'",
+        "command": "pnpm exec vitest run tests/surface-manifest.spec.ts tests/glass-engine.spec.ts",
+        "result": "exit 1 — 7 failed tests: drift gate popover selector mismatch plus glass-engine tests observing the popover no longer tagged/lensed (expected '' to contain 'url(#', mode null vs liquid/frost)"
+      },
+      "roleMutation": {
+        "change": "pluginSurfaceRole('composer') raised -> flat",
+        "command": "pnpm exec vitest run tests/surface-manifest.spec.ts tests/glass-engine.spec.ts tests/glass-policy.spec.ts",
+        "result": "exit 1 — 3 failed tests: composer role expected raised but got flat (surface-manifest + glass-policy), policy became { role: flat, fill: none }"
+      }
+    },
+    "boundaries": "tests/architecture.spec.ts, client-boundaries.spec.ts, render-boundaries.spec.ts, host-boundaries.spec.ts green; features/ui import glass-engine guard remains green; no new cross-layer imports"
   },
   "canaries": [
     {
@@ -285,5 +299,27 @@
     "totalChecks": 28,
     "passed": 28
   },
-  "screenshots": "docs/liquid-glass/composer-material/ before/after pairs (composer light/dark, slash popup, multiline focus, session, prompts, export, backup preview, search, usage, folders tab/popover, batch modal, slash popup)"
+  "screenshots": "docs/liquid-glass/composer-material/ before/after pairs (composer light/dark, slash popup, multiline focus, session, prompts, export, backup preview, search, usage, folders tab/popover, batch modal, slash popup)",
+  "coverageRefresh": {
+    "observed": "regenerated from docs/liquid-glass/composer-material/audit-raw-after.json (current branch live capture); observed.session.composerCard now has bgImg linear-gradient, beforeBg radial-gradient, afterBg conic-gradient, full composer shadow, before/after content \"\"",
+    "checks25_26": "rim details now record the computed conic-gradient rim instead of pseudo content \"\"",
+    "roles": 11,
+    "checks": 28,
+    "passed": 28,
+    "observedAt": "feat/composer-material live audit (docs/liquid-glass/composer-material/audit-raw-after.json)"
+  },
+  "specDoc": {
+    "path": "docs/liquid-glass-material-spec.md",
+    "source": "origin/trae/agent-5399927d0b244a0b commit 73ed55f",
+    "additions": "explicit host composer exception ([data-composer-card] keeps --dsw-menu-backdrop-filter, no inline filter, no added lens), structural shells computed backdrop-filter: none, and feat/composer-material implementation alignment section",
+    "references": "AGENTS.md, README.md, README.zh.md link the spec; README hashes updated"
+  },
+  "gates": {
+    "checkReadme": "PASS (README.md 23a504710021672aebf11c1745b894d18c57e366, README.zh.md a8e4c09f28621c56db284b3257311f6a14f16370)",
+    "typecheck": "PASS",
+    "test": "PASS — 78 files / 708 tests",
+    "build": "PASS — lib/client.js 639,360 B, lib/index.js 125,497 B",
+    "smoke": "PASS — smoke: all checks passed",
+    "boundarySpecs": "PASS — architecture.spec.ts, client-boundaries.spec.ts, render-boundaries.spec.ts, host-boundaries.spec.ts, surface-manifest.spec.ts"
+  }
 }

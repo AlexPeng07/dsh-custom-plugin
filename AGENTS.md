@@ -92,6 +92,7 @@ daily token usage.
   our overlay layer, and an undefined custom property invalidates the whole
   `animation`/`transition` shorthand there. Extend the reduced-motion block
   when adding a surface outside `.vx-root`.
+- The material parameter/acceptance spec lives in `docs/liquid-glass-material-spec.md`; `[data-composer-card]` is the explicit exception that keeps the host `--dsw-menu-backdrop-filter` (no inline filter, no added lens) while structural shells must compute `backdrop-filter: none`. Plugin surface selectors/roles are single-sourced from `PLUGIN_SURFACE_MANIFEST` (`host-surfaces.ts`) + `pluginSurfaceRole`/`pluginSurfacePolicy` (`glass-policy.ts`), driven by the engine and locked by `tests/surface-manifest.spec.ts`.
 - **Glass materials (2026-12-06 redo — source of truth).** The material is
   selected through inherited custom properties, never per-surface rules:
   `:root` defines `--vx-frost-*` / `--vx-liquid-*`, `.vx-dark` swaps their dark

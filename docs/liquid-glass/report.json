@@ -1443,5 +1443,7 @@
     "perf": "perf.json (DPR1, bgFx none, real CDP typing/scroll/popover toggle 8s; liquid vs frost)",
     "verification": "verification.json (canaries rc.4/rc.3/0.2.1-rc.5 PASS, boundaries, frost parity, coverage additions)",
     "screenshots": "before/after pairs for composer light/dark/slash/multiline, session, prompts, export, backup preview, search, usage, folders tab/popover, batch modal, slash popup"
-  }
+  },
+  "specDoc": "docs/liquid-glass-material-spec.md",
+  "manifestDriven": "PLUGIN_SURFACE_MANIFEST + pluginSurfaceRole/pluginSurfacePolicy drive glass-engine selectors/roles; tests/surface-manifest.spec.ts locks CSS drift"
 }
