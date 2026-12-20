@@ -63,6 +63,7 @@ export type PluginSurfaceKind =
   | 'row-action'
   | 'table'
   | 'empty'
+  | 'legacy-glass'
 
 export interface PluginSurfaceManifestEntry {
   readonly id: PluginSurfaceKind
@@ -84,7 +85,22 @@ export const PLUGIN_SURFACE_MANIFEST: readonly PluginSurfaceManifestEntry[] = [
   { id: 'row-action', selector: '.vx-mini', surfaces: '文件夹行内图标操作' },
   { id: 'table', selector: '.vx-table, .vx-balance-totals', surfaces: '用量 / 余额表格与汇总' },
   { id: 'empty', selector: '.vx-empty', surfaces: '搜索等空状态' },
+  { id: 'legacy-glass', selector: '.vx-glass', surfaces: '历史通用玻璃别名（保留类名兼容，不参与引擎透镜）' },
 ]
+
+/** Structural plugin-owned roots outside the material manifest. */
+export const PLUGIN_OWNED_ROOT_SELECTOR = '.vx-root, .vx-dialog-mask'
+
+/** Selector used by host discovery to ignore every plugin-owned subtree.
+ * Derived from the manifest (minus the host-tagged composer selector) plus the
+ * plugin overlay roots, so adding a manifest surface also keeps the host scan
+ * from claiming it. */
+export const PLUGIN_OWNED_SELECTOR = [
+  PLUGIN_OWNED_ROOT_SELECTOR,
+  ...PLUGIN_SURFACE_MANIFEST
+    .filter((entry) => entry.id !== 'composer')
+    .map((entry) => entry.selector),
+].join(', ')
 
 
 /** Join manifest selectors for the requested surface ids. Production engine

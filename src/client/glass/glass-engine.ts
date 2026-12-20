@@ -23,7 +23,7 @@
  */
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
-import { HOST_COMPOSER_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
+import { HOST_COMPOSER_SELECTOR, PLUGIN_OWNED_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
 import { liquidBlurForArea, liquidFilterChain, lensEligible, pluginSurfacePolicy, pluginSurfaceRole, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
@@ -177,13 +177,15 @@ function clearLight(el: HTMLElement): void {
 }
 
 /** Floating material surfaces whose backdrop-filter is suspended while the
- * pointer keeps moving. Base shells and raised cards never carry one in liquid,
- * and the composer's official token material stays untouched. */
+ * pointer keeps moving. Plugin selectors are derived from the manifest entries
+ * whose policy declares a floating backdrop; host layers use their tagged
+ * kinds. Base shells, raised cards and the composer stay untouched. */
+const MOTION_FROZEN_PLUGIN_SELECTOR = PLUGIN_SURFACE_MANIFEST
+  .filter((entry) => pluginSurfacePolicy(entry.id).backdrop === 'floating')
+  .map((entry) => entry.selector)
+  .join(', ')
 const MOTION_FROZEN_SELECTOR = [
-  '.vx-glass',
-  '.vx-popover',
-  '.vx-dialog',
-  '.vx-toast',
+  MOTION_FROZEN_PLUGIN_SELECTOR,
   "[data-vx-glass='dialog']",
   "[data-vx-glass='menu']",
   "[data-vx-glass='tooltip']",
@@ -272,10 +274,9 @@ function untag(el: HTMLElement, state: EngineState): void {
 }
 
 function isPluginOwned(el: Element, ignoreIds: readonly string[]): boolean {
-  return el.closest('.vx-root') !== null
-    // The settings sheet and the dialogs it owns render from inside the host
-    // settings overlay, outside `.vx-root`.
-    || el.closest('.vx-settings-page, .vx-dialog-mask, .vx-popover, .vx-dialog, .vx-toast') !== null
+  // Derived from PLUGIN_SURFACE_MANIFEST (plus `.vx-root` / `.vx-dialog-mask`):
+  // a new manifest surface is automatically excluded from host discovery.
+  return el.closest(PLUGIN_OWNED_SELECTOR) !== null
     || ignoreIds.includes(el.id)
     || el.id === 'vx-ambient'
     || el.id === GLASS_DEFS_ID
@@ -347,7 +348,12 @@ function isBaseKind(kind: string | null): boolean {
  * engine's rim attribute (raised/base plugin surfaces render their own rim in
  * CSS). */
 function isRimlessTarget(kind: string | null, floating: boolean): boolean {
-  if (isPluginSurfaceKind(kind)) return pluginSurfaceRole(kind) !== 'floating'
+  if (isPluginSurfaceKind(kind)) {
+    const policy = pluginSurfacePolicy(kind)
+    // Only floating plugin layers take the engine's rim attribute; raised/base
+    // surfaces render their own rim in CSS and flat surfaces have none.
+    return policy.rim === 'none' || policy.backdrop !== 'floating'
+  }
   if (kind === 'surface' || kind === 'sidebar') return true
   if (kind === 'card' || kind === 'input' || kind === 'composer') return true
   if (kind === 'panel') return !floating
@@ -592,11 +598,22 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   for (const entry of entries) {
     const { el, rect, area, kind } = entry
     const pluginKind = pluginSurfaceKindOf(el)
+    const pluginPolicy = pluginKind !== null ? pluginSurfacePolicy(pluginKind) : null
     const settingsPage = el.matches(pluginSurfaceSelector(['settings-sheet']))
     const settingsCard = el.matches(SETTINGS_CARD_SELECTOR)
-    const floating = pluginKind !== null
-      ? pluginSurfaceRole(pluginKind) === 'floating'
+    const floating = pluginPolicy !== null
+      ? pluginPolicy.role === 'floating'
       : (!settingsPage && !settingsCard && isFloatingSurface(el))
+    if (pluginPolicy !== null && pluginPolicy.fill === 'none') {
+      // A policy with no fill is flat: never tag or lens it even if a selector
+      // matches. This keeps role changes observable in production.
+      state.frozen.delete(el)
+      if (state.inlined.delete(el)) clearInline(el)
+      el.removeAttribute('data-vx-glass-mode')
+      state.modeMarked.delete(el)
+      watchGeometry(state, el, false)
+      continue
+    }
     // The settings sheet is a plugin surface, but when it sits inside a host
     // panel that already carries glass it must not stack a second lens: its
     // own material is the clear fill plus the panel's material.
@@ -606,7 +623,8 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     // surface carries an inline url(#vx-lg-…) chain between scans.
     const inlineFilter = !state.inlined.has(el) && !state.frozen.has(el) && hasInlineBackdropFilter(el)
     const overlaps = claimed.some((other) => rectsIntersect(other, rect))
-    const wantLiquid = lensEligible({
+    const policyAllowsLens = pluginPolicy === null || pluginPolicy.lens
+    const wantLiquid = policyAllowsLens && lensEligible({
       liquid: options.liquid,
       displacement,
       floating,

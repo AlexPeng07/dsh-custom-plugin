@@ -133,6 +133,7 @@ export function pluginSurfaceRole(kind: import('./host-surfaces.ts').PluginSurfa
     case 'popover':
     case 'dialog':
     case 'toast':
+    case 'legacy-glass':
       return 'floating'
     case 'row':
     case 'row-action':
@@ -151,7 +152,9 @@ export function pluginSurfacePolicy(kind: import('./host-surfaces.ts').PluginSur
     return { role, fill: 'base', backdrop: 'none', lens: false, rim: 'static', pointerHighlight: true }
   }
   if (role === 'floating') {
-    return { role, fill: 'floating', backdrop: 'floating', lens: true, rim: 'directional', pointerHighlight: true }
+    // `.vx-glass` is a retained legacy class alias; the engine does not hand it
+    // an SVG lens, so the policy records that production fact.
+    return { role, fill: 'floating', backdrop: 'floating', lens: kind !== 'legacy-glass', rim: 'directional', pointerHighlight: true }
   }
   if (role === 'flat') {
     return { role, fill: 'none', backdrop: 'none', lens: false, rim: 'none', pointerHighlight: false }
