@@ -44,8 +44,35 @@ function classesOf(selector: string): string[] {
 }
 
 const RULES = parseRules(STATIC_CSS)
-const MATERIAL_BODY = /(?:background(?:-image)?\s*:[^;]*(?:var\(--vx-(?:mat|liquid|base|raised|btn|input|composer|rim)|--vx-(?:mat|liquid|base|raised|btn|input|composer))|backdrop-filter\s*:|box-shadow\s*:[^;]*var\(--vx-|--vx-(?:mat-fill|rim-bg|host-filter|composer-fill|composer-shadow|btn-fill|input-fill|raised-fill|raised-shadow|base-fill|liquid-fill))/
-const NON_SURFACE_MODIFIERS = new Set(['vx-liquid', 'vx-dark', 'vx-glass-on', 'vx-glass-off', 'vx-root', 'vx-balance-open', 'vx-bg-veil'])
+const NON_SURFACE_MODIFIERS = new Set(['vx-liquid', 'vx-dark', 'vx-glass-on', 'vx-glass-off', 'vx-root', 'vx-balance-open', 'vx-bg-veil', 'vx-toast-action', 'vx-toast-close'])
+
+/**
+ * A material declaration is either a `--vx-*` material token or a literal
+ * background/background-image/box-shadow/backdrop-filter value. Host `--dsw-*`
+ * design tokens (buttons, masks, drop indicators) are not plugin material;
+ * `none` / `transparent` declarations are state resets, not a surface.
+ */
+function hasMaterialDeclaration(body: string): boolean {
+  for (const declaration of body.split(';')) {
+    const colon = declaration.indexOf(':')
+    if (colon < 0) continue
+    const name = declaration.slice(0, colon).trim().toLowerCase()
+    const value = declaration.slice(colon + 1).trim().toLowerCase()
+    if (value === '') continue
+    if (/^--vx-(?:mat-fill|rim-bg|host-filter|composer-fill|composer-shadow|btn-fill|input-fill|raised-fill|raised-shadow|base-fill|liquid-fill)/.test(name)) return true
+    const isBox = name === 'background' || name === 'background-image' || name === 'box-shadow' || name === 'backdrop-filter' || name === '-webkit-backdrop-filter'
+    if (!isBox) continue
+    const normalized = value.replace(/\s*!important\s*$/, '')
+    if (normalized === 'none' || normalized === 'transparent' || normalized === 'initial' || normalized === 'inherit' || normalized === 'unset') continue
+    // Host design tokens are not plugin material declarations; skip any value
+    // driven by a --dsw-* token (including its rgba fallback).
+    if (value.includes('var(--dsw-')) continue
+    if (name === 'backdrop-filter' || name === '-webkit-backdrop-filter') return true
+    if (name === 'box-shadow') return true
+    return true
+  }
+  return false
+}
 
 describe('plugin surface manifest drift gate', () => {
   it('derives CSS and engine checks directly from manifest + policy (no duplicate table)', () => {
@@ -62,7 +89,7 @@ describe('plugin surface manifest drift gate', () => {
       for (const token of entry.selector.split(',').map((part) => part.trim()).filter(Boolean)) {
         expect(STATIC_CSS, `${entry.id} selector missing from CSS: ${token}`).toContain(token)
         const matchToken = stripNot(token)
-        const tokenRules = RULES.filter((rule) => selectorHasToken(rule.selector, matchToken) && MATERIAL_BODY.test(rule.body))
+        const tokenRules = RULES.filter((rule) => selectorHasToken(rule.selector, matchToken) && hasMaterialDeclaration(rule.body))
         const liquidTokenRules = tokenRules.filter((rule) => rule.selector.includes('.vx-liquid'))
 
         if (policy.fill === 'none') {
@@ -124,7 +151,7 @@ describe('plugin surface manifest drift gate', () => {
     }
     const unregistered = new Set<string>()
     for (const rule of RULES) {
-      if (!MATERIAL_BODY.test(rule.body)) continue
+      if (!hasMaterialDeclaration(rule.body)) continue
       for (const cls of classesOf(rule.selector)) {
         if (NON_SURFACE_MODIFIERS.has(cls)) continue
         if (!registered.has(cls)) unregistered.add(`.${cls} (in ${rule.selector})`)

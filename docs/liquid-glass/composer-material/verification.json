@@ -327,5 +327,23 @@
     "build": "PASS — lib/client.js 640,242 B, lib/index.js 125,497 B",
     "smoke": "PASS — smoke: all checks passed",
     "boundarySpecs": "PASS — architecture, client-boundaries, render-boundaries, host-boundaries, surface-manifest"
+  },
+  "round3": {
+    "literalMaterialGate": "tests/surface-manifest.spec.ts now detects literal background/background-image/box-shadow/backdrop-filter declarations in addition to --vx-* tokens; host --dsw-* design tokens, state modifiers and background layers stay whitelisted",
+    "literalMutationProof": {
+      "change": "add .vx-raw-orphan { background: linear-gradient(180deg, #fff, #eee); border-radius: 12px; } to styles.ts",
+      "command": "pnpm exec vitest run tests/surface-manifest.spec.ts",
+      "result": "exit 1 — reverse check reports \".vx-raw-orphan (in .vx-raw-orphan)\" missing from PLUGIN_SURFACE_MANIFEST; restored afterwards"
+    },
+    "domBaseline": {
+      "branch": "feat/composer-material",
+      "states": 30,
+      "runs": 2,
+      "diffs": [
+        0,
+        0
+      ],
+      "result": "DOM baseline OK: 30 snapshots compared, 0 differences (both runs)"
+    }
   }
 }
