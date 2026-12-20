@@ -101,3 +101,71 @@ export function surfaceMode(liquid: boolean, lensed: boolean): GlassSurfaceMode 
   if (!liquid) return 'frost'
   return lensed ? 'liquid' : 'liquid-body'
 }
+
+/** Material family role for a plugin-owned surface. Base is the sheet/shell
+ * ground, raised is cards/inputs/buttons, floating is dialogs/popovers/toasts,
+ * and flat is rows/tables/empty copy that must stay unfiltered. */
+export type PluginMaterialRole = 'base' | 'raised' | 'floating' | 'flat'
+export type PluginSurfaceFill = 'base' | 'floating' | 'raised' | 'button' | 'host-menu' | 'none'
+export type PluginSurfaceBackdrop = 'host-token' | 'floating' | 'none'
+export type PluginSurfaceRim = 'directional' | 'static' | 'inset' | 'none'
+
+export interface PluginSurfacePolicy {
+  readonly role: PluginMaterialRole
+  readonly fill: PluginSurfaceFill
+  readonly backdrop: PluginSurfaceBackdrop
+  readonly lens: boolean
+  readonly rim: PluginSurfaceRim
+  readonly pointerHighlight: boolean
+}
+
+/** Pure role classification for the plugin surface manifest. */
+export function pluginSurfaceRole(kind: import('./host-surfaces.ts').PluginSurfaceKind): PluginMaterialRole {
+  switch (kind) {
+    case 'settings-sheet':
+      return 'base'
+    case 'composer':
+    case 'settings-card':
+    case 'small-button':
+    case 'input':
+    case 'raised-card':
+      return 'raised'
+    case 'popover':
+    case 'dialog':
+    case 'toast':
+      return 'floating'
+    case 'row':
+    case 'row-action':
+    case 'table':
+    case 'empty':
+      return 'flat'
+  }
+}
+
+/** Pure material policy for one plugin-owned surface: what fill it takes,
+ * whether it may own a backdrop pass, whether it lenses, which rim kind it
+ * uses and whether it gets a pointer highlight. */
+export function pluginSurfacePolicy(kind: import('./host-surfaces.ts').PluginSurfaceKind): PluginSurfacePolicy {
+  const role = pluginSurfaceRole(kind)
+  if (role === 'base') {
+    return { role, fill: 'base', backdrop: 'none', lens: false, rim: 'static', pointerHighlight: true }
+  }
+  if (role === 'floating') {
+    return { role, fill: 'floating', backdrop: 'floating', lens: true, rim: 'directional', pointerHighlight: true }
+  }
+  if (role === 'flat') {
+    return { role, fill: 'none', backdrop: 'none', lens: false, rim: 'none', pointerHighlight: false }
+  }
+  switch (kind) {
+    case 'composer':
+      // The composer keeps the host's official menu token fill/blur as its only
+      // backdrop pass; the raised family adds fill, bevel, rim and highlight.
+      return { role, fill: 'host-menu', backdrop: 'host-token', lens: false, rim: 'directional', pointerHighlight: true }
+    case 'small-button':
+      return { role, fill: 'button', backdrop: 'none', lens: false, rim: 'static', pointerHighlight: false }
+    case 'input':
+      return { role, fill: 'raised', backdrop: 'none', lens: false, rim: 'inset', pointerHighlight: false }
+    default:
+      return { role, fill: 'raised', backdrop: 'none', lens: false, rim: 'static', pointerHighlight: false }
+  }
+}

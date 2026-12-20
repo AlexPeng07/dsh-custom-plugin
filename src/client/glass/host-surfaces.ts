@@ -41,6 +41,51 @@ export interface HostViewport {
   readonly height: number
 }
 
+/** Stable host anchors for the composer dock. The card is the only material
+ * owner; the seat is a structural shell that must stay filter-free. */
+export const HOST_COMPOSER_SELECTOR = '[data-composer-card]'
+export const HOST_COMPOSER_SEAT_SELECTOR = '[data-composer-seat]'
+
+/** Plugin-owned visible surfaces and their material kind. Every selector that
+ * takes the advanced-material family is listed here once; the role and optics
+ * are decided in `glass-policy.ts` (pure, unit-tested). */
+export type PluginSurfaceKind =
+  | 'settings-sheet'
+  | 'settings-card'
+  | 'composer'
+  | 'popover'
+  | 'dialog'
+  | 'toast'
+  | 'small-button'
+  | 'input'
+  | 'raised-card'
+  | 'row'
+  | 'row-action'
+  | 'table'
+  | 'empty'
+
+export interface PluginSurfaceManifestEntry {
+  readonly id: PluginSurfaceKind
+  readonly selector: string
+  readonly surfaces: string
+}
+
+export const PLUGIN_SURFACE_MANIFEST: readonly PluginSurfaceManifestEntry[] = [
+  { id: 'settings-sheet', selector: '.vx-settings-page', surfaces: '设置页底 / 设置面板' },
+  { id: 'settings-card', selector: '.vx-card', surfaces: '设置卡片' },
+  { id: 'composer', selector: "[data-vx-glass='composer']", surfaces: '输入区 composer 卡片' },
+  { id: 'popover', selector: '.vx-popover', surfaces: '文件夹 / 余额 / 提示词 / 个性化浮层' },
+  { id: 'dialog', selector: '.vx-dialog', surfaces: '命令面板 / 询问确认 / 批量归档 / 导出等对话框' },
+  { id: 'toast', selector: '.vx-toast', surfaces: '提示 toast' },
+  { id: 'small-button', selector: '.vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-chip, .vx-mmd-btn, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on', surfaces: '顶部动作按钮 / 侧栏底部按钮 / turn-tail 芯片 / Mermaid 按钮 / 次要与图标按钮 / 分段选中项' },
+  { id: 'input', selector: '.vx-input, .vx-textarea', surfaces: '搜索输入 / 提示词工具栏 / 文件夹重命名 / 对话框输入 / 预算输入' },
+  { id: 'raised-card', selector: '.vx-prompt-card, .vx-format-card, .vx-count-cell', surfaces: '提示词卡片 / 导出格式卡 / 备份预览统计格' },
+  { id: 'row', selector: '.vx-list-item, .vx-prompt-row, .vx-folder-head, .vx-item-row, .vx-settings-nav-item', surfaces: '搜索结果 / 提示词行 / 文件夹节点 / 设置导航行' },
+  { id: 'row-action', selector: '.vx-mini', surfaces: '文件夹行内图标操作' },
+  { id: 'table', selector: '.vx-table, .vx-balance-totals', surfaces: '用量 / 余额表格与汇总' },
+  { id: 'empty', selector: '.vx-empty', surfaces: '搜索等空状态' },
+]
+
 /** Role / attribute selectors the shell's floating layers carry. */
 export const HOST_FLOATING_SELECTORS: Array<{ selector: string; kind: HostGlassKind }> = [
   { selector: "[role='tooltip']", kind: 'tooltip' },
@@ -228,7 +273,7 @@ export const HOST_OFFICIAL_MATERIAL_SELECTOR = '[data-menu-material]'
  * descendants such as the sidebar collapse toggle, tooltips and `/` menus). */
 export const HOST_STRUCTURAL_SHELL_SELECTOR = [
   '[data-conversation-scroll]',
-  '[data-composer-seat]',
+  HOST_COMPOSER_SEAT_SELECTOR,
   '[data-dockkit-pane]',
   '[data-dockkit-float]',
   '[data-sidebar-right-session]',
@@ -275,7 +320,7 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
           const color = parseCssColor(styleOf(hit).backgroundColor)
           if (color === null || color.a < 0.04 || !matchesFill(color, fills)) continue
           const rect = hit.getBoundingClientRect()
-          const kind: HostGlassKind | null = hit.matches('[data-composer-card]')
+          const kind: HostGlassKind | null = hit.matches(HOST_COMPOSER_SELECTOR)
             ? 'composer'
             : classifyContainer(rect, viewport, hit.querySelector("[role='textbox'], textarea, input[type='text']") !== null)
           if (kind !== null && !accepted.has(hit)) accepted.set(hit, { el: hit, kind, floating: false })

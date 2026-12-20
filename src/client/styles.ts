@@ -241,6 +241,29 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   --vx-host-shadow: var(--vx-liquid-card-shadow);
   --vx-host-shell-shadow: var(--vx-base-shadow);
   --vx-host-highlight: rgba(255, 255, 255, .10);
+  --vx-raised-fill: var(--vx-liquid-card-fill);
+  --vx-raised-shadow: var(--vx-liquid-card-shadow);
+  --vx-btn-fill: linear-gradient(180deg, rgba(248, 250, 253, .40), rgba(248, 250, 253, .24));
+  --vx-btn-fill-hover: linear-gradient(180deg, rgba(248, 250, 253, .56), rgba(248, 250, 253, .38));
+  --vx-btn-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .28),
+    inset 0 -1px 2px rgba(22, 32, 52, .10),
+    0 2px 8px rgba(15, 25, 45, .06);
+  --vx-input-fill: linear-gradient(180deg, rgba(248, 250, 253, .38), rgba(248, 250, 253, .26));
+  --vx-input-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .24),
+    inset 1px 0 0 rgba(255, 255, 255, .14),
+    inset -1px 0 0 rgba(255, 255, 255, .05),
+    inset 0 -1px 2px rgba(22, 32, 52, .12),
+    0 2px 8px rgba(15, 25, 45, .05);
+  --vx-composer-fill: linear-gradient(180deg, rgba(242, 246, 250, .16), rgba(242, 246, 250, .08));
+  --vx-composer-shadow:
+    inset 0 1.25px 2px rgba(255, 255, 255, .24),
+    inset 0 0 4px rgba(255, 255, 255, .10),
+    inset 0 8px 12px -10px rgba(255, 255, 255, .24),
+    inset 0 -12px 20px -16px rgba(22, 32, 52, .16),
+    0 18px 48px rgba(15, 25, 45, .10),
+    0 4px 16px rgba(15, 25, 45, .05);
   --vx-toast-filter: blur(6px) saturate(1.20) brightness(1.01);
   --vx-toast-highlight: rgba(255, 255, 255, .12);
   /* Directional specular rim: 13 circumferential stops, the lit arc decays to
@@ -312,6 +335,29 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   --vx-host-shadow: var(--vx-liquid-card-shadow);
   --vx-host-shell-shadow: var(--vx-base-shadow);
   --vx-host-highlight: rgba(255, 255, 255, .10);
+  --vx-raised-fill: var(--vx-liquid-card-fill);
+  --vx-raised-shadow: var(--vx-liquid-card-shadow);
+  --vx-btn-fill: linear-gradient(180deg, rgba(214, 228, 246, .11), rgba(214, 228, 246, .06));
+  --vx-btn-fill-hover: linear-gradient(180deg, rgba(214, 228, 246, .17), rgba(214, 228, 246, .10));
+  --vx-btn-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .10),
+    inset 0 -1px 2px rgba(0, 0, 0, .25),
+    0 2px 8px rgba(0, 0, 0, .25);
+  --vx-input-fill: linear-gradient(180deg, rgba(214, 228, 246, .09), rgba(214, 228, 246, .05));
+  --vx-input-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .10),
+    inset 1px 0 0 rgba(255, 255, 255, .06),
+    inset -1px 0 0 rgba(255, 255, 255, .02),
+    inset 0 -1px 2px rgba(0, 0, 0, .28),
+    0 2px 8px rgba(0, 0, 0, .25);
+  --vx-composer-fill: linear-gradient(180deg, rgba(214, 228, 246, .08), rgba(214, 228, 246, .04));
+  --vx-composer-shadow:
+    inset 0 1.25px 2px rgba(255, 255, 255, .12),
+    inset 0 0 4px rgba(255, 255, 255, .05),
+    inset 0 8px 12px -10px rgba(255, 255, 255, .10),
+    inset 0 -12px 20px -16px rgba(0, 0, 0, .35),
+    0 20px 52px rgba(0, 0, 0, .38),
+    0 4px 16px rgba(0, 0, 0, .22);
   --vx-toast-filter: blur(6px) saturate(1.20) brightness(1.02);
   --vx-toast-highlight: rgba(255, 255, 255, .12);
   --vx-rim-alpha: .16;
@@ -541,10 +587,6 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    containing block of the host's fixed sidebar toggle. */
 .vx-glass-on [data-vx-glass-float] { --vx-host-filter: blur(24px) saturate(1.35); }
 .vx-liquid [data-vx-glass-float] { --vx-host-filter: var(--vx-liquid-filter); }
-.vx-liquid [data-vx-glass='composer'] {
-  --vx-host-filter: var(--dsw-menu-backdrop-filter);
-  background-color: var(--dsw-specific-menu);
-}
 .vx-glass-on [data-vx-glass='surface'],
 .vx-glass-on [data-vx-glass='sidebar'],
 .vx-liquid [data-vx-glass='surface'],
@@ -572,8 +614,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
    floating fill/shadow and a 180px pointer highlight; base shells own the
    base fill + 240px highlight + soft shadow and never get a filter. */
 .vx-liquid [data-vx-glass='card'],
-.vx-liquid [data-vx-glass='input'],
-.vx-liquid [data-vx-glass='composer'] {
+.vx-liquid [data-vx-glass='input'] {
   background-image: none;
   box-shadow: var(--vx-host-shadow);
 }
@@ -596,6 +637,201 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   box-shadow: var(--vx-host-shell-shadow);
   isolation: isolate;
   --vx-rim-alpha: var(--vx-rim-alpha-base);
+}
+/* ---------- plugin raised family (liquid only) ---------- */
+/* Composer: the host's official menu fill/blur tokens stay the single
+   backdrop-filter source; the raised family layers a cool fill, a blurred
+   top light, a 4px bevel, a directional rim (::after) and a composited pointer
+   highlight (::before) without adding a second backdrop pass. */
+.vx-liquid [data-vx-glass='composer'] {
+  --vx-host-filter: var(--dsw-menu-backdrop-filter);
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  background-color: var(--dsw-specific-menu);
+  background-image: var(--vx-composer-fill);
+  box-shadow: var(--vx-composer-shadow);
+}
+.vx-liquid [data-vx-glass='composer']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(240px circle at var(--vx-light-x, 50%) var(--vx-light-y, 0%), var(--vx-base-highlight), transparent 70%);
+}
+.vx-liquid [data-vx-glass='composer']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--vx-rim-bg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Small controls: fill + directional rim only, no backdrop-filter. */
+.vx-liquid .vx-header-btn,
+.vx-liquid .vx-foot-btn,
+.vx-liquid .vx-balance-text,
+.vx-liquid .vx-chip,
+.vx-liquid .vx-mmd-btn,
+.vx-liquid .vx-button-secondary,
+.vx-liquid .vx-button-ghost,
+.vx-liquid .vx-btn:not(.vx-btn-danger),
+.vx-liquid .vx-icon-button,
+.vx-liquid .vx-segmented-item.on {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  background-image: var(--vx-btn-fill);
+  box-shadow: var(--vx-btn-shadow);
+  border-color: transparent;
+}
+.vx-liquid .vx-header-btn:hover,
+.vx-liquid .vx-foot-btn:hover,
+.vx-liquid .vx-balance-text:hover,
+.vx-liquid .vx-chip:hover,
+.vx-liquid .vx-mmd-btn:hover,
+.vx-liquid .vx-button-secondary:hover:not(:disabled),
+.vx-liquid .vx-button-ghost:hover:not(:disabled),
+.vx-liquid .vx-btn:not(.vx-btn-danger):hover,
+.vx-liquid .vx-icon-button:hover,
+.vx-liquid .vx-header-btn[aria-expanded='true'],
+.vx-liquid .vx-balance-text.vx-balance-open,
+.vx-liquid .vx-btn.on,
+.vx-liquid .vx-btn[aria-pressed='true'],
+.vx-liquid .vx-button-secondary[aria-pressed='true'],
+.vx-liquid .vx-mmd-btn.active {
+  background-color: transparent;
+  background-image: var(--vx-btn-fill-hover);
+}
+.vx-liquid .vx-header-btn::after,
+.vx-liquid .vx-foot-btn::after,
+.vx-liquid .vx-balance-text::after,
+.vx-liquid .vx-chip::after,
+.vx-liquid .vx-mmd-btn::after,
+.vx-liquid .vx-button-secondary::after,
+.vx-liquid .vx-button-ghost::after,
+.vx-liquid .vx-btn:not(.vx-btn-danger)::after,
+.vx-liquid .vx-icon-button::after,
+.vx-liquid .vx-segmented-item.on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--vx-rim-bg-static);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Inputs are replaced elements (no pseudo-elements): raised fill + bevel + a
+   directional inset highlight instead of a conic ring. */
+.vx-liquid .vx-input,
+.vx-liquid .vx-textarea {
+  background-color: transparent;
+  background-image: var(--vx-input-fill);
+  border-color: transparent;
+  box-shadow: var(--vx-input-shadow);
+}
+/* Raised plugin cards: cool fill, blurred top light, 4px bevel, static
+   directional rim, and a hover light lift. */
+.vx-liquid .vx-prompt-card,
+.vx-liquid .vx-format-card,
+.vx-liquid .vx-count-cell {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: var(--vx-raised-shadow);
+}
+.vx-liquid .vx-prompt-card::before,
+.vx-liquid .vx-format-card::before,
+.vx-liquid .vx-count-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, var(--vx-liquid-card-top-light) 0 1.25px, transparent 1.25px),
+    var(--vx-raised-fill);
+  filter: blur(2.5px);
+  transition: filter .18s var(--vx-ease-out, ease);
+}
+.vx-liquid .vx-prompt-card::after,
+.vx-liquid .vx-format-card::after,
+.vx-liquid .vx-count-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--vx-rim-bg-static);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.vx-liquid .vx-prompt-card:hover::before,
+.vx-liquid .vx-format-card:hover::before,
+.vx-liquid .vx-count-cell:hover::before {
+  filter: blur(2.5px) brightness(1.05);
+}
+.vx-liquid .vx-format-card:hover,
+.vx-liquid .vx-format-card.on {
+  border-color: transparent;
+  background-color: transparent;
+}
+.vx-liquid .vx-format-card.on {
+  border-color: var(--dsw-alias-state-business-primary, #4176e6);
+  background-color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 8%, transparent);
+}
+/* List rows stay flat; hover feedback is a composited opacity layer. */
+.vx-liquid .vx-list-item,
+.vx-liquid .vx-prompt-row,
+.vx-liquid .vx-folder-head,
+.vx-liquid .vx-item-row,
+.vx-liquid .vx-settings-nav-item {
+  position: relative;
+  isolation: isolate;
+}
+.vx-liquid .vx-list-item::before,
+.vx-liquid .vx-prompt-row::before,
+.vx-liquid .vx-folder-head::before,
+.vx-liquid .vx-item-row::before,
+.vx-liquid .vx-settings-nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
+  opacity: 0;
+  transition: opacity .1s var(--vx-ease);
+  will-change: opacity;
+  pointer-events: none;
+  z-index: -1;
+}
+.vx-liquid .vx-list-item:not(.on):not([aria-selected='true']):hover,
+.vx-liquid .vx-prompt-row:hover,
+.vx-liquid .vx-folder-head:hover,
+.vx-liquid .vx-item-row:hover,
+.vx-liquid .vx-settings-nav-item:not(.on):hover {
+  background: transparent;
+}
+.vx-liquid .vx-list-item:hover::before,
+.vx-liquid .vx-prompt-row:hover::before,
+.vx-liquid .vx-folder-head:hover::before,
+.vx-liquid .vx-item-row:hover::before,
+.vx-liquid .vx-settings-nav-item:hover::before {
+  opacity: 1;
 }
 /* Pointer motion suspends the full floating backdrop pass: while the pointer
    keeps moving, floating surfaces keep fill, rim and highlight with only a
@@ -1072,27 +1308,29 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   border-radius: inherit;
   pointer-events: none;
   background-image:
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .08) 47%, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .08) 53%, transparent 62%),
     linear-gradient(180deg, var(--vx-liquid-card-top-light) 0 1.25px, transparent 1.25px),
     var(--vx-liquid-card-fill);
+  background-size: 220% 100%, auto, auto;
+  background-position: 120% 0, 0 0, 0 0;
   filter: blur(2.5px);
+  transition: background-position .45s var(--vx-ease-out, ease);
+}
+.vx-liquid .vx-settings-page.vx-glass-on .vx-card:hover::before,
+.vx-liquid .vx-settings-page.vx-glass-on .vx-card:focus-within::before {
+  background-position: 30% 0, 0 0, 0 0;
 }
 .vx-liquid .vx-settings-page.vx-glass-on .vx-card::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  padding: 1.5px;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .08) 47%, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .08) 53%, transparent 62%);
-  background-size: 220% 100%;
-  background-position: 120% 0;
-  opacity: 0;
-  transition: opacity .25s var(--vx-ease-out, ease), background-position .45s var(--vx-ease-out, ease);
-}
-.vx-liquid .vx-settings-page.vx-glass-on .vx-card:hover::after,
-.vx-liquid .vx-settings-page.vx-glass-on .vx-card:focus-within::after {
-  opacity: 1;
-  background-position: 30% 0;
+  background: var(--vx-rim-bg-static);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .vx-dark.vx-liquid .vx-settings-page.vx-glass-on .vx-card {
   box-shadow: var(--vx-liquid-card-shadow);

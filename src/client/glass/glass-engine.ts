@@ -23,7 +23,7 @@
  */
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
-import { backdropRootBlocked, keepsHostSurface, scanHostSurfaces, type HostGlassTarget } from './host-surfaces.ts'
+import { HOST_COMPOSER_SELECTOR, backdropRootBlocked, keepsHostSurface, scanHostSurfaces, type HostGlassTarget } from './host-surfaces.ts'
 import { liquidBlurForArea, liquidFilterChain, lensEligible, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
@@ -303,10 +303,12 @@ function surfaceKindOf(el: HTMLElement): string | null {
 
 /** Pointer highlight belongs to the outermost material face: raised cards and
  * inputs pass the light up to their base panel/sheet, while floating surfaces
- * own it directly. */
+ * and the composer own it directly (the composer's raised family draws its
+ * own pointer-following highlight and directional rim). */
 function lightTargetFor(surface: HTMLElement): HTMLElement | null {
   const kind = surfaceKindOf(surface)
-  const raised = kind === 'card' || kind === 'input' || kind === 'composer' || surface.matches(SETTINGS_CARD_SELECTOR)
+  if (kind === 'composer') return surface
+  const raised = kind === 'card' || kind === 'input' || surface.matches(SETTINGS_CARD_SELECTOR)
   if (!raised) return surface
   const base = surface.closest("[data-vx-glass='panel'], [data-vx-glass='sidebar'], [data-vx-glass='surface']")
   if (base instanceof HTMLElement) return base
@@ -428,7 +430,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       doc, viewport, fills: options.fills, styleOf,
       skipOfficialMenus: options.liquid,
       ignore: (el) => isPluginOwned(el, ignoreIds)
-        || (!options.liquid && el.closest('[data-composer-card]') !== null),
+        || (!options.liquid && el.closest(HOST_COMPOSER_SELECTOR) !== null),
     })
     : []
   const next = new Set<HTMLElement>()
