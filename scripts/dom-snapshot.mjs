@@ -38,6 +38,13 @@ let dshVersion = '0.3.0-rc.4'
 const versionArg = args.indexOf('--dsh-version')
 if (versionArg >= 0 && args[versionArg + 1] !== undefined) dshVersion = args[versionArg + 1]
 
+// Fixed snapshot clock: seeded usage rows, the browser UI's "today"/recent
+// windows and the dsh server's session timestamps all use this base day, so
+// the 30-state baseline never drifts when the system date changes.
+const SNAPSHOT_DAY = '2026-12-20'
+const SNAPSHOT_NOW = `${SNAPSHOT_DAY}T10:00:00+08:00`
+const SNAPSHOT_NOW_MS = Date.parse(SNAPSHOT_NOW)
+
 const require = createRequire(join(root, 'package.json'))
 const puppeteer = require('puppeteer-core')
 
@@ -102,8 +109,31 @@ function packPlugin(destination) {
 }
 
 function dayKey(offsetDays = 0) {
-  const time = Date.now() + offsetDays * 86400000
+  const time = SNAPSHOT_NOW_MS + offsetDays * 86400000
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(time))
+}
+
+/** A clock offset to SNAPSHOT_NOW that still advances with real elapsed time.
+ *  Written to a preload file for the dsh server and injected into the page. */
+function fixedClockSource() {
+  return `
+(() => {
+  const RealDate = Date
+  const base = ${SNAPSHOT_NOW_MS}
+  const realStart = RealDate.now()
+  const now = () => RealDate.now() + (base - realStart)
+  function SnapshotDate(...args) {
+    if (!new.target) return new RealDate(now()).toString()
+    if (args.length === 0) return new RealDate(now())
+    return new RealDate(...args)
+  }
+  SnapshotDate.prototype = RealDate.prototype
+  SnapshotDate.now = now
+  SnapshotDate.parse = RealDate.parse
+  SnapshotDate.UTC = RealDate.UTC
+  globalThis.Date = SnapshotDate
+})()
+`
 }
 
 function seedFixtures(home, wsDir) {
@@ -291,12 +321,15 @@ function normalizeTree(value, replacements) {
     text = text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<UUID>')
     text = text.replace(/_r_[a-z0-9]+_/g, '_r_<ID>_')
     text = text.replace(/custom-conversation-\d{4}-\d{2}-\d{2}-\d+/g, 'custom-conversation-<STAMP>')
-    // Export byte counts depend on environment-specific paths/timestamps in the
-    // exported conversation; normalize the displayed size so the snapshot is
-    // identical on any machine.
-    text = text.replace(/\b\d[\d,]* 字节/g, '<BYTES> 字节')
+    // Export result byte counts depend on environment-specific paths/timestamps
+    // in the exported conversation; normalize only the export-done result line
+    // so the Mermaid engine byte sizes shown in settings-data / command palette
+    // keep their real values.
+    text = text.replace(/\b\d[\d,]* 字节(?=\s*·\s*已开始下载)/g, '<BYTES> 字节')
     text = text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/g, '<TIMESTAMP>')
-    text = text.replace(/\d{4}-\d{2}-\d{2}/g, '<DATE>')
+    text = text.replace(/(?<!\d)\d{4}\/\d{2}\/\d{2}(?!\d)/g, '<DATE>')
+    text = text.replace(/(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)/g, '<DATE>')
+    text = text.replace(/(?<![\d-])\d{2}-\d{2}(?![\d-])/g, '<MD>')
     text = text.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, '<TIME>')
     text = text.replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:<PORT>')
     return text
@@ -379,9 +412,12 @@ async function main() {
     })
     const port = await freePort()
     const origin = `http://127.0.0.1:${port}`
+    const clockPreload = join(workspace, 'snapshot-clock.cjs')
+    writeFileSync(clockPreload, fixedClockSource())
+    const nodeOptions = [process.env.NODE_OPTIONS, `--require ${clockPreload}`].filter(Boolean).join(' ')
     server = spawn(process.execPath, [dshBin, '--profile', 'web', '--no-open', '--port', String(port)], {
       cwd: hostDir,
-      env: { ...process.env, DSH_HOME: home, BROWSER: 'none' },
+      env: { ...process.env, DSH_HOME: home, BROWSER: 'none', NODE_OPTIONS: nodeOptions },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     const { url: bootUrl } = await waitBootUrl(server, 90_000)
@@ -394,6 +430,7 @@ async function main() {
       defaultViewport: { width: 1280, height: 822, deviceScaleFactor: 1 },
     })
     const page = await browser.newPage()
+    await page.evaluateOnNewDocument(fixedClockSource())
     page.on('pageerror', (error) => console.log('PAGEERROR', error.message))
     try {
       const cdp = await page.createCDPSession()

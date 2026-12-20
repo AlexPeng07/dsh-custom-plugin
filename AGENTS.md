@@ -242,8 +242,11 @@ daily token usage.
   alternates with the outer column). `body`/`documentElement` are never host
   surfaces, and a floating host layer suppresses nested non-floating surfaces
   (no glass on glass inside the settings dialog). `scripts/dom-snapshot.mjs`
-  normalizes exported byte counts to `<BYTES>` so the 30-state baseline is
-  machine-independent. Frost never gets the marker
+  pins the snapshot clock (seed rows, dsh server and browser `Date`) to the
+  fixed base day `2026-12-20`, normalizes `YYYY-MM-DD` / `YYYY/MM/DD` / `MM-DD`
+  dates as a fallback, and rewrites only the export-done
+  `N 字节 · 已开始下载` line to `<BYTES>` (Mermaid engine byte sizes stay
+  real), so the 30-state baseline is date- and machine-independent. Frost never gets the marker
   and keeps main's radii (popover 16px / dialog 20px); liquid uses 18px / 22px.
   Settings cards carry no diagonal sweep in either material (static rim, top
   thin light and bevel stay). Settings page under SwiftShader is ~54–56fps in
