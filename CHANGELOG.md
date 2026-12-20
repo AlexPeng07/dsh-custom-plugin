@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.14.1 — 2026-12-21
+
+#### 高级材质修复
+
+- **宿主表面标签稳定**：修复宿主表面在扫描中反复摘标/打标导致的玻璃与阴影抽搐；已标记的宿主表面跨扫描与浅/深色填充集切换保留，同类同区域 base 壳层按 DOM 深度确定唯一最外层归属（frame / 侧栏列 / 中栏），跳过 `body`/`documentElement`，折叠侧栏的中栏不再误判为全窗表面。
+- **指针期间浮层稳定**：`data-vx-glass-frozen` 仅作为运动标记，不再在指针移动时切换 `backdrop-filter`、内联 SVG 透镜或 `data-vx-glass-mode`；高光变量去重并只在停手后提交一次，行 hover 维持合成 `opacity` 即时切换。
+- **设置卡片去反光**：移除液态设置卡片的 115° 斜向反光扫过及其 `background-position` / 自定义属性 / 滤镜过渡，保留静态方向性 rim、顶部薄光与 4px bevel；雾面不变。
+- **主题/折叠/resize 归属**：修复主题切换、侧栏折叠/展开与 resize 下宿主标签归属漂移；浮动宿主层内不再嵌套非浮动表面，避免设置弹窗内玻璃叠玻璃。
+- **composer rim 还原**：恢复液态 composer 的方向性 conic rim（移除静态覆盖）。
+- **DOM 快照确定性**：`scripts/dom-snapshot.mjs` 固定快照时钟（种子日期、dsh 服务与浏览器 `Date` 均锚定 `2026-12-20`），补充日期格式归一化并只归一化导出完成行的字节数；重新生成 30 状态基线与新增回归测试，`AGENTS.md` 同步说明。
+
 ## 0.14.0 — 2026-12-20
 
 #### 高级材质
