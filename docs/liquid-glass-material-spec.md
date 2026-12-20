@@ -13,7 +13,7 @@
 - **前两项是共因**：只降 fill，仍会剩一条亮描边；只去掉 rim，仍会剩一块白板边界。必须一起改。
 - 从代码路径看，更深一层是**材质所有权被拆散**：宿主面板承担 fill / rim，`.vx-settings-page` 被清空 background / shadow / filter，`.vx-card` 又叠一层 0.58 白。没有单一元素对“一整块玻璃”的填充、边缘、阴影负责，于是边是边、面是面。
 
-### 1.2 附图读数与代码证据
+### 1.2 附图读数与历史代码证据（改动前快照）
 
 截图像素读数（仅用于判断方向与量级，不能直接换算成精确 CSS px）：
 
@@ -25,17 +25,17 @@
 
 外侧 175、面内 213，与“约 0.42 白料覆盖在 175 上”的理论值 208.6 基本吻合；也就是说，灰色到白色的主体台阶来自表层面料本身，亮暗线再把边界锐化。
 
-当前实现中的对应点：
+以下为 2026-12-19 改动前的历史快照，仅用于解释当时的成因；行号锚点已改为文件 + 符号引用，当前落地实现以 §3 与 §4.4 为准：
 
-- 液体填充：纯白渐变 `.32–.38`，`saturate(1.6) brightness(1.05)`，并含 `inset 1px rgba(255,255,255,.95)`、`inset 0 0 0 1px .42`、`0 0 0 .5px rgba(18,28,45,.2)`（[styles.ts](../src/client/styles.ts#L194-L204)）。
-- 镜面环：整圈 1px conic，最亮 .95 纯白，最暗也保留 .10–.12（[styles.ts](../src/client/styles.ts#L208-L215)）。
-- 嵌套设置页：祖先一旦带 `data-vx-glass`，`.vx-settings-page` 的 background / shadow / backdrop-filter 全部清零（[styles.ts](../src/client/styles.ts#L291-L296)）。
-- 宿主面板与侧栏：`--vx-host-filter: none`；只有 card / input / 浮层拿 blur（[styles.ts](../src/client/styles.ts#L371-L384)）。
-- 设置页内卡片：液态下单独叠 `rgba(255,255,255,.58)`，另有 inset 1px 白 .4 / 顶部 .8 / 外 0.5px 暗 .08（[styles.ts](../src/client/styles.ts#L792-L798)）。
-- 宿主 token：液态 settingsCard .40、layer-3 .42，叠加插件卡片的 .58 后等效白料 = 1 − (1−.42)(1−.58) = **.756**（[glass-tokens.ts](../src/client/glass/glass-tokens.ts#L136-L148)）。
-- 面板/浮层遮罩：液态 mask blur 8px（[glass-tokens.ts](../src/client/glass/glass-tokens.ts#L156-L159)），所以外侧先被压暗、模糊，再被面层白料覆盖。
-- 折射：SVG 位移图 bevel 8–26px、shift 约 4.4–14.3px（[liquid-filter.ts](../src/client/glass/liquid-filter.ts#L60-L80)）；但宿主 panel / 嵌套 sheet 没有 backdrop-filter，且 filter 区域就是元素自身矩形（[liquid-filter.ts](../src/client/glass/liquid-filter.ts#L167-L174)）。
-- 材质决策：嵌套面板会被丢掉（[host-surfaces.ts](../src/client/glass/host-surfaces.ts#L123-L147)），设置页也被视为 nested 而不拿 lens（[glass-engine.ts](../src/client/glass/glass-engine.ts#L373-L399)）。
+- 液体填充：纯白渐变 `.32–.38`，`saturate(1.6) brightness(1.05)`，并含 `inset 1px rgba(255,255,255,.95)`、`inset 0 0 0 1px .42`、`0 0 0 .5px rgba(18,28,45,.2)`（`src/client/styles.ts` 的 `STATIC_CSS` 历史液态填充/镜面环规则）。
+- 镜面环：整圈 1px conic，最亮 .95 纯白，最暗也保留 .10–.12（`src/client/styles.ts` 的 `STATIC_CSS` 历史镜面环规则）。
+- 嵌套设置页：祖先一旦带 `data-vx-glass`，`.vx-settings-page` 的 background / shadow / backdrop-filter 全部清零（`src/client/styles.ts` 的 `STATIC_CSS` 嵌套 `.vx-settings-page` 清零规则）。
+- 宿主面板与侧栏：`--vx-host-filter: none`；只有 card / input / 浮层拿 blur（`src/client/styles.ts` 的 `STATIC_CSS` `--vx-host-filter` 规则）。
+- 设置页内卡片：液态下单独叠 `rgba(255,255,255,.58)`，另有 inset 1px 白 .4 / 顶部 .8 / 外 0.5px 暗 .08（`src/client/styles.ts` 的 `STATIC_CSS` `.vx-settings-page.vx-glass-on .vx-card` 历史规则）。
+- 宿主 token：液态 settingsCard .40、layer-3 .42，叠加插件卡片的 .58 后等效白料 = 1 − (1−.42)(1−.58) = **.756**（`src/client/glass/glass-tokens.ts` 的 `GLASS_ALPHA` / `glassTokenSet`）。
+- 面板/浮层遮罩：液态 mask blur 8px（`src/client/glass/glass-tokens.ts` 的 `GLASS_MASK_BLUR`），所以外侧先被压暗、模糊，再被面层白料覆盖。
+- 折射：SVG 位移图 bevel 8–26px、shift 约 4.4–14.3px（`src/client/glass/liquid-filter.ts` 的 `buildLiquidMap` / `roundedRectSdf`）；但宿主 panel / 嵌套 sheet 没有 backdrop-filter，且 filter 区域就是元素自身矩形（`src/client/glass/liquid-filter.ts` 的 `buildLiquidMap` filter 区域）。
+- 材质决策：嵌套面板会被丢掉（`src/client/glass/host-surfaces.ts` 的 `dropNestedSurfaces`），设置页也被视为 nested 而不拿 lens（`src/client/glass/glass-engine.ts` 的 `runSync` 中 `nested` 判定）。
 
 ### 1.3 可能性排序
 
