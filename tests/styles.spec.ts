@@ -126,10 +126,30 @@ describe('STATIC_CSS invariants', () => {
     // Structural shells are explicitly filter-free even under liquid.
     expect(STATIC_CSS).toContain("[data-conversation-scroll],\n[data-composer-seat],\n[data-dockkit-pane],\n[data-dockkit-float],")
     expect(STATIC_CSS).toContain('backdrop-filter: none !important')
-    // Composer follows the host's official menu tokens.
+    // Composer follows the host's official menu tokens and adds the liquid
+    // raised family on top: cool fill, bevel/top light, directional rim and a
+    // composited pointer highlight, without a second backdrop-filter.
     const composer = all.find((r) => r.selector.includes("[data-vx-glass='composer']"))
     expect(composer?.body).toContain('--vx-host-filter: var(--dsw-menu-backdrop-filter)')
     expect(composer?.body).toContain('background-color: var(--dsw-specific-menu)')
+    const composerLiquid = all.find((r) => r.selector === ".vx-liquid [data-vx-glass='composer']")
+    expect(composerLiquid?.body).toContain('background-image: var(--vx-composer-fill)')
+    expect(composerLiquid?.body).toContain('box-shadow: var(--vx-composer-shadow)')
+    expect(composerLiquid?.body).not.toMatch(/(^|\n)\s*-?webkit-?backdrop-filter\s*:|(^|\n)\s*backdrop-filter\s*:/)
+    const composerLight = all.find((r) => r.selector === ".vx-liquid [data-vx-glass='composer']::before")
+    expect(composerLight?.body).toContain('radial-gradient(240px circle at var(--vx-light-x, 50%) var(--vx-light-y, 0%), var(--vx-base-highlight)')
+    expect(composerLight?.body).toContain('inset: 0')
+    expect(composerLight?.body).toContain('pointer-events: none')
+    const composerRim = all.find((r) => r.selector === ".vx-liquid [data-vx-glass='composer']::after")
+    expect(composerRim?.body).toContain('background: var(--vx-rim-bg)')
+    expect(composerRim?.body).toContain('pointer-events: none')
+    // The unified plugin raised family: small buttons get fill + rim, inputs
+    // get the raised fill/shadow, cards get the raised fill/top light/rim,
+    // and rows stay flat with composited hover.
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-input,\n.vx-liquid .vx-textarea')?.body).toContain('background-image: var(--vx-input-fill)')
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-prompt-card,\n.vx-liquid .vx-format-card,\n.vx-liquid .vx-count-cell')?.body).toContain('box-shadow: var(--vx-raised-shadow)')
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-prompt-card::after,\n.vx-liquid .vx-format-card::after,\n.vx-liquid .vx-count-cell::after')?.body).toContain('background: var(--vx-rim-bg-static)')
+    expect(all.find((r) => r.selector === '.vx-liquid .vx-list-item::before,\n.vx-liquid .vx-prompt-row::before,\n.vx-liquid .vx-folder-head::before,\n.vx-liquid .vx-item-row::before,\n.vx-liquid .vx-settings-nav-item::before')?.body).toContain('transition: opacity .1s')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
     expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('var(--vx-liquid-filter)')

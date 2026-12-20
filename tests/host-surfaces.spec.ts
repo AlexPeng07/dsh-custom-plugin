@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { classifyContainer, dropNestedSurfaces, keepsHostSurface, matchesFill, parseCssColor, suppressesDescendants, type HostGlassKind } from '../src/client/glass/host-surfaces.ts'
+import { HOST_COMPOSER_SEAT_SELECTOR, HOST_COMPOSER_SELECTOR, HOST_STRUCTURAL_SHELL_SELECTOR, PLUGIN_SURFACE_MANIFEST, classifyContainer, dropNestedSurfaces, keepsHostSurface, matchesFill, parseCssColor, suppressesDescendants, type HostGlassKind } from '../src/client/glass/host-surfaces.ts'
 
 const viewport = { width: 1280, height: 800 }
 
@@ -122,5 +122,24 @@ describe('classifyContainer', () => {
   it('ignores anything too small to be a surface', () => {
     expect(classifyContainer({ width: 40, height: 30 }, viewport, false)).toBeNull()
     expect(classifyContainer({ width: 0, height: 0 }, viewport, false)).toBeNull()
+  })
+})
+
+describe('plugin surface manifest and host anchors', () => {
+  it('keeps the composer card and seat as distinct host anchors', () => {
+    expect(HOST_COMPOSER_SELECTOR).toBe('[data-composer-card]')
+    expect(HOST_COMPOSER_SEAT_SELECTOR).toBe('[data-composer-seat]')
+    expect(HOST_STRUCTURAL_SHELL_SELECTOR).toContain(HOST_COMPOSER_SEAT_SELECTOR)
+    expect(PLUGIN_SURFACE_MANIFEST.some((entry) => entry.id === 'composer' && entry.selector.includes("data-vx-glass='composer'"))).toBe(true)
+  })
+
+  it('lists every plugin-owned surface family exactly once', () => {
+    const ids = PLUGIN_SURFACE_MANIFEST.map((entry) => entry.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ['settings-sheet', 'settings-card', 'composer', 'popover', 'dialog', 'toast', 'small-button', 'input', 'raised-card', 'row', 'row-action', 'table', 'empty'] as const) {
+      expect(ids).toContain(id)
+    }
+    const small = PLUGIN_SURFACE_MANIFEST.find((entry) => entry.id === 'small-button')?.selector ?? ''
+    for (const cls of ['.vx-header-btn', '.vx-foot-btn', '.vx-chip', '.vx-mmd-btn', '.vx-button-secondary']) expect(small).toContain(cls)
   })
 })

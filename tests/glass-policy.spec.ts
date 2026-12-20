@@ -1,6 +1,7 @@
 /**
  * Unit tests for the extracted glass material policy and appearance plan.
  */
+import { PLUGIN_SURFACE_MANIFEST } from '../src/client/glass/host-surfaces.ts'
 import { describe, expect, it } from 'vitest'
 import { appearanceTokenKey } from '../src/client/palette.ts'
 import {
@@ -9,6 +10,8 @@ import {
   lensExcludedKind,
   liquidBlurForArea,
   liquidFilterChain,
+  pluginSurfacePolicy,
+  pluginSurfaceRole,
   rimPseudoFor,
   surfaceMode,
   watchesGeometry,
@@ -119,5 +122,43 @@ describe('planGlassAppearance', () => {
     expect(plan.engine.fills.length).toBeGreaterThan(0)
     expect(plan.engine.displacement).toBe(false)
     expect(plan.tokenKey.endsWith('|host:1')).toBe(true)
+  })
+})
+
+describe('plugin surface manifest policy', () => {
+  it('classifies every manifest entry into a material role', () => {
+    const roles = Object.fromEntries(PLUGIN_SURFACE_MANIFEST.map((entry) => [entry.id, pluginSurfaceRole(entry.id)]))
+    expect(roles['settings-sheet']).toBe('base')
+    expect(roles['composer']).toBe('raised')
+    expect(roles['settings-card']).toBe('raised')
+    expect(roles['small-button']).toBe('raised')
+    expect(roles['input']).toBe('raised')
+    expect(roles['raised-card']).toBe('raised')
+    expect(roles['popover']).toBe('floating')
+    expect(roles['dialog']).toBe('floating')
+    expect(roles['toast']).toBe('floating')
+    expect(roles['row']).toBe('flat')
+    expect(roles['row-action']).toBe('flat')
+    expect(roles['table']).toBe('flat')
+    expect(roles['empty']).toBe('flat')
+  })
+
+  it('keeps the composer on the host menu token, raised cards unfiltered and rows flat', () => {
+    const composer = pluginSurfacePolicy('composer')
+    expect(composer).toMatchObject({ role: 'raised', fill: 'host-menu', backdrop: 'host-token', lens: false, rim: 'directional', pointerHighlight: true })
+    for (const kind of ['settings-card', 'small-button', 'input', 'raised-card'] as const) {
+      const policy = pluginSurfacePolicy(kind)
+      expect(policy.role).toBe('raised')
+      expect(policy.backdrop).toBe('none')
+      expect(policy.lens).toBe(false)
+      expect(policy.rim).not.toBe('none')
+    }
+    expect(pluginSurfacePolicy('small-button')).toMatchObject({ fill: 'button', rim: 'static' })
+    expect(pluginSurfacePolicy('input')).toMatchObject({ fill: 'raised', rim: 'inset' })
+    expect(pluginSurfacePolicy('raised-card')).toMatchObject({ fill: 'raised', rim: 'static' })
+    for (const kind of ['row', 'row-action', 'table', 'empty'] as const) {
+      expect(pluginSurfacePolicy(kind)).toMatchObject({ role: 'flat', fill: 'none', backdrop: 'none', lens: false, rim: 'none', pointerHighlight: false })
+    }
+    expect(pluginSurfacePolicy('popover')).toMatchObject({ role: 'floating', backdrop: 'floating', lens: true, rim: 'directional', pointerHighlight: true })
   })
 })

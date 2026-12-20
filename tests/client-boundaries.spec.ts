@@ -54,6 +54,20 @@ describe('client entry boundaries', () => {
     expect(settingsWiring).toContain('useSettingsGlassDocument(pageRef, glassOn, glassMode, dark)')
   })
 
+  it('keeps features and ui off direct glass-engine imports and host selectors', () => {
+    for (const group of ['features/', 'ui/']) {
+      for (const file of listFiles(join(CLIENT, group.slice(0, -1)))) {
+        const rel = relative(CLIENT, file).replaceAll('\\', '/')
+        const source = readFileSync(file, 'utf8')
+        for (const dep of importsOf(file)) {
+          expect(dep, `${rel} -> ${dep}`).not.toMatch(/glass\/glass-engine/)
+        }
+        expect(source, rel).not.toContain('syncGlassDocument')
+        expect(source, rel).not.toContain('disposeGlassDocument')
+      }
+    }
+  })
+
   it('keeps feature and ui modules free of reverse imports of the entry', () => {
     for (const group of ['features/', 'ui/']) {
       const files = listFiles(join(CLIENT, group.slice(0, -1)))

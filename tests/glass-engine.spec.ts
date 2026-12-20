@@ -684,4 +684,36 @@ describe('glass engine pointer motion', () => {
     expect(popover.style.getPropertyValue('backdrop-filter')).toContain('url(#')
     disposeGlassDocument(doc as never)
   })
+
+  it('gives the composer its own pointer highlight instead of passing it to the base panel', async () => {
+    installHTMLElement()
+    ;(globalThis as unknown as { Element: typeof GlassElement }).Element = GlassElement
+    const doc = new GlassDocument()
+    const composer = new GlassElement(doc, 'div')
+    composer.setAttribute('data-vx-glass', 'composer')
+    composer.setRect(600, 120, 100, 600)
+    doc.body.appendChild(composer)
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: false })
+    expect(composer.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    const listener = doc.listeners.get('pointermove')?.[0] as ((event: unknown) => void) | undefined
+    listener?.({ clientX: 300, clientY: 720, target: composer })
+    expect(composer.style.getPropertyValue('--vx-light-x')).toBe('')
+    await new Promise((resolve) => setTimeout(resolve, 230))
+    expect(composer.style.getPropertyValue('--vx-light-x')).toBe('200px')
+    expect(composer.style.getPropertyValue('--vx-light-y')).toBe('120px')
+    disposeGlassDocument(doc as never)
+  })
+})
+
+describe('glass engine silent degradation', () => {
+  it('does not throw when host anchors or optional attributes are missing', () => {
+    installHTMLElement()
+    const doc = new GlassDocument()
+    doc.body.appendChild(new GlassElement(doc, 'div'))
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    expect(() => syncGlassDocument(doc as never, { liquid: true, displacement: true, fills: [], dark: false, hostSurfaces: true })).not.toThrow()
+    expect(() => syncGlassDocument(doc as never, { liquid: true, displacement: false, fills: [], dark: false, hostSurfaces: false })).not.toThrow()
+    expect(() => disposeGlassDocument(doc as never)).not.toThrow()
+  })
 })
