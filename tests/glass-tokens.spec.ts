@@ -65,17 +65,33 @@ describe('glass token set', () => {
     expect(set?.['--dsw-mask-blur']).toBeUndefined()
   })
 
-  it('keeps the calibrated backdrop alphas on the stacked content tokens', () => {
-    // The shell stacks these three, so their product is the transmission of
-    // whatever is behind the page — the ambient layer or a page renderer.
+  it('keeps the calibrated backdrop alphas on the stacked content tokens and opaque window chrome in liquid', () => {
+    // The shell stacks base + layer1, so their product is the transmission of
+    // whatever is behind the page — the ambient layer or a page renderer. The
+    // sidebar token paints the host chrome (Desktop titlebar + sidebar root) and
+    // stays opaque in liquid so the base shell reads as clean background.
     for (const backdrop of [false, true]) {
       const set = glassTokenSet({ mode: 'liquid', family: null, backdrop, hostSurfaces: true })
       expect(parseRgba(set?.['--dsw-alias-bg-base'].light ?? '')?.a).toBe(BACKDROP_ALPHA_BASE)
       expect(parseRgba(set?.['--dsw-alias-bg-layer-1'].light ?? '')?.a).toBe(BACKDROP_ALPHA_LAYER1)
-      expect(parseRgba(set?.['--dsw-specific-sidebar-fill'].light ?? '')?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
+      const sidebar = parseRgba(set?.['--dsw-specific-sidebar-fill'].light ?? '')
+      expect(sidebar?.a).toBe(1)
+      expect(sidebar?.r).toBe(0xf9)
+      expect(parseRgba(set?.['--dsw-specific-sidebar-fill'].dark ?? '')?.r).toBe(0x1b)
       // The floating surfaces keep the material alpha even over a renderer.
       expect(parseRgba(set?.['--dsw-alias-bg-layer-2'].light ?? '')?.a).toBe(GLASS_ALPHA.liquid.layer2)
     }
+    // Frost keeps the translucent sidebar fill it shipped with.
+    const frost = glassTokenSet({ mode: 'frost', family: null, backdrop: true, hostSurfaces: true })
+    expect(parseRgba(frost?.['--dsw-specific-sidebar-fill'].light ?? '')?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
+  })
+
+  it('keeps the liquid sidebar chrome neutral instead of palette-tinted', () => {
+    const liquid = glassTokenSet({ mode: 'liquid', family, backdrop: false, hostSurfaces: true })
+    expect(parseRgba(liquid?.['--dsw-specific-sidebar-fill'].light ?? '')?.r).toBe(0xf9)
+    expect(parseRgba(liquid?.['--dsw-specific-sidebar-fill'].dark ?? '')?.r).toBe(0x1b)
+    // The content tokens still follow the palette family.
+    expect(parseRgba(liquid?.['--dsw-alias-bg-base'].light ?? '')?.r).toBe(0xe8)
   })
 
   it('tints the content tokens with the palette family and keeps its dark ramp', () => {
@@ -109,7 +125,7 @@ describe('glass token set', () => {
 })
 
 describe('glass fill colours', () => {
-  it('reports every translucent fill the set installed, per theme', () => {
+  it('reports every fill the set installed, per theme', () => {
     const set = glassTokenSet({ mode: 'frost', family: null, backdrop: false, hostSurfaces: true })
     const light = glassFillColors(set, false)
     const dark = glassFillColors(set, true)
@@ -117,6 +133,13 @@ describe('glass fill colours', () => {
     expect(dark.length).toBe(light.length)
     expect(light.every((c) => c.a < 0.985)).toBe(true)
     expect(light[0]).not.toEqual(dark[0])
+
+    // Liquid keeps the opaque sidebar chrome fill in the discovery list so the
+    // scanner still tags the frame/sidebar hosts that paint it.
+    const liquid = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
+    const liquidLight = glassFillColors(liquid, false)
+    expect(liquidLight.length).toBe(Object.keys(GLASS_TOKEN_OF).length)
+    expect(liquidLight.some((c) => c.a === 1)).toBe(true)
   })
 
   it('reports nothing when glass is off', () => {

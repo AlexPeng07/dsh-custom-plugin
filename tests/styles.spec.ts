@@ -168,6 +168,22 @@ describe('STATIC_CSS invariants', () => {
     expect(ambient?.body).toContain('pointer-events: none')
   })
 
+  it('keeps liquid base shells clean while floating host panels keep their material', () => {
+    const clean = all.find((r) => r.selector.includes("[data-vx-glass='surface']:not([data-vx-glass-float])")
+      && r.selector.includes("[data-vx-glass='panel']:not([data-vx-glass-float])"))
+    expect(clean?.selector).toContain('.vx-liquid')
+    expect(clean?.body).toContain('background: none !important')
+    expect(clean?.body).toContain('box-shadow: none !important')
+    expect(clean?.body).not.toContain('--vx-base-fill')
+    expect(clean?.body).not.toContain('--vx-host-shell-shadow')
+    // A floating host panel (settings dialog) is a modal surface and must not
+    // be flattened by the clean base rule.
+    const floating = all.find((r) => r.selector.includes("[data-vx-glass='panel'][data-vx-glass-float]"))
+    expect(floating?.selector).toContain('.vx-liquid')
+    expect(floating?.body).toContain('background-image: var(--vx-base-fill)')
+    expect(floating?.body).toContain('box-shadow: var(--vx-host-shell-shadow)')
+  })
+
   it('gives dialogs the same material as the floating surfaces', () => {
     const dialog = all.find((r) => r.selector === '.vx-dialog')
     expect(dialog).toBeDefined()

@@ -195,8 +195,21 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
       else if (key === 'layer2') { light = shade(fam.base, 0.96); dark = shade(fam.darkBase, 0.94) }
       else if (key === 'overlay') { light = shade(fam.base, 1.04); dark = shade(fam.darkBase, 0.86) }
     }
+    // Liquid keeps the host window-chrome fill opaque: the Desktop titlebar
+    // (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root
+    // both paint `--dsw-specific-sidebar-fill`, so lowering it stacked a
+    // translucent gray band over the base shell and made the titlebar/sidebar
+    // read dirty. Base shells are clean; the liquid material lives on cards,
+    // floating layers and inputs.
+    if (key === 'sidebar' && input.mode === 'liquid') {
+      out[GLASS_TOKEN_OF[key]] = {
+        light: rgba(GLASS_HOST_FILL.sidebar.light, 1),
+        dark: rgba(GLASS_HOST_FILL.sidebar.dark, 1),
+      }
+      continue
+    }
     let alpha = alphas[key]
-    // The three content tokens the shell stacks over the page always use the
+    // The content tokens the shell stacks over the page always use the
     // calibrated backdrop alphas while glass is on. They multiply: at the
     // material alphas (0.62 / 0.66 / 0.6) only ~14% of whatever is behind the
     // page survives, which is why the first ambient calibration measured as no
@@ -243,7 +256,9 @@ export function glassFillColors(set: GlassTokenSet | null, dark: boolean): Rgba[
     const entry = set[GLASS_TOKEN_OF[key]]
     if (entry === undefined) continue
     const parsed = parseRgba(dark ? entry.dark : entry.light)
-    if (parsed !== null && parsed.a < 0.985) out.push(parsed)
+    // The liquid sidebar chrome fill is opaque but the scanner still has to
+    // recognise the sidebar/frame hosts that paint it.
+    if (parsed !== null && (parsed.a < 0.985 || key === 'sidebar')) out.push(parsed)
   }
   return out
 }

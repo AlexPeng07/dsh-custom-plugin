@@ -627,9 +627,27 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
     var(--vx-liquid-fill);
   box-shadow: var(--vx-liquid-shadow);
 }
-.vx-liquid [data-vx-glass='surface'],
-.vx-liquid [data-vx-glass='sidebar'],
-.vx-liquid [data-vx-glass='panel'] {
+/* Liquid base shells are clean window background, not another material layer:
+   no fill film, no outer shadow spilling across the sidebar/panel seam and no
+   rim. The page tint/wallpaper and the host's own chrome fill (sidebar and the
+   Desktop titlebar) show through; cards, floating layers and inputs keep their
+   glass material and shadows. The important flags are required because the
+   host's Windows-titlebar frame rule is injected after the plugin sheet and
+   would otherwise paint a translucent sidebar fill over the unified window base. */
+.vx-liquid [data-vx-glass='surface']:not([data-vx-glass-float]),
+.vx-liquid [data-vx-glass='sidebar']:not([data-vx-glass-float]),
+.vx-liquid [data-vx-glass='panel']:not([data-vx-glass-float]) {
+  background: none !important;
+  box-shadow: none !important;
+  isolation: isolate;
+  --vx-rim-alpha: var(--vx-rim-alpha-base);
+}
+/* A floating host panel (for example the settings dialog) is a modal surface,
+   not a base shell: it keeps its pane fill and shadow so the sheet inside it
+   still reads as a panel instead of floating naked over the page. */
+.vx-liquid [data-vx-glass='surface'][data-vx-glass-float],
+.vx-liquid [data-vx-glass='sidebar'][data-vx-glass-float],
+.vx-liquid [data-vx-glass='panel'][data-vx-glass-float] {
   background-color: transparent;
   background-image: var(--vx-base-fill);
   box-shadow: var(--vx-host-shell-shadow);

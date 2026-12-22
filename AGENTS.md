@@ -188,15 +188,28 @@ daily token usage.
   sidebar's 40px top offset (live report). Their translucent token fill and
   specular rim carry the material, and the page-level animation stays crisp.
   The identity comes from transmission
-  and the rim, not from blur. Every tagged surface takes the rim where a
-  pseudo-element is free (`data-vx-glass-rim="after"|"before"`; only liquid
-  renders it). A settings sheet nested inside a tagged host panel drops its own
-  background and shadow entirely, so panel + sheet + card cannot stack three
-  milky fills (that stack was the settings page's fog). The plugin's own
-  liquid cards are translucent white panes (`rgba(255,255,255,.58)` in the
-  settings sheet) — opaque enough that the blurred backdrop cannot shimmer
-  through the card surface (the reported "设置界面卡片异常模糊"), while the
-  sheen and 1px rim keep the pane read.
+  and the rim, not from blur. **Liquid base shells (frame, sidebar, centre
+  panel) are clean window background, not a material layer**: no base fill
+  film, no outer shadow spilling across the sidebar/panel seam, no rim
+  (`background: none !important; box-shadow: none !important`). The liquid
+  token set keeps `--dsw-specific-sidebar-fill` at the host's opaque chrome
+  fill instead of lowering it to a translucent gray: the Desktop titlebar
+  (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root both
+  paint that token, and a lowered alpha stacked a gray band under the titlebar
+  and over the base shell. The opaque sidebar fill is still passed to the
+  surface scanner so frame/sidebar hosts stay discovered. The clean rule is
+  scoped with `:not([data-vx-glass-float])`: a floating host panel (the
+  settings dialog) keeps its pane fill and shadow. Frost keeps its previous
+  translucent base/sidebar tokens and has no liquid base override. Every tagged
+  surface takes the rim where a pseudo-element is free
+  (`data-vx-glass-rim="after"|"before"`; only liquid renders it). A settings
+  sheet nested inside a tagged host panel drops its own background and shadow
+  entirely, so panel + sheet + card cannot stack three milky fills (that stack
+  was the settings page's fog). The plugin's own liquid cards are translucent
+  white panes (`rgba(255,255,255,.58)` in the settings sheet) — opaque enough
+  that the blurred backdrop cannot shimmer through the card surface (the
+  reported "设置界面卡片异常模糊"), while the sheen and 1px rim keep the pane
+  read.
 - **The liquid lens never adds a double-digit blur on a large sheet.**
   `glass-engine.ts` hands a surface `url(#lens) blur(<n>)`; a sheet over
   400 000 px² gets `blur(2px)` because its dim mask already blurs the page
@@ -386,7 +399,10 @@ daily token usage.
     renderer is mounted — glass on or off — `applyAppearance` overrides the
     three shell fill tokens at `BACKDROP_ALPHA_BASE = 0.25` /
     `BACKDROP_ALPHA_LAYER1 = 0.27` / `BACKDROP_ALPHA_SIDEBAR = 0.27`
-    (palette.ts), keeping each token's own RGB. The complements multiply out to
+    (palette.ts), keeping each token's own RGB. While glass is on in liquid,
+    `glassTokenSet` overrides `--dsw-specific-sidebar-fill` with the host's
+    opaque chrome fill instead (see the clean base-shell bullet above); frost
+    keeps the translucent sidebar token. The complements multiply out to
     ≈0.41 in the column and ≈0.40 in the sidebar — 4× the ink — and because the
     canvas tint equals the same family colour, the page hue does not move. Cards,
     dialogs, menus and the composer keep their own untargeted opaque fills, so
