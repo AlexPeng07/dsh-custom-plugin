@@ -43,7 +43,10 @@ export function createAppearanceBindings(deps: AppearanceBindingsDeps): (cfg: Cu
     const tier = tierFromCfg(cfg)
     const preset = presetForTier(tier, cfg.bgFxPreset)
     const set = (key: keyof CustomPluginConfig, value: string | boolean): void => {
-      deps.setCfg({ ...deps.readCfg(), [key]: value })
+      // Picking a background color is an explicit user choice: record it so the
+      // legacy-default migration never resets this palette on a later upgrade.
+      if (key === 'bg') deps.setCfg({ ...deps.readCfg(), bg: String(value), bgPicked: true })
+      else deps.setCfg({ ...deps.readCfg(), [key]: value })
       deps.save()
     }
     const pickTier = (next: BgTier): void => {

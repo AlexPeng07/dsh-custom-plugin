@@ -21,7 +21,7 @@ const startAt = Number(process.env.STATE_START_AT)
 while (Date.now() < startAt) await new Promise((resolve) => setTimeout(resolve, 2))
 for (let i = 0; i < 40; i++) {
   if (role === 'A') {
-    state.cfg.bg = 'A-' + i
+    state.cfg.monthlyBudgetCny = i
   } else {
     state.prompts = state.prompts.concat({ id: 'B-' + i, name: 'p' + i, text: 'x' })
   }
@@ -62,10 +62,10 @@ describe('state cross-process saves', () => {
       const startAt = Date.now() + 300
       await Promise.all([runChild('A', home, startAt), runChild('B', home, startAt)])
       const saved = JSON.parse(await readFile(join(home, STATE_FILE), 'utf8')) as {
-        cfg?: { bg?: string }
+        cfg?: { monthlyBudgetCny?: number }
         prompts?: Array<{ id: string }>
       }
-      expect(saved.cfg?.bg).toBe('A-39')
+      expect(saved.cfg?.monthlyBudgetCny).toBe(39)
       expect(saved.prompts?.map((p) => p.id)).toEqual(Array.from({ length: 40 }, (_, i) => `B-${i}`))
       expect((await readdir(home)).filter((name) => name !== STATE_FILE)).toEqual([])
     } finally {

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONFIG, type CustomPluginConfig } from '../src/protocol.ts'
 import { BG_PARAM_SAVE_MS, BG_PARAM_UNSET, createDebouncedSaver } from '../src/client/bg-params.ts'
 import { createAppearanceBindings } from '../src/client/appearance/bindings.ts'
+import { normalizeCfg } from '../src/state-model.ts'
 
 interface Harness {
   cfg: CustomPluginConfig
@@ -53,6 +54,22 @@ describe('createAppearanceBindings', () => {
     h.bindings.onLagoonInk(true)
     expect(h.cfg.bgLagoonInk).toBe(true)
     expect(h.saves).toBe(3)
+  })
+
+  it('marks a background colour as an explicit user pick that survives migration', () => {
+    const h = harness()
+    expect(h.cfg.bgPicked).toBe(false)
+    h.bindings.onSet('bg', '天青灰')
+    expect(h.cfg.bg).toBe('天青灰')
+    expect(h.cfg.bgPicked).toBe(true)
+    expect(h.saves).toBe(1)
+    // Re-normalizing the saved document later keeps the chosen 天青灰.
+    expect(normalizeCfg(h.cfg).bg).toBe('天青灰')
+    // Picking another control does not turn the pick flag on.
+    const h2 = harness()
+    h2.bindings.onSet('weather', 'snow')
+    expect(h2.cfg.bgPicked).toBe(false)
+    expect(h2.cfg.bg).toBe('default')
   })
 
   it('remembers each tier preset when switching tiers', () => {

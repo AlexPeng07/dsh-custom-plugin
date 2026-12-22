@@ -77,6 +77,25 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ monthlyBudgetCny: -1, budgetWarningPercent: 101 })).toMatchObject({ monthlyBudgetCny: 0, budgetWarningPercent: 100 })
   })
 
+  it('migrates the old un-picked default 天青灰 to neutral once, preserving real picks', () => {
+    // Legacy documents written by earlier versions carry the old factory
+    // default without any user-pick marker: reset to 无颜色 / follow host.
+    const legacy = normalizeCfg({ bg: '天青灰', glassMode: 'liquid' })
+    expect(legacy.bg).toBe('default')
+    expect(legacy.glassMode).toBe('liquid')
+    // Idempotent: normalizing the migrated document again keeps 'default'.
+    expect(normalizeCfg(legacy).bg).toBe('default')
+    // An explicit pick (bgPicked: true) is never overwritten.
+    const picked = normalizeCfg({ bg: '天青灰', bgPicked: true })
+    expect(picked.bg).toBe('天青灰')
+    expect(picked.bgPicked).toBe(true)
+    // Other palette choices are preserved even without the new marker.
+    expect(normalizeCfg({ bg: '雾蓝' }).bg).toBe('雾蓝')
+    // Unknown palette names follow the host instead of staining the shell.
+    expect(normalizeCfg({ bg: 'no-such-palette' }).bg).toBe('default')
+    expect(normalizeCfg({ bg: 'no-such-palette', bgPicked: true }).bg).toBe('default')
+  })
+
   it('defaults the background to 无颜色 + 鲨群 and accepts only the mode enum', () => {
     // A fresh document leaves the palette on neutral (no color) instead of
     // activating a coloured family the user never selected.

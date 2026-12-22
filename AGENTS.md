@@ -396,7 +396,13 @@ daily token usage.
   `bgFx: 'none' | 'ascii' | 'shader'` (default `'ascii'`), `bg` default
   `'default'` (`无颜色`, follows the host theme — never auto-select a palette
   colour the user did not pick; unknown palette names also resolve to neutral),
-  and `bgFxPreset` / `bgAsciiPreset` default `'sharks'`. An
+  and `bgFxPreset` / `bgAsciiPreset` default `'sharks'`. Older documents carry
+  the old factory default `bg: '天青灰'` with no pick marker; `normalizeCfg`
+  (and its client mirror in `state-controller.ts`) migrates `bg === '天青灰'`
+  without `bgPicked: true` to `'default'` once — idempotent because `'default'`
+  never matches again. Picking any swatch in the appearance bindings sets
+  `bgPicked: true`, so a later explicit 天青灰 pick survives future loads;
+  other palettes and marked documents are never rewritten. An
   explicit `'none'` (or a legacy `false`) stays off; a missing `bgFx` key uses
   the default, while any *present* value outside the enum normalizes to
   `'none'` so a malformed document can never turn the layer on. Each tier also

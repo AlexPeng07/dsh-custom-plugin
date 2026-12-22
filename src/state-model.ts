@@ -4,7 +4,7 @@
  * @module @alexpeng/dsh-custom-plugin/state-model
  */
 
-import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, DEFAULT_CONFIG, type BgFxPreset, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap } from './protocol.ts'
+import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES, BG_PALETTE_NAMES, DEFAULT_CONFIG, type BgFxPreset, type CustomPluginConfig, type CustomPluginState, type FolderNode, type PromptItem, type StarsMap } from './protocol.ts'
 import { normalizeUsageMap } from './shared/usage.ts'
 
 /** Default state document. */
@@ -89,6 +89,15 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
   cfg.budgetWarningPercent = Math.max(1, Math.min(100, cfg.budgetWarningPercent ?? 80))
   // The aurora preset was removed; migrate a stored value to "no color".
   if (cfg.bg === 'aurora') cfg.bg = 'default'
+  // One-time migration of the old factory-default palette: earlier installs
+  // wrote '天青灰' into the document (even when the user never picked a color),
+  // so a legacy document without the explicit user-pick marker resets to the
+  // neutral 'default' (follows host theme). Idempotent: 'default' never matches
+  // again; a real pick writes bgPicked:true and is preserved, and other palette
+  // names are never touched.
+  if (cfg.bg === '天青灰' && cfg.bgPicked !== true) cfg.bg = 'default'
+  // Unknown palette names follow the host instead of silently staining the shell.
+  if (cfg.bg !== 'default' && (cfg.bg === undefined || !(BG_PALETTE_NAMES as readonly string[]).includes(cfg.bg))) cfg.bg = 'default'
   // Retired keys (clouds / wind, and the timeline trio removed with the rail)
   // are dropped by construction: only the keys listed in DEFAULT_CONFIG are
   // ever copied.

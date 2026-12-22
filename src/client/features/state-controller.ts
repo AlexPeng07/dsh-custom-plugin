@@ -5,6 +5,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/features/state-controller
  */
 
+import { BG_PALETTE_NAMES } from '../../protocol.ts'
 import { apiDiagReport, apiStateGet, apiStateSave } from '../api.ts'
 import { BG_PARAM_SAVE_MS, createDebouncedSaver, type DebouncedSaver } from '../bg-params.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from '../state-sync.ts'
@@ -83,6 +84,11 @@ export function createStateController(deps: StateControllerDeps): StateControlle
           delete (cfg as Record<string, unknown>).starsOnly
           // The aurora preset was removed; treat a stored value as "no color".
           if (cfg.bg === 'aurora') cfg.bg = 'default'
+          // Mirror the host migration for old documents: the legacy factory
+          // default without an explicit pick follows the host; unknown palette
+          // names also fall back to neutral.
+          if (cfg.bg === '天青灰' && cfg.bgPicked !== true) cfg.bg = 'default'
+          if (cfg.bg !== 'default' && (cfg.bg === undefined || !(BG_PALETTE_NAMES as readonly string[]).includes(cfg.bg))) cfg.bg = 'default'
           S.cfg = cfg
         }
         if (Array.isArray(data.folders)) S.folders = data.folders

@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { appearanceTokenKey, DARK_CANVAS_LIGHTNESS, DARK_SATURATION_SCALE, PALETTE, paletteFamily, paletteTint, toDarkRamp } from '../src/client/palette.ts'
+import { BG_PALETTE_NAMES } from '../src/protocol.ts'
 
 function hslOf(hex: string): [number, number, number] {
   const m = /^#([0-9a-f]{6})$/i.exec(hex)
@@ -67,6 +68,10 @@ describe('palette dark ramp', () => {
 })
 
 describe('palette family selection', () => {
+  it('keeps the shared palette-name list aligned with the client swatches', () => {
+    expect(BG_PALETTE_NAMES).toEqual(PALETTE.map((entry) => entry[0]))
+  })
+
   it('stays neutral for default and unknown names instead of falling back to a colour', () => {
     expect(paletteFamily('default')).toBeNull()
     expect(paletteFamily(undefined)).toBeNull()

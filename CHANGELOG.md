@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+#### 背景颜色默认值迁移
+
+- **旧默认颜色一次性重置**：此前安装会把背景色板默认写成「天青灰」，即使用户从未选过颜色。新增显式用户选择标记 `bgPicked`：在设置里点选背景色时写入 `true`；加载旧状态时若 `bg === '天青灰'` 且没有该标记，则一次性迁移为 `default`（「无颜色」，跟随宿主主题），迁移后可重复加载且幂等。带 `bgPicked: true`、其它色板以及用户重新选择的「天青灰」均保持不变；未知色板名回退为 `default`。迁移后设置页显示「无颜色」，根节点不再写入蓝灰色板 token。
+
 ## 0.14.1 — 2026-12-21
 
 #### 高级材质修复

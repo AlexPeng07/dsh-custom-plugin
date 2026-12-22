@@ -240,7 +240,7 @@ Appearance and feature toggles (the `cfg` field, all with defaults):
 
 | Key | Default | Meaning |
 |---|---|---|
-| `bg` | `default` (no color) | `default` (no color, follows the host theme) / one of the 20 palette names (both themes; a stored `aurora` migrates to `default`; unknown names resolve to `default`) |
+| `bg` | `default` (no color) | `default` (no color, follows the host theme) / one of the 20 palette names (both themes; a stored `aurora` migrates to `default`; unknown names resolve to `default`; a legacy un-picked default `天青灰` without `bgPicked: true` migrates once to `default`) |
 | `bgFx` | `ascii` | `none` / `ascii` / `shader` (labelled 关闭 / 字符 / 光影 in the panel); the factory default is the 无颜色 + 鲨群 pair, and `none` turns the layer off; the shader tier needs WebGL2 and falls back to the character tier when it is unavailable |
 | `bgFxPreset` | `sharks` | the active tier's preset: `sharks`/`jellyfish`/`robots`/`dog`/`reef`/`night`/`turtle`/`manta`/`dolphin`/`seahorse`/`hammerhead`/`tang`/`koi`/`starlings`/`fireflies`/`city`/`servers` for the character tier, `mesh`/`smoke`/`rays`/`dither`/`grain`/`warp`/`swirl`/`metaballs`/`voronoi`/`spiral`/`neuro` for the shader tier; an id from the other tier resets to that tier's remembered preset |
 | `bgAsciiPreset` | `sharks` | last character-tier scene, restored when switching back to 字符 |

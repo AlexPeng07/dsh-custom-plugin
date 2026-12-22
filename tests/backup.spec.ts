@@ -123,7 +123,7 @@ describe('portable backup', () => {
     try {
       const state = defaultState()
       const firstState = defaultState(); firstState.cfg.bg = '雾蓝'
-      const secondState = defaultState(); secondState.cfg.bg = '极光'
+      const secondState = defaultState(); secondState.cfg.bg = '暖象牙'
       let firstSaveStarted!: () => void
       const saveStarted = new Promise<void>((resolve) => { firstSaveStarted = resolve })
       let releaseFirst!: () => void
@@ -148,7 +148,7 @@ describe('portable backup', () => {
       const results = await Promise.all([first, second])
       expect(results.every((result) => result.ok === true)).toBe(true)
       expect(saveCount).toBe(2)
-      expect(state.cfg.bg).toBe('极光')
+      expect(state.cfg.bg).toBe('暖象牙')
       const recovery = JSON.parse(await readFile(join(dir, 'state.json.backup.json'), 'utf8')) as { data: { cfg: { bg?: string } } }
       expect(recovery.data.cfg.bg).toBe('雾蓝')
     } finally { await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }) }

@@ -173,6 +173,9 @@ function seedFixtures(home, wsDir) {
   writeFileSync(join(home, 'custom-plugin-state.json'), JSON.stringify({
     cfg: {
       bg: '天青灰',
+      // The fixture deliberately exercises a chosen palette; keep the explicit
+      // user-pick marker so the legacy-default migration preserves 天青灰.
+      bgPicked: true,
       bgFx: 'none',
       bgFxPreset: 'sharks',
       bgAsciiPreset: 'sharks',

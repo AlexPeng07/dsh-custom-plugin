@@ -218,7 +218,7 @@ dsh plugin --profile web add link:F:/dsh-plugin-dev
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
-| `bg` | `default`（无颜色） | `default`（无颜色，跟随宿主主题）/ 20 组调色板名之一（深浅色通用；旧存档的 `aurora` 自动迁移为 `default`；未知色板名回退为 `default`） |
+| `bg` | `default`（无颜色） | `default`（无颜色，跟随宿主主题）/ 20 组调色板名之一（深浅色通用；旧存档的 `aurora` 自动迁移为 `default`；未知色板名回退为 `default`；旧状态中未带 `bgPicked: true` 的默认「天青灰」会一次性迁移为 `default`） |
 | `bgFx` | `ascii` | `none` / `ascii` / `shader`（面板上的「关闭 / 字符 / 光影」）；出厂默认为「无颜色 + 鲨群」，选 `none` 关闭背景层；光影档需要 WebGL2，不可用时回退字符档 |
 | `bgFxPreset` | `sharks` | 当前档位的预设：字符档 `sharks`/`jellyfish`/`robots`/`dog`/`reef`/`night`/`turtle`/`manta`/`dolphin`/`seahorse`/`hammerhead`/`tang`/`koi`/`starlings`/`fireflies`/`city`/`servers`，光影档 `mesh`/`smoke`/`rays`/`dither`/`grain`/`warp`/`swirl`/`metaballs`/`voronoi`/`spiral`/`neuro`；另一档的 id 会回落到该档记住的预设 |
 | `bgAsciiPreset` | `sharks` | 字符档上次的场景，切回字符档时恢复 |

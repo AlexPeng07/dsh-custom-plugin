@@ -37,6 +37,13 @@ export type BgFxPreset = ScenePreset | (typeof BG_FX_SHADER_STYLES)[number]
 /** Background ink-strength choices, soft → standard → strong. This is the
  * intuitive "it looks too faint / too loud" outlet; it only scales the ink's
  * lightness step and never touches density, speed or frame rate. */
+/** The 20 supported background palette names (kept in sync with
+ *  `client/palette.ts`; unknown names normalize to `'default'`). */
+export const BG_PALETTE_NAMES = [
+  '天青灰', '暖象牙', '雾灰绿', '烟熏玫瑰', '雾蓝', '薰衣草灰', '燕麦米', '薄荷雾', '裸桃', '石板蓝',
+  '紫藤灰', '奶油黄', '鼠尾草', '腮红粉', '香草白', '青灰', '杏仁白', '尤加利', '珍珠灰', '淡金',
+] as const
+
 export const BG_STRENGTHS = ['soft', 'standard', 'strong'] as const
 
 /** One of {@link BG_STRENGTHS}. */
@@ -47,6 +54,10 @@ export interface CustomPluginConfig {
   /** Background preset: 'default' (no color) or one of the 20 palette names.
    * The removed 'aurora' value migrates to 'default' on load. */
   bg?: string
+  /** True once the user explicitly picked a background colour swatch in the
+   * UI. Legacy documents without this flag that still carry the old factory
+   * default ('天青灰') migrate once to 'default' (no color, follows host). */
+  bgPicked?: boolean
   /** Animated page-background layer below the content surfaces. `'none'` is
    * off; `'ascii'` runs the character renderer; `'shader'` runs the WebGL2
    * full-screen fragment renderer (falling back to the character tier without
@@ -117,6 +128,7 @@ export interface CustomPluginConfig {
 /** Default configuration (also the composition-layer default). */
 export const DEFAULT_CONFIG: CustomPluginConfig = {
   bg: 'default',
+  bgPicked: false,
   bgFx: 'ascii',
   bgFxPreset: 'sharks',
   bgAsciiPreset: 'sharks',
