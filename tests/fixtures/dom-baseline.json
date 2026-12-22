@@ -193568,6 +193568,7 @@
                                             "attributes": {
                                               "class": "vx-toast",
                                               "data-state": "open",
+                                              "data-vx-glass-mode": "frost",
                                               "role": "status"
                                             },
                                             "children": [

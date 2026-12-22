@@ -546,6 +546,12 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       continue
     }
     const alreadyTagged = target.el.hasAttribute('data-vx-glass')
+    // The settings dialog's first-frame material is painted by our stylesheet
+    // (keyed on the stable dialog selector + root material class), not by the
+    // host. Its computed backdrop-filter is therefore ours; do not classify it
+    // as a host-provided blur and skip tagging (frost's pre-tag blur(24px)
+    // would otherwise leave the dialog untagged).
+    const settingsDialog = target.el.matches("[role='dialog'][data-shortcut-modal='settings']")
     let selfBlur: string
     if (alreadyTagged && reevaluateHosts) {
       // Read the host's own filter without our tagged stylesheet rule active.
@@ -554,12 +560,12 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       target.el.removeAttribute('data-vx-glass')
       target.el.removeAttribute('data-vx-glass-float')
       styleCache.delete(target.el)
-      selfBlur = styleOf(target.el).backdropFilter
+      selfBlur = settingsDialog ? 'none' : styleOf(target.el).backdropFilter
       if (savedKind !== null) target.el.setAttribute('data-vx-glass', savedKind)
       if (savedFloat !== null) target.el.setAttribute('data-vx-glass-float', savedFloat)
       styleCache.delete(target.el)
     } else {
-      selfBlur = alreadyTagged ? 'none' : styleOf(target.el).backdropFilter
+      selfBlur = alreadyTagged || settingsDialog ? 'none' : styleOf(target.el).backdropFilter
     }
     if (!keepsHostSurface(alreadyTagged, options.liquid, selfBlur, reevaluateHosts)) continue
     next.add(target.el)
@@ -793,6 +799,36 @@ function hasElementNode(nodes: NodeList): boolean {
   return false
 }
 
+/** Overlay surfaces whose own material depends on our engine tags. A settings
+ *  dialog inserted into the DOM must be tagged before the browser paints its
+ *  first frame; the throttled mutation scan would otherwise leave it flat for
+ *  250–600 ms ("opens bare, material arrives later"). */
+const OVERLAY_INSERTION_SELECTOR = [
+  "[role='dialog']",
+  "[role='menu']",
+  "[role='listbox']",
+  "[role='alertdialog']",
+  "[role='tooltip']",
+  '[data-menu-material]',
+  '[data-shortcut-modal]',
+  '.vx-popover',
+  '.vx-dialog',
+  '.vx-toast',
+  '.vx-settings-page',
+].join(', ')
+
+function insertsOverlaySurface(nodes: NodeList): boolean {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i]
+    if (node === undefined || node === null || node.nodeType !== 1) continue
+    const el = node as Element
+    try {
+      if (el.matches(OVERLAY_INSERTION_SELECTOR) || el.querySelector(OVERLAY_INSERTION_SELECTOR) !== null) return true
+    } catch { /* selector unsupported */ }
+  }
+  return false
+}
+
 function schedule(state: EngineState): void {
   if (state.doc.hidden === true) return
   const now = Date.now()
@@ -883,6 +919,8 @@ function createState(doc: Document): EngineState {
   state.lastRunAt = 0
   if (typeof MutationObserver === 'function' && doc.body !== null) {
     state.mutation = new MutationObserver((records) => {
+      let relevant = false
+      let overlay = false
       for (const record of records) {
         if (state.defs !== null && state.defs.contains(record.target)) continue
         // Streaming text updates arrive as characterData or element-free
@@ -890,9 +928,26 @@ function createState(doc: Document): EngineState {
         if (record.type === 'characterData') continue
         if (record.type === 'childList'
           && !hasElementNode(record.addedNodes) && !hasElementNode(record.removedNodes)) continue
-        schedule(state)
+        relevant = true
+        if (record.type === 'childList' && insertsOverlaySurface(record.addedNodes)) {
+          overlay = true
+          break
+        }
+      }
+      if (overlay && state.options !== null) {
+        // Tag the overlay in the mutation microtask, before the first paint:
+        // an engine-tagged dialog (host settings panel / modal) otherwise
+        // flashes its bare host background until the throttled scan fires.
+        if (state.timer !== null) {
+          clearTimeout(state.timer)
+          state.timer = null
+          state.timerDelay = 0
+          state.mutationCount = 0
+        }
+        runSync(state, true)
         return
       }
+      if (relevant) schedule(state)
     })
     state.mutation.observe(doc.body, { childList: true, subtree: true })
   }

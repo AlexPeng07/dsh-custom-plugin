@@ -13,8 +13,9 @@
 import { hexToRgb, shade } from './shared/color.ts'
 
 /** Palette of 20 muted low-saturation backgrounds (with matching tab colors).
- * 天青灰 leads the list: it is the install default and renders first among
- * the palette swatches, right after 无颜色. */
+ * 天青灰 leads the list and renders first among the palette swatches, right
+ * after 无颜色; fresh installs stay on 无颜色 (`'default'`) so the plugin
+ * never activates a palette colour the user did not pick. */
 export const PALETTE: Array<[string, string, string]> = [
   ['天青灰', '#E9EBEE', '#D6DADF'],
   ['暖象牙', '#F5F0E8', '#E8E0D4'],
@@ -224,9 +225,10 @@ export interface PaletteFamily {
   readonly darkTab: string
 }
 
-/** Resolve the selected palette family, or null for the neutral `default`. */
+/** Resolve the selected palette family, or null for the neutral `default` /
+ *  an unknown name (never silently fall back to a coloured family). */
 export function paletteFamily(bg: string | undefined): PaletteFamily | null {
-  const entry = bg !== undefined && bg !== 'default' ? (PALETTE.find((p) => p[0] === bg) ?? PALETTE[0]) : null
+  const entry = bg !== undefined && bg !== 'default' ? (PALETTE.find((p) => p[0] === bg) ?? null) : null
   if (entry === null) return null
   const base = entry[1]
   const tab = entry[2] ?? shade(base, 0.94)
@@ -244,9 +246,11 @@ export function paletteFamily(bg: string | undefined): PaletteFamily | null {
  * the shell's own no-palette base fill so a backdrop override never shifts the
  * page hue. */
 export function paletteTint(bg: string | undefined, dark: boolean): string {
-  if (bg === undefined || bg === 'default') return dark ? '#0f1117' : '#f8f9fb'
-  const base = (PALETTE.find((entry) => entry[0] === bg) ?? PALETTE[0])[1]
-  return dark ? toDarkRamp(base, DARK_CANVAS_LIGHTNESS) : base
+  const neutral = dark ? '#0f1117' : '#f8f9fb'
+  if (bg === undefined || bg === 'default') return neutral
+  const entry = PALETTE.find((candidate) => candidate[0] === bg)
+  if (entry === undefined) return neutral
+  return dark ? toDarkRamp(entry[1], DARK_CANVAS_LIGHTNESS) : entry[1]
 }
 
 /**

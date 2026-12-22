@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { BG_LAYER_ID, BG_VEIL_ID, applyBgVeil, bgLayerTint, decideBgFxLayer, decideBgLayer, ensureBgVeil, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgLayerDocLike, type BgLayerElementLike } from '../src/client/bg-layer.ts'
-import { DARK_CANVAS_LIGHTNESS, PALETTE, toDarkRamp } from '../src/client/palette.ts'
+import { DARK_CANVAS_LIGHTNESS, toDarkRamp } from '../src/client/palette.ts'
 
 interface FakeElement extends BgLayerElementLike {
   attrs: Map<string, string>
@@ -246,6 +246,7 @@ describe('bgLayerTint', () => {
     // tint shifts the whole page instead of only showing ink.
     expect(bgLayerTint('default', false)).toBe('#f8f9fb')
     expect(bgLayerTint('default', true)).toBe('#0f1117')
-    expect(bgLayerTint('no-such-family', false)).toBe(PALETTE[0][1])
+    expect(bgLayerTint('no-such-family', false)).toBe('#f8f9fb')
+    expect(bgLayerTint('no-such-family', true)).toBe('#0f1117')
   })
 })

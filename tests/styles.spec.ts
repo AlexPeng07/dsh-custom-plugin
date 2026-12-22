@@ -184,6 +184,19 @@ describe('STATIC_CSS invariants', () => {
     expect(floating?.body).toContain('box-shadow: var(--vx-host-shell-shadow)')
   })
 
+  it('materializes the settings dialog on the first frame without waiting for an engine tag', () => {
+    // The opening settings dialog is painted before the throttled engine scan
+    // can tag it; the stable host selector + existing root material class must
+    // already give it the exact tagged pane (liquid fill/shadow, frost blur).
+    const liquid = all.find((r) => r.selector.startsWith(".vx-liquid [role='dialog'][data-shortcut-modal='settings']") && r.selector.endsWith("'settings']") && r.body.includes('--vx-base-fill'))
+    expect(liquid?.selector).not.toContain('data-vx-glass')
+    expect(liquid?.body).toContain('background-image: var(--vx-base-fill)')
+    expect(liquid?.body).toContain('box-shadow: var(--vx-host-shell-shadow)')
+    const frost = all.find((r) => r.selector.includes(".vx-glass-on:not(.vx-liquid) [role='dialog'][data-shortcut-modal='settings']"))
+    expect(frost?.body).toContain('blur(24px) saturate(1.35)')
+    expect(frost?.body).toContain('backdrop-filter: var(--vx-host-filter)')
+  })
+
   it('gives dialogs the same material as the floating surfaces', () => {
     const dialog = all.find((r) => r.selector === '.vx-dialog')
     expect(dialog).toBeDefined()

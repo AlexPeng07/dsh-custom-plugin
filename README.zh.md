@@ -51,7 +51,7 @@ DeepSeek Harness（DSH）Web GUI 的 Custom 便利套件：个性化外观、天
 
 ### 外观个性化
 
-- **背景颜色**：20 组低饱和典雅色（每组合配 tab 栏色，默认「天青灰」），另有「无颜色」（跟随 GUI 默认主题）。深浅色模式均可选用；深色模式自动派生同色系的深色变体（保留色相与低饱和，落到深色明度档）。色块改为「左浅右深」双色预览：左半是原始浅色家族，右半是暗色派生值，暗色下不再是一排黑块。
+- **背景颜色**：20 组低饱和典雅色（每组合配 tab 栏色），另有「无颜色」（跟随 GUI 默认主题，且为全新安装的默认选项，不会自动启用任何色板）。深浅色模式均可选用；深色模式自动派生同色系的深色变体（保留色相与低饱和，落到深色明度档）。色块改为「左浅右深」双色预览：左半是原始浅色家族，右半是暗色派生值，暗色下不再是一排黑块。
 - **天气特效**：画布渲染、不挡交互，一键切换——飘雪、电影感雨滴（三层景深 + 地面溅起）、樱花飘落；关闭时自动清空画布。
 - **高级材质**：一个总开关、两档材质——雾面与液态；完整参数与验收口径见 [docs/liquid-glass-material-spec.md](docs/liquid-glass-material-spec.md)。雾面是 30px 模糊的乳白哑光（提饱和 + 单色噪点 + 顶部柔光）；液态用同一套光学令牌按角色分四档：**base**（壳层与设置页底）保持清透填充、常驻壳层不挂滤镜、极轻内阴影与方向性高光边；**raised**（卡片、输入区、小按钮与 composer）增加冷调填充、带模糊的顶部 1.25px 薄光、4px 内侧渐隐、spread 为 0 的柔和外阴影与静态方向性 rim（输入框因替换元素不能挂伪元素而用 inset 方向性高光），不做 backdrop-filter、不做透镜；composer `[data-composer-card]` 是明确例外，保留宿主 `--dsw-menu-backdrop-filter`（无 inline filter、不新增 lens），且永远不碰 `[data-composer-seat]`；**floating**（对话框、popover、命令面板）保留 SDF 位移折射（8px bevel / 4px shift，最多两个互不重叠表面）、6px 模糊与 13 段方向性 rim，受光弧随指针移动；**flat** 列表行、表格与空状态保持平面，hover 用合成层高光。宿主官方材质通过 `ctx.theme.overrideTokens` 复用：`[data-menu-material]` 菜单与 `--dsw-specific-menu` 的 popover/composer 跟随同一组填充与模糊令牌，不叠第二层滤镜；结构壳层永远保持 computed `backdrop-filter: none`。表面选择器与角色由 `PLUGIN_SURFACE_MANIFEST` + `pluginSurfaceRole`/`pluginSurfacePolicy` 单一来源驱动，并由 `tests/surface-manifest.spec.ts` 锁定不漂移。未开启背景动效时，页面底部自动铺一层跟随当前色板的极淡静态柔光；有背景动效时直接透出动画纹理。高级材质覆盖设置页、侧边栏、卡片、输入区、对话框、浮层、菜单、提示与通知的浅色/深色主题；不支持 `backdrop-filter: url()` 或开启「减少动态效果」时，液态降级为无位移的清透液态本体，不退回雾面。
 - **原生入口**：头部「个性化」按钮只打开一个紧凑的外观浮层，锚定在按钮下方、空间不足时自动上翻，不再有可拖拽窗口；项目、提示词、搜索、导出、Mermaid、效率、额度与数据管理全部收进 dsh 设置页的「个性化」分区。浮层、菜单与设置卡片统一使用宿主菜单材质、抬升阴影、圆角与字号阶梯，开合有 150–220ms 的淡入/缩放动效（浮层从锚定方向进入），通知在原位退出，并遵循系统的「减少动态效果」设置。
@@ -218,8 +218,8 @@ dsh plugin --profile web add link:F:/dsh-plugin-dev
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
-| `bg` | `天青灰` | `default`（无颜色）/ 20 组调色板名之一（深浅色通用；旧存档的 `aurora` 自动迁移为 `default`） |
-| `bgFx` | `ascii` | `none` / `ascii` / `shader`（面板上的「关闭 / 字符 / 光影」）；出厂默认为「天青灰 + 鲨群」，选 `none` 关闭背景层；光影档需要 WebGL2，不可用时回退字符档 |
+| `bg` | `default`（无颜色） | `default`（无颜色，跟随宿主主题）/ 20 组调色板名之一（深浅色通用；旧存档的 `aurora` 自动迁移为 `default`；未知色板名回退为 `default`） |
+| `bgFx` | `ascii` | `none` / `ascii` / `shader`（面板上的「关闭 / 字符 / 光影」）；出厂默认为「无颜色 + 鲨群」，选 `none` 关闭背景层；光影档需要 WebGL2，不可用时回退字符档 |
 | `bgFxPreset` | `sharks` | 当前档位的预设：字符档 `sharks`/`jellyfish`/`robots`/`dog`/`reef`/`night`/`turtle`/`manta`/`dolphin`/`seahorse`/`hammerhead`/`tang`/`koi`/`starlings`/`fireflies`/`city`/`servers`，光影档 `mesh`/`smoke`/`rays`/`dither`/`grain`/`warp`/`swirl`/`metaballs`/`voronoi`/`spiral`/`neuro`；另一档的 id 会回落到该档记住的预设 |
 | `bgAsciiPreset` | `sharks` | 字符档上次的场景，切回字符档时恢复 |
 | `bgShaderPreset` | `mesh` | 光影档上次的样式，切回光影档时恢复 |

@@ -50,7 +50,7 @@ export interface CustomPluginConfig {
   /** Animated page-background layer below the content surfaces. `'none'` is
    * off; `'ascii'` runs the character renderer; `'shader'` runs the WebGL2
    * full-screen fragment renderer (falling back to the character tier without
-   * WebGL2). The factory default is the calibrated 天青灰 + 鲨群 pair; an
+   * WebGL2). The factory default is the calibrated 无颜色 + 鲨群 pair; an
    * explicit `'none'` (or a legacy `false`) stays off. Flat string on purpose
    * because `normalizeCfg` drops nested values; a Phase 1 boolean migrates
    * (true → 'ascii', false → 'none'). */
@@ -116,7 +116,7 @@ export interface CustomPluginConfig {
 
 /** Default configuration (also the composition-layer default). */
 export const DEFAULT_CONFIG: CustomPluginConfig = {
-  bg: '天青灰',
+  bg: 'default',
   bgFx: 'ascii',
   bgFxPreset: 'sharks',
   bgAsciiPreset: 'sharks',

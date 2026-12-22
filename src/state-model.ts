@@ -43,7 +43,7 @@ export function normalizeCfg(raw: unknown): CustomPluginConfig {
   // field never resets the other stored values to defaults.
   if (src.glass === undefined && typeof src.globalGlass === 'boolean') cfg.glass = src.globalGlass
   // Background mode is an enum, not "any string". A missing key uses the
-  // factory default (天青灰 + 鲨群 → 'ascii'); a Phase 1 archive stored it as a
+  // factory default (无颜色 + 鲨群 → 'ascii'); a Phase 1 archive stored it as a
   // boolean, so map that first; any other present value is not a mode and must
   // stay off rather than turning the layer on by accident.
   if (src.bgFx !== undefined) {

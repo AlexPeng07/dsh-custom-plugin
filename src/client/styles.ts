@@ -654,6 +654,24 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   isolation: isolate;
   --vx-rim-alpha: var(--vx-rim-alpha-base);
 }
+/* First-frame material before the engine tags the opening settings dialog:
+   keyed on the host's stable dialog selector + the existing root material
+   class, so the first painted frame already carries the same pane as the
+   tagged state (no bare host panel, no delay, no forced reflow). Frost keeps
+   its exact final blur budget (24px / 1.35) from the same rule. */
+.vx-liquid [role='dialog'][data-shortcut-modal='settings'] {
+  background-color: transparent;
+  background-image: var(--vx-base-fill);
+  box-shadow: var(--vx-host-shell-shadow);
+  isolation: isolate;
+  --vx-rim-bg: var(--vx-rim-bg-static);
+  --vx-rim-alpha: var(--vx-rim-alpha-base);
+}
+.vx-glass-on:not(.vx-liquid) [role='dialog'][data-shortcut-modal='settings'] {
+  --vx-host-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: var(--vx-host-filter);
+  backdrop-filter: var(--vx-host-filter);
+}
 /* ---------- plugin raised family (liquid only) ---------- */
 /* Composer: the host's official menu fill/blur tokens stay the single
    backdrop-filter source; the raised family layers a cool fill, a blurred

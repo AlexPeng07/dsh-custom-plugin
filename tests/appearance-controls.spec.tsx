@@ -80,7 +80,9 @@ describe('AppearanceControls: palette, weather and glass', () => {
     expect(swatches).toHaveLength(PALETTE.length + 1)
     const selected = view.querySelectorAll('.vx-swatch.on')
     expect(selected).toHaveLength(1)
-    expect(selected[0].textContent).toContain(DEFAULT_CONFIG.bg)
+    // Fresh installs select 无颜色 (default), never a coloured palette.
+    expect(DEFAULT_CONFIG.bg).toBe('default')
+    expect(selected[0].textContent).toContain('无颜色')
 
     buttonByText(view, '无颜色').click()
     expect(p.onSet).toHaveBeenLastCalledWith('bg', 'default')

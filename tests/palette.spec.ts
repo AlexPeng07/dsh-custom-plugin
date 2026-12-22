@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { appearanceTokenKey, DARK_CANVAS_LIGHTNESS, DARK_SATURATION_SCALE, PALETTE, toDarkRamp } from '../src/client/palette.ts'
+import { appearanceTokenKey, DARK_CANVAS_LIGHTNESS, DARK_SATURATION_SCALE, PALETTE, paletteFamily, paletteTint, toDarkRamp } from '../src/client/palette.ts'
 
 function hslOf(hex: string): [number, number, number] {
   const m = /^#([0-9a-f]{6})$/i.exec(hex)
@@ -63,6 +63,16 @@ describe('palette dark ramp', () => {
     const [, , l] = hslOf(neutral)
     expect(Math.abs(l - DARK_CANVAS_LIGHTNESS)).toBeLessThan(0.02)
     expect(toDarkRamp('#ffffff', 5).slice(1)).toMatch(/^[0-9a-f]{6}$/)
+  })
+})
+
+describe('palette family selection', () => {
+  it('stays neutral for default and unknown names instead of falling back to a colour', () => {
+    expect(paletteFamily('default')).toBeNull()
+    expect(paletteFamily(undefined)).toBeNull()
+    expect(paletteFamily('no-such-family')).toBeNull()
+    expect(paletteFamily('天青灰')).not.toBeNull()
+    expect(paletteTint('天青灰', false)).toBe('#E9EBEE')
   })
 })
 

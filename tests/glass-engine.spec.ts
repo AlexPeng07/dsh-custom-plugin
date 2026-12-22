@@ -691,6 +691,33 @@ describe('glass engine performance guards', () => {
   })
 })
 
+describe('overlay insertion before first paint', () => {
+  it('tags an inserted host dialog synchronously in the mutation callback', () => {
+    ;(globalThis as unknown as { MutationObserver: typeof FakeMutationObserver }).MutationObserver = FakeMutationObserver
+    installHTMLElement()
+    const doc = new GlassDocument()
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
+    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
+    const observer = FakeMutationObserver.instances.at(-1)
+    expect(observer).toBeDefined()
+
+    const dialog = new GlassElement(doc, 'div')
+    ;(dialog as unknown as { nodeType: number }).nodeType = 1
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('data-shortcut-modal', 'settings')
+    dialog.setRect(824, 774, 228, 24)
+    doc.body.appendChild(dialog)
+    doc.hitStack = [dialog]
+    // A mutation callback fires in a microtask before the browser paints the
+    // next frame; the overlay must be tagged right here, not after 250 ms.
+    observer?.callback([{ type: 'childList', target: doc.body, addedNodes: [dialog], removedNodes: [] }])
+    expect(dialog.getAttribute('data-vx-glass')).toBe('panel')
+    expect(dialog.getAttribute('data-vx-glass-float')).toBe('1')
+    expect(dialog.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    disposeGlassDocument(doc as never)
+  })
+})
+
 describe('host surface deterministic ownership', () => {
   const LIGHT_FRAME = { r: 233, g: 235, b: 238, a: 0.25 }
   const LIGHT_SIDEBAR = { r: 214, g: 218, b: 223, a: 0.27 }

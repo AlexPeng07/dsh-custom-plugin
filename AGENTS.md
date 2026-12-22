@@ -210,6 +210,23 @@ daily token usage.
   that the blurred backdrop cannot shimmer through the card surface (the
   reported "设置界面卡片异常模糊"), while the sheen and 1px rim keep the pane
   read.
+- **Settings dialog material on the first frame (2026-12-22).** The host
+  settings dialog is inserted into the DOM and its engine tag (`panel` /
+  `float`) normally arrives with the throttled mutation scan (250–600 ms), so
+  it used to paint its bare host background for several frames before the
+  material appeared. Two root fixes keep the first painted frame materialized:
+  (1) `styles.ts` keys the pane fill/shadow (`--vx-base-fill` /
+  `--vx-host-shell-shadow`) on `.vx-liquid [role='dialog'][data-shortcut-modal='settings']`
+  and the exact frost blur (`blur(24px) saturate(1.35)`) on
+  `.vx-glass-on:not(.vx-liquid) [role='dialog'][data-shortcut-modal='settings']`,
+  without waiting for a `data-vx-glass` attribute; (2) the engine's
+  MutationObserver tags overlay insertions (`role=dialog/menu/listbox/...`,
+  `[data-shortcut-modal]`, `.vx-popover/.vx-dialog/.vx-toast/.vx-settings-page`)
+  synchronously in the mutation microtask before the next paint, bypassing the
+  throttle. The engine treats a settings dialog's computed backdrop-filter as
+  ours (not a host-provided blur), otherwise the frost pre-rule would make the
+  scanner skip tagging it. Frost's final material is unchanged (same filter,
+  fill and shadow); this is verified frame-by-frame with CDP screencast.
 - **The liquid lens never adds a double-digit blur on a large sheet.**
   `glass-engine.ts` hands a surface `url(#lens) blur(<n>)`; a sheet over
   400 000 px² gets `blur(2px)` because its dim mask already blurs the page
@@ -375,9 +392,11 @@ daily token usage.
   `saveCfg`
   refuses to POST until a state read has succeeded (`cfgLoaded`) — unloaded
   factory defaults must never reach the host.
-- Background motion defaults to the calibrated **天青灰 + 鲨群** pair:
+- Background motion defaults to the neutral **无颜色 + 鲨群** pair:
   `bgFx: 'none' | 'ascii' | 'shader'` (default `'ascii'`), `bg` default
-  `'天青灰'`, and `bgFxPreset` / `bgAsciiPreset` default `'sharks'`. An
+  `'default'` (`无颜色`, follows the host theme — never auto-select a palette
+  colour the user did not pick; unknown palette names also resolve to neutral),
+  and `bgFxPreset` / `bgAsciiPreset` default `'sharks'`. An
   explicit `'none'` (or a legacy `false`) stays off; a missing `bgFx` key uses
   the default, while any *present* value outside the enum normalizes to
   `'none'` so a malformed document can never turn the layer on. Each tier also

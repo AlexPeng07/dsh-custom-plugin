@@ -77,10 +77,11 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ monthlyBudgetCny: -1, budgetWarningPercent: 101 })).toMatchObject({ monthlyBudgetCny: 0, budgetWarningPercent: 100 })
   })
 
-  it('defaults the background to 天青灰 + 鲨群 and accepts only the mode enum', () => {
-    // A fresh document uses the calibrated default pair rather than staying inert.
+  it('defaults the background to 无颜色 + 鲨群 and accepts only the mode enum', () => {
+    // A fresh document leaves the palette on neutral (no color) instead of
+    // activating a coloured family the user never selected.
     const fresh = normalizeCfg({})
-    expect(fresh.bg).toBe('天青灰')
+    expect(fresh.bg).toBe('default')
     expect(fresh.bgFx).toBe('ascii')
     expect(fresh.bgFxPreset).toBe('sharks')
     expect(fresh.bgAsciiPreset).toBe('sharks')
