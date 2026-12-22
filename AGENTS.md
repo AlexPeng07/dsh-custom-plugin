@@ -192,12 +192,15 @@ daily token usage.
   panel) are clean window background, not a material layer**: no base fill
   film, no outer shadow spilling across the sidebar/panel seam, no rim
   (`background: none !important; box-shadow: none !important`). The liquid
-  token set keeps `--dsw-specific-sidebar-fill` at the host's opaque chrome
-  fill instead of lowering it to a translucent gray: the Desktop titlebar
+  token set keeps `--dsw-specific-sidebar-fill` opaque instead of lowering it
+  to a translucent gray: the Desktop titlebar
   (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root both
   paint that token, and a lowered alpha stacked a gray band under the titlebar
-  and over the base shell. The opaque sidebar fill is still passed to the
-  surface scanner so frame/sidebar hosts stay discovered. The clean rule is
+  and over the base shell. With no palette it uses the host's neutral chrome
+  fill; with a selected palette it follows the palette base/canvas tone so the
+  opaque titlebar/sidebar never form a white-vs-tinted seam against the centre
+  column. The opaque sidebar fill is still passed to the surface scanner so
+  frame/sidebar hosts stay discovered. The clean rule is
   scoped with `:not([data-vx-glass-float])`: a floating host panel (the
   settings dialog) keeps its pane fill and shadow. Frost keeps its previous
   translucent base/sidebar tokens and has no liquid base override. Every tagged
@@ -214,18 +217,34 @@ daily token usage.
   settings dialog is inserted into the DOM and its engine tag (`panel` /
   `float`) normally arrives with the throttled mutation scan (250–600 ms), so
   it used to paint its bare host background for several frames before the
-  material appeared. Two root fixes keep the first painted frame materialized:
-  (1) `styles.ts` keys the pane fill/shadow (`--vx-base-fill` /
-  `--vx-host-shell-shadow`) on `.vx-liquid [role='dialog'][data-shortcut-modal='settings']`
-  and the exact frost blur (`blur(24px) saturate(1.35)`) on
+  material appeared. The first painted frame is materialized by `styles.ts`,
+  which keys the pane fill/shadow (`--vx-base-fill` / `--vx-host-shell-shadow`)
+  on `.vx-liquid [role='dialog'][data-shortcut-modal='settings']` and the exact
+  frost blur (`blur(24px) saturate(1.35)`) on
   `.vx-glass-on:not(.vx-liquid) [role='dialog'][data-shortcut-modal='settings']`,
-  without waiting for a `data-vx-glass` attribute; (2) the engine's
-  MutationObserver tags overlay insertions (`role=dialog/menu/listbox/...`,
-  `[data-shortcut-modal]`, `.vx-popover/.vx-dialog/.vx-toast/.vx-settings-page`)
-  synchronously in the mutation microtask before the next paint, bypassing the
-  throttle. The engine treats a settings dialog's computed backdrop-filter as
-  ours (not a host-provided blur), otherwise the frost pre-rule would make the
-  scanner skip tagging it. Frost's final material is unchanged (same filter,
+  without waiting for a `data-vx-glass` attribute. The engine treats a
+  settings dialog's computed backdrop-filter as ours (not a host-provided
+  blur), otherwise the frost pre-rule would make the scanner skip tagging it.
+  The engine's MutationObserver must **not** run the scan in the mutation
+  microtask: doing so forced synchronous style/layout for a freshly inserted
+  overlay and produced 60ms+ long tasks (and tagged dialogs during their fade-in
+  as blocked `liquid-body`). Newly inserted plugin overlays get only their
+  lightweight `data-vx-glass-mode` marker in the callback; the scan stays in
+  the throttled/rAF pipeline and is scoped: plugin-owned mutations (`.vx-root`,
+  `.vx-dialog-mask`, or any manifest surface, including portalled toasts and
+  dialogs) run a plugin-only pass that skips host discovery; role-based host
+  floating insertions and body-level portals outside `#root` run only the
+  floating selector scan; only host changes under `#root` need the 14×9 colour
+  grid. Mutation-driven full passes walk the grid in 2-row slices with 40ms
+  follow-ups (`GRID_ROWS_PER_SLICE` / `GRID_SLICE_FOLLOWUP_MS`) so no single
+  task blocks >20ms; initial, theme, visibility and resize syncs run the full
+  grid. Resize notifications from plugin/already-tagged surfaces stay
+  plugin-scoped, and a pending wider scan is never dropped by a narrower one.
+  A liquid dialog scanned while its `.vx-dialog-mask` fade-in still has opacity
+  < 1 is `liquid-body`; `watchAncestorAnimation` attaches a one-shot
+  `animationend` / `transitionend` / `animation.finished` recheck that runs a
+  plugin-only pass once the fade settles (preserving any pending wider scope)
+  so the lens is evaluated. Frost's final material is unchanged (same filter,
   fill and shadow); this is verified frame-by-frame with CDP screencast.
 - **The liquid lens never adds a double-digit blur on a large sheet.**
   `glass-engine.ts` hands a surface `url(#lens) blur(<n>)`; a sheet over

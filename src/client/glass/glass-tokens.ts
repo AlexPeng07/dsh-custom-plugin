@@ -15,7 +15,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/glass/glass-tokens
  */
 
-import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, type GlassMode } from '../palette.ts'
+import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from '../palette.ts'
 import { hexToRgb, parseLegacyRgba, rgba, shade, type Rgba } from '../shared/color.ts'
 
 export type { GlassMode }
@@ -202,9 +202,13 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
     // read dirty. Base shells are clean; the liquid material lives on cards,
     // floating layers and inputs.
     if (key === 'sidebar' && input.mode === 'liquid') {
+      // Follow the selected palette's base/canvas tone so the opaque window
+      // chrome (Desktop titlebar + sidebar root) matches the centre column
+      // instead of forming a white-vs-tinted seam. With no palette it keeps
+      // the host's neutral chrome colour.
       out[GLASS_TOKEN_OF[key]] = {
-        light: rgba(GLASS_HOST_FILL.sidebar.light, 1),
-        dark: rgba(GLASS_HOST_FILL.sidebar.dark, 1),
+        light: rgba(fam !== null ? fam.base : GLASS_HOST_FILL.sidebar.light, 1),
+        dark: rgba(fam !== null ? toDarkRamp(fam.base, DARK_CANVAS_LIGHTNESS) : GLASS_HOST_FILL.sidebar.dark, 1),
       }
       continue
     }

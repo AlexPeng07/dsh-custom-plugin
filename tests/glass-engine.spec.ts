@@ -25,6 +25,10 @@ class GlassElement {
   parentElement: GlassElement | null = null
   connected = false
   ownBackdrop = 'none'
+  ownOpacity = '1'
+  animationName = 'none'
+  transitionDuration = '0s'
+  readonly listeners = new Map<string, Array<() => void>>()
   backgroundColor = 'rgba(0, 0, 0, 0)'
   positioned = 'relative'
   rect = { left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }
@@ -103,6 +107,23 @@ class GlassElement {
     return child
   }
 
+  addEventListener(type: string, listener: () => void): void {
+    const list = this.listeners.get(type) ?? []
+    list.push(listener)
+    this.listeners.set(type, list)
+  }
+
+  removeEventListener(type: string, listener: () => void): void {
+    const list = this.listeners.get(type)
+    if (list === undefined) return
+    const index = list.indexOf(listener)
+    if (index >= 0) list.splice(index, 1)
+  }
+
+  dispatchEvent(type: string): void {
+    for (const listener of Array.from(this.listeners.get(type) ?? [])) listener()
+  }
+
   remove(): void {
     if (this.parentElement !== null) {
       const index = this.parentElement.children.indexOf(this)
@@ -167,7 +188,9 @@ class GlassDocument {
         return {
           backdropFilter: tagged ? 'blur(30px) saturate(1.4)' : el.ownBackdrop,
           filter: 'none',
-          opacity: '1',
+          opacity: el.ownOpacity,
+          animationName: el.animationName,
+          transitionDuration: el.transitionDuration,
           maskImage: 'none',
           clipPath: 'none',
           mixBlendMode: 'normal',
@@ -500,6 +523,8 @@ describe('glass engine performance guards', () => {
     vi.advanceTimersByTime(250)
     expect(qsa).toHaveBeenCalled()
 
+    // Let the remaining host-grid row slices finish before testing stream coalescing.
+    vi.advanceTimersByTime(250)
     qsa.mockClear()
     for (let i = 0; i < 4; i++) {
       observer.callback([{ type: 'childList', target: doc.body, addedNodes: [{ nodeType: 1 }], removedNodes: [] }])
@@ -691,29 +716,33 @@ describe('glass engine performance guards', () => {
   })
 })
 
-describe('overlay insertion before first paint', () => {
-  it('tags an inserted host dialog synchronously in the mutation callback', () => {
-    ;(globalThis as unknown as { MutationObserver: typeof FakeMutationObserver }).MutationObserver = FakeMutationObserver
+describe('dialog entry animation lens recheck', () => {
+  it('keeps a dialog blocked during fade-in without losing its lens after animationend', () => {
     installHTMLElement()
     const doc = new GlassDocument()
     vi.spyOn(Date, 'now').mockReturnValue(1000)
-    syncGlassDocument(doc as never, { liquid: true, fills: hostFills, dark: false, hostSurfaces: true })
-    const observer = FakeMutationObserver.instances.at(-1)
-    expect(observer).toBeDefined()
+    const mask = new GlassElement(doc, 'div').addClass('vx-dialog-mask')
+    mask.setRect(1280, 800, 0, 0)
+    mask.ownOpacity = '0.4'
+    mask.animationName = 'vx-fade-in'
+    doc.body.appendChild(mask)
+    const dialog = new GlassElement(doc, 'div').addClass('vx-dialog')
+    dialog.setRect(520, 400, 380, 200)
+    mask.appendChild(dialog)
+    doc.hitStack = []
 
-    const dialog = new GlassElement(doc, 'div')
-    ;(dialog as unknown as { nodeType: number }).nodeType = 1
-    dialog.setAttribute('role', 'dialog')
-    dialog.setAttribute('data-shortcut-modal', 'settings')
-    dialog.setRect(824, 774, 228, 24)
-    doc.body.appendChild(dialog)
-    doc.hitStack = [dialog]
-    // A mutation callback fires in a microtask before the browser paints the
-    // next frame; the overlay must be tagged right here, not after 250 ms.
-    observer?.callback([{ type: 'childList', target: doc.body, addedNodes: [dialog], removedNodes: [] }])
-    expect(dialog.getAttribute('data-vx-glass')).toBe('panel')
-    expect(dialog.getAttribute('data-vx-glass-float')).toBe('1')
+    syncGlassDocument(doc as never, { liquid: true, fills: [], dark: false, hostSurfaces: false })
+    // While the mask is fading the ancestor opacity blocks the backdrop root.
     expect(dialog.getAttribute('data-vx-glass-mode')).toBe('liquid-body')
+    expect(dialog.style.getPropertyValue('backdrop-filter')).toBe('')
+
+    // The animation settles: the one-shot recheck must evaluate the lens even
+    // though no further DOM mutation happens.
+    mask.ownOpacity = '1'
+    mask.animationName = 'none'
+    mask.dispatchEvent('animationend')
+    expect(dialog.getAttribute('data-vx-glass-mode')).toBe('liquid')
+    expect(dialog.style.getPropertyValue('backdrop-filter')).toContain('url(#')
     disposeGlassDocument(doc as never)
   })
 })

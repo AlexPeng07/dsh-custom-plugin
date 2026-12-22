@@ -23,7 +23,7 @@
  */
 
 import { buildLiquidFilterMarkup, buildLiquidMap, liquidFilterId, liquidGeometry, type LiquidCanvasLike, type LiquidGeometry } from './liquid-filter.ts'
-import { HOST_COMPOSER_SELECTOR, HOST_STRUCTURAL_SHELL_SELECTOR, PLUGIN_OWNED_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassKind, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
+import { HOST_COMPOSER_SELECTOR, HOST_FLOATING_SELECTOR, HOST_SCAN_ROWS, HOST_STRUCTURAL_SHELL_SELECTOR, PLUGIN_OWNED_SELECTOR, PLUGIN_SURFACE_MANIFEST, backdropRootBlocked, keepsHostSurface, pluginSurfaceKindOf, pluginSurfaceSelector, scanHostSurfaces, type HostGlassKind, type HostGlassTarget, type PluginSurfaceKind } from './host-surfaces.ts'
 import { liquidBlurForArea, liquidFilterChain, lensEligible, pluginSurfacePolicy, pluginSurfaceRole, rimPseudoFor, surfaceMode, watchesGeometry } from './glass-policy.ts'
 import type { Rgba } from './glass-tokens.ts'
 
@@ -70,6 +70,21 @@ export const GLASS_RESIZE_SETTLE_MS = 160
 export const GLASS_FILTER_CACHE_SIZE = 8
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
+/** Rows of the 14×9 host grid probed per mutation-triggered full pass; the
+ *  remaining rows follow in short tasks so no single scan blocks for >20ms. */
+const GRID_ROWS_PER_SLICE = 2
+const GRID_SLICE_FOLLOWUP_MS = 40
+
+/** How much of a DOM mutation pass is needed. `plugin` mutations (dialogs,
+ *  popovers, settings sheet) cannot change host base shells; `floating` adds
+ *  only the role-based floating-layer scan; `full` also runs the 14×9 colour
+ *  grid. */
+type SyncScope = 'plugin' | 'floating' | 'full'
+const SYNC_SCOPE_RANK: Record<SyncScope, number> = { plugin: 0, floating: 1, full: 2 }
+function maxSyncScope(a: SyncScope, b: SyncScope | null): SyncScope {
+  if (b === null) return a
+  return SYNC_SCOPE_RANK[b] > SYNC_SCOPE_RANK[a] ? b : a
+}
 
 interface EngineState {
   readonly doc: Document
@@ -91,7 +106,11 @@ interface EngineState {
   healAttempts: number
   timer: ReturnType<typeof setTimeout> | null
   timerDelay: number
+  timerScope: SyncScope
   resizeTimer: ReturnType<typeof setTimeout> | null
+  resizeScope: SyncScope
+  gridRow: number
+  gridTimer: ReturnType<typeof setTimeout> | null
   mutationCount: number
   mutationWindowStart: number
   pendingPointer: { x: number; y: number; target: EventTarget | null } | null
@@ -103,6 +122,9 @@ interface EngineState {
   motionActive: boolean
   /** Floating surfaces carrying `data-vx-glass-frozen` while the pointer moves. */
   frozen: Set<HTMLElement>
+  /** Floating surfaces waiting for an ancestor entry animation to settle before
+   *  their lens can be evaluated (the opacity fade blocks the backdrop root). */
+  animationWatched: WeakSet<Element>
   lastOptionsKey: string
   lastRunAt: number
   /** Previous material tier, to detect a liquid -> frost switch. */
@@ -428,7 +450,7 @@ function domDepth(el: Element): number {
   return depth
 }
 
-function runSync(state: EngineState, force = false, reevaluateHosts = false): void {
+function runSync(state: EngineState, force = false, reevaluateHosts = false, scope: SyncScope = 'full', sliceGrid = false): void {
   const options = state.options
   const doc = state.doc
   const view = doc.defaultView
@@ -471,18 +493,51 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
   }
 
   // 1. host surfaces
+  const hostScan = scope !== 'plugin'
   const viewport = { width: view.innerWidth || 1280, height: view.innerHeight || 800 }
   const ignoreIds = options.ignoreIds ?? []
-  const targets: HostGlassTarget[] = options.hostSurfaces && options.fills.length > 0
+  let gridRowStart = 0
+  let gridRowEnd = HOST_SCAN_ROWS
+  if (scope === 'full' && sliceGrid) {
+    if (state.gridTimer !== null) {
+      clearTimeout(state.gridTimer)
+      state.gridTimer = null
+    }
+    const start = state.gridRow
+    const end = Math.min(HOST_SCAN_ROWS, start + GRID_ROWS_PER_SLICE)
+    gridRowStart = start
+    gridRowEnd = end
+    if (end >= HOST_SCAN_ROWS) {
+      state.gridRow = 0
+    } else {
+      state.gridRow = end
+      state.gridTimer = setTimeout(() => {
+        state.gridTimer = null
+        if (state.options !== null && state.doc.hidden !== true) {
+          runSync(state, false, false, 'full', true)
+        }
+      }, GRID_SLICE_FOLLOWUP_MS)
+    }
+  } else if (scope === 'full') {
+    if (state.gridTimer !== null) {
+      clearTimeout(state.gridTimer)
+      state.gridTimer = null
+    }
+    state.gridRow = 0
+  }
+  const targets: HostGlassTarget[] = hostScan && options.hostSurfaces && options.fills.length > 0
     ? scanHostSurfaces({
       doc, viewport, fills: options.fills, styleOf,
       skipOfficialMenus: options.liquid,
+      floatingOnly: scope === 'floating',
+      gridRowStart,
+      gridRowEnd,
       ignore: (el) => isPluginOwned(el, ignoreIds)
         || (!options.liquid && el.closest(HOST_COMPOSER_SELECTOR) !== null),
     })
     : []
   const preserved: HostGlassTarget[] = []
-  if (options.hostSurfaces && options.fills.length > 0) {
+  if (hostScan && options.hostSurfaces && options.fills.length > 0) {
     // Keep surfaces already carrying our tag even when a scan cannot see them
     // (our own stylesheet replaced their background, or a modal covers the
     // viewport) and across a fill-set change (light/dark theme switch). Dropping
@@ -494,7 +549,7 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       if (!el.isConnected || known.has(el)) continue
       const kind = el.getAttribute('data-vx-glass')
       if (!isHostGlassKind(kind)) continue
-      if (el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
+      if (scope !== 'floating' && el.matches(HOST_STRUCTURAL_SHELL_SELECTOR)) continue
       const rect = el.getBoundingClientRect()
       if (rect.width < 8 || rect.height < 8) continue
       preserved.push({ el, kind, floating: el.hasAttribute('data-vx-glass-float') })
@@ -531,6 +586,9 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
     mergedTargets.push(group.items[0].target)
   }
   const next = new Set<HTMLElement>()
+  if (!hostScan) {
+    for (const el of state.tagged) if (el.isConnected) next.add(el)
+  }
   for (const target of mergedTargets) {
     // A host surface with its own inline backdrop-filter (Modal's inline
     // `backdrop-filter: none`) is left completely untouched: no tag, no float,
@@ -744,6 +802,12 @@ function runSync(state: EngineState, force = false, reevaluateHosts = false): vo
       const mode = surfaceMode(options.liquid, false)
       if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
       state.modeMarked.add(el)
+      // A dialog scanned while its fade-in mask still has opacity < 1 is
+      // rejected as blocked; unblock and rescans when the entry animation
+      // settles so the lens is evaluated once and not lost permanently.
+      if (blocked && !inlineFilter && policyAllowsLens && options.liquid && displacement && floating && !nested && !overlaps) {
+        watchAncestorAnimation(state, el, styleOf)
+      }
     }
     // Only potential lens candidates (or a surface still carrying an inline
     // lens) take part in displacement geometry decisions; static shells and
@@ -799,37 +863,68 @@ function hasElementNode(nodes: NodeList): boolean {
   return false
 }
 
-/** Overlay surfaces whose own material depends on our engine tags. A settings
- *  dialog inserted into the DOM must be tagged before the browser paints its
- *  first frame; the throttled mutation scan would otherwise leave it flat for
- *  250–600 ms ("opens bare, material arrives later"). */
-const OVERLAY_INSERTION_SELECTOR = [
-  "[role='dialog']",
-  "[role='menu']",
-  "[role='listbox']",
-  "[role='alertdialog']",
-  "[role='tooltip']",
-  '[data-menu-material]',
-  '[data-shortcut-modal]',
-  '.vx-popover',
-  '.vx-dialog',
-  '.vx-toast',
-  '.vx-settings-page',
-].join(', ')
-
-function insertsOverlaySurface(nodes: NodeList): boolean {
-  for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i]
-    if (node === undefined || node === null || node.nodeType !== 1) continue
-    const el = node as Element
+/** Re-evaluate a floating surface once after an ancestor entry animation
+ *  settles. During `.vx-dialog-mask` fade-in the ancestor opacity is < 0.999,
+ *  which blocks the backdrop root; if a scan already ran in that window the
+ *  surface would otherwise stay on `liquid-body` forever because no DOM
+ *  mutation follows the animation. */
+function watchAncestorAnimation(
+  state: EngineState,
+  el: HTMLElement,
+  styleOf: (el: Element) => CSSStyleDeclaration,
+): void {
+  if (state.animationWatched.has(el)) return
+  let node: HTMLElement | null = el.parentElement
+  while (node !== null && node !== state.doc.body) {
+    let running: Animation[] = []
     try {
-      if (el.matches(OVERLAY_INSERTION_SELECTOR) || el.querySelector(OVERLAY_INSERTION_SELECTOR) !== null) return true
-    } catch { /* selector unsupported */ }
+      if (typeof node.getAnimations === 'function') running = node.getAnimations()
+    } catch { /* unsupported */ }
+    const style = styleOf(node)
+    const cssAnimated = (style.animationName !== undefined && style.animationName !== 'none' && style.animationName !== '')
+      || (style.transitionDuration !== undefined && style.transitionDuration !== '' && style.transitionDuration !== '0s')
+    if (running.length > 0 || cssAnimated) {
+      state.animationWatched.add(el)
+      let done = false
+      const recheck = (): void => {
+        if (done) return
+        done = true
+        state.animationWatched.delete(el)
+        try {
+          node?.removeEventListener('animationend', recheck)
+          node?.removeEventListener('transitionend', recheck)
+        } catch { /* node detached */ }
+        if (state.options === null || !el.isConnected) return
+        let nextScope: SyncScope = 'plugin'
+        if (state.timer !== null) {
+          // Never downgrade or drop a pending wider scan (for example the host
+          // settings dialog insertion waiting for its floating/full pass).
+          nextScope = maxSyncScope(nextScope, state.timerScope)
+          clearTimeout(state.timer)
+          state.timer = null
+          state.timerDelay = 0
+          state.timerScope = 'full'
+          state.mutationCount = 0
+        }
+        // The host surfaces did not change when a dialog faded in; a
+        // plugin-only pass evaluates the newly unblocked lens without paying
+        // for the 14×9 host colour grid.
+        runSync(state, true, false, nextScope, nextScope === 'full')
+      }
+      try {
+        node.addEventListener('animationend', recheck, { once: true })
+        node.addEventListener('transitionend', recheck, { once: true })
+      } catch { /* fake DOM */ }
+      for (const animation of running) {
+        if (typeof animation.finished?.then === 'function') animation.finished.then(recheck).catch(() => {})
+      }
+      return
+    }
+    node = node.parentElement
   }
-  return false
 }
 
-function schedule(state: EngineState): void {
+function schedule(state: EngineState, scope: SyncScope = 'full'): void {
   if (state.doc.hidden === true) return
   const now = Date.now()
   if (now - state.mutationWindowStart > STREAM_MUTATION_WINDOW_MS) {
@@ -838,42 +933,146 @@ function schedule(state: EngineState): void {
   }
   state.mutationCount++
   // Continuous DOM churn (a streaming turn) widens the coalescing window, so
-  // the full scan runs a few times per second instead of every 250 ms.
+  // the scan runs a few times per second instead of every 250 ms.
   const delay = state.mutationCount >= STREAM_MUTATION_BURST ? STREAM_THROTTLE_MS : SYNC_THROTTLE_MS
+  const fire = (): void => {
+    const nextScope = state.timerScope
+    state.timer = null
+    state.timerDelay = 0
+    state.timerScope = 'full'
+    state.mutationCount = 0
+    runSync(state, false, false, nextScope, nextScope === 'full')
+  }
   if (state.timer !== null) {
+    if (SYNC_SCOPE_RANK[scope] > SYNC_SCOPE_RANK[state.timerScope]) state.timerScope = scope
     if (delay > state.timerDelay) {
       clearTimeout(state.timer)
       state.timerDelay = delay
-      state.timer = setTimeout(() => {
-        state.timer = null
-        state.timerDelay = 0
-        state.mutationCount = 0
-        runSync(state)
-      }, delay)
+      state.timer = setTimeout(fire, delay)
     }
     return
   }
   state.timerDelay = delay
-  state.timer = setTimeout(() => {
-    state.timer = null
-    state.timerDelay = 0
-    state.mutationCount = 0
-    runSync(state)
-  }, delay)
+  state.timerScope = scope
+  state.timer = setTimeout(fire, delay)
 }
 
-function scheduleResize(state: EngineState): void {
+function scheduleResize(state: EngineState, scope: SyncScope = 'full'): void {
   if (state.doc.hidden === true) return
+  if (SYNC_SCOPE_RANK[scope] > SYNC_SCOPE_RANK[state.resizeScope]) state.resizeScope = scope
   if (state.resizeTimer !== null) clearTimeout(state.resizeTimer)
   state.resizeTimer = setTimeout(() => {
+    let nextScope = state.resizeScope
+    state.resizeScope = 'plugin'
     state.resizeTimer = null
     if (state.doc.hidden === true) return
     if (state.timer !== null) {
+      nextScope = maxSyncScope(nextScope, state.timerScope)
       clearTimeout(state.timer)
       state.timer = null
+      state.timerScope = 'full'
     }
-    runSync(state, true)
+    runSync(state, true, false, nextScope, nextScope === 'full')
   }, GLASS_RESIZE_SETTLE_MS)
+}
+
+/** A geometry change on a plugin-owned or already-tagged surface never changes
+ *  host base-shell ownership, so its resize resync can stay off the colour
+ *  grid. Only an untagged host element needs the full scan. */
+function resizeScopeOf(state: EngineState, entries: readonly ResizeObserverEntry[] | undefined): SyncScope {
+  if (entries === undefined) return 'full'
+  for (const entry of entries) {
+    const target = entry.target
+    if (target.nodeType !== 1) continue
+    const el = target as HTMLElement
+    if (insidePluginRoot(el) || state.tagged.has(el)) continue
+    try {
+      if (el.closest(HOST_FLOATING_SELECTOR) !== null) continue
+    } catch { /* unsupported selector */ }
+    return 'full'
+  }
+  return 'plugin'
+}
+
+/** Lightweight tag for newly inserted plugin overlays: only marks the mode
+ *  attribute the surfaces already expect (no layout/style reads). The
+ *  throttled pass still evaluates rims, lenses and host surfaces. */
+function markInsertedOverlays(state: EngineState, records: MutationRecord[]): void {
+  const options = state.options
+  if (options === null) return
+  const mode = surfaceMode(options.liquid, false)
+  for (const record of records) {
+    if (record.type !== 'childList') continue
+    for (let i = 0; i < record.addedNodes.length; i++) {
+      const node = record.addedNodes[i]
+      if (node === undefined || node === null || node.nodeType !== 1) continue
+      const el = node as Element
+      try {
+        if (el.matches(PLUGIN_OVERLAY_SELECTOR)) {
+          if (el.getAttribute('data-vx-glass-mode') !== mode) el.setAttribute('data-vx-glass-mode', mode)
+        }
+        for (const child of Array.from(el.querySelectorAll(PLUGIN_OVERLAY_SELECTOR))) {
+          if (child.getAttribute('data-vx-glass-mode') !== mode) child.setAttribute('data-vx-glass-mode', mode)
+        }
+      } catch { /* unsupported selector */ }
+    }
+  }
+}
+
+function insidePluginRoot(el: Element | null): boolean {
+  if (el === null) return false
+  try {
+    // Use the full plugin-owned set (roots + manifest surfaces): toasts and
+    // dialogs can be portalled outside `.vx-root`.
+    return el.closest(PLUGIN_OWNED_SELECTOR) !== null
+  } catch {
+    return false
+  }
+}
+
+function isHostFloatingElement(el: Element): boolean {
+  try {
+    return el.matches(HOST_FLOATING_SELECTOR) || el.querySelector(HOST_FLOATING_SELECTOR) !== null
+  } catch {
+    return false
+  }
+}
+
+/** Classify one relevant mutation so a plugin dialog/popover insertion skips
+ *  the expensive host colour grid instead of forcing a full scan. */
+function mutationScopeOf(record: MutationRecord): SyncScope {
+  const target = record.target
+  const targetEl = target.nodeType === 1
+    ? target as Element
+    : target.parentElement
+  const targetPlugin = insidePluginRoot(targetEl)
+  const nodes: Element[] = []
+  for (const list of [record.addedNodes, record.removedNodes]) {
+    for (let i = 0; i < list.length; i++) {
+      const node = list[i]
+      if (node !== undefined && node !== null && node.nodeType === 1) nodes.push(node as Element)
+    }
+  }
+  if (targetPlugin) return 'plugin'
+  if (nodes.length > 0 && nodes.every((el) => insidePluginRoot(el))) return 'plugin'
+  if (targetEl !== null) {
+    try {
+      if (targetEl.closest(HOST_FLOATING_SELECTOR) !== null) return 'floating'
+    } catch { /* unsupported selector */ }
+  }
+  if (nodes.some((el) => isHostFloatingElement(el))) return 'floating'
+  if (targetEl !== null) {
+    // Host base shells live under #root; body-level portals (menus, backdrops,
+    // modals) only add floating layers and never need the 14×9 colour grid.
+    try {
+      const root = targetEl.ownerDocument.getElementById('root')
+      if (root !== null && targetEl !== root && !root.contains(targetEl)) {
+        const addsRoot = nodes.some((el) => el.id === 'root' || el.querySelector('#root') !== null)
+        if (!addsRoot) return 'floating'
+      }
+    } catch { /* fall through to full */ }
+  }
+  return 'full'
 }
 
 function createState(doc: Document): EngineState {
@@ -895,7 +1094,11 @@ function createState(doc: Document): EngineState {
     healAttempts: 0,
     timer: null,
     timerDelay: 0,
+    timerScope: 'full',
     resizeTimer: null,
+    resizeScope: 'plugin',
+    gridRow: 0,
+    gridTimer: null,
     mutationCount: 0,
     mutationWindowStart: 0,
     pendingPointer: null,
@@ -905,12 +1108,13 @@ function createState(doc: Document): EngineState {
     lastPointerAt: 0,
     motionActive: false,
     frozen: new Set(),
+    animationWatched: new WeakSet<Element>(),
     lastOptionsKey: '',
     lastRunAt: 0,
     lastLiquid: null,
   }
   if (typeof ResizeObserver === 'function') {
-    state.resize = new ResizeObserver(() => scheduleResize(state))
+    state.resize = new ResizeObserver((entries) => scheduleResize(state, resizeScopeOf(state, entries)))
   }
   // The appearance painter calls `syncGlassDocument` on every slider tick; a
   // full scan per tick is wasted work, so an unchanged input within the
@@ -919,8 +1123,7 @@ function createState(doc: Document): EngineState {
   state.lastRunAt = 0
   if (typeof MutationObserver === 'function' && doc.body !== null) {
     state.mutation = new MutationObserver((records) => {
-      let relevant = false
-      let overlay = false
+      let scope: SyncScope | null = null
       for (const record of records) {
         if (state.defs !== null && state.defs.contains(record.target)) continue
         // Streaming text updates arrive as characterData or element-free
@@ -928,26 +1131,20 @@ function createState(doc: Document): EngineState {
         if (record.type === 'characterData') continue
         if (record.type === 'childList'
           && !hasElementNode(record.addedNodes) && !hasElementNode(record.removedNodes)) continue
-        relevant = true
-        if (record.type === 'childList' && insertsOverlaySurface(record.addedNodes)) {
-          overlay = true
-          break
-        }
+        const next = mutationScopeOf(record)
+        if (scope === null || SYNC_SCOPE_RANK[next] > SYNC_SCOPE_RANK[scope]) scope = next
+        if (scope === 'full') break
       }
-      if (overlay && state.options !== null) {
-        // Tag the overlay in the mutation microtask, before the first paint:
-        // an engine-tagged dialog (host settings panel / modal) otherwise
-        // flashes its bare host background until the throttled scan fires.
-        if (state.timer !== null) {
-          clearTimeout(state.timer)
-          state.timer = null
-          state.timerDelay = 0
-          state.mutationCount = 0
-        }
-        runSync(state, true)
-        return
+      // Never run the scan in the mutation microtask: doing so forced
+      // synchronous style/layout for a freshly inserted overlay and produced
+      // 60ms+ long tasks. The pass stays throttled, and its scope keeps
+      // plugin-only overlay insertions from running the 14×9 host grid.
+      // First-frame settings material comes from the stylesheet pre-rule;
+      // dialogs blocked by their fade-in are rechecked on animationend.
+      if (scope !== null) {
+        markInsertedOverlays(state, records)
+        schedule(state, scope)
       }
-      if (relevant) schedule(state)
     })
     state.mutation.observe(doc.body, { childList: true, subtree: true })
   }
@@ -1041,6 +1238,11 @@ export function disposeGlassDocument(doc: Document): void {
   if (state.resizeTimer !== null) {
     clearTimeout(state.resizeTimer)
     state.resizeTimer = null
+    state.resizeScope = 'plugin'
+  }
+  if (state.gridTimer !== null) {
+    clearTimeout(state.gridTimer)
+    state.gridTimer = null
   }
   if (state.healTimer !== null) {
     clearTimeout(state.healTimer)

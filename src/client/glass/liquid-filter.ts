@@ -42,7 +42,7 @@ export interface LiquidGeometry {
 /** Map pixel budget. The map is smooth, so a large surface may be sampled at a
  * lower resolution without changing the lens; the budget keeps a 1000x800
  * sheet from spending 800k SDF evaluations on every resize. */
-export const LIQUID_MAP_MAX_PIXELS = 240_000
+export const LIQUID_MAP_MAX_PIXELS = 120_000
 
 /** Material-spec lens geometry: base bevel 6px / shift 2px, floating bevel
  * 8px / shift 4px. */
@@ -113,7 +113,7 @@ function roundedRectSdf(x: number, y: number, halfW: number, halfH: number, radi
   if (qx > 0 && qy > 0) {
     return Math.pow(Math.pow(qx, SUPERELLIPSE_EXPONENT) + Math.pow(qy, SUPERELLIPSE_EXPONENT), 1 / SUPERELLIPSE_EXPONENT) - radius
   }
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius
+  return Math.max(qx, qy) - radius
 }
 
 /**
@@ -137,13 +137,15 @@ export function buildLiquidMap(g: LiquidGeometry, canvas: LiquidCanvasLike): str
     for (let px = 0; px < size.width; px++) {
       const x = (px + 0.5) / size.scale - halfW
       // t runs 0 in the flat middle to 1 on the outline.
-      const t = clamp(1 + roundedRectSdf(x, y, halfW, halfH, g.radius) / g.bevel, 0, 1)
+      let t = 1 + roundedRectSdf(x, y, halfW, halfH, g.radius) / g.bevel
+      if (t < 0) t = 0
+      else if (t > 1) t = 1
       let r = 128
       let gr = 128
       if (t > 0) {
         const dx = roundedRectSdf(x + step, y, halfW, halfH, g.radius) - roundedRectSdf(x - step, y, halfW, halfH, g.radius)
         const dy = roundedRectSdf(x, y + step, halfW, halfH, g.radius) - roundedRectSdf(x, y - step, halfW, halfH, g.radius)
-        const length = Math.hypot(dx, dy) || 1
+        const length = Math.sqrt(dx * dx + dy * dy) || 1
         const amount = 0.5 * Math.pow(t, 1.6)
         r = Math.round(128 + (dx / length) * amount * 127)
         gr = Math.round(128 + (dy / length) * amount * 127)

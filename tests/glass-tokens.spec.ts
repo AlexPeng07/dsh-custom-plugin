@@ -86,12 +86,21 @@ describe('glass token set', () => {
     expect(parseRgba(frost?.['--dsw-specific-sidebar-fill'].light ?? '')?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
   })
 
-  it('keeps the liquid sidebar chrome neutral instead of palette-tinted', () => {
+  it('matches the liquid sidebar chrome to the selected palette canvas (no white seam)', () => {
     const liquid = glassTokenSet({ mode: 'liquid', family, backdrop: false, hostSurfaces: true })
-    expect(parseRgba(liquid?.['--dsw-specific-sidebar-fill'].light ?? '')?.r).toBe(0xf9)
-    expect(parseRgba(liquid?.['--dsw-specific-sidebar-fill'].dark ?? '')?.r).toBe(0x1b)
-    // The content tokens still follow the palette family.
-    expect(parseRgba(liquid?.['--dsw-alias-bg-base'].light ?? '')?.r).toBe(0xe8)
+    const sidebar = parseRgba(liquid?.['--dsw-specific-sidebar-fill'].light ?? '')
+    const base = parseRgba(liquid?.['--dsw-alias-bg-base'].light ?? '')
+    // Opaque chrome uses the same RGB as the palette canvas/base token.
+    expect(sidebar?.a).toBe(1)
+    expect(sidebar?.r).toBe(base?.r)
+    expect(sidebar?.g).toBe(base?.g)
+    expect(sidebar?.b).toBe(base?.b)
+    expect(sidebar?.r).toBe(0xe8)
+    // Dark chrome follows the dark canvas ramp (not the neutral host grey).
+    expect(parseRgba(liquid?.['--dsw-specific-sidebar-fill'].dark ?? '')?.r).toBeLessThan(60)
+    // Neutral default still uses the host chrome colour.
+    const neutral = glassTokenSet({ mode: 'liquid', family: null, backdrop: false, hostSurfaces: true })
+    expect(parseRgba(neutral?.['--dsw-specific-sidebar-fill'].light ?? '')?.r).toBe(0xf9)
   })
 
   it('tints the content tokens with the palette family and keeps its dark ramp', () => {

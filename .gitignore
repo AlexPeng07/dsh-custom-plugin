@@ -3,6 +3,8 @@ lib/
 *.tsbuildinfo
 *.tgz
 .zcode/
+# Local evidence screenshots: kept on disk for review, never tracked or shipped.
+.attachments/
 # Research artifacts and live screenshots from 2026-11-06: kept out of the
 # repository; only code and docs ship.
 2026-11-06/

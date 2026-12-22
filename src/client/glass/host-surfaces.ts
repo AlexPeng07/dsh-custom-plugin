@@ -135,6 +135,9 @@ export const HOST_FLOATING_SELECTORS: Array<{ selector: string; kind: HostGlassK
   { selector: "[role='dialog']", kind: 'dialog' },
 ]
 
+/** Combined floating-layer selector for mutation classification. */
+export const HOST_FLOATING_SELECTOR = HOST_FLOATING_SELECTORS.map((entry) => entry.selector).join(', ')
+
 /** Viewport sampling grid. Big surfaces are hit by many points; small cards by
  * at least one, and the cost stays at ~130 hit tests instead of a full-tree
  * computed-style walk. */
@@ -303,6 +306,15 @@ export interface HostScanOptions {
   /** Skip official `[data-menu-material]` roots (liquid reuses their token
    * material directly; frost keeps the legacy tagged root). */
   readonly skipOfficialMenus?: boolean
+  /** Only discover the role-based floating layers: the 14×9 hit-test grid is
+   * the expensive part of a scan and host base shells do not change when a
+   * dialog/menu opens. */
+  readonly floatingOnly?: boolean
+  /** Optional row range for the viewport sampling grid (inclusive start,
+   * exclusive end). Mutation-triggered scans walk the grid in slices so one
+   * pass never blocks the main thread for the full 126 hit tests. */
+  readonly gridRowStart?: number
+  readonly gridRowEnd?: number
 }
 
 /** Host-owned official-material menus (`data-menu-material="translucent"`):
@@ -348,8 +360,10 @@ export function scanHostSurfaces(options: HostScanOptions): HostGlassTarget[] {
     }
   }
 
-  if (fills.length > 0) {
-    for (let row = 0; row < HOST_SCAN_ROWS; row++) {
+  if (fills.length > 0 && options.floatingOnly !== true) {
+    const rowStart = Math.max(0, options.gridRowStart ?? 0)
+    const rowEnd = Math.min(HOST_SCAN_ROWS, options.gridRowEnd ?? HOST_SCAN_ROWS)
+    for (let row = rowStart; row < rowEnd; row++) {
       for (let column = 0; column < HOST_SCAN_COLUMNS; column++) {
         const x = ((column + 0.5) / HOST_SCAN_COLUMNS) * viewport.width
         const y = ((row + 0.5) / HOST_SCAN_ROWS) * viewport.height
