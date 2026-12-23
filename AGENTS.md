@@ -173,7 +173,12 @@ daily token usage.
   code copy button). `turn-tail` chips, Mermaid diagram/code toggles and code
   block copy therefore have no gradient fill, shadow or rim; header/footer/
   balance/icon/settings/composer container-level buttons keep the raised
-  material unchanged, and frost is untouched.
+  material unchanged, and frost is untouched. In light liquid only
+  (`.vx-liquid:not(.vx-dark)`) the flat button copy and sidebar secondary
+  labels are darkened to `#33383f` (`.vx-chip`, inactive `.vx-mmd-btn`,
+  `.vx-foot-label`, and `--dsw-alias-label-tertiary` on the tagged sidebar) so
+  they clear 5.3 / 5.6 / 4.5 over the ascii/shader animation frames; the
+  container button itself keeps its label token, and dark/frost are untouched.
 - `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
   in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
   The radius is also the liquid filter's geometry input, so losing it produces

@@ -10,6 +10,7 @@ follow [Semantic Versioning](https://semver.org/).
 
 - **正文内按钮平面化**：`inline-button` manifest 覆盖 turn-tail 芯片（`.vx-chip`）、Mermaid 按钮（`.vx-mmd-btn` / `.vx-mmd-live`）与宿主代码块复制按钮（`.md-code-block button`）；液态下常态不再有小阴影、rim 或渐变填充，hover 只保留轻微底色或透明度变化。顶部/侧栏底部/设置页/浮层/composer 等容器级按钮维持原有 raised 材质，雾面不参与改动。
 - **液态侧栏与标题栏重新透出背景动效**：取消液态 `--dsw-specific-sidebar-fill` 的不透明覆盖，改为单层半透明（0.27）且选色板时跟随色板 base/深色画布色调、无颜色时跟随宿主中性色；frame / 侧栏列 / panel 保持透明无阴影，Windows 标题栏伪元素与侧栏根各只画一层，不叠两层半透明、不出现灰膜或接缝阴影带。磨砂材质与 0.14.2 完全一致。
+- **浅色液态对比度**：正文内平面按钮 `.vx-chip` / 未激活 `.vx-mmd-btn` 与侧栏次要文字（`项目` 标签、`工作区` 等三级标签）在浅色液态下改用更深的 `#33383f`，覆盖 ascii/shader 动效帧的最差背景仍分别达到 5.3 / 5.6 / 4.5 阈值；深色、雾面、容器级按钮材质与文案 token 不变，侧栏单层半透明与色板跟随保持。
 
 ## 0.14.2 — 2026-12-22
 

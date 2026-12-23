@@ -770,6 +770,22 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid .md-code-block button:hover {
   opacity: .72;
 }
+/* Light liquid contrast (2026-12-23): the secondary label token (#61666b)
+   / tertiary token (#81858c) drop below 4.5 over the animated backdrop
+   through translucent chrome and the flat chip fill. Darken the message-flow
+   button copy and sidebar secondary labels in light liquid only; the flat
+   geometry (no fill gradient, shadow or rim) and dark/frost tokens stay
+   untouched, and container buttons keep their own material + label tokens. */
+.vx-liquid:not(.vx-dark) .vx-chip,
+.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
+  color: #33383f;
+}
+.vx-liquid:not(.vx-dark) .vx-foot-label {
+  color: #33383f;
+}
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {
+  --dsw-alias-label-tertiary: #33383f;
+}
 /* Inputs are replaced elements (no pseudo-elements): raised fill + bevel + a
    directional inset highlight instead of a conic ring. */
 .vx-liquid .vx-input,

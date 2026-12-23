@@ -165,6 +165,11 @@ describe('STATIC_CSS invariants', () => {
     expect(flatInline?.body).toContain('box-shadow: none')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-chip::after')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-mmd-btn::after')
+    // Light liquid darkens message-flow and sidebar secondary copy so contrast
+    // clears 4.5+ over the animated backdrop; dark and frost keep their tokens.
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip,\n.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {\n  color: #33383f;\n}')
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-foot-label {\n  color: #33383f;\n}')
+    expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {\n  --dsw-alias-label-tertiary: #33383f;\n}")
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
     expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('var(--vx-liquid-filter)')
