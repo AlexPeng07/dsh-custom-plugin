@@ -57,6 +57,7 @@ export type PluginSurfaceKind =
   | 'dialog'
   | 'toast'
   | 'small-button'
+  | 'inline-button'
   | 'input'
   | 'raised-card'
   | 'row'
@@ -78,7 +79,8 @@ export const PLUGIN_SURFACE_MANIFEST: readonly PluginSurfaceManifestEntry[] = [
   { id: 'popover', selector: '.vx-popover', surfaces: '文件夹 / 余额 / 提示词 / 个性化浮层' },
   { id: 'dialog', selector: '.vx-dialog', surfaces: '命令面板 / 询问确认 / 批量归档 / 导出等对话框' },
   { id: 'toast', selector: '.vx-toast', surfaces: '提示 toast' },
-  { id: 'small-button', selector: '.vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-chip, .vx-mmd-btn, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on', surfaces: '顶部动作按钮 / 侧栏底部按钮 / turn-tail 芯片 / Mermaid 按钮 / 次要与图标按钮 / 分段选中项' },
+  { id: 'small-button', selector: '.vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on', surfaces: '顶部动作按钮 / 侧栏底部按钮 / 次要与图标按钮 / 分段选中项' },
+  { id: 'inline-button', selector: '.vx-chip, .vx-mmd-btn, .vx-mmd-live, .md-code-block button', surfaces: '对话正文内按钮（turn-tail 芯片 / Mermaid 切换 / 代码块复制等，平面无材质）' },
   { id: 'input', selector: '.vx-input, .vx-textarea', surfaces: '搜索输入 / 提示词工具栏 / 文件夹重命名 / 对话框输入 / 预算输入' },
   { id: 'raised-card', selector: '.vx-prompt-card, .vx-format-card, .vx-count-cell', surfaces: '提示词卡片 / 导出格式卡 / 备份预览统计格' },
   { id: 'row', selector: '.vx-list-item, .vx-prompt-row, .vx-folder-head, .vx-item-row, .vx-settings-nav-item', surfaces: '搜索结果 / 提示词行 / 文件夹节点 / 设置导航行' },

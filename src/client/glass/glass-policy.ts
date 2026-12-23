@@ -139,6 +139,7 @@ export function pluginSurfaceRole(kind: import('./host-surfaces.ts').PluginSurfa
     case 'row-action':
     case 'table':
     case 'empty':
+    case 'inline-button':
       return 'flat'
   }
 }

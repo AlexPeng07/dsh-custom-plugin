@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+#### 对话内按钮与侧栏透出
+
+- **正文内按钮平面化**：`inline-button` manifest 覆盖 turn-tail 芯片（`.vx-chip`）、Mermaid 按钮（`.vx-mmd-btn` / `.vx-mmd-live`）与宿主代码块复制按钮（`.md-code-block button`）；液态下常态不再有小阴影、rim 或渐变填充，hover 只保留轻微底色或透明度变化。顶部/侧栏底部/设置页/浮层/composer 等容器级按钮维持原有 raised 材质，雾面不参与改动。
+- **液态侧栏与标题栏重新透出背景动效**：取消液态 `--dsw-specific-sidebar-fill` 的不透明覆盖，改为单层半透明（0.27）且选色板时跟随色板 base/深色画布色调、无颜色时跟随宿主中性色；frame / 侧栏列 / panel 保持透明无阴影，Windows 标题栏伪元素与侧栏根各只画一层，不叠两层半透明、不出现灰膜或接缝阴影带。磨砂材质与 0.14.2 完全一致。
+
 ## 0.14.2 — 2026-12-22
 
 #### 背景颜色默认值迁移

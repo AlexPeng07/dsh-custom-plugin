@@ -132,6 +132,7 @@ describe('plugin surface manifest policy', () => {
     expect(roles['composer']).toBe('raised')
     expect(roles['settings-card']).toBe('raised')
     expect(roles['small-button']).toBe('raised')
+    expect(roles['inline-button']).toBe('flat')
     expect(roles['input']).toBe('raised')
     expect(roles['raised-card']).toBe('raised')
     expect(roles['popover']).toBe('floating')
@@ -156,7 +157,7 @@ describe('plugin surface manifest policy', () => {
     expect(pluginSurfacePolicy('small-button')).toMatchObject({ fill: 'button', rim: 'static' })
     expect(pluginSurfacePolicy('input')).toMatchObject({ fill: 'raised', rim: 'inset' })
     expect(pluginSurfacePolicy('raised-card')).toMatchObject({ fill: 'raised', rim: 'static' })
-    for (const kind of ['row', 'row-action', 'table', 'empty'] as const) {
+    for (const kind of ['row', 'row-action', 'table', 'empty', 'inline-button'] as const) {
       expect(pluginSurfacePolicy(kind)).toMatchObject({ role: 'flat', fill: 'none', backdrop: 'none', lens: false, rim: 'none', pointerHighlight: false })
     }
     expect(pluginSurfacePolicy('popover')).toMatchObject({ role: 'floating', backdrop: 'floating', lens: true, rim: 'directional', pointerHighlight: true })

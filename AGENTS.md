@@ -164,6 +164,16 @@ daily token usage.
   session page with only the frame tagged. `suppressesDescendants(kind)` is the
   pure decision (`surface` → false) and is unit-tested with a frame/sidebar/
   panel/card tree.
+- **Message-content buttons stay flat in liquid (2026-12-23).** The manifest
+  entry `inline-button` owns `.vx-chip`, `.vx-mmd-btn`, `.vx-mmd-live` and the
+  host code-block copy action `.md-code-block button`; its policy is `flat`
+  (`fill: none`, no rim, no backdrop). The liquid raised family excludes these
+  selectors, and a liquid guard sets `background-image: none; box-shadow: none`
+  plus a subtle hover (host interactive background or `opacity: .72` for the
+  code copy button). `turn-tail` chips, Mermaid diagram/code toggles and code
+  block copy therefore have no gradient fill, shadow or rim; header/footer/
+  balance/icon/settings/composer container-level buttons keep the raised
+  material unchanged, and frost is untouched.
 - `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
   in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
   The radius is also the liquid filter's geometry input, so losing it produces
@@ -192,15 +202,19 @@ daily token usage.
   panel) are clean window background, not a material layer**: no base fill
   film, no outer shadow spilling across the sidebar/panel seam, no rim
   (`background: none !important; box-shadow: none !important`). The liquid
-  token set keeps `--dsw-specific-sidebar-fill` opaque instead of lowering it
-  to a translucent gray: the Desktop titlebar
-  (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root both
-  paint that token, and a lowered alpha stacked a gray band under the titlebar
-  and over the base shell. With no palette it uses the host's neutral chrome
-  fill; with a selected palette it follows the palette base/canvas tone so the
-  opaque titlebar/sidebar never form a white-vs-tinted seam against the centre
-  column. The opaque sidebar fill is still passed to the surface scanner so
-  frame/sidebar hosts stay discovered. The clean rule is
+  token set keeps `--dsw-specific-sidebar-fill` **single-layer translucent**
+  at `BACKDROP_ALPHA_SIDEBAR` (0.27) so the page background animation shows
+  through the sidebar and the Desktop titlebar. The clean rule clears the
+  frame, sidebar column and centre panel; the only chrome layers are the
+  sidebar root and the Windows titlebar pseudo
+  (`[data-windows-titlebar] .pI_x6G_frame::before`, 60px tall, above the
+  sidebar column which starts below it), each painting that token once — no
+  stacked translucent fill, no outer shadow, no `backdrop-filter`. With no
+  palette the token keeps the host's neutral chrome RGB; with a selected
+  palette it follows the palette base / dark canvas tone (matching the centre
+  column) so there is no white-vs-tinted seam. Its translucent fill is still
+  passed to the surface scanner so frame/sidebar hosts stay discovered. The
+  clean rule is
   scoped with `:not([data-vx-glass-float])`: a floating host panel (the
   settings dialog) keeps its pane fill and shadow. Frost keeps its previous
   translucent base/sidebar tokens and has no liquid base override. Every tagged
@@ -444,9 +458,10 @@ daily token usage.
     three shell fill tokens at `BACKDROP_ALPHA_BASE = 0.25` /
     `BACKDROP_ALPHA_LAYER1 = 0.27` / `BACKDROP_ALPHA_SIDEBAR = 0.27`
     (palette.ts), keeping each token's own RGB. While glass is on in liquid,
-    `glassTokenSet` overrides `--dsw-specific-sidebar-fill` with the host's
-    opaque chrome fill instead (see the clean base-shell bullet above); frost
-    keeps the translucent sidebar token. The complements multiply out to
+    `glassTokenSet` tints `--dsw-specific-sidebar-fill` to the palette
+    base / dark canvas tone at the same translucent alpha (see the clean
+    base-shell bullet above); frost keeps the family tab / host colour with
+    its translucent sidebar token. The complements multiply out to
     ≈0.41 in the column and ≈0.40 in the sidebar — 4× the ink — and because the
     canvas tint equals the same family colour, the page hue does not move. Cards,
     dialogs, menus and the composer keep their own untargeted opaque fills, so

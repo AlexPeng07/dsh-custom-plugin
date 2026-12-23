@@ -195,22 +195,16 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
       else if (key === 'layer2') { light = shade(fam.base, 0.96); dark = shade(fam.darkBase, 0.94) }
       else if (key === 'overlay') { light = shade(fam.base, 1.04); dark = shade(fam.darkBase, 0.86) }
     }
-    // Liquid keeps the host window-chrome fill opaque: the Desktop titlebar
-    // (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root
-    // both paint `--dsw-specific-sidebar-fill`, so lowering it stacked a
-    // translucent gray band over the base shell and made the titlebar/sidebar
-    // read dirty. Base shells are clean; the liquid material lives on cards,
-    // floating layers and inputs.
     if (key === 'sidebar' && input.mode === 'liquid') {
-      // Follow the selected palette's base/canvas tone so the opaque window
-      // chrome (Desktop titlebar + sidebar root) matches the centre column
-      // instead of forming a white-vs-tinted seam. With no palette it keeps
-      // the host's neutral chrome colour.
-      out[GLASS_TOKEN_OF[key]] = {
-        light: rgba(fam !== null ? fam.base : GLASS_HOST_FILL.sidebar.light, 1),
-        dark: rgba(fam !== null ? toDarkRamp(fam.base, DARK_CANVAS_LIGHTNESS) : GLASS_HOST_FILL.sidebar.dark, 1),
-      }
-      continue
+      // Single-layer translucent window chrome: the Desktop titlebar
+      // (`[data-windows-titlebar] .pI_x6G_frame::before`) and the sidebar root
+      // both paint `--dsw-specific-sidebar-fill`, and the frame/sidebar column
+      // are cleared by the clean base-shell rule, so one translucent token layer
+      // is what lets the page animation show through. Follow the selected
+      // palette's canvas tone (neutral host fill with no palette) so the chrome
+      // matches the centre column without a white-vs-tinted seam.
+      light = fam !== null ? fam.base : GLASS_HOST_FILL.sidebar.light
+      dark = fam !== null ? toDarkRamp(fam.base, DARK_CANVAS_LIGHTNESS) : GLASS_HOST_FILL.sidebar.dark
     }
     let alpha = alphas[key]
     // The content tokens the shell stacks over the page always use the
@@ -260,9 +254,7 @@ export function glassFillColors(set: GlassTokenSet | null, dark: boolean): Rgba[
     const entry = set[GLASS_TOKEN_OF[key]]
     if (entry === undefined) continue
     const parsed = parseRgba(dark ? entry.dark : entry.light)
-    // The liquid sidebar chrome fill is opaque but the scanner still has to
-    // recognise the sidebar/frame hosts that paint it.
-    if (parsed !== null && (parsed.a < 0.985 || key === 'sidebar')) out.push(parsed)
+    if (parsed !== null && parsed.a < 0.985) out.push(parsed)
   }
   return out
 }

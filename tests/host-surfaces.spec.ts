@@ -152,10 +152,14 @@ describe('plugin surface manifest and host anchors', () => {
   it('lists every plugin-owned surface family exactly once', () => {
     const ids = PLUGIN_SURFACE_MANIFEST.map((entry) => entry.id)
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['settings-sheet', 'settings-card', 'composer', 'popover', 'dialog', 'toast', 'small-button', 'input', 'raised-card', 'row', 'row-action', 'table', 'empty'] as const) {
+    for (const id of ['settings-sheet', 'settings-card', 'composer', 'popover', 'dialog', 'toast', 'small-button', 'inline-button', 'input', 'raised-card', 'row', 'row-action', 'table', 'empty'] as const) {
       expect(ids).toContain(id)
     }
     const small = PLUGIN_SURFACE_MANIFEST.find((entry) => entry.id === 'small-button')?.selector ?? ''
-    for (const cls of ['.vx-header-btn', '.vx-foot-btn', '.vx-chip', '.vx-mmd-btn', '.vx-button-secondary']) expect(small).toContain(cls)
+    for (const cls of ['.vx-header-btn', '.vx-foot-btn', '.vx-button-secondary']) expect(small).toContain(cls)
+    const inline = PLUGIN_SURFACE_MANIFEST.find((entry) => entry.id === 'inline-button')?.selector ?? ''
+    for (const cls of ['.vx-chip', '.vx-mmd-btn', '.vx-mmd-live', '.md-code-block button']) expect(inline).toContain(cls)
+    expect(small).not.toContain('.vx-chip')
+    expect(small).not.toContain('.vx-mmd-btn')
   })
 })
