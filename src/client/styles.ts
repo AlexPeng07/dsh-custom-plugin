@@ -770,38 +770,42 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid .md-code-block button:hover {
   opacity: .72;
 }
-/* Light liquid contrast (2026-12-24): raise contrast with local scrims and
-   slightly brighter flat button fills instead of darkening the copy. Message
-   buttons keep the secondary label token (hover returns to primary), and the
-   sidebar keeps its primary > secondary > tertiary hierarchy; only tertiary
-   moves from #81858c to #666b73 (still lighter than secondary #61666b) so the
-   sidebar scrim can lift it over the animated highlight frames. Dark, frost
-   and all container-level button materials/labels stay untouched. */
-.vx-liquid:not(.vx-dark) .vx-chip {
-  background-color: rgba(255, 255, 255, .96);
+/* Light liquid contrast (2026-12-24, glyph-glow pass): no backing blocks,
+   white strips or white pills. Sidebar copy keeps primary (#0f1115) >
+   secondary (#61666b) > tertiary (#666b73) and gets a glyph-local white
+   outline/glow (paint-order stroke fill + soft text-shadow) that follows only
+   letter shapes, so highlight frames stay readable while the page animation
+   remains visible between words. Message buttons stay transparent flat: no
+   surface shadow/rim/gradient/white fill; only the copy is pressed slightly
+   darker than #53585f (one step to #484d54, still clearly soft against
+   primary) and carries the same glyph-local halo so small copy holds the
+   worst frame; chip hover returns to primary. */
+.vx-liquid:not(.vx-dark) .vx-chip,
+.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
+  background-color: transparent;
+  color: #484d54;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .96);
+  paint-order: stroke fill;
+  text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 4px rgba(255, 255, 255, .95), 0 0 6px rgba(255, 255, 255, .85);
+}
+.vx-liquid:not(.vx-dark) .vx-chip svg {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 255, 255, .85));
 }
 .vx-liquid:not(.vx-dark) .vx-chip:hover {
-  background-color: #fff;
+  background-color: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
-.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
-  background-color: rgba(255, 255, 255, .96);
-}
 .vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active):hover {
-  background-color: #fff;
+  background-color: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
 }
 .vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {
   --dsw-alias-label-tertiary: #666b73;
 }
-/* Local content scrim: only the workspace header/list region and footer
-   action strip get a pale translucent backing, dimming the animation's
-   highlight frames behind sidebar copy while leaving the logo band, margins
-   and titlebar animation untouched. Scoped under the tagged sidebar so
-   menus/popovers/settings/conversation overlays never inherit it. */
-.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] div:has(> [data-sidebar-workspace-header]),
-.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] div:has(> [data-slot='sidebar.footer.action']) {
-  background-color: rgba(255, 255, 255, .82);
-  border-radius: 10px;
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'],
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-btn {
+  -webkit-text-stroke: 3.5px rgba(255, 255, 255, .97);
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px #fff, 0 0 6px rgba(255, 255, 255, .85);
 }
 /* Inputs are replaced elements (no pseudo-elements): raised fill + bevel + a
    directional inset highlight instead of a conic ring. */
