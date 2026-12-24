@@ -165,11 +165,26 @@ describe('STATIC_CSS invariants', () => {
     expect(flatInline?.body).toContain('box-shadow: none')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-chip::after')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-mmd-btn::after')
-    // Light liquid darkens message-flow and sidebar secondary copy so contrast
-    // clears 4.5+ over the animated backdrop; dark and frost keep their tokens.
-    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip,\n.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {\n  color: #33383f;\n}')
-    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-foot-label {\n  color: #33383f;\n}')
-    expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {\n  --dsw-alias-label-tertiary: #33383f;\n}")
+    const scrim = all.find((r) => r.selector.includes('[data-sidebar-workspace-header]') && r.selector.includes('[data-sidebar-footer') === false)
+    expect(scrim?.body).toContain('background-color: rgba(255, 255, 255, .82)')
+    expect(scrim?.selector).toContain("[data-vx-glass='sidebar']")
+    expect(scrim?.selector).toContain("[data-sidebar-workspace-header]")
+    expect(scrim?.selector).toContain("div:has(> [data-slot='sidebar.footer.action'])")
+    const lum = (hex: string): number => {
+      const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * rgb[0]! + 0.7152 * rgb[1]! + 0.0722 * rgb[2]!
+    }
+    expect(lum('#666b73')).toBeGreaterThan(lum('#61666b')) // tertiary lighter than secondary
+    expect(lum('#61666b')).toBeGreaterThan(lum('#0f1115')) // secondary lighter than primary
+    // Light liquid raises contrast with local scrims + slightly brighter flat
+    // button fills; copy is not globally darkened, hover returns to primary and
+    // tertiary stays lighter than secondary (primary > secondary > tertiary).
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip {\n  background-color: rgba(255, 255, 255, .96);\n}')
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip:hover {\n  background-color: #fff;\n  color: var(--dsw-alias-label-primary, #1b1b1c);\n}')
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {\n  background-color: rgba(255, 255, 255, .96);\n}')
+    expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {\n  --dsw-alias-label-tertiary: #666b73;\n}")
+    expect(STATIC_CSS).not.toContain('#33383f')
+    expect(STATIC_CSS).not.toContain('.vx-liquid:not(.vx-dark) .vx-foot-label')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')
     expect(all.find((r) => r.selector === '.vx-liquid [data-vx-glass-float]')?.body).toContain('var(--vx-liquid-filter)')

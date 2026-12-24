@@ -174,11 +174,21 @@ daily token usage.
   block copy therefore have no gradient fill, shadow or rim; header/footer/
   balance/icon/settings/composer container-level buttons keep the raised
   material unchanged, and frost is untouched. In light liquid only
-  (`.vx-liquid:not(.vx-dark)`) the flat button copy and sidebar secondary
-  labels are darkened to `#33383f` (`.vx-chip`, inactive `.vx-mmd-btn`,
-  `.vx-foot-label`, and `--dsw-alias-label-tertiary` on the tagged sidebar) so
-  they clear 5.3 / 5.6 / 4.5 over the ascii/shader animation frames; the
-  container button itself keeps its label token, and dark/frost are untouched.
+  (`.vx-liquid:not(.vx-dark)`) contrast is raised without darkening the copy:
+  `.vx-chip` / inactive `.vx-mmd-btn` keep the secondary token and get a
+  slightly brighter flat fill (`.96` white, hover `#fff`, chip hover returns
+  its text to primary), while sidebar copy sits on a local white scrim
+  (`rgba(255,255,255,.82)`, 10px radius) covering only the workspace
+  header/list root (`div:has(> [data-sidebar-workspace-header])`) and footer
+  action strip (`div:has(> [data-slot='sidebar.footer.action'])`) under the
+  tagged sidebar. The scrim is scoped so sidebar popovers/menus/settings/
+  conversation overlays never inherit it, leaves the logo/margins/titlebar
+  animation untouched, and the sidebar keeps its single 0.27 layer with no
+  shadow/backdrop-filter. Sidebar hierarchy is primary `#0f1115` > secondary
+  `#61666b` (foot button/icon/label share it and darken together on hover) >
+  tertiary `#666b73` (lighter than secondary, darker than the old `#81858c`
+  only enough for the scrim to clear 4.5); `--dsw-alias-label-tertiary` is
+  never pushed to `#33383f` and dark/frost are untouched.
 - `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
   in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
   The radius is also the liquid filter's geometry input, so losing it produces

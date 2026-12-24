@@ -74,12 +74,22 @@
     },
     {
       "role": "raised-button-small",
-      "selector": ".vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-chip, .vx-mmd-btn, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on",
+      "selector": ".vx-header-btn, .vx-foot-btn, .vx-balance-text, .vx-button-secondary, .vx-button-ghost, .vx-btn:not(.vx-btn-danger), .vx-icon-button, .vx-segmented-item.on",
       "expected": {
         "filter": "none",
         "fill": "--vx-btn-fill / hover --vx-btn-fill-hover",
         "rim": "static directional 13-stop via ::after",
         "shadow": "--vx-btn-shadow (spread 0)"
+      }
+    },
+    {
+      "role": "inline-button-flat",
+      "selector": ".vx-chip, .vx-mmd-btn, .vx-mmd-live, .md-code-block button",
+      "expected": {
+        "filter": "none",
+        "fill": "none gradient; light liquid flat backing rgba(255,255,255,.96) (hover #fff) on chip / inactive mmd",
+        "rim": "none (no ::after)",
+        "shadow": "none"
       }
     },
     {

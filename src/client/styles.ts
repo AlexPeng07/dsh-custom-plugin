@@ -770,21 +770,38 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid .md-code-block button:hover {
   opacity: .72;
 }
-/* Light liquid contrast (2026-12-23): the secondary label token (#61666b)
-   / tertiary token (#81858c) drop below 4.5 over the animated backdrop
-   through translucent chrome and the flat chip fill. Darken the message-flow
-   button copy and sidebar secondary labels in light liquid only; the flat
-   geometry (no fill gradient, shadow or rim) and dark/frost tokens stay
-   untouched, and container buttons keep their own material + label tokens. */
-.vx-liquid:not(.vx-dark) .vx-chip,
-.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
-  color: #33383f;
+/* Light liquid contrast (2026-12-24): raise contrast with local scrims and
+   slightly brighter flat button fills instead of darkening the copy. Message
+   buttons keep the secondary label token (hover returns to primary), and the
+   sidebar keeps its primary > secondary > tertiary hierarchy; only tertiary
+   moves from #81858c to #666b73 (still lighter than secondary #61666b) so the
+   sidebar scrim can lift it over the animated highlight frames. Dark, frost
+   and all container-level button materials/labels stay untouched. */
+.vx-liquid:not(.vx-dark) .vx-chip {
+  background-color: rgba(255, 255, 255, .96);
 }
-.vx-liquid:not(.vx-dark) .vx-foot-label {
-  color: #33383f;
+.vx-liquid:not(.vx-dark) .vx-chip:hover {
+  background-color: #fff;
+  color: var(--dsw-alias-label-primary, #1b1b1c);
+}
+.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
+  background-color: rgba(255, 255, 255, .96);
+}
+.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active):hover {
+  background-color: #fff;
 }
 .vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {
-  --dsw-alias-label-tertiary: #33383f;
+  --dsw-alias-label-tertiary: #666b73;
+}
+/* Local content scrim: only the workspace header/list region and footer
+   action strip get a pale translucent backing, dimming the animation's
+   highlight frames behind sidebar copy while leaving the logo band, margins
+   and titlebar animation untouched. Scoped under the tagged sidebar so
+   menus/popovers/settings/conversation overlays never inherit it. */
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] div:has(> [data-sidebar-workspace-header]),
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] div:has(> [data-slot='sidebar.footer.action']) {
+  background-color: rgba(255, 255, 255, .82);
+  border-radius: 10px;
 }
 /* Inputs are replaced elements (no pseudo-elements): raised fill + bevel + a
    directional inset highlight instead of a conic ring. */
