@@ -174,21 +174,25 @@ daily token usage.
   block copy therefore have no gradient fill, shadow or rim; header/footer/
   balance/icon/settings/composer container-level buttons keep the raised
   material unchanged, and frost is untouched. In light liquid only
-  (`.vx-liquid:not(.vx-dark)`) contrast is raised without darkening the copy:
-  `.vx-chip` / inactive `.vx-mmd-btn` keep the secondary token and get a
-  slightly brighter flat fill (`.96` white, hover `#fff`, chip hover returns
-  its text to primary), while sidebar copy sits on a local white scrim
-  (`rgba(255,255,255,.82)`, 10px radius) covering only the workspace
-  header/list root (`div:has(> [data-sidebar-workspace-header])`) and footer
-  action strip (`div:has(> [data-slot='sidebar.footer.action'])`) under the
-  tagged sidebar. The scrim is scoped so sidebar popovers/menus/settings/
-  conversation overlays never inherit it, leaves the logo/margins/titlebar
-  animation untouched, and the sidebar keeps its single 0.27 layer with no
-  shadow/backdrop-filter. Sidebar hierarchy is primary `#0f1115` > secondary
-  `#61666b` (foot button/icon/label share it and darken together on hover) >
-  tertiary `#666b73` (lighter than secondary, darker than the old `#81858c`
-  only enough for the scrim to clear 4.5); `--dsw-alias-label-tertiary` is
-  never pushed to `#33383f` and dark/frost are untouched.
+  (`.vx-liquid:not(.vx-dark)`) contrast is raised with glyph-local
+  outline/glow instead of backing blocks or white pills: no sidebar scrim,
+  no chip/mmd background fill. Sidebar copy keeps primary `#0f1115` >
+  secondary `#61666b` (foot button/icon/label share it and darken together on
+  hover) > tertiary `#666b73` and gets `-webkit-text-stroke: 3.5px` white
+  with `paint-order: stroke fill` plus a soft white `text-shadow` on the
+  tagged sidebar and its `.vx-foot-btn` (host buttons reset inherited
+  shadows), so the halo follows glyphs only and the animation stays visible
+  between words; the single 0.27 sidebar layer, palette tint, seam and
+  titlebar transmission are unchanged. `.vx-chip` / inactive `.vx-mmd-btn`
+  stay transparent flat (`background-color: transparent`, no surface
+  shadow/rim/gradient) and press their copy one step darker to `#484d54`
+  (still far lighter than primary; hover text returns to primary) with a
+  tight white glyph halo (`1.5px` text-stroke + text-shadow and a drop-shadow
+  on the chip icon) so the worst shader/ascii frames clear 5.3 / 5.6. The
+  rules are scoped under the tagged sidebar / inline button selectors, so
+  sidebar popovers, menus, settings and conversation overlays never inherit
+  them; dark and frost are untouched. Never bring back `#33383f` global
+  darkening or white scrim blocks.
 - `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
   in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
   The radius is also the liquid filter's geometry input, so losing it produces

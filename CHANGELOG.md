@@ -10,7 +10,7 @@ follow [Semantic Versioning](https://semver.org/).
 
 - **正文内按钮平面化**：`inline-button` manifest 覆盖 turn-tail 芯片（`.vx-chip`）、Mermaid 按钮（`.vx-mmd-btn` / `.vx-mmd-live`）与宿主代码块复制按钮（`.md-code-block button`）；液态下常态不再有小阴影、rim 或渐变填充，hover 只保留轻微底色或透明度变化。顶部/侧栏底部/设置页/浮层/composer 等容器级按钮维持原有 raised 材质，雾面不参与改动。
 - **液态侧栏与标题栏重新透出背景动效**：取消液态 `--dsw-specific-sidebar-fill` 的不透明覆盖，改为单层半透明（0.27）且选色板时跟随色板 base/深色画布色调、无颜色时跟随宿主中性色；frame / 侧栏列 / panel 保持透明无阴影，Windows 标题栏伪元素与侧栏根各只画一层，不叠两层半透明、不出现灰膜或接缝阴影带。磨砂材质与 0.14.2 完全一致。
-- **浅色液态对比度（局部衬底）**：不再整体压深文字——恢复主 `#0f1115` > 二级 `#61666b` > 三级 `#666b73` 层级与 `.vx-chip` / `.vx-foot-btn` 的 hover 主色；正文内 `.vx-chip` / 未激活 `.vx-mmd-btn` 用略提亮的平面底色（`.96` 白），侧栏内容层（工作区标题/列表与底部动作区）叠局部 `rgba(255,255,255,.82)` 半透明衬底；默认与天青灰色板、ascii/shader 最差帧全部达到侧栏文字 ≥4.5、chip ≥5.3、未激活 mmd ≥5.6。侧栏仍单层 0.27、无阴影/backdrop-filter/灰膜，bgFx 开关侧栏变化面 ≥75%，标题栏同样保留动效；深色、雾面与容器级按钮材质/文案 token 不变。
+- **浅色液态对比度（字形光晕）**：撤掉白色圆角衬底块与 chip/mmd 白底——侧栏恢复连续半透明（单层 0.27、无 shadow/backdrop-filter/灰膜），主 `#0f1115` > 二级 `#61666b` > 三级 `#666b73` 层级保持，侧栏文字与底部按钮用 `paint-order: stroke fill` 白色描边 + 柔光 `text-shadow` 仅托住字形周围，不遮背景动效；`.vx-chip` / 未激活 `.vx-mmd-btn` 保持透明平面，字色轻压至 `#484d54` 并加字形局部柔光，hover 文案回主色。默认与天青灰色板、ascii/shader 最差帧全部达到侧栏文字 ≥4.5、chip ≥5.3、未激活 mmd ≥5.6；深色、雾面与容器级按钮材质/文案 token 不变。
 
 ## 0.14.2 — 2026-12-22
 
