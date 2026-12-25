@@ -171,27 +171,27 @@ describe('STATIC_CSS invariants', () => {
     }
     expect(lum('#666b73')).toBeGreaterThan(lum('#61666b')) // tertiary lighter than secondary
     expect(lum('#61666b')).toBeGreaterThan(lum('#0f1115')) // secondary lighter than primary
-    // Light liquid raises contrast with glyph-local outline/glow and slightly
-    // darker flat button copy instead of backing blocks or white pills; copy is
-    // not globally darkened, hover returns to primary, buttons keep their
-    // transparent flat surface (no surface shadow/rim/gradient/fill), and
-    // tertiary stays lighter than secondary (primary > secondary > tertiary).
-    expect(lum('#484d54')).toBeGreaterThan(lum('#0f1115')) // still clearly softer than primary
-    expect(lum('#484d54')).toBeLessThan(lum('#61666b'))
-    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip,\n.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {\n  background-color: transparent;\n  color: #484d54;\n  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .96);\n  paint-order: stroke fill;\n  text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 4px rgba(255, 255, 255, .95), 0 0 6px rgba(255, 255, 255, .85);\n}')
-    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip svg {\n  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 255, 255, .85));\n}')
+    // Light liquid raises contrast with a narrow glyph stroke on secondary/
+    // tertiary small copy only; primary copy has no stroke/shadow, buttons
+    // stay transparent flat (no surface shadow/rim/gradient/fill), hover
+    // returns to primary, and tertiary stays lighter than secondary.
+    expect(lum('#53585f')).toBeGreaterThan(lum('#0f1115')) // still clearly softer than primary
+    expect(lum('#53585f')).toBeLessThan(lum('#61666b'))
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip,\n.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {\n  background-color: transparent;\n  color: #53585f;\n  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .85);\n  paint-order: stroke fill;\n}')
+    expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip svg {\n  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .35));\n}')
     expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-chip:hover {\n  background-color: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n  color: var(--dsw-alias-label-primary, #1b1b1c);\n}')
     expect(STATIC_CSS).toContain('.vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active):hover {\n  background-color: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));\n}')
     expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {\n  --dsw-alias-label-tertiary: #666b73;\n}")
-    expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'],\n.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-btn {\n  -webkit-text-stroke: 3.5px rgba(255, 255, 255, .97);\n  paint-order: stroke fill;\n  text-shadow: 0 0 2px #fff, 0 0 6px rgba(255, 255, 255, .85);\n}")
+    expect(STATIC_CSS).toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] [data-sidebar-workspace-header] > span,\n.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] [class*='_time'],\n.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-label {\n  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .85);\n  paint-order: stroke fill;\n}")
+    expect(STATIC_CSS).not.toContain('text-shadow')
+    expect(STATIC_CSS).not.toContain('3.5px')
+    expect(STATIC_CSS).not.toContain('#484d54')
     expect(STATIC_CSS).not.toContain('#33383f')
-    expect(STATIC_CSS).not.toContain('.vx-liquid:not(.vx-dark) .vx-foot-label')
-    // No backing blocks/scrims and no white button fills: the white outlines
-    // are glyph-local strokes/shadows only, never a background colour.
-    expect(STATIC_CSS).not.toContain('[data-sidebar-workspace-header]')
+    // No backing blocks/scrims, no white button fills, no stroke on the whole
+    // sidebar or footer button (which would catch primary copy/icons).
     expect(STATIC_CSS).not.toContain("[data-slot='sidebar.footer.action']")
+    expect(STATIC_CSS).not.toContain(".vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-btn")
     expect(STATIC_CSS).not.toContain('background-color: rgba(255, 255, 255')
-    expect(STATIC_CSS).not.toContain('background-color: rgba(255, 255, 255, .96)')
     expect(STATIC_CSS).not.toContain('rgba(255, 255, 255, .82)')
     // Floating layers are above content, not above the animated background.
     expect(all.find((r) => r.selector === '.vx-glass-on [data-vx-glass-float]')?.body).toContain('blur(24px)')

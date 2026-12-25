@@ -174,25 +174,30 @@ daily token usage.
   block copy therefore have no gradient fill, shadow or rim; header/footer/
   balance/icon/settings/composer container-level buttons keep the raised
   material unchanged, and frost is untouched. In light liquid only
-  (`.vx-liquid:not(.vx-dark)`) contrast is raised with glyph-local
-  outline/glow instead of backing blocks or white pills: no sidebar scrim,
-  no chip/mmd background fill. Sidebar copy keeps primary `#0f1115` >
-  secondary `#61666b` (foot button/icon/label share it and darken together on
-  hover) > tertiary `#666b73` and gets `-webkit-text-stroke: 3.5px` white
-  with `paint-order: stroke fill` plus a soft white `text-shadow` on the
-  tagged sidebar and its `.vx-foot-btn` (host buttons reset inherited
-  shadows), so the halo follows glyphs only and the animation stays visible
-  between words; the single 0.27 sidebar layer, palette tint, seam and
-  titlebar transmission are unchanged. `.vx-chip` / inactive `.vx-mmd-btn`
-  stay transparent flat (`background-color: transparent`, no surface
-  shadow/rim/gradient) and press their copy one step darker to `#484d54`
-  (still far lighter than primary; hover text returns to primary) with a
-  tight white glyph halo (`1.5px` text-stroke + text-shadow and a drop-shadow
-  on the chip icon) so the worst shader/ascii frames clear 5.3 / 5.6. The
-  rules are scoped under the tagged sidebar / inline button selectors, so
-  sidebar popovers, menus, settings and conversation overlays never inherit
-  them; dark and frost are untouched. Never bring back `#33383f` global
-  darkening or white scrim blocks.
+  (`.vx-liquid:not(.vx-dark)`) contrast is raised with a narrow glyph edge,
+  never backing blocks, white pills or heavy halos: no sidebar scrim and no
+  chip/mmd background fill. Sidebar keeps primary `#0f1115` > secondary
+  `#61666b` (foot button/icon/label share it and darken together on hover) >
+  tertiary `#666b73`, with the single translucent sidebar layer raised to
+  `BACKDROP_ALPHA_SIDEBAR_LIQUID = 0.30` in light liquid only (frost and dark
+  keep `BACKDROP_ALPHA_SIDEBAR = 0.27`; no shadow/backdrop, palette tint
+  follows).
+  Only secondary/tertiary small copy gets a `1.5px rgba(255,255,255,.85)`
+  `-webkit-text-stroke` with `paint-order: stroke fill` (no text-shadow):
+  `[data-sidebar-workspace-header] > span` (`工作区`), `[class*='_time']`
+  (`刚刚` / timestamps), `.vx-foot-label` (`项目`), `.vx-chip` and inactive
+  `.vx-mmd-btn`; primary text, `新会话`, panel entries (`插件`/`自动化任务`/
+  `更多`) and workspace/session titles get no stroke and no text-shadow.
+  `.vx-chip` / inactive `.vx-mmd-btn` stay transparent flat
+  (`background-color: transparent`, no surface shadow/rim/gradient), copy
+  `#53585f` (hover returns primary) and at most one faint icon drop-shadow
+  (`0 0 1px rgba(255,255,255,.35)`). Contrast acceptance treats the glyph
+  stroke as part of text rendering (equivalent background); bare-background
+  values are reference only. Rules are scoped under the tagged sidebar /
+  inline button selectors so sidebar popovers, menus, settings and
+  conversation overlays never inherit them; dark and frost are untouched.
+  Never bring back `#33383f` global darkening, 3.5px strokes or white scrim
+  blocks.
 - `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
   in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
   The radius is also the liquid filter's geometry input, so losing it produces
@@ -222,7 +227,8 @@ daily token usage.
   film, no outer shadow spilling across the sidebar/panel seam, no rim
   (`background: none !important; box-shadow: none !important`). The liquid
   token set keeps `--dsw-specific-sidebar-fill` **single-layer translucent**
-  at `BACKDROP_ALPHA_SIDEBAR` (0.27) so the page background animation shows
+  at `BACKDROP_ALPHA_SIDEBAR` (0.27; light liquid uses
+  `BACKDROP_ALPHA_SIDEBAR_LIQUID = 0.30`) so the page background animation shows
   through the sidebar and the Desktop titlebar. The clean rule clears the
   frame, sidebar column and centre panel; the only chrome layers are the
   sidebar root and the Windows titlebar pseudo
@@ -476,6 +482,7 @@ daily token usage.
     renderer is mounted — glass on or off — `applyAppearance` overrides the
     three shell fill tokens at `BACKDROP_ALPHA_BASE = 0.25` /
     `BACKDROP_ALPHA_LAYER1 = 0.27` / `BACKDROP_ALPHA_SIDEBAR = 0.27`
+    (light liquid sidebar uses `BACKDROP_ALPHA_SIDEBAR_LIQUID = 0.30`)
     (palette.ts), keeping each token's own RGB. While glass is on in liquid,
     `glassTokenSet` tints `--dsw-specific-sidebar-fill` to the palette
     base / dark canvas tone at the same translucent alpha (see the clean

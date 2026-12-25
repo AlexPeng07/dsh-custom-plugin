@@ -770,26 +770,23 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid .md-code-block button:hover {
   opacity: .72;
 }
-/* Light liquid contrast (2026-12-24, glyph-glow pass): no backing blocks,
-   white strips or white pills. Sidebar copy keeps primary (#0f1115) >
-   secondary (#61666b) > tertiary (#666b73) and gets a glyph-local white
-   outline/glow (paint-order stroke fill + soft text-shadow) that follows only
-   letter shapes, so highlight frames stay readable while the page animation
-   remains visible between words. Message buttons stay transparent flat: no
-   surface shadow/rim/gradient/white fill; only the copy is pressed slightly
-   darker than #53585f (one step to #484d54, still clearly soft against
-   primary) and carries the same glyph-local halo so small copy holds the
-   worst frame; chip hover returns to primary. */
+/* Light liquid contrast (2026-12-25, narrow glyph edge): no backing blocks,
+   white strips, pills or heavy halos. Only secondary/tertiary small copy
+   (workspace section label, recent-time caption, footer project label, chip
+   and inactive Mermaid toggle) gets a narrow 1.5px white glyph stroke at .85;
+   primary text, new-session and panel entries stay completely unstroked.
+   Sidebar alpha is 0.30 single layer. Chip/mmd keep transparent flat
+   surfaces, copy #53585f (hover returns primary), no box-shadow/rim/gradient
+   and at most one faint icon halo. */
 .vx-liquid:not(.vx-dark) .vx-chip,
 .vx-liquid:not(.vx-dark) .vx-mmd-btn:not(.active) {
   background-color: transparent;
-  color: #484d54;
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .96);
+  color: #53585f;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .85);
   paint-order: stroke fill;
-  text-shadow: 0 0 1px #fff, 0 0 2px #fff, 0 0 4px rgba(255, 255, 255, .95), 0 0 6px rgba(255, 255, 255, .85);
 }
 .vx-liquid:not(.vx-dark) .vx-chip svg {
-  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 255, 255, .85));
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .35));
 }
 .vx-liquid:not(.vx-dark) .vx-chip:hover {
   background-color: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
@@ -801,11 +798,11 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] {
   --dsw-alias-label-tertiary: #666b73;
 }
-.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'],
-.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-btn {
-  -webkit-text-stroke: 3.5px rgba(255, 255, 255, .97);
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] [data-sidebar-workspace-header] > span,
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] [class*='_time'],
+.vx-liquid:not(.vx-dark) [data-vx-glass='sidebar'] .vx-foot-label {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, .85);
   paint-order: stroke fill;
-  text-shadow: 0 0 2px #fff, 0 0 6px rgba(255, 255, 255, .85);
 }
 /* Inputs are replaced elements (no pseudo-elements): raised fill + bevel + a
    directional inset highlight instead of a conic ring. */

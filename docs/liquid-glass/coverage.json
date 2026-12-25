@@ -87,9 +87,9 @@
       "selector": ".vx-chip, .vx-mmd-btn, .vx-mmd-live, .md-code-block button",
       "expected": {
         "filter": "none",
-        "fill": "none gradient, transparent (no backing block / white pill); light liquid copy #484d54 with glyph-local white text-stroke + text-shadow halo (hover copy returns primary)",
+        "fill": "none gradient, transparent (no backing block / white pill); light liquid copy #53585f with narrow 1.5px/.85 glyph stroke, at most one faint icon drop-shadow (hover copy returns primary)",
         "rim": "none (no ::after)",
-        "shadow": "none (no box-shadow; only glyph-local text-shadow)"
+        "shadow": "none (no box-shadow; no text-shadow)"
       }
     },
     {

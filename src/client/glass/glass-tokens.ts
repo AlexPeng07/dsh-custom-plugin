@@ -15,7 +15,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/glass/glass-tokens
  */
 
-import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from '../palette.ts'
+import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, BACKDROP_ALPHA_SIDEBAR_LIQUID, DARK_CANVAS_LIGHTNESS, toDarkRamp, type GlassMode } from '../palette.ts'
 import { hexToRgb, parseLegacyRgba, rgba, shade, type Rgba } from '../shared/color.ts'
 
 export type { GlassMode }
@@ -216,7 +216,8 @@ export function glassTokenSet(input: GlassTokenInput): GlassTokenSet | null {
     if (key === 'base') alpha = BACKDROP_ALPHA_BASE
     else if (key === 'layer1') alpha = BACKDROP_ALPHA_LAYER1
     else if (key === 'sidebar') alpha = BACKDROP_ALPHA_SIDEBAR
-    out[GLASS_TOKEN_OF[key]] = { light: rgba(light, alpha), dark: rgba(dark, alpha) }
+    const lightAlpha = key === 'sidebar' && input.mode === 'liquid' ? BACKDROP_ALPHA_SIDEBAR_LIQUID : alpha
+    out[GLASS_TOKEN_OF[key]] = { light: rgba(light, lightAlpha), dark: rgba(dark, alpha) }
   }
   if (input.hostSurfaces) {
     // Host official menu/popover/composer material: menus read

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR } from '../src/client/palette.ts'
+import { BACKDROP_ALPHA_BASE, BACKDROP_ALPHA_LAYER1, BACKDROP_ALPHA_SIDEBAR, BACKDROP_ALPHA_SIDEBAR_LIQUID } from '../src/client/palette.ts'
 import {
   ambientBackground,
   GLASS_ALPHA,
@@ -75,9 +75,10 @@ describe('glass token set', () => {
       expect(parseRgba(set?.['--dsw-alias-bg-base'].light ?? '')?.a).toBe(BACKDROP_ALPHA_BASE)
       expect(parseRgba(set?.['--dsw-alias-bg-layer-1'].light ?? '')?.a).toBe(BACKDROP_ALPHA_LAYER1)
       const sidebar = parseRgba(set?.['--dsw-specific-sidebar-fill'].light ?? '')
-      expect(sidebar?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
+      expect(sidebar?.a).toBe(BACKDROP_ALPHA_SIDEBAR_LIQUID)
       expect(sidebar?.r).toBe(0xf9)
       expect(parseRgba(set?.['--dsw-specific-sidebar-fill'].dark ?? '')?.r).toBe(0x1b)
+      expect(parseRgba(set?.['--dsw-specific-sidebar-fill'].dark ?? '')?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
       // The floating surfaces keep the material alpha even over a renderer.
       expect(parseRgba(set?.['--dsw-alias-bg-layer-2'].light ?? '')?.a).toBe(GLASS_ALPHA.liquid.layer2)
     }
@@ -91,7 +92,7 @@ describe('glass token set', () => {
     const sidebar = parseRgba(liquid?.['--dsw-specific-sidebar-fill'].light ?? '')
     const base = parseRgba(liquid?.['--dsw-alias-bg-base'].light ?? '')
     // Translucent chrome uses the same RGB as the palette canvas/base token.
-    expect(sidebar?.a).toBe(BACKDROP_ALPHA_SIDEBAR)
+    expect(sidebar?.a).toBe(BACKDROP_ALPHA_SIDEBAR_LIQUID)
     expect(sidebar?.r).toBe(base?.r)
     expect(sidebar?.g).toBe(base?.g)
     expect(sidebar?.b).toBe(base?.b)

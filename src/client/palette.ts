@@ -207,8 +207,13 @@ export const BACKDROP_ALPHA_BASE = 0.25
 export const BACKDROP_ALPHA_LAYER1 = 0.27
 
 /** `--dsw-specific-sidebar-fill` — the sidebar column (tab colour, a notch
- * denser than the base). */
+ * denser than the base). Frost and dark liquid keep this calibrated value. */
 export const BACKDROP_ALPHA_SIDEBAR = 0.27
+
+/** Light-liquid sidebar alpha: a small lift from 0.27 to 0.30 for secondary/
+ * tertiary copy legibility over highlight frames, without backing blocks,
+ * heavy strokes or any change to frost/dark. */
+export const BACKDROP_ALPHA_SIDEBAR_LIQUID = 0.30
 
 /**
  * Material the surfaces use while glass is on. `'off'` is the plain opaque
