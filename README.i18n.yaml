@@ -3,5 +3,5 @@
 # after editing either side, bring the other along and re-record the hashes:
 #   git hash-object --path README.md README.md
 #   git hash-object --path README.zh.md README.zh.md
-README.md: 436a01dc31c3fbcb4576b5038d31b2555576ee24
-README.zh.md: 5d0ee33f7a1e5ca1f02d53bad6882a27c30585a4
+README.md: f48627dcb495d2a0c35cc77b9e70b3e22fc2793c
+README.zh.md: ffac79486b2723802e743f853b8d4f956d4bf842
