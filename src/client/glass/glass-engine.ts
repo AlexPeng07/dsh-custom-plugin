@@ -111,6 +111,11 @@ interface EngineState {
   resizeScope: SyncScope
   gridRow: number
   gridTimer: ReturnType<typeof setTimeout> | null
+  /** Next-frame pass for a newly inserted plugin/floating overlay (see
+   * scheduleFastPass); separate from the 250ms mutation throttle. */
+  fastRaf: number | null
+  fastTimer: ReturnType<typeof setTimeout> | null
+  fastScope: SyncScope | null
   mutationCount: number
   mutationWindowStart: number
   pendingPointer: { x: number; y: number; target: EventTarget | null } | null
@@ -957,6 +962,34 @@ function schedule(state: EngineState, scope: SyncScope = 'full'): void {
   state.timer = setTimeout(fire, delay)
 }
 
+/** Newly inserted plugin overlays and host floating layers are scanned on the
+ * next animation frame so their lens/rim/light attributes exist for the first
+ * painted frame instead of appearing after the 250ms mutation throttle
+ * (measured 254–261ms after open — after the 180ms entrance animation ended).
+ * The pass is plugin/floating scoped and never walks the 14×9 host grid. */
+function scheduleFastPass(state: EngineState, scope: SyncScope): void {
+  if (state.doc.hidden === true) return
+  if (state.fastScope !== null) {
+    state.fastScope = maxSyncScope(state.fastScope, scope)
+    return
+  }
+  state.fastScope = scope
+  const fire = (): void => {
+    state.fastRaf = null
+    state.fastTimer = null
+    const next = state.fastScope ?? 'plugin'
+    state.fastScope = null
+    if (state.options === null || state.doc.hidden === true) return
+    runSync(state, false, false, next, false)
+  }
+  const view = state.doc.defaultView
+  if (view !== null && typeof view.requestAnimationFrame === 'function') {
+    state.fastRaf = view.requestAnimationFrame(fire)
+  } else {
+    state.fastTimer = setTimeout(fire, 16)
+  }
+}
+
 function scheduleResize(state: EngineState, scope: SyncScope = 'full'): void {
   if (state.doc.hidden === true) return
   if (SYNC_SCOPE_RANK[scope] > SYNC_SCOPE_RANK[state.resizeScope]) state.resizeScope = scope
@@ -1099,6 +1132,9 @@ function createState(doc: Document): EngineState {
     resizeScope: 'plugin',
     gridRow: 0,
     gridTimer: null,
+    fastRaf: null,
+    fastTimer: null,
+    fastScope: null,
     mutationCount: 0,
     mutationWindowStart: 0,
     pendingPointer: null,
@@ -1143,6 +1179,7 @@ function createState(doc: Document): EngineState {
       // dialogs blocked by their fade-in are rechecked on animationend.
       if (scope !== null) {
         markInsertedOverlays(state, records)
+        if (scope === 'plugin' || scope === 'floating') scheduleFastPass(state, scope)
         schedule(state, scope)
       }
     })
@@ -1244,6 +1281,15 @@ export function disposeGlassDocument(doc: Document): void {
     clearTimeout(state.gridTimer)
     state.gridTimer = null
   }
+  if (state.fastTimer !== null) {
+    clearTimeout(state.fastTimer)
+    state.fastTimer = null
+  }
+  if (state.fastRaf !== null) {
+    try { doc.defaultView?.cancelAnimationFrame(state.fastRaf) } catch { /* already gone */ }
+    state.fastRaf = null
+  }
+  state.fastScope = null
   if (state.healTimer !== null) {
     clearTimeout(state.healTimer)
     state.healTimer = null

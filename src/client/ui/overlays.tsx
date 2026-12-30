@@ -14,6 +14,13 @@ import { cx } from './primitives.tsx'
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const EXIT_MS = 160
 const TOAST_EXIT_MS = 160
+/** Safety margin added to the fallback unmount timer. The timer starts when
+ * `data-state` flips to closed, while the CSS exit animation starts on the
+ * next style frame; a bare exit budget raced the keyframes and unmounted a
+ * dialog 80ms into its 160ms fade. Surfaces normally unmount on their own
+ * `animationend`; this timer only covers a missing animation (hidden tab,
+ * reduced-motion fallback, or a test DOM with no animations). */
+const EXIT_FALLBACK_MARGIN_MS = 240
 
 function matchReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
@@ -34,27 +41,60 @@ export function useReducedMotion(): boolean {
   return reduced
 }
 
+export interface Presence {
+  mounted: boolean
+  state: 'open' | 'closed'
+  /** Attach to the surface's own `onAnimationEnd`: unmounts as soon as its
+   * exit keyframes finish instead of racing a timer. Bubbled child animations
+   * are ignored. */
+  onAnimationEnd(event: React.AnimationEvent<HTMLElement>): void
+}
+
 /**
  * Keep a surface mounted through its exit animation. `state` is written to
  * `data-state` so CSS can run the matching keyframes.
  */
-export function usePresence(open: boolean, exitMs = EXIT_MS): { mounted: boolean; state: 'open' | 'closed' } {
+export function usePresence(open: boolean, exitMs = EXIT_MS): Presence {
   const reduced = useReducedMotion()
   const [mounted, setMounted] = React.useState(open)
   const [state, setState] = React.useState<'open' | 'closed'>(open ? 'open' : 'closed')
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const clearTimer = React.useCallback((): void => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+  const finishClose = React.useCallback((): void => {
+    clearTimer()
+    setMounted(false)
+  }, [clearTimer])
   React.useEffect(() => {
     if (open) {
       // Mount and mark open in the same commit so the entry animation runs on
       // insertion; a deferred 'open' would paint one frame of the exit state.
+      clearTimer()
       setMounted(true)
       setState('open')
       return
     }
     setState('closed')
-    const timer = setTimeout(() => setMounted(false), reduced ? 0 : exitMs)
-    return () => clearTimeout(timer)
-  }, [open, exitMs, reduced])
-  return { mounted, state }
+    if (reduced) {
+      setMounted(false)
+      return
+    }
+    if (!mounted) return
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null
+      setMounted(false)
+    }, exitMs + EXIT_FALLBACK_MARGIN_MS)
+    return clearTimer
+  }, [open, exitMs, reduced, mounted, clearTimer])
+  const onAnimationEnd = React.useCallback((event: React.AnimationEvent<HTMLElement>): void => {
+    if (state !== 'closed' || event.target !== event.currentTarget) return
+    finishClose()
+  }, [state, finishClose])
+  return { mounted, state, onAnimationEnd }
 }
 
 /** Current plugin theme, provided by the overlay / settings root. `null` means
@@ -143,7 +183,7 @@ export function Popover(props: PopoverProps): React.ReactElement | null {
   const { open, anchor, onClose, ariaLabel, width = 380, maxHeight = 560, align = 'start', gap = 8, margin = 8, initialFocus = 'first' } = props
   const panelRef = React.useRef<HTMLDivElement>(null)
   const [frame, setFrame] = React.useState<AnchorFrame | null>(null)
-  const { mounted, state } = usePresence(open)
+  const { mounted, state, onAnimationEnd } = usePresence(open)
   useDocumentTheme(panelRef, mounted)
   const onCloseRef = React.useRef(onClose)
   onCloseRef.current = onClose
@@ -241,6 +281,7 @@ export function Popover(props: PopoverProps): React.ReactElement | null {
     'aria-label': ariaLabel,
     tabIndex: -1,
     style: popoverPanelStyle(frame, width, maxHeight, margin),
+    onAnimationEnd,
   }, props.children)
 }
 
@@ -259,7 +300,7 @@ export interface DialogProps {
 /** Modal dialog: focus trap, Escape / mask close, entrance and exit motion. */
 export function Dialog(props: DialogProps): React.ReactElement | null {
   const { open, onClose, title, description, children, footer, size = 'md', dismissible = true } = props
-  const { mounted, state } = usePresence(open, 160)
+  const { mounted, state, onAnimationEnd } = usePresence(open, 160)
   const panelRef = React.useRef<HTMLDivElement>(null)
   useDocumentTheme(panelRef, mounted)
   const titleId = React.useId()
@@ -305,6 +346,7 @@ export function Dialog(props: DialogProps): React.ReactElement | null {
   return React.createElement('div', {
     className: 'vx-dialog-mask',
     'data-state': state,
+    onAnimationEnd,
     onMouseDown: (event: React.MouseEvent) => {
       if (dismissible && event.target === event.currentTarget) onCloseRef.current()
     },
@@ -341,8 +383,8 @@ export interface ToastItem {
   action: { label: string; run: () => void } | null
 }
 
-function ToastRow(props: { item: ToastItem; leaving: boolean; fresh: boolean; onDismiss: (id: number) => void }): React.ReactElement {
-  const { item, leaving, fresh, onDismiss } = props
+function ToastRow(props: { item: ToastItem; leaving: boolean; fresh: boolean; onDismiss: (id: number) => void; onExitEnd: () => void }): React.ReactElement {
+  const { item, leaving, fresh, onDismiss, onExitEnd } = props
   const [paused, setPaused] = React.useState(false)
   React.useEffect(() => {
     if (paused) return
@@ -356,6 +398,9 @@ function ToastRow(props: { item: ToastItem; leaving: boolean; fresh: boolean; on
     className: cx('vx-toast', item.kind === 'error' ? 'vx-toast-error' : ''),
     'data-state': leaving ? 'closed' : fresh ? 'open' : 'settled',
     role: 'status',
+    onAnimationEnd: (event: React.AnimationEvent<HTMLElement>) => {
+      if (leaving && event.target === event.currentTarget) onExitEnd()
+    },
     onMouseEnter: () => setPaused(true),
     onMouseLeave: () => setPaused(false),
   },
@@ -392,6 +437,14 @@ export function ToastStack(props: { items: readonly ToastItem[]; onDismiss: (id:
   const timers = React.useRef(new Map<number, ReturnType<typeof setTimeout>>())
   const stackRef = React.useRef<HTMLDivElement>(null)
   useDocumentTheme(stackRef, rows.length > 0)
+  const removeRow = React.useCallback((id: number): void => {
+    const timer = timers.current.get(id)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timers.current.delete(id)
+    }
+    setRows((live) => live.filter((entry) => entry.item.id !== id))
+  }, [])
   React.useEffect(() => {
     setRows((current) => {
       const incoming = new Map(props.items.map((item) => [item.id, item]))
@@ -406,7 +459,7 @@ export function ToastStack(props: { items: readonly ToastItem[]; onDismiss: (id:
           const timer = setTimeout(() => {
             timers.current.delete(row.item.id)
             setRows((live) => live.filter((entry) => entry.item.id !== row.item.id))
-          }, TOAST_EXIT_MS)
+          }, TOAST_EXIT_MS + EXIT_FALLBACK_MARGIN_MS)
           timers.current.set(row.item.id, timer)
         }
         return { item: row.item, leaving: true, fresh: row.fresh }
@@ -429,6 +482,7 @@ export function ToastStack(props: { items: readonly ToastItem[]; onDismiss: (id:
       leaving: row.leaving,
       fresh: row.fresh,
       onDismiss: props.onDismiss,
+      onExitEnd: () => { removeRow(row.item.id) },
     })),
   )
 }

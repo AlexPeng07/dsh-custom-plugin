@@ -98,9 +98,9 @@ describe('Dialog interaction contract', () => {
 })
 
 function PresenceProbe({ open }: { open: boolean }): React.ReactElement | null {
-  const { mounted, state } = usePresence(open, 160)
+  const { mounted, state, onAnimationEnd } = usePresence(open, 160)
   if (!mounted) return null
-  return React.createElement('div', { id: 'presence', 'data-state': state }, 'shown')
+  return React.createElement('div', { id: 'presence', 'data-state': state, onAnimationEnd }, 'shown')
 }
 
 describe('usePresence and ToastStack exit timers', () => {
@@ -113,20 +113,40 @@ describe('usePresence and ToastStack exit timers', () => {
     document.body.innerHTML = ''
   })
 
-  it('keeps usePresence mounted through the exit window, then unmounts', () => {
+  it('keeps usePresence mounted through the exit window, then unmounts on the fallback timer', () => {
     const view = mount(() => React.createElement(PresenceProbe, { open: true }))
     expect(view.container.querySelector('#presence')?.getAttribute('data-state')).toBe('open')
     view.rerender(React.createElement(PresenceProbe, { open: false }))
     const node = view.container.querySelector('#presence')
     expect(node?.getAttribute('data-state')).toBe('closed')
-    act(() => { vi.advanceTimersByTime(159) })
+    act(() => { vi.advanceTimersByTime(399) })
     expect(view.container.querySelector('#presence')).not.toBeNull()
     act(() => { vi.advanceTimersByTime(1) })
     expect(view.container.querySelector('#presence')).toBeNull()
     act(() => { view.root.unmount() })
   })
 
-  it('keeps dismissed toasts mounted for their exit timer', () => {
+  // jsdom exposes no AnimationEvent, so React 18 registers the prefixed event
+  // name there; a real browser uses `animationend`. Dispatch both so the test
+  // exercises the handler under either mapping.
+  const fireAnimationEnd = (node: Element | null): void => {
+    if (node === null) return
+    node.dispatchEvent(new Event('animationend', { bubbles: true }))
+    node.dispatchEvent(new Event('webkitAnimationEnd', { bubbles: true }))
+  }
+
+  it('unmounts as soon as the exit animationend fires, ignoring bubbled child animations', () => {
+    const view = mount(() => React.createElement(PresenceProbe, { open: true }))
+    // The opening animation's animationend must not unmount the surface.
+    act(() => { fireAnimationEnd(view.container.querySelector('#presence')) })
+    expect(view.container.querySelector('#presence')).not.toBeNull()
+    view.rerender(React.createElement(PresenceProbe, { open: false }))
+    act(() => { fireAnimationEnd(view.container.querySelector('#presence')) })
+    expect(view.container.querySelector('#presence')).toBeNull()
+    act(() => { view.root.unmount() })
+  })
+
+  it('keeps dismissed toasts mounted until their exit animation ends', () => {
     const onDismiss = vi.fn()
     const first = { id: 1, text: '已保存', kind: 'info', action: null }
     const view = mount(() => React.createElement(ToastStack, { items: [first], onDismiss }))
@@ -134,7 +154,19 @@ describe('usePresence and ToastStack exit timers', () => {
     view.rerender(React.createElement(ToastStack, { items: [], onDismiss }))
     const leaving = view.container.querySelector('.vx-toast')
     expect(leaving?.getAttribute('data-state')).toBe('closed')
-    act(() => { vi.advanceTimersByTime(160) })
+    act(() => { vi.advanceTimersByTime(399) })
+    expect(view.container.querySelectorAll('.vx-toast')).toHaveLength(1)
+    act(() => { vi.advanceTimersByTime(1) })
+    expect(view.container.querySelectorAll('.vx-toast')).toHaveLength(0)
+    act(() => { view.root.unmount() })
+  })
+
+  it('removes a leaving toast on its exit animationend before the fallback timer', () => {
+    const onDismiss = vi.fn()
+    const first = { id: 1, text: '已保存', kind: 'info', action: null }
+    const view = mount(() => React.createElement(ToastStack, { items: [first], onDismiss }))
+    view.rerender(React.createElement(ToastStack, { items: [], onDismiss }))
+    act(() => { fireAnimationEnd(view.container.querySelector('.vx-toast')) })
     expect(view.container.querySelectorAll('.vx-toast')).toHaveLength(0)
     act(() => { view.root.unmount() })
   })

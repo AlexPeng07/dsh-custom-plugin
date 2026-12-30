@@ -14,10 +14,13 @@ import { noiseDataUrl } from './glass/glass-tokens.ts'
 
 export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design system. */
 /* Pointer light coordinates are registered so their 140/120ms interpolation
-   works as a pure CSS transition (no per-frame JS loop). */
-@property --vx-light-x { syntax: '<length-percentage>'; inherits: false; initial-value: 50%; }
-@property --vx-light-y { syntax: '<length-percentage>'; inherits: false; initial-value: 0%; }
-@property --vx-light-angle { syntax: '<angle>'; inherits: false; initial-value: 140deg; }
+   works as a pure CSS transition (no per-frame JS loop). They must inherit:
+   the highlight and rim pseudo-elements read them from their originating
+   surface, and inherits: false froze every ::before/::after at 50% / 0%
+   (the engine's inline values never reached the pseudo). */
+@property --vx-light-x { syntax: '<length-percentage>'; inherits: true; initial-value: 50%; }
+@property --vx-light-y { syntax: '<length-percentage>'; inherits: true; initial-value: 0%; }
+@property --vx-light-angle { syntax: '<angle>'; inherits: true; initial-value: 140deg; }
 /* Motion tokens live on the document root, not on .vx-root: the settings page
    and the dialogs/toasts it owns render outside our overlay layer, and an
    undefined custom property invalidates the whole animation shorthand there. */
@@ -1272,7 +1275,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 }
 .vx-preset-group-label {
   margin: 6px 0 2px;
-  font-size: 11px;
+  font-size: var(--dsw-font-xxxs-11-font-size, 11px);
   letter-spacing: .04em;
   color: var(--dsw-alias-label-tertiary, #979da6);
 }
@@ -1777,7 +1780,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   width: min(520px, 100%);
   pointer-events: auto;
   border: none;
-  border-radius: 20px;
+  border-radius: var(--dsw-radius-xl, 20px);
   animation: vx-dialog-in var(--vx-dur-dialog) var(--vx-ease-out);
 }
 .vx-dialog[data-state='closed'] { animation: vx-dialog-out .16s var(--vx-ease-in) forwards; }
@@ -1868,7 +1871,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   flex-direction: column;
   overflow: hidden;
   padding: 0;
-  border-radius: 16px;
+  border-radius: var(--dsw-radius-lg, 16px);
   scrollbar-width: thin;
   scrollbar-color: var(--dsh-scrollbar-thumb, rgba(0, 0, 0, .2)) transparent;
 }
@@ -1876,8 +1879,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-popover[data-state='closed'] { animation: vx-pop-out var(--vx-dur-close) var(--vx-ease-in) forwards; }
 /* Liquid rounds floating surfaces slightly more than frost: the new radii are
    liquid-only so frost keeps main's 16px popover / 20px dialog geometry. */
-.vx-liquid .vx-popover { border-radius: 18px; }
-.vx-liquid .vx-dialog { border-radius: 22px; }
+.vx-liquid .vx-popover { border-radius: calc(var(--dsw-radius-lg, 16px) + 2px); }
+.vx-liquid .vx-dialog { border-radius: calc(var(--dsw-radius-xl, 20px) + 2px); }
 /* A scale animation distorts an SVG backdrop filter's coordinate space. Liquid
    cards slide/fade instead of scaling so the refraction stays aligned while
    the card enters. */

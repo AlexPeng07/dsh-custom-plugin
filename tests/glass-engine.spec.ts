@@ -18,6 +18,7 @@ class GlassStyle {
 }
 
 class GlassElement {
+  readonly nodeType = 1
   readonly attrs = new Map<string, string>()
   readonly classes = new Set<string>()
   readonly style = new GlassStyle()
@@ -539,6 +540,32 @@ describe('glass engine performance guards', () => {
     observer.callback([{ type: 'childList', target: doc.body, addedNodes: [{ nodeType: 1 }], removedNodes: [] }])
     vi.advanceTimersByTime(1000)
     expect(qsa).not.toHaveBeenCalled()
+    disposeGlassDocument(doc as never)
+  })
+
+  it('scans a newly inserted plugin overlay on the next frame instead of waiting for the mutation throttle', () => {
+    installHTMLElement()
+    ;(globalThis as { MutationObserver?: unknown }).MutationObserver = FakeMutationObserver
+    ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = FakeResizeObserver
+    FakeMutationObserver.instances = []
+    FakeResizeObserver.instances = []
+    const doc = new GlassDocument()
+    const queued: Array<() => void> = []
+    doc.defaultView.requestAnimationFrame = (cb: () => void): number => { queued.push(cb); return queued.length }
+    doc.defaultView.cancelAnimationFrame = () => {}
+    syncGlassDocument(doc as never, { liquid: true, fills: [], dark: false, hostSurfaces: false })
+    const observer = FakeMutationObserver.instances[0]
+    const popover = new GlassElement(doc, 'div').addClass('vx-popover')
+    popover.setRect(200, 160, 100, 100)
+    doc.body.appendChild(popover)
+    doc.hitStack = [popover]
+    observer.callback([{ type: 'childList', target: doc.body, addedNodes: [popover], removedNodes: [] }])
+    // The throttled pass has not run yet, but the next-frame pass is queued.
+    expect(popover.style.getPropertyValue('backdrop-filter')).toBe('')
+    expect(queued.length).toBe(1)
+    queued[0]!()
+    expect(popover.style.getPropertyValue('backdrop-filter')).toContain('url(#')
+    expect(popover.getAttribute('data-vx-glass-mode')).toBe('liquid')
     disposeGlassDocument(doc as never)
   })
 
