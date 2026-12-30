@@ -198,10 +198,18 @@ daily token usage.
   conversation overlays never inherit them; dark and frost are untouched.
   Never bring back `#33383f` global darkening, 3.5px strokes or white scrim
   blocks.
-- `.vx-popover` keeps frost's 16px radius and `.vx-dialog` frost's 20px radius
-  in `styles.ts`; the liquid-only overrides are 18px / 22px under `.vx-liquid`.
-  The radius is also the liquid filter's geometry input, so losing it produces
-  a square card and an `r0` lens (found live).
+- Geometry follows the host semantic radius scale in both materials
+  (2026-12-30): `.vx-settings-page` uses `--dsw-radius-panel` (28px) with 24px
+  padding, `.vx-card` uses `--dsw-radius-xl` (20px) with 16px padding, and
+  `.vx-settings-nav-item` / `.vx-list-item` / `.vx-prompt-row` /
+  `.vx-folder-head` / `.vx-item-row` use `--dsw-radius-md` (12px).
+  `.vx-popover` uses `--dsw-radius-lg` (16px) and `.vx-dialog` uses
+  `--dsw-radius-panel` (28px) in both materials; the old liquid-only +2px
+  overrides are gone. The popover radius is also the liquid filter's geometry
+  input, so losing it produces a square card and an `r0` lens (found live).
+  The host's own settings structure is panel 28 / options padding 24 / card 20,
+  which is not strictly `R_outer = R_inner + gap`; forcing 44px or 4px corners
+  was rejected as visually worse.
 - **At most two surfaces may carry a displacement filter at once, and they may
   not overlap.** Measured in headless Edge: two simultaneous SVG-filtered
   backdrops composite fine; a third stops frame production outright
@@ -334,8 +342,9 @@ daily token usage.
   fixed base day `2026-12-20`, normalizes `YYYY-MM-DD` / `YYYY/MM/DD` / `MM-DD`
   dates as a fallback, and rewrites only the export-done
   `N 字节 · 已开始下载` line to `<BYTES>` (Mermaid engine byte sizes stay
-  real), so the 30-state baseline is date- and machine-independent. Frost never gets the marker
-  and keeps main's radii (popover 16px / dialog 20px); liquid uses 18px / 22px.
+  real), so the 30-state baseline is date- and machine-independent. Frost never gets the marker;
+  both materials share the host-aligned radii (popover 16px / dialog 28px,
+  settings page 28px / card 20px / nav and list rows 12px).
   Settings cards carry no diagonal sweep in either material (static rim, top
   thin light and bevel stay). Settings page under SwiftShader is ~54–56fps in
   both materials (baseline limitation, not a blocker).

@@ -1317,7 +1317,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 /* ---------- cards ---------- */
 .vx-card {
   background: var(--dsw-alias-bg-layer-3, var(--dsw-alias-settings-card-fill, #fff));
-  border-radius: var(--dsw-radius-lg, 16px);
+  border-radius: var(--dsw-radius-xl, 20px);
   box-shadow: 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
   padding: 16px;
 }
@@ -1333,8 +1333,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   width: 100%;
   max-width: 980px;
   box-sizing: border-box;
-  padding: 16px;
-  border-radius: 22px;
+  padding: 24px;
+  border-radius: var(--dsw-radius-panel, 28px);
 }
 /* Grouped content inside the sheet: transparent groups, separated by a
    hairline. Liquid gives them a glass-pane read — a confidently translucent
@@ -1605,7 +1605,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   border: none;
   background: transparent;
   color: var(--dsw-alias-label-primary, #1b1b1c);
-  border-radius: var(--dsw-radius-sm, 8px);
+  border-radius: var(--dsw-radius-md, 12px);
   padding: 6px 8px;
   font-family: inherit;
   font-size: var(--dsw-font-xs-13-font-size, 13px);
@@ -1648,7 +1648,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   gap: 5px;
   align-items: center;
   padding: 4px 4px;
-  border-radius: var(--dsw-radius-sm, 8px);
+  border-radius: var(--dsw-radius-md, 12px);
   cursor: grab;
   transition: background-color var(--ds-transition-duration-fast, .1s) var(--vx-ease);
 }
@@ -1681,7 +1681,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   gap: 5px;
   align-items: center;
   padding: 3px 4px;
-  border-radius: var(--dsw-radius-sm, 8px);
+  border-radius: var(--dsw-radius-md, 12px);
 }
 .vx-item-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06)); }
 .vx-item-name {
@@ -1780,7 +1780,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   width: min(520px, 100%);
   pointer-events: auto;
   border: none;
-  border-radius: var(--dsw-radius-xl, 20px);
+  border-radius: var(--dsw-radius-panel, 28px);
   animation: vx-dialog-in var(--vx-dur-dialog) var(--vx-ease-out);
 }
 .vx-dialog[data-state='closed'] { animation: vx-dialog-out .16s var(--vx-ease-in) forwards; }
@@ -1877,11 +1877,9 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 }
 .vx-popover[data-state='open'] { animation: vx-pop-in var(--vx-dur-pop) var(--vx-ease-out); }
 .vx-popover[data-state='closed'] { animation: vx-pop-out var(--vx-dur-close) var(--vx-ease-in) forwards; }
-/* Liquid rounds floating surfaces slightly more than frost: the new radii are
-   liquid-only so frost keeps main's 16px popover / 20px dialog geometry. */
-.vx-liquid .vx-popover { border-radius: calc(var(--dsw-radius-lg, 16px) + 2px); }
-.vx-liquid .vx-dialog { border-radius: calc(var(--dsw-radius-xl, 20px) + 2px); }
-/* A scale animation distorts an SVG backdrop filter's coordinate space. Liquid
+/* Floating surfaces follow the host geometry in both materials: popovers use
+   the host menu radius (lg 16px) and dialogs the host modal radius (panel 28px).
+   A scale animation distorts an SVG backdrop filter's coordinate space. Liquid
    cards slide/fade instead of scaling so the refraction stays aligned while
    the card enters. */
 .vx-liquid .vx-popover[data-state='open'] { animation-name: vx-pop-in-liquid; }
@@ -1912,7 +1910,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-primary, #1b1b1c);
   font-family: inherit;
   padding: 6px 8px;
-  border-radius: var(--dsw-radius-sm, 8px);
+  border-radius: var(--dsw-radius-md, 12px);
   cursor: pointer;
   transition: background-color var(--ds-transition-duration-fast, .1s) var(--vx-ease);
 }
@@ -1977,7 +1975,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-secondary, #61666b);
   font-family: inherit;
   font-size: var(--dsw-font-xs-13-font-size, 13px);
-  border-radius: var(--dsw-radius-sm, 8px);
+  border-radius: var(--dsw-radius-md, 12px);
   padding: 6px 10px;
   cursor: pointer;
   display: flex;

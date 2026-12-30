@@ -246,10 +246,9 @@ describe('STATIC_CSS invariants', () => {
     // The base rule keeps the layout only; the material comes from the shared
     // rule above, which is why no fill is declared here.
     expect(dialog?.body).not.toContain('background:')
-    // Frost keeps main's 20px dialog radius through the host xl token; only
-    // liquid rounds +2px.
-    expect(dialog?.body).toContain('border-radius: var(--dsw-radius-xl, 20px)')
-    expect(all.find((r) => r.selector === '.vx-liquid .vx-dialog')?.body).toContain('border-radius: calc(var(--dsw-radius-xl, 20px) + 2px)')
+    // Dialogs follow the host Modal radius (panel 28px) in both materials.
+    expect(dialog?.body).toContain('border-radius: var(--dsw-radius-panel, 28px)')
+    expect(STATIC_CSS).not.toContain('calc(var(--dsw-radius-xl')
     const mask = all.find((r) => r.selector === '.vx-dialog-mask')
     expect(mask?.body).toContain('var(--dsw-alias-bg-mask-1')
     expect(mask?.body).not.toContain('backdrop-filter')
@@ -302,6 +301,19 @@ describe('STATIC_CSS invariants', () => {
     expect(STATIC_CSS).toContain("@property --vx-light-angle { syntax: '<angle>'; inherits: true; initial-value: 140deg; }")
   })
 
+  it('aligns settings/card/nav/list geometry with the host semantic tokens', () => {
+    const page = all.find((r) => r.selector === '.vx-settings-page')
+    expect(page?.body).toContain('border-radius: var(--dsw-radius-panel, 28px)')
+    expect(page?.body).toContain('padding: 24px')
+    const card = all.find((r) => r.selector === '.vx-card')
+    expect(card?.body).toContain('border-radius: var(--dsw-radius-xl, 20px)')
+    expect(card?.body).toContain('padding: 16px')
+    expect(all.find((r) => r.selector === '.vx-settings-nav-item')?.body).toContain('border-radius: var(--dsw-radius-md, 12px)')
+    for (const selector of ['.vx-list-item', '.vx-prompt-row', '.vx-folder-head', '.vx-item-row']) {
+      expect(all.find((r) => r.selector === selector)?.body, selector).toContain('border-radius: var(--dsw-radius-md, 12px)')
+    }
+  })
+
   it('honours prefers-reduced-motion and freezes the liquid highlight', () => {
     expect(STATIC_CSS).toContain('@media (prefers-reduced-motion: reduce)')
     expect(STATIC_CSS).toContain('animation: none !important')
@@ -314,11 +326,11 @@ describe('STATIC_CSS invariants', () => {
     const popover = all.find((r) => r.selector === '.vx-popover')
     expect(popover?.body).toContain('display: flex')
     expect(popover?.body).toContain('overflow: hidden')
-    // Frost keeps main's 16px popover radius through the host lg token; liquid
-    // rounds +2px. The radius also feeds the liquid filter's geometry, so
-    // losing it produced a square card and an r0 lens on the live Desktop host.
+    // Popovers follow the host menu radius (lg 16px) in both materials. The
+    // radius also feeds the liquid filter's geometry, so losing it produced a
+    // square card and an r0 lens on the live Desktop host.
     expect(popover?.body).toContain('border-radius: var(--dsw-radius-lg, 16px)')
-    expect(all.find((r) => r.selector === '.vx-liquid .vx-popover')?.body).toContain('border-radius: calc(var(--dsw-radius-lg, 16px) + 2px)')
+    expect(STATIC_CSS).not.toContain('calc(var(--dsw-radius-lg')
     expect(all.find((r) => r.selector === '.vx-pop-head')?.body).toContain('padding: 12px 14px 6px')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('overflow: auto')
     expect(all.find((r) => r.selector === '.vx-pop-body')?.body).toContain('padding: 4px 14px 10px')

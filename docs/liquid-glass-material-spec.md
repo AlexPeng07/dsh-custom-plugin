@@ -208,4 +208,5 @@ background: conic-gradient(from var(--vx-light-angle, 0deg) at 50% 42%,
 - 生产选择器与角色由 `src/client/glass/host-surfaces.ts` 的 `PLUGIN_SURFACE_MANIFEST` 和 `src/client/glass/glass-policy.ts` 的 `pluginSurfaceRole` / `pluginSurfacePolicy` 驱动；`tests/surface-manifest.spec.ts` 锁定 manifest、policy 与 `styles.ts` 生产规则不漂移。
 - 插件自有表面统一为：base（设置页底）、raised（卡片 / 输入 / 小按钮 / composer）、floating（popover / dialog / toast）、flat（列表行 / 表格 / 空状态）。raised 插件表面补静态方向性 rim、顶部薄光与 bevel；列表行保持平面并用合成 opacity hover。
 - 宿主 composer 例外见 §3.0：`[data-composer-card]` 只保留宿主 `--dsw-menu-backdrop-filter`，不新增 inline filter 或 lens；`[data-composer-seat]` 始终 `backdrop-filter: none`。
-- 实机审计、前后截图、性能与 canary 结果在 `docs/liquid-glass/composer-material/` 与 `docs/liquid-glass/coverage.json`。
+- 几何对齐（2026-12-30）：设置页 `--dsw-radius-panel`（28px）+ padding 24；设置卡片 `--dsw-radius-xl`（20px）+ padding 16；导航项与列表行 `--dsw-radius-md`（12px）；popover `--dsw-radius-lg`（16px）；dialog `--dsw-radius-panel`（28px），雾面与液态一致，旧液态 +2px 圆角覆盖已移除。宿主自身设置结构为 panel 28 / options padding 24 / card 20，并非严格 `R_outer = R_inner + gap`（严格共心需 44px 外角或 4px 内角，观感更差），因此按宿主实际几何对齐而非强行共心。
+- 实机审计、前后截图、性能与 canary 结果在 `docs/liquid-glass/composer-material/` 与 `docs/liquid-glass/coverage.json`；本轮几何对齐的前后截图与实测值在 `docs/liquid-glass/polish-round2/`。

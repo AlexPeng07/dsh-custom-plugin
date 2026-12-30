@@ -9,28 +9,31 @@
  * because "turning glass on changes nothing" is a pixel claim and cannot be
  * settled by reading CSS.
  *
- * Usage: `node scripts/glass-visual.mjs [outDir]` (default `F:/tmp/glass-visual`).
+ * Usage: `node scripts/glass-visual.mjs [outDir]` (default `<os tmpdir>/glass-visual`).
  * Requires msedge.exe / chrome.exe (or SMOKE_BROWSER).
  * @module dsh-custom-plugin/scripts/glass-visual
  */
 
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { delimiter } from 'node:path'
 import ts from 'typescript'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const outDir = resolve(process.argv[2] ?? 'F:/tmp/glass-visual')
+const outDir = resolve(process.argv[2] ?? join(tmpdir(), 'glass-visual'))
 mkdirSync(outDir, { recursive: true })
 
 /** Modules the page imports, in dependency order. */
 const MODULES = [
+  'client/shared/color',
   'client/palette',
   'client/glass/glass-tokens',
   'client/glass/liquid-filter',
   'client/glass/host-surfaces',
+  'client/glass/glass-policy',
   'client/glass/glass-engine',
   'client/glass/ambient',
   'client/styles',
