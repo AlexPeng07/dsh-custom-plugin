@@ -37152,7 +37152,7 @@
                                           "data-state": "open",
                                           "data-vx-glass-mode": "frost",
                                           "role": "dialog",
-                                          "style": "left: 8px; top: 534px; width: 300px; max-height: 732px; transform-origin: left bottom; --vx-pop-shift: 6px; max-width: calc(-16px + 100vw);"
+                                          "style": "left: 8px; top: 530px; width: 300px; max-height: 732px; transform-origin: left bottom; --vx-pop-shift: 6px; max-width: calc(-16px + 100vw);"
                                         },
                                         "children": [
                                           {
@@ -47978,7 +47978,7 @@
                                           "data-state": "open",
                                           "data-vx-glass-mode": "frost",
                                           "role": "dialog",
-                                          "style": "left: 8px; top: 534px; width: 300px; max-height: 732px; transform-origin: left bottom; --vx-pop-shift: 6px; max-width: calc(-16px + 100vw);"
+                                          "style": "left: 8px; top: 530px; width: 300px; max-height: 732px; transform-origin: left bottom; --vx-pop-shift: 6px; max-width: calc(-16px + 100vw);"
                                         },
                                         "children": [
                                           {
@@ -101625,7 +101625,7 @@
                                                 "children": [
                                                   {
                                                     "attributes": {
-                                                      "aria-activedescendant": "vx-cmd-2",
+                                                      "aria-activedescendant": "vx-cmd-3",
                                                       "aria-controls": "vx-command-list",
                                                       "aria-expanded": "true",
                                                       "class": "vx-input vx-command-input",
@@ -101717,8 +101717,8 @@
                                                       },
                                                       {
                                                         "attributes": {
-                                                          "aria-selected": "true",
-                                                          "class": "vx-list-item vx-command-item on",
+                                                          "aria-selected": "false",
+                                                          "class": "vx-list-item vx-command-item",
                                                           "id": "vx-cmd-2",
                                                           "role": "option",
                                                           "type": "button"
@@ -101747,8 +101747,8 @@
                                                       },
                                                       {
                                                         "attributes": {
-                                                          "aria-selected": "false",
-                                                          "class": "vx-list-item vx-command-item",
+                                                          "aria-selected": "true",
+                                                          "class": "vx-list-item vx-command-item on",
                                                           "id": "vx-cmd-3",
                                                           "role": "option",
                                                           "type": "button"

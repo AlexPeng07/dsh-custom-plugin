@@ -6,6 +6,7 @@ import {
   SCENE_CHUNK_DEPS,
   SCENE_SHARED_CHUNKS,
   createSceneModuleLoader,
+  createScenePrefetcher,
   importSceneModule,
   preloadSceneChunks,
   sceneChunkFile,
@@ -55,6 +56,32 @@ describe('scene chunk manifest and registration', () => {
       if (kind === 'ink') expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core])
     }
     expect(DEFAULT_SCENE_CHUNK).toBe('./client.sharks.js')
+  })
+
+  it('prefetches the default scene chunk best-effort, dedupes and retries failures', async () => {
+    let preloads = 0
+    let imports = 0
+    const prefetch = createScenePrefetcher({
+      preload: async () => { preloads++ },
+      importScene: async () => { imports++; return sceneModule('sharks') },
+    })
+    await Promise.all([prefetch(), prefetch('sharks')])
+    await prefetch('sharks')
+    expect(preloads).toBe(1)
+    expect(imports).toBe(1)
+
+    let attempts = 0
+    const retrying = createScenePrefetcher({
+      preload: async () => {},
+      importScene: async () => {
+        attempts++
+        if (attempts === 1) throw new Error('offline')
+        return sceneModule('sharks')
+      },
+    })
+    await expect(retrying('sharks')).resolves.toBeUndefined()
+    await expect(retrying('sharks')).resolves.toBeUndefined()
+    expect(attempts).toBe(2)
   })
 
   it('keeps scene chunks out of entry deps and declares chunk deps from imports', () => {

@@ -94,7 +94,7 @@ export function createOverlayRootWiring(deps: OverlayRootWiringDeps): OverlayRoo
       if (w !== null && w.matchMedia !== undefined && w.matchMedia('(prefers-color-scheme: dark)').matches) return true
       return false
     }
-    React.useEffect(() => { void loadCfg() }, [])
+    React.useEffect(() => { if (!booted) void loadCfg() }, [])
     React.useEffect(() => {
       const d = typeof document !== 'undefined' ? document : null
       if (d === null) return

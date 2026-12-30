@@ -117,10 +117,25 @@ export async function preloadSceneChunks(preset: ScenePreset): Promise<void> {
   for (const file of files) await require.async(file)
 }
 
+const importedSceneModules = new Map<ScenePreset, Promise<SceneModule>>()
+
 /** Dynamic imports of the 17 scene chunks. Rolldown turns each branch into a
  * `client.<name>.js` chunk in the split build; the single-file build inlines
- * them into `client.js`. */
+ * them into `client.js`. The promise is cached at module scope so a prefetch
+ * performed during boot is reused by the later backdrop build (host
+ * `require.async` implementations are not guaranteed to memoize). */
 export function importSceneModule(preset: ScenePreset): Promise<SceneModule> {
+  const cached = importedSceneModules.get(preset)
+  if (cached !== undefined) return cached
+  const task = importSceneModuleUncached(preset)
+  importedSceneModules.set(preset, task)
+  task.catch(() => {
+    if (importedSceneModules.get(preset) === task) importedSceneModules.delete(preset)
+  })
+  return task
+}
+
+function importSceneModuleUncached(preset: ScenePreset): Promise<SceneModule> {
   switch (preset) {
     case 'sharks': return import('./scenes/sharks.ts')
     case 'jellyfish': return import('./scenes/jellyfish.ts')
@@ -140,6 +155,65 @@ export function importSceneModule(preset: ScenePreset): Promise<SceneModule> {
     case 'city': return import('./scenes/city.ts')
     case 'servers': return import('./scenes/servers.ts')
   }
+}
+
+/** Injectable dependencies for {@link createScenePrefetcher}. */
+export interface ScenePrefetchDeps {
+  readonly preload: (preset: ScenePreset) => Promise<void>
+  readonly importScene: (preset: ScenePreset) => Promise<SceneModule>
+}
+
+export type ScenePrefetcher = (preset?: ScenePreset) => Promise<void>
+
+/**
+ * Best-effort warmup for the default scene chunk while the config read and
+ * shell boot are still in flight. It never mounts a layer or reports a
+ * diagnostic: a background-off or offline boot must not show a side effect or
+ * error. Failures are swallowed and not cached, so the real load path can
+ * still diagnose/retry later.
+ */
+export function createScenePrefetcher(options: ScenePrefetchDeps): ScenePrefetcher {
+  const warmed = new Set<ScenePreset>()
+  const inflight = new Map<ScenePreset, Promise<void>>()
+  return (preset: ScenePreset = 'sharks'): Promise<void> => {
+    if (warmed.has(preset)) return Promise.resolve()
+    const existing = inflight.get(preset)
+    if (existing !== undefined) return existing
+    const task = (async () => {
+      // Best-effort: run both warmups together so a host that resolves chunk
+      // deps from registration metadata (dsh 0.3+) fetches core and the scene
+      // in parallel. Older hosts may reject the scene request before core is
+      // registered; allSettled swallows that and the real loader still runs
+      // the ordered preload path.
+      const results = await Promise.allSettled([options.preload(preset), options.importScene(preset)])
+      if (results.every((result) => result.status === 'fulfilled')) warmed.add(preset)
+    })().catch(() => { /* best effort warmup */ }).finally(() => {
+      if (inflight.get(preset) === task) inflight.delete(preset)
+    })
+    inflight.set(preset, task)
+    return task
+  }
+}
+
+/** Default-instance prefetch used by the background runtime. */
+export const prefetchSceneChunk = createScenePrefetcher({
+  preload: preloadSceneChunks,
+  importScene: importSceneModule,
+})
+
+let corePrefetch: Promise<void> | null = null
+
+/**
+ * Warm the shared scene core while the config read is in flight. Every scene
+ * needs this chunk, so it never violates the on-demand contract of the scene
+ * chunks themselves. Failures are swallowed and not cached.
+ */
+export function prefetchSceneCore(): Promise<void> {
+  if (corePrefetch !== null) return corePrefetch
+  corePrefetch = preloadSceneChunks('sharks')
+    .catch(() => { /* best effort warmup */ })
+    .finally(() => { corePrefetch = null })
+  return corePrefetch
 }
 
 export function errorText(error: unknown): string {

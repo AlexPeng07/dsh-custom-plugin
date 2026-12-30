@@ -314,6 +314,86 @@ describe('STATIC_CSS invariants', () => {
     }
   })
 
+  it('maps plugin control heights to the host selector/input/small-button semantics', () => {
+    // Host: primary/secondary button 36px, small button 28px, text input 32px,
+    // dropdown selector 36px, row action 24px, compact toggle 28px. Inputs are
+    // content-box in UA CSS, so the explicit border-box is what makes the
+    // rendered height match the host (42px -> 32px).
+    const button = all.find((r) => r.selector === '.vx-button')
+    expect(button?.body).toContain('box-sizing: border-box')
+    expect(button?.body).toContain('min-height: 36px')
+    expect(button?.body).toContain('padding: 0 14px')
+    expect(all.find((r) => r.selector === '.vx-button-sm')?.body).toContain('min-height: 28px')
+    expect(all.find((r) => r.selector === '.vx-button-sm')?.body).toContain('padding: 0 10px')
+    const input = all.find((r) => r.selector === '.vx-input')
+    expect(input?.body).toContain('box-sizing: border-box')
+    expect(input?.body).toContain('min-height: 32px')
+    expect(all.find((r) => r.selector === '.vx-select')?.body).toContain('min-height: 36px')
+    expect(all.find((r) => r.selector === '.vx-btn')?.body).toContain('min-height: 28px')
+    expect(all.find((r) => r.selector === '.vx-btn-sm')?.body).toContain('min-height: 24px')
+    expect(all.find((r) => r.selector === '.vx-segmented-item')?.body).toContain('min-height: 28px')
+    // Multi-line textarea keeps its previous rendered height (content-box).
+    expect(all.find((r) => r.selector === '.vx-textarea')?.body).toContain('box-sizing: content-box')
+  })
+
+  it('aligns control radii with the host semantic scale and the input padding to 0 10', () => {
+    // Host 0.3.0-rc.4: 36px button/select and 32px input/textarea use radius
+    // 12px; 28px buttons stay 8px; 24px inline actions stay in 4-8px.
+    const button = all.find((r) => r.selector === '.vx-button')
+    expect(button?.body).toContain('border-radius: var(--dsw-radius-md, 12px)')
+    const input = all.find((r) => r.selector === '.vx-input')
+    expect(input?.body).toContain('border-radius: var(--dsw-radius-md, 12px)')
+    expect(input?.body).toContain('padding: 0 10px')
+    // .vx-select and .vx-textarea inherit the 12px radius from .vx-input.
+    expect(all.find((r) => r.selector === '.vx-select')?.body).not.toContain('border-radius')
+    expect(all.find((r) => r.selector === '.vx-textarea')?.body).not.toContain('border-radius')
+    expect(all.find((r) => r.selector === '.vx-button-sm')?.body).toContain('border-radius: var(--dsw-radius-sm, 8px)')
+    expect(all.find((r) => r.selector === '.vx-icon-button')?.body).toContain('border-radius: var(--dsw-radius-sm, 8px)')
+    expect(all.find((r) => r.selector === '.vx-btn')?.body).toContain('border-radius: var(--dsw-radius-sm, 8px)')
+    // The 24px inline rename input inherits .vx-input, so it re-pins 8px.
+    const rename = all.find((r) => r.selector === '.vx-rename-input')
+    expect(rename?.body).toContain('border-radius: var(--dsw-radius-sm, 8px)')
+    expect(rename?.body).toContain('padding: 2px 6px')
+  })
+
+  it('aligns card stroke/shadow with the host settings card and keeps liquid material shadow', () => {
+    const card = all.find((r) => r.selector === '.vx-card')
+    expect(card?.body).toContain('box-sizing: border-box')
+    expect(card?.body).toContain('border: 1px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, .16))')
+    expect(card?.body).toContain('box-shadow: none')
+    expect(all.find((r) => r.selector === '.vx-settings-page.vx-glass-on .vx-card')?.body).toContain('box-shadow: none')
+    expect(all.find((r) => r.selector === '.vx-settings-page.vx-glass-off .vx-card')?.body).toContain('box-shadow: none')
+    // Liquid raised shadow is part of the material hierarchy (spec 3.0/3.3),
+    // so the host border is added without deleting the shadow/bevel.
+    const liquidCard = all.find((r) => r.selector === '.vx-liquid .vx-settings-page.vx-glass-on .vx-card')
+    expect(liquidCard?.body).toContain('box-shadow: var(--vx-liquid-card-shadow)')
+  })
+
+  it('fades the host settings panel in with the host Modal timing and no displacement', () => {
+    expect(STATIC_CSS).toContain('@keyframes vx-host-settings-in { from { opacity: 0; } to { opacity: 1; } }')
+    expect(STATIC_CSS).toContain('animation: vx-host-settings-in var(--ds-transition-duration, .2s) var(--ds-ease-in-out, ease-in-out) both')
+    expect(STATIC_CSS).toContain("[role='dialog'][data-shortcut-modal='settings'],")
+    // The fade lives inside the no-preference media block, so reduced motion
+    // keeps the host panel un-animated (verified on the live host).
+    const noPref = STATIC_CSS.indexOf('@media (prefers-reduced-motion: no-preference)')
+    const anim = STATIC_CSS.indexOf('animation: vx-host-settings-in')
+    expect(noPref).toBeGreaterThan(-1)
+    expect(anim).toBeGreaterThan(noPref)
+  })
+
+  it('gates cold-start plugin UI and reveals it only under no-preference motion', () => {
+    expect(STATIC_CSS).toContain('html.vx-boot-pending .vx-root,')
+    expect(STATIC_CSS).toContain('html.vx-boot-pending .vx-foot-btn,')
+    expect(STATIC_CSS).toContain('html.vx-boot-pending .vx-header-btn,')
+    expect(STATIC_CSS).toContain('html.vx-boot-pending .vx-settings-page { opacity: 0 !important; pointer-events: none !important; }')
+    expect(STATIC_CSS).toContain('@keyframes vx-boot-reveal')
+    expect(STATIC_CSS).toContain('@media (prefers-reduced-motion: no-preference)')
+    expect(STATIC_CSS).toContain('html.vx-boot-reveal .vx-root,')
+    expect(STATIC_CSS).toContain('animation: vx-boot-reveal .14s var(--vx-ease-out) both')
+    expect(all.find((r) => r.selector === '.vx-bg')?.body).toContain('animation: vx-layer-in .18s var(--vx-ease-out)')
+    expect(all.find((r) => r.selector === '.vx-ambient')?.body).toContain('animation: vx-layer-in .18s var(--vx-ease-out)')
+  })
+
   it('honours prefers-reduced-motion and freezes the liquid highlight', () => {
     expect(STATIC_CSS).toContain('@media (prefers-reduced-motion: reduce)')
     expect(STATIC_CSS).toContain('animation: none !important')

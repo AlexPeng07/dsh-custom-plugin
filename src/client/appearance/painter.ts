@@ -51,6 +51,8 @@ export interface AppearancePainterDeps {
 
 export interface AppearancePainter {
   apply(): void
+  /** Warm the configured background scene chunk once the config is known. */
+  prefetchBackground(cfg: CustomPluginConfig): void
   /** Stop the calm-zone geometry observer/poll (also done by `dispose`). */
   stopBgFocusTracking(): void
   /** Revert every page-global side effect this painter installed. */
@@ -223,5 +225,5 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     bgRuntime.dispose()
   }
 
-  return { apply, stopBgFocusTracking: bgRuntime.stopFocusTracking, dispose }
+  return { apply, prefetchBackground: (cfg) => { bgRuntime.prefetch(cfg) }, stopBgFocusTracking: bgRuntime.stopFocusTracking, dispose }
 }

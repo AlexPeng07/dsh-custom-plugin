@@ -22,11 +22,13 @@ async function source(): Promise<string> {
 }
 
 describe('appearance and mermaid wiring', () => {
-  it('re-runs the appearance painter when the lagoon ink switch flips', async () => {
+  it('re-runs the appearance painter when the lagoon ink switch flips and releases the boot gate', async () => {
     const text = await source()
     const match = /React\.useEffect\(\(\) => \{ if \(booted\) applyAppearance\(\) \}, \[([^\]]+)\]\)/.exec(text)
     expect(match).not.toBeNull()
     expect(match![1]).toContain('cfg.bgLagoonInk')
+    expect(text).toContain('appearance.beginBootGate()')
+    expect(text).toContain('appearance.releaseBootGate()')
   })
 
   it('guards the late engine-ready scan and the disabled/cleanup paths', async () => {

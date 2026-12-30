@@ -44,6 +44,29 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-primary, #1b1b1c);
   -webkit-font-smoothing: antialiased;
 }
+/* Cold-start gate: keep plugin-owned UI (overlay root plus the surfaces
+   injected into host slots) transparent until applyAppearance() has installed
+   the user's material/palette, then reveal with an opacity-only fade (no
+   layout shift). A 500ms timeout releases the gate if the state read stalls;
+   reduced motion gets the release without the fade. */
+html.vx-boot-pending .vx-root,
+html.vx-boot-pending .vx-foot-btn,
+html.vx-boot-pending .vx-header-btn,
+html.vx-boot-pending .vx-balance-wrap,
+html.vx-boot-pending .vx-anchor,
+html.vx-boot-pending .vx-mmd-wrap,
+html.vx-boot-pending .vx-settings-page { opacity: 0 !important; pointer-events: none !important; }
+@keyframes vx-boot-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vx-layer-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.vx-boot-reveal .vx-root,
+  html.vx-boot-reveal .vx-foot-btn,
+  html.vx-boot-reveal .vx-header-btn,
+  html.vx-boot-reveal .vx-balance-wrap,
+  html.vx-boot-reveal .vx-anchor,
+  html.vx-boot-reveal .vx-mmd-wrap,
+  html.vx-boot-reveal .vx-settings-page { animation: vx-boot-reveal .14s var(--vx-ease-out) both; }
+}
 
 @keyframes vx-pop-in {
   from { opacity: 0; transform: translateY(var(--vx-pop-shift, 6px)) scale(.97); }
@@ -62,6 +85,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   to { opacity: 0; transform: translateY(calc(var(--vx-pop-shift, 6px) * .45)); }
 }
 @keyframes vx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vx-host-settings-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vx-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes vx-dialog-in {
   from { opacity: 0; transform: translateY(10px) scale(.975); }
@@ -94,6 +118,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   pointer-events: none;
   background: transparent;
   z-index: -1;
+  animation: vx-layer-in .18s var(--vx-ease-out);
 }
 .vx-bg > canvas {
   position: absolute;
@@ -675,6 +700,16 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   -webkit-backdrop-filter: var(--vx-host-filter);
   backdrop-filter: var(--vx-host-filter);
 }
+/* Host settings panel entry matches the host Modal primitive exactly:
+   modalEnter var(--ds-transition-duration) var(--ds-ease-in-out), opacity
+   only, no displacement. The fill/shadow/rim pre-rules above (and the
+   engine's fast pass for the rim tag) are already in place before the first
+   visible frame, so the fade never shows a bare/white panel. */
+@media (prefers-reduced-motion: no-preference) {
+  [role='dialog'][data-shortcut-modal='settings'] {
+    animation: vx-host-settings-in var(--ds-transition-duration, .2s) var(--ds-ease-in-out, ease-in-out) both;
+  }
+}
 /* ---------- plugin raised family (liquid only) ---------- */
 /* Composer: the host's official menu fill/blur tokens stay the single
    backdrop-filter source; the raised family layers a cool fill, a blurred
@@ -969,6 +1004,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  animation: vx-layer-in .18s var(--vx-ease-out);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1072,9 +1108,10 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: var(--dsw-radius-sm, 8px);
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--dsw-radius-md, 12px);
   border: 1px solid transparent;
   font-family: inherit;
   font-size: var(--dsw-font-xs-13-font-size, 13px);
@@ -1084,7 +1121,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   transition: background-color var(--ds-transition-duration-fast, .1s) var(--vx-ease), color var(--ds-transition-duration-fast, .1s) var(--vx-ease), border-color var(--ds-transition-duration-fast, .1s) var(--vx-ease);
 }
 .vx-button:disabled { opacity: .5; cursor: default; }
-.vx-button-sm { min-height: 26px; padding: 0 9px; font-size: var(--dsw-font-xxs-12-font-size, 12px); }
+.vx-button-sm { min-height: 28px; padding: 0 10px; border-radius: var(--dsw-radius-sm, 8px); font-size: var(--dsw-font-xxs-12-font-size, 12px); }
 .vx-button-block { width: 100%; }
 .vx-button-primary {
   background: var(--dsw-alias-button-primary-fill, #1b1b1c);
@@ -1137,6 +1174,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 /* Legacy text buttons kept for surfaces not yet migrated. */
 .vx-btn {
   pointer-events: auto;
+  box-sizing: border-box;
+  min-height: 28px;
   border: 1px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));
   background: var(--dsw-alias-interactive-bg-hover, rgba(38, 49, 72, .06));
   color: var(--dsw-alias-label-primary, #1b1b1c);
@@ -1158,7 +1197,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   color: var(--dsw-alias-label-primary, #1b1b1c);
 }
 .vx-btn:disabled { opacity: .5; cursor: default; }
-.vx-btn-sm { padding: 2px 8px; font-size: var(--dsw-font-xxxs-11-font-size, 11px); }
+.vx-btn-sm { min-height: 24px; padding: 2px 8px; font-size: var(--dsw-font-xxxs-11-font-size, 11px); }
 .vx-btn-danger {
   background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ec1313) 12%, transparent);
   border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ec1313) 45%, transparent);
@@ -1170,12 +1209,13 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 .vx-input {
   flex: 1;
   min-width: 0;
-  min-height: 30px;
+  box-sizing: border-box;
+  min-height: 32px;
   border: 1px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, .1));
   background: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-3, #fff));
   color: var(--dsw-alias-label-primary, #1b1b1c);
-  border-radius: var(--dsw-radius-sm, 8px);
-  padding: 5px 10px;
+  border-radius: var(--dsw-radius-md, 12px);
+  padding: 0 10px;
   font-family: inherit;
   font-size: var(--dsw-font-xs-13-font-size, 13px);
 }
@@ -1227,7 +1267,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 26px;
+  min-height: 28px;
   padding: 0 10px;
   border: none;
   border-radius: calc(var(--dsw-radius-sm, 8px) - 2px);
@@ -1316,9 +1356,11 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
 /* ---------- cards ---------- */
 .vx-card {
+  box-sizing: border-box;
   background: var(--dsw-alias-bg-layer-3, var(--dsw-alias-settings-card-fill, #fff));
+  border: 1px solid var(--dsw-alias-settings-card-stroke, rgba(0, 0, 0, .16));
   border-radius: var(--dsw-radius-xl, 20px);
-  box-shadow: 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
+  box-shadow: none;
   padding: 16px;
 }
 /* Settings sheet: one material plane. The material variables decide frost /
@@ -1346,15 +1388,11 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   background: rgba(255, 255, 255, .16);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .5),
-    inset 0 0 0 .5px rgba(255, 255, 255, .3);
+  box-shadow: none;
 }
 .vx-dark .vx-settings-page.vx-glass-on .vx-card {
   background: rgba(255, 255, 255, .05);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .12),
-    inset 0 0 0 .5px rgba(255, 255, 255, .1);
+  box-shadow: none;
 }
 /* Liquid settings cards are raised glass panes: fill + 1.25px linear top light
    live on a blurred ::before so the boundary feathers over 4–6px; the shadow
@@ -1401,7 +1439,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: inset 0 0 0 .5px var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3, rgba(0, 0, 0, .12)));
+  box-shadow: none;
 }
 .vx-card-head {
   display: flex;
@@ -1641,7 +1679,7 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
 /* ---------- folders ---------- */
 .vx-folder-list { display: flex; flex-direction: column; gap: 2px; }
-.vx-rename-input { flex: 1; min-width: 0; min-height: 24px; padding: 2px 6px; font-size: var(--dsw-font-xxs-12-font-size, 12px); }
+.vx-rename-input { flex: 1; min-width: 0; min-height: 24px; padding: 2px 6px; border-radius: var(--dsw-radius-sm, 8px); font-size: var(--dsw-font-xxs-12-font-size, 12px); }
 .vx-folder { display: flex; flex-direction: column; }
 .vx-folder-head {
   display: flex;
@@ -1728,8 +1766,8 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
   flex-wrap: wrap;
 }
 .vx-toolbar .vx-input { flex: 1 1 160px; }
-.vx-select { flex: 0 0 auto !important; width: auto; min-width: 96px; }
-.vx-textarea { resize: vertical; min-height: 140px; line-height: 20px; padding: 8px 10px; }
+.vx-select { flex: 0 0 auto !important; width: auto; min-width: 96px; min-height: 36px; }
+.vx-textarea { resize: vertical; box-sizing: content-box; min-height: 140px; line-height: 20px; padding: 8px 10px; }
 .vx-prompt-grid {
   display: flex;
   flex-direction: column;
@@ -2166,6 +2204,9 @@ export const STATIC_CSS = `/* dsh-custom-plugin static styles: host-token design
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  [role='dialog'][data-shortcut-modal='settings'],
+  .vx-bg,
+  .vx-ambient,
   .vx-root *,
   .vx-settings-page,
   .vx-settings-page *,

@@ -11,6 +11,7 @@ import type { CustomPluginConfig } from '../../protocol.ts'
 import type { DebouncedSaver } from '../bg-params.ts'
 import { syncAntiScroll as syncAntiScrollTree } from '../anti-scroll.ts'
 import { createAppearanceBindings, type AppearanceBindingsModel } from './bindings.ts'
+import { createBootGate } from './boot-gate.ts'
 import { createDynamicCss } from './dynamic-css.ts'
 import { createAppearancePainter } from './painter.ts'
 
@@ -32,12 +33,19 @@ export interface AppearanceController {
   syncAntiScroll(on: boolean): void
   /** Inject the static stylesheet before slots mount (the entry's setDynCss('')). */
   initializeStyles(): void
+  /** Warm the configured background scene chunk once the config is known. */
+  prefetchBackground(cfg: CustomPluginConfig): void
+  /** Hide plugin-owned UI until the first appearance pass has run. */
+  beginBootGate(): void
+  /** Reveal plugin-owned UI after appearance is applied (idempotent). */
+  releaseBootGate(): void
   /** Revert every page-global side effect this controller installed. */
   dispose(): void
 }
 
 export function createAppearanceController(deps: AppearanceControllerDeps): AppearanceController {
   const dynamicCss = createDynamicCss()
+  const bootGate = createBootGate(typeof document !== 'undefined' ? document : null)
   const painter = createAppearancePainter({
     readCfg: deps.readCfg,
     isDark: deps.isDark,
@@ -58,6 +66,7 @@ export function createAppearanceController(deps: AppearanceControllerDeps): Appe
     syncAntiScrollTree(d, w, on)
   }
   function dispose(): void {
+    bootGate.dispose()
     painter.dispose()
     dynamicCss.remove()
   }
@@ -66,6 +75,9 @@ export function createAppearanceController(deps: AppearanceControllerDeps): Appe
     bindingsFor,
     syncAntiScroll,
     initializeStyles: () => { dynamicCss.set('') },
+    prefetchBackground: (cfg) => { painter.prefetchBackground(cfg) },
+    beginBootGate: () => { bootGate.begin() },
+    releaseBootGate: () => { bootGate.release() },
     dispose,
   }
 }

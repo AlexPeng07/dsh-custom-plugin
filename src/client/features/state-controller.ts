@@ -5,7 +5,7 @@
  * @module @alexpeng/dsh-custom-plugin/client/features/state-controller
  */
 
-import { BG_PALETTE_NAMES } from '../../protocol.ts'
+import { BG_PALETTE_NAMES, type CustomPluginConfig } from '../../protocol.ts'
 import { apiDiagReport, apiStateGet, apiStateSave } from '../api.ts'
 import { BG_PARAM_SAVE_MS, createDebouncedSaver, type DebouncedSaver } from '../bg-params.ts'
 import { applyBroadcastSections, buildStateEdit, snapshotStateSections, type SectionSnapshots } from '../state-sync.ts'
@@ -16,6 +16,8 @@ export interface StateControllerDeps {
   readonly actions: StoreActions
   readonly reportDiag: (message: string) => void
   readonly lifecycle: PluginLifecycle
+  /** Called once a state read returns a stored config (before appearance runs). */
+  readonly onCfgLoaded?: (cfg: CustomPluginConfig) => void
 }
 
 export interface StateController {
@@ -43,6 +45,7 @@ export function createStateController(deps: StateControllerDeps): StateControlle
   // defaults would replace stored folders/prompts/stars with factory
   // empties, so saveCfg refuses to POST until this is true.
   let cfgLoaded = false
+  let loadInFlight: Promise<void> | null = null
   // Last section snapshot synced with the host (or another window). Saves send
   // only sections that actually changed, so one window cannot resend stale
   // folders/prompts/stars over another window's edits.
@@ -62,7 +65,14 @@ export function createStateController(deps: StateControllerDeps): StateControlle
     for (const section of applied) syncedSections[section] = current[section]
     setS({})
   })
-  async function loadCfg(): Promise<void> {
+  function loadCfg(): Promise<void> {
+    if (lifecycle.disposed) return Promise.resolve()
+    if (loadInFlight !== null) return loadInFlight
+    loadInFlight = runLoadCfg().finally(() => { loadInFlight = null })
+    return loadInFlight
+  }
+
+  async function runLoadCfg(): Promise<void> {
     if (lifecycle.disposed) return
     if (loadRetryTimer !== null) {
       clearTimeout(loadRetryTimer)
@@ -90,6 +100,7 @@ export function createStateController(deps: StateControllerDeps): StateControlle
           if (cfg.bg === '天青灰' && cfg.bgPicked !== true) cfg.bg = 'default'
           if (cfg.bg !== 'default' && (cfg.bg === undefined || !(BG_PALETTE_NAMES as readonly string[]).includes(cfg.bg))) cfg.bg = 'default'
           S.cfg = cfg
+          try { deps.onCfgLoaded?.(cfg) } catch { /* background prefetch is best-effort */ }
         }
         if (Array.isArray(data.folders)) S.folders = data.folders
         if (Array.isArray(data.prompts)) S.prompts = data.prompts

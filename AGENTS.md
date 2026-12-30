@@ -459,6 +459,86 @@ daily token usage.
   `saveCfg`
   refuses to POST until a state read has succeeded (`cfgLoaded`) — unloaded
   factory defaults must never reach the host.
+- **Cold-start continuity (2026-12-30).** The client entry starts `loadCfg()`
+  at install and arms a boot gate (`appearance/boot-gate.ts`): `<html>` carries
+  `vx-boot-pending`, which hides plugin-owned UI (`.vx-root` plus the slot
+  surfaces `.vx-foot-btn`, `.vx-header-btn`, `.vx-balance-wrap`, `.vx-anchor`,
+  `.vx-mmd-wrap`, `.vx-settings-page`) until the first `applyAppearance()`
+  pass runs; the `applyAppearance` wrapper then releases the gate
+  (`vx-boot-reveal`, 140ms opacity-only fade, no layout shift) and removes the
+  reveal class after 220ms. `BOOT_GATE_TIMEOUT_MS = 500` releases it if the
+  state read stalls; reduced motion gets the release without the fade; dispose
+  clears timers and both classes. `OverlayRoot` only calls `loadCfg()` when
+  `booted` is still false (the install call is in flight/done), and
+  `state-controller.loadCfg` dedupes in-flight reads. The background layer and
+  ambient layer get an 180ms opacity fade (`vx-layer-in`, disabled under
+  reduced motion). Background chunk warmup stays on-demand-safe:
+  `prefetchSceneCore()` starts with the install-time state read (shared core
+  only), and `onCfgLoaded` triggers `prefetchSceneChunk(activePreset)` only
+  when `bgFx === 'ascii'`, so a reef/koi/bg-off boot never requests `sharks`;
+  both prefetchers swallow failures, mount nothing and never report diag. The
+  `importSceneModule` promise is cached at module scope so the prefetch is
+  reused by the backdrop build. Verified 5x per mode/theme: 0 visible unstyled
+  frames, appearance→canvas 63–70ms (was 121–187ms, sd 64–76ms → 2.6–5.1ms),
+  CLS unchanged, longtasks unchanged in max; evidence in
+  `docs/liquid-glass/polish-round3/`.
+- **Control/card geometry and host settings entry (2026-12-30, round 4).**
+  Host measurements on 0.3.0-rc.4: primary/secondary button 36px, selector
+  36px (radius 12, padding 0 14), text input 32px (radius 12, padding 0 10),
+  small button/icon button/compact trigger 28px, row action 24px, switch
+  20px. Plugin mapping: `.vx-button` 36px (padding 0 14, border-box so labels
+  match buttons), `.vx-button-sm` 28px (padding 0 10), `.vx-input` 32px with
+  `box-sizing: border-box` (the UA content-box made it render 42px),
+  `.vx-select` 36px, `.vx-btn` 28px, `.vx-btn-sm` 24px, `.vx-segmented-item`
+  28px; `.vx-icon-button` 28 / `.vx-icon-button-sm` 24 / `.vx-switch` 20
+  already matched. `.vx-textarea` stays content-box (rendered height
+  preserved); settings nav items stay 31px (horizontal tab strip, not the
+  host's 40px vertical nav cell — aligning would bulk the strip). Card stroke
+  now matches the host settings card: `1px solid
+  var(--dsw-alias-settings-card-stroke, rgba(0,0,0,.16))` (dark resolves
+  rgba(255,255,255,.2)) with `box-shadow: none` for base/frost/glass-off
+  cards, `box-sizing: border-box`. Liquid cards keep
+  `box-shadow: var(--vx-liquid-card-shadow)`: per spec §3.0/§3.3 the raised
+  outer shadow/bevel is part of the material hierarchy (A/B removing it
+  changes 79,145 px up to 12 luma; outer shadow darkens the area outside the
+  card edge by ~7 luma and the top bevel adds ~3 luma), and the host border is
+  layered without deleting it. The host settings panel now fades in with the
+  host Modal rhythm: `animation: vx-host-settings-in
+  var(--ds-transition-duration, .2s) var(--ds-ease-in-out, ease-in-out) both`
+  inside `prefers-reduced-motion: no-preference` (opacity only, no
+  displacement; reduced motion is un-animated). First frame is opacity 0 with
+  the liquid/frost pre-rule fill/shadow already applied; the engine's fast
+  pass tags `panel/float/rim=after` +5–11 ms later while opacity is still 0;
+  frost's `backdrop-filter: blur(24px) saturate(1.35)` stays active during the
+  fade (A/B toggling it at opacity 0.776 changes 84,522 px, max 7 luma), and
+  liquid's panel keeps `backdrop-filter: none` (no lens by policy) — no
+  white-then-glass frame. Evidence in `docs/liquid-glass/polish-round4/`
+  (kept out of git).
+- **Control radii close-out (2026-12-30, round 5).** Host 0.3.0-rc.4 control
+  semantics: 36px buttons/selectors/row actions use radius 12px (padding 0 14),
+  32px inputs use radius 12px (padding 0 10), 28px buttons/icons/close/compact
+  triggers use 8px, 24px row actions use 4px (expander) or 8px (foldToggle),
+  20px switch 999px. Plugin now matches: `.vx-button` 12px, `.vx-input` 12px
+  with `padding: 0 10px`, `.vx-select` / `.vx-textarea` / `.vx-command-input`
+  inherit 12px (textarea keeps `padding: 8px 10px` and content-box height),
+  `.vx-button-sm` explicitly re-pins 8px for 28px buttons (it inherits
+  `.vx-button`), and `.vx-rename-input` explicitly pins 8px so the 24px inline
+  rename input does not inherit 12px. Full control scan decisions: keep 8px for
+  `.vx-btn` (28), `.vx-icon-button` (28), `.vx-header-btn` / `.vx-foot-btn` /
+  `.vx-balance-text` (28), `.vx-btn-sm` / `.vx-icon-button-sm` (24, inside the
+  host 4–8px range and equal to the host 24px foldToggle), `.vx-chip` /
+  `.vx-mmd-btn` (inline small buttons), `.vx-segmented-track` (8, item 6 =
+  8−2 concentric; host has no segmented control), `.vx-swatch` (8: the host's
+  20px themeCube is a 171×84 full-width card, while this is a 5-column 90×50
+  swatch with a 26px inner box — 20px would read pill-like and break
+  concentricity), and `.vx-format-card` (12: a ~54px compact option card, not
+  the 84px theme card). Keep 4px for `.vx-mini` (17–18px inline icon action)
+  and `.vx-toast-action` / `.vx-toast-close` (inline text actions). Keep 999px
+  for `.vx-switch`; keep 12px for `.vx-list-item` / `.vx-prompt-row` /
+  `.vx-item-row` / `.vx-folder-head` / `.vx-settings-nav-item` (host nav cell
+  is 12px). Containers (`.vx-card` 20, `.vx-settings-page` / `.vx-dialog` 28,
+  `.vx-popover` 16) are unchanged from round 2. Evidence in
+  `docs/liquid-glass/polish-round5/` (kept out of git).
 - Background motion defaults to the neutral **无颜色 + 鲨群** pair:
   `bgFx: 'none' | 'ascii' | 'shader'` (default `'ascii'`), `bg` default
   `'default'` (`无颜色`, follows the host theme — never auto-select a palette

@@ -12,6 +12,7 @@ import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './bg-veil.ts
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
 import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
 import { activePresetForTier, asciiParamsFromCfg, sceneParamsResolver, shaderParamsFromCfg } from './bg-params.ts'
+import { prefetchSceneChunk, prefetchSceneCore } from './scene-loader.ts'
 
 export interface BgRuntimeDeps {
   readCfg(): CustomPluginConfig
@@ -26,12 +27,24 @@ export interface BgRuntime {
   /** Capability-gated tier verdict for the requested config mode. */
   verdictFor(mode: 'none' | 'ascii' | 'shader'): BgFxVerdict
   sync(verdict: BgFxVerdict): boolean
+  /** Warm the configured scene chunk as soon as the config read resolves. */
+  prefetch(cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>): void
   stopFocusTracking(): void
   dispose(): void
 }
 
 export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
   let disposed = false
+  // Warm the shared scene core while the config read is in flight; every
+  // character scene needs it, so no per-preset chunk is requested before the
+  // config is known (a reef/koi/bg-off boot never fetches sharks). The
+  // prefetchers swallow failures and mount nothing, so a background-off boot
+  // keeps no visible side effect or error.
+  void prefetchSceneCore()
+  function prefetch(cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>): void {
+    if (disposed || cfg.bgFx !== 'ascii') return
+    void prefetchSceneChunk(activePresetForTier(cfg, 'ascii'))
+  }
 
   // The 2D-canvas and WebGL probes create throwaway contexts; cache the
   // verdicts because probing on every appearance repaint would burn the
@@ -394,5 +407,5 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     return decideBgFxLayer(mode, bgFxCaps(mode === 'shader'))
   }
 
-  return { verdictFor, sync: syncBackgroundLayer, stopFocusTracking: stopBgFocusTracking, dispose }
+  return { verdictFor, prefetch, sync: syncBackgroundLayer, stopFocusTracking: stopBgFocusTracking, dispose }
 }

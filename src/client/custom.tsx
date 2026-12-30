@@ -11,6 +11,7 @@
 
 import * as React from 'react'
 import type { ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { CustomPluginConfig } from '../protocol.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import { initialStoreState, type PluginLifecycle, type PluginStore, type StoreState } from './features/runtime.ts'
 import { ROOT_CLASS_CLEANUP_ORDER } from './shared/root-classes.ts'
@@ -114,7 +115,14 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
   const { toast } = actions
 
   // ================= state, navigation and appearance wiring =================
-  const stateController = createStateController({ store, actions, reportDiag, lifecycle })
+  let prefetchBackground: ((cfg: CustomPluginConfig) => void) | null = null
+  const stateController = createStateController({
+    store,
+    actions,
+    reportDiag,
+    lifecycle,
+    onCfgLoaded: (cfg) => { prefetchBackground?.(cfg) },
+  })
   const loadCfg = stateController.loadCfg
   const saveCfg = stateController.saveCfg
   const bgSaveDebounced = stateController.bgSaveDebounced
@@ -133,7 +141,11 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
     save: saveCfg,
     debounced: bgSaveDebounced,
   })
-  const applyAppearance = appearance.apply
+  prefetchBackground = (cfg) => { appearance.prefetchBackground(cfg) }
+  const applyAppearance = (): void => {
+    appearance.apply()
+    appearance.releaseBootGate()
+  }
   const appearanceBindingsFor = appearance.bindingsFor
   const syncAntiScroll = appearance.syncAntiScroll
 
@@ -208,6 +220,14 @@ export function installCustomPlugin(ctx: Context, reportDiag: (message: string) 
 
   // ================= install =================
   appearance.initializeStyles()
+  // Gate plugin-owned UI until the first applyAppearance() pass, so no frame
+  // paints the plugin with the fallback material/palette before the user's
+  // stored config has loaded.
+  appearance.beginBootGate()
+  // Start the state read at install (before the shell finishes booting) so the
+  // config-aware background prefetch can run in parallel with the boot and the
+  // overlay root sees `booted` on its first mount.
+  void loadCfg()
   const slots = C.get('slots') as { inject(key: string, fn: () => (() => void) | void): (() => void) | void; register(options: Record<string, unknown>, component: unknown): () => void } | undefined
   if (slots === undefined) {
     console.error('[custom-plugin] slots service unavailable')
