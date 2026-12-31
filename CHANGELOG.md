@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## 0.14.5 — 2026-12-31
+
+#### 顶部按钮平面化
+
+- **顶部动作按钮降为平面**：把 `.vx-header-btn` 与 `.vx-balance-text` 从 `small-button` 的 raised 家族移入 `inline-button` 的 flat 策略（`fill: none`、`rim: none`、`backdrop: none`）。液态下常态不再有渐变填充、内阴影/外投影、`::after` 方向性 rim、bevel 或毛玻璃；磨砂、液态、浅色、深色统一为透明底、无投影、无 rim。点击区域（63×28、`padding: 3px 2px`）、图标、文案与圆角 8px 保持不变；hover 只保留宿主交互底色并把文案切回主色（`#0f1115` / 深色 `#f9fafb`），`:focus-visible` 保持 2px 外轮廓。宿主自有的「标准模式」标签与标题未改动。对比度实测最低 5.32:1（浅色液态，常态；深色液态 9.63、浅色雾面 5.54、深色雾面 12.23），均达到 chip 语义 ≥5.3 门槛。
+
+#### 动效与交互时序修复
+
+- **浮层退场等待动画结束**：`usePresence`、`Dialog` 与 `ToastStack` 改为监听自身的 `animationend`（忽略子节点冒泡动画）并在 400ms 兜底定时器后卸载，避免真实宿主中退场动画被定时器提前打断；`prefers-reduced-motion` 下仍立即退化。
+- **跨文档动效 token 与主题**：`--vx-ease*` / `--vx-dur-*` 提升到 `:root`，设置页与独立文档中的浮层不再因未定义变量让 `animation` / `transition` 整体失效；浮层同时把当前主题镜像到其 owner document，深色/浅色在独立窗口中也一致。
+
+#### 几何与控件对齐
+
+- **表面几何**：设置页 28px + 24px 内边距、设置卡片 20px + 16px、导航/列表行 12px、popover 16px、dialog 28px，浅深与雾面/液态一致。
+- **卡片描边与设置面板入场**：卡片统一为宿主设置卡的 `1px solid var(--dsw-alias-settings-card-stroke, rgba(0,0,0,.16))`，基础/雾面/关闭玻璃 `box-shadow: none`，液态保留材质外阴影/bevel；宿主设置面板采用与宿主 Modal 同节奏的 200ms 纯 opacity 淡入（无位移，reduced-motion 无动画）。
+- **控件尺寸与圆角**：36px 按钮/下拉、32px 输入框对齐宿主 12px 圆角（`.vx-input` padding 对齐宿主 `0 10`，textarea 继承 12px 并保留多行内边距）；28px 小按钮/图标按钮/紧凑触发器保持 8px，24px 行内操作保持 4–8px；`.vx-button-sm` 与 `.vx-rename-input` 显式固定 8px 防止继承基类；完整控件清单与取舍写入 `AGENTS.md` 与 `docs/liquid-glass-material-spec.md`。
+
+#### 启动连续性
+
+- **冷启动门控**：安装时即发起 `loadCfg()` 并给 `<html>` 加 `vx-boot-pending` 隐藏插件自有 UI，首次 `applyAppearance()` 后移除门控并做 140ms 纯 opacity 淡入（无布局位移、500ms 超时兜底、reduced-motion 不淡入）；`.vx-bg` / `.vx-ambient` 增加 180ms 淡入；背景 `scene-core` 与当前档位 chunk 在配置读取后并行预取，不预套默认配置、不请求未启用预设。
+
 ## 0.14.3 — 2026-12-25
 
 #### 对话内按钮与侧栏透出

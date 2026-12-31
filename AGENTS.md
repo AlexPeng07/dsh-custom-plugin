@@ -171,9 +171,11 @@ daily token usage.
   selectors, and a liquid guard sets `background-image: none; box-shadow: none`
   plus a subtle hover (host interactive background or `opacity: .72` for the
   code copy button). `turn-tail` chips, Mermaid diagram/code toggles and code
-  block copy therefore have no gradient fill, shadow or rim; header/footer/
-  balance/icon/settings/composer container-level buttons keep the raised
-  material unchanged, and frost is untouched. In light liquid only
+  block copy therefore have no gradient fill, shadow or rim; footer/icon/
+  settings/composer container-level buttons keep the raised material
+  unchanged, and frost is untouched. Header action buttons (`.vx-header-btn`
+  and `.vx-balance-text`) joined this flat policy on 2026-12-31 — see the
+  header-button bullet below. In light liquid only
   (`.vx-liquid:not(.vx-dark)`) contrast is raised with a narrow glyph edge,
   never backing blocks, white pills or heavy halos: no sidebar scrim and no
   chip/mmd background fill. Sidebar keeps primary `#0f1115` > secondary
@@ -539,6 +541,25 @@ daily token usage.
   is 12px). Containers (`.vx-card` 20, `.vx-settings-page` / `.vx-dialog` 28,
   `.vx-popover` 16) are unchanged from round 2. Evidence in
   `docs/liquid-glass/polish-round5/` (kept out of git).
+- **Header action buttons stay flat (2026-12-31, 0.14.5).** On host 0.3.0-rc.4
+  the session header row is `.wSkVaW_headerActions` (with the title cluster
+  `.wSkVaW_titleCluster`): host-owned title `.wSkVaW_crumbCurrent` and the
+  host agent-preset label `span.SVAs4q_label` (transparent, no shadow, no
+  backdrop-filter, radius 4px) are untouched; plugin-owned
+  `button.vx-header-btn` (个性化 / 提示词) and
+  `button.vx-header-btn.vx-balance-text` (额度) moved from `small-button`
+  (raised) to `inline-button` (flat) in `PLUGIN_SURFACE_MANIFEST`. Liquid
+  previously painted `linear-gradient(...)` fill, inset/outer `box-shadow` and
+  a conic `::after` rim; now both materials compute transparent background,
+  `background-image: none`, `box-shadow: none`, `backdrop-filter: none`,
+  `1px solid transparent` border, radius 8px, `position: static` and no
+  pseudo-element. Click area (63×28, `padding: 3px 2px`), icons and copy are
+  unchanged; hover keeps the host interactive background tint and returns copy
+  to the primary colour, `:focus-visible` keeps the 2px outline. Measured
+  normal-state contrast on the live header: frost light 5.54, frost dark 12.23,
+  liquid light 5.32, liquid dark 9.63 — all ≥ 5.3 chip threshold (hover primary
+  colour ≥ 13.89). Evidence screenshots and computed values are in
+  `docs/liquid-glass/polish-round6/` (kept out of git).
 - Background motion defaults to the neutral **无颜色 + 鲨群** pair:
   `bgFx: 'none' | 'ascii' | 'shader'` (default `'ascii'`), `bg` default
   `'default'` (`无颜色`, follows the host theme — never auto-select a palette

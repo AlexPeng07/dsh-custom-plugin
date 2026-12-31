@@ -156,9 +156,11 @@ describe('plugin surface manifest and host anchors', () => {
       expect(ids).toContain(id)
     }
     const small = PLUGIN_SURFACE_MANIFEST.find((entry) => entry.id === 'small-button')?.selector ?? ''
-    for (const cls of ['.vx-header-btn', '.vx-foot-btn', '.vx-button-secondary']) expect(small).toContain(cls)
+    for (const cls of ['.vx-foot-btn', '.vx-button-secondary']) expect(small).toContain(cls)
     const inline = PLUGIN_SURFACE_MANIFEST.find((entry) => entry.id === 'inline-button')?.selector ?? ''
-    for (const cls of ['.vx-chip', '.vx-mmd-btn', '.vx-mmd-live', '.md-code-block button']) expect(inline).toContain(cls)
+    for (const cls of ['.vx-header-btn', '.vx-balance-text', '.vx-chip', '.vx-mmd-btn', '.vx-mmd-live', '.md-code-block button']) expect(inline).toContain(cls)
+    expect(small).not.toContain('.vx-header-btn')
+    expect(small).not.toContain('.vx-balance-text')
     expect(small).not.toContain('.vx-chip')
     expect(small).not.toContain('.vx-mmd-btn')
   })

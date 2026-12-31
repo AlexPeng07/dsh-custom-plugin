@@ -746,9 +746,7 @@ html.vx-boot-pending .vx-settings-page { opacity: 0 !important; pointer-events: 
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* Small controls: fill + directional rim only, no backdrop-filter. */
-.vx-liquid .vx-header-btn,
 .vx-liquid .vx-foot-btn,
-.vx-liquid .vx-balance-text,
 .vx-liquid .vx-button-secondary,
 .vx-liquid .vx-button-ghost,
 .vx-liquid .vx-btn:not(.vx-btn-danger),
@@ -761,24 +759,18 @@ html.vx-boot-pending .vx-settings-page { opacity: 0 !important; pointer-events: 
   box-shadow: var(--vx-btn-shadow);
   border-color: transparent;
 }
-.vx-liquid .vx-header-btn:hover,
 .vx-liquid .vx-foot-btn:hover,
-.vx-liquid .vx-balance-text:hover,
 .vx-liquid .vx-button-secondary:hover:not(:disabled),
 .vx-liquid .vx-button-ghost:hover:not(:disabled),
 .vx-liquid .vx-btn:not(.vx-btn-danger):hover,
 .vx-liquid .vx-icon-button:hover,
-.vx-liquid .vx-header-btn[aria-expanded='true'],
-.vx-liquid .vx-balance-text.vx-balance-open,
 .vx-liquid .vx-btn.on,
 .vx-liquid .vx-btn[aria-pressed='true'],
 .vx-liquid .vx-button-secondary[aria-pressed='true'] {
   background-color: transparent;
   background-image: var(--vx-btn-fill-hover);
 }
-.vx-liquid .vx-header-btn::after,
 .vx-liquid .vx-foot-btn::after,
-.vx-liquid .vx-balance-text::after,
 .vx-liquid .vx-button-secondary::after,
 .vx-liquid .vx-button-ghost::after,
 .vx-liquid .vx-btn:not(.vx-btn-danger)::after,
@@ -795,10 +787,11 @@ html.vx-boot-pending .vx-settings-page { opacity: 0 !important; pointer-events: 
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-/* Message-content buttons (turn-tail chips, Mermaid view toggles and the host
-   code-block copy action) stay flat in liquid: no gradient fill, no shadow and
-   no rim; their hover keeps only the subtle host/interactive background change.
-   Container-level buttons above keep the raised family. */
+/* Header action buttons and message-content buttons stay flat in both
+   materials: no fill, shadow, rim or backdrop pass; hover keeps only the
+   subtle host interactive background and returns copy to the primary colour. */
+.vx-liquid .vx-header-btn,
+.vx-liquid .vx-balance-text,
 .vx-liquid .vx-chip,
 .vx-liquid .vx-mmd-btn,
 .vx-liquid .md-code-block button {

@@ -150,19 +150,22 @@ describe('STATIC_CSS invariants', () => {
     expect(all.find((r) => r.selector === '.vx-liquid .vx-prompt-card,\n.vx-liquid .vx-format-card,\n.vx-liquid .vx-count-cell')?.body).toContain('box-shadow: var(--vx-raised-shadow)')
     expect(all.find((r) => r.selector === '.vx-liquid .vx-prompt-card::after,\n.vx-liquid .vx-format-card::after,\n.vx-liquid .vx-count-cell::after')?.body).toContain('background: var(--vx-rim-bg-static)')
     expect(all.find((r) => r.selector === '.vx-liquid .vx-list-item::before,\n.vx-liquid .vx-prompt-row::before,\n.vx-liquid .vx-folder-head::before,\n.vx-liquid .vx-item-row::before,\n.vx-liquid .vx-settings-nav-item::before')?.body).toContain('transition: opacity .1s')
-    // Message-content buttons stay flat in liquid (no raised fill/shadow/rim);
-    // container-level small buttons above keep the raised family.
+    // Header action buttons and message-content buttons stay flat in liquid
+    // (no raised fill/shadow/rim); container-level small buttons above keep the
+    // raised family.
     for (const rule of all) {
       if (!rule.selector.includes('.vx-liquid')) continue
-      for (const inline of ['.vx-chip', '.vx-mmd-btn', '.md-code-block button']) {
+      for (const inline of ['.vx-header-btn', '.vx-balance-text', '.vx-chip', '.vx-mmd-btn', '.md-code-block button']) {
         if (rule.selector.includes(inline) && !rule.selector.includes('::after')) {
           expect(rule.body, rule.selector).not.toMatch(/--vx-btn-fill|--vx-rim-bg|linear-gradient|box-shadow:\s*var\(/)
         }
       }
     }
-    const flatInline = all.find((r) => r.selector === '.vx-liquid .vx-chip,\n.vx-liquid .vx-mmd-btn,\n.vx-liquid .md-code-block button')
+    const flatInline = all.find((r) => r.selector === '.vx-liquid .vx-header-btn,\n.vx-liquid .vx-balance-text,\n.vx-liquid .vx-chip,\n.vx-liquid .vx-mmd-btn,\n.vx-liquid .md-code-block button')
     expect(flatInline?.body).toContain('background-image: none')
     expect(flatInline?.body).toContain('box-shadow: none')
+    expect(STATIC_CSS).not.toContain('.vx-liquid .vx-header-btn::after')
+    expect(STATIC_CSS).not.toContain('.vx-liquid .vx-balance-text::after')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-chip::after')
     expect(STATIC_CSS).not.toContain('.vx-liquid .vx-mmd-btn::after')
     const lum = (hex: string): number => {
