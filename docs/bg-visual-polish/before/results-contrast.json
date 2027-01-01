@@ -1,0 +1,350 @@
+{
+  "mode": "contrast",
+  "sliders": {},
+  "shots": {},
+  "perf": {},
+  "contrast": {
+    "ascii:sharks:light": {
+      "count": 14,
+      "min": 3.49,
+      "median": 3.5,
+      "worst": [
+        {
+          "text": "标准模式",
+          "ratio": 3.49
+        },
+        {
+          "text": "04:56",
+          "ratio": 3.49
+        },
+        {
+          "text": "已注入上下文",
+          "ratio": 3.49
+        }
+      ]
+    },
+    "ascii:sharks:dark": {
+      "count": 14,
+      "min": 3.53,
+      "median": 8.85,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 3.53
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 4.17
+        },
+        {
+          "text": "标准模式",
+          "ratio": 6.02
+        }
+      ]
+    },
+    "ascii:reef:light": {
+      "count": 14,
+      "min": 3.49,
+      "median": 3.5,
+      "worst": [
+        {
+          "text": "标准模式",
+          "ratio": 3.49
+        },
+        {
+          "text": "已注入上下文",
+          "ratio": 3.49
+        },
+        {
+          "text": "04:56",
+          "ratio": 3.5
+        }
+      ]
+    },
+    "ascii:reef:dark": {
+      "count": 14,
+      "min": 2.74,
+      "median": 5.43,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 2.74
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 2.79
+        },
+        {
+          "text": "标准模式",
+          "ratio": 3.56
+        }
+      ]
+    },
+    "ascii:turtle:light": {
+      "count": 14,
+      "min": 2.5,
+      "median": 3.31,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 2.5
+        },
+        {
+          "text": "skill-catalog",
+          "ratio": 2.52
+        },
+        {
+          "text": "runtime-context",
+          "ratio": 2.81
+        }
+      ]
+    },
+    "ascii:turtle:dark": {
+      "count": 14,
+      "min": 1.71,
+      "median": 3.97,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 1.71
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 2.09
+        },
+        {
+          "text": "标准模式",
+          "ratio": 2.33
+        }
+      ]
+    },
+    "ascii:manta:light": {
+      "count": 14,
+      "min": 2.73,
+      "median": 3.22,
+      "worst": [
+        {
+          "text": "04:56",
+          "ratio": 2.73
+        },
+        {
+          "text": "skill-catalog",
+          "ratio": 2.79
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 2.82
+        }
+      ]
+    },
+    "ascii:manta:dark": {
+      "count": 14,
+      "min": 1.61,
+      "median": 2.98,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 1.61
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 1.64
+        },
+        {
+          "text": "标准模式",
+          "ratio": 2.05
+        }
+      ]
+    },
+    "ascii:seahorse:light": {
+      "count": 14,
+      "min": 2.18,
+      "median": 3.22,
+      "worst": [
+        {
+          "text": "runtime-context",
+          "ratio": 2.18
+        },
+        {
+          "text": "04:56",
+          "ratio": 2.68
+        },
+        {
+          "text": "skill-catalog",
+          "ratio": 2.69
+        }
+      ]
+    },
+    "ascii:seahorse:dark": {
+      "count": 14,
+      "min": 1.99,
+      "median": 3.46,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 1.99
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 2
+        },
+        {
+          "text": "标准模式",
+          "ratio": 2.34
+        }
+      ]
+    },
+    "ascii:koi:dark": {
+      "count": 14,
+      "min": 3.17,
+      "median": 5.83,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 3.17
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 3.22
+        },
+        {
+          "text": "标准模式",
+          "ratio": 4.73
+        }
+      ]
+    },
+    "ascii:city:dark": {
+      "count": 14,
+      "min": 4.99,
+      "median": 8.86,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 4.99
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 5.07
+        },
+        {
+          "text": "标准模式",
+          "ratio": 7.41
+        }
+      ]
+    },
+    "shader:mesh:light": {
+      "count": 14,
+      "min": 2.6,
+      "median": 2.93,
+      "worst": [
+        {
+          "text": "标准模式",
+          "ratio": 2.6
+        },
+        {
+          "text": "处理失败",
+          "ratio": 2.66
+        },
+        {
+          "text": "已注入上下文",
+          "ratio": 2.67
+        }
+      ]
+    },
+    "shader:mesh:dark": {
+      "count": 14,
+      "min": 4.97,
+      "median": 8.62,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 4.97
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 4.97
+        },
+        {
+          "text": "标准模式",
+          "ratio": 6.71
+        }
+      ]
+    },
+    "shader:dither:light": {
+      "count": 14,
+      "min": 3.35,
+      "median": 3.48,
+      "worst": [
+        {
+          "text": "标准模式",
+          "ratio": 3.35
+        },
+        {
+          "text": "05:22",
+          "ratio": 3.47
+        },
+        {
+          "text": "runtime-context",
+          "ratio": 3.47
+        }
+      ]
+    },
+    "shader:dither:dark": {
+      "count": 14,
+      "min": 5,
+      "median": 8.78,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 5
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 5
+        },
+        {
+          "text": "标准模式",
+          "ratio": 6.95
+        }
+      ]
+    },
+    "shader:voronoi:light": {
+      "count": 14,
+      "min": 2.45,
+      "median": 3.09,
+      "worst": [
+        {
+          "text": "处理失败",
+          "ratio": 2.45
+        },
+        {
+          "text": "标准模式",
+          "ratio": 2.58
+        },
+        {
+          "text": "已注入上下文",
+          "ratio": 2.66
+        }
+      ]
+    },
+    "shader:voronoi:dark": {
+      "count": 14,
+      "min": 4.82,
+      "median": 8.73,
+      "worst": [
+        {
+          "text": "上下文注入",
+          "ratio": 4.82
+        },
+        {
+          "text": "上下文注入",
+          "ratio": 4.82
+        },
+        {
+          "text": "标准模式",
+          "ratio": 6.64
+        }
+      ]
+    }
+  }
+}

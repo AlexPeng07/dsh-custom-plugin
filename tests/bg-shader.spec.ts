@@ -56,11 +56,20 @@ describe('shader preset registry', () => {
 
 describe('resolveShaderSpec', () => {
   it('clamps overrides into the style ranges and keeps the defaults', () => {
-    expect(resolveShaderSpec('mesh', {})).toEqual({ speed: 0.6, intensity: 0.55, opacity: 0.95, strength: 0.62 })
-    expect(resolveShaderSpec('mesh', { speed: 99 }).speed).toBe(1.6)
+    expect(resolveShaderSpec('mesh', {})).toEqual({ speed: 0.5, intensity: 0.5, opacity: 0.36, strength: 0.62 })
+    expect(resolveShaderSpec('mesh', { speed: 99 }).speed).toBe(1.0)
     expect(resolveShaderSpec('mesh', { intensity: -4 }).intensity).toBe(0.1)
-    expect(resolveShaderSpec('mesh', { opacity: 0 }).opacity).toBe(0.15)
-    expect(resolveShaderSpec('mesh', { speed: Number.NaN }).speed).toBe(0.6)
+    expect(resolveShaderSpec('mesh', { opacity: 0 }).opacity).toBe(0.06)
+    expect(resolveShaderSpec('mesh', { speed: Number.NaN }).speed).toBe(0.5)
+  })
+
+  it('ships every style default on its range midpoint', () => {
+    for (const [id, spec] of Object.entries(SHADER_STYLES)) {
+      for (const key of ['speed', 'intensity', 'opacity'] as const) {
+        const range = spec.ranges[key]
+        expect(spec[key], `${id}.${key}`).toBeCloseTo((range.min + range.max) / 2, 6)
+      }
+    }
   })
 })
 
@@ -89,8 +98,20 @@ describe('mixHex / shaderPalette', () => {
   it('moves the field colours further from the tint as strength grows', () => {
     const soft = shaderPalette('#e9ebee', false, 0.45)
     const strong = shaderPalette('#e9ebee', false, 0.9)
+    const luma = (hex: string): number => {
+      const value = Number.parseInt(hex.slice(1), 16)
+      return 0.2126 * ((value >> 16) & 255) + 0.7152 * ((value >> 8) & 255) + 0.0722 * (value & 255)
+    }
     expect(strong.deep).not.toBe(soft.deep)
-    expect(isDarkSurface(strong.deep)).toBe(isDarkSurface(soft.deep))
+    expect(luma(strong.deep)).toBeLessThan(luma(soft.deep))
+    expect(luma(strong.deep)).toBeGreaterThan(luma(strong.ink))
+  })
+
+  it('keeps the same fixed-ΔL ink for strongInk and every style', () => {
+    const light = shaderPalette('#e9ebee', false, 0.62)
+    expect(light.strongInk).toBe(light.ink)
+    const dark = shaderPalette('#14161b', true, 0.62)
+    expect(dark.strongInk).toBe(dark.ink)
   })
 })
 

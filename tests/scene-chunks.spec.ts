@@ -50,10 +50,11 @@ describe('scene chunk manifest and registration', () => {
     for (const id of Object.keys(SCENE_PRESETS) as (keyof typeof SCENE_PRESETS)[]) {
       expect(sceneChunkFile(id)).toBe(`./client.${id}.js`)
       expect(SCENE_CHUNK_DEPS[id][0]).toBe(SCENE_SHARED_CHUNKS.core)
-      const kind = SCENE_PRESETS[id].kind
-      if (kind === 'lagoon') expect(SCENE_CHUNK_DEPS[id]).toContain(SCENE_SHARED_CHUNKS.lagoon)
-      if (kind === 'ambient') expect(SCENE_CHUNK_DEPS[id]).toContain(SCENE_SHARED_CHUNKS.ambient)
-      if (kind === 'ink') expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core])
+      if (['sharks', 'jellyfish', 'robots', 'dog'].includes(id)) {
+        expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core])
+      } else {
+        expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core, SCENE_SHARED_CHUNKS.glyph])
+      }
     }
     expect(DEFAULT_SCENE_CHUNK).toBe('./client.sharks.js')
   })
@@ -102,9 +103,9 @@ describe('scene chunk manifest and registration', () => {
     const reef = chunkBanner({
       fileName: 'client.reef.js',
       isEntry: false,
-      imports: ['client.scene-lagoon.js'],
+      imports: ['client.scene-glyph.js'],
     })
-    expect(reef).toContain('deps: ["./client.scene-lagoon.js"]')
+    expect(reef).toContain('deps: ["./client.scene-glyph.js"]')
   })
 
   it('activates the entry even when the default sharks chunk fails to arrive', async () => {
@@ -369,11 +370,11 @@ describe('scene backdrop chunk fallback', () => {
     })
     await flush()
     // Cold start: the flat 0.55 belongs to the failed reef preset, not sharks.
-    expect(canvas.style.opacity).toBe('0.7')
+    expect(canvas.style.opacity).toBe('0.36')
     // A slider move writes the same flat field and repaints the configured scene.
     cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.55)
     handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
-    expect(canvas.style.opacity).toBe('0.7')
+    expect(canvas.style.opacity).toBe('0.36')
     handle.destroy()
   })
 
@@ -400,17 +401,17 @@ describe('scene backdrop chunk fallback', () => {
       loader,
     })
     await flush()
-    expect(canvas.style.opacity).toBe('0.7')
+    expect(canvas.style.opacity).toBe('0.36')
     cfg = { ...cfg, bgFxPreset: 'reef' }
     handle.setPreset('reef')
     handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
     await flush()
-    expect(canvas.style.opacity).toBe('0.7')
-    // The reef slider writes cfg.bgOpacity = 0.55; sharks must keep 0.7.
+    expect(canvas.style.opacity).toBe('0.36')
+    // The reef slider writes cfg.bgOpacity = 0.55; sharks must keep 0.36.
     cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.55)
     handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
     expect(cfg.bgOpacity).toBe(0.55)
-    expect(canvas.style.opacity).toBe('0.7')
+    expect(canvas.style.opacity).toBe('0.36')
     handle.destroy()
   })
 
@@ -435,14 +436,15 @@ describe('scene backdrop chunk fallback', () => {
     await flush()
     expect(canvas.style.opacity).toBe('0.55')
     cfg = setParamInCfg(cfg, 'ascii', 'reef', 'opacity', 0.8)
+    expect(cfg.bgOpacity).toBe(0.66)
     handle.setParams(asciiParamsFromCfg(cfg, 'reef'))
-    expect(canvas.style.opacity).toBe('0.8')
+    expect(canvas.style.opacity).toBe('0.66')
     // Switching back to sharks with no override resolves sharks' own default.
     cfg = { ...cfg, bgFxPreset: 'sharks', bgOpacity: -1 }
     handle.setPreset('sharks')
     handle.setParams(asciiParamsFromCfg(cfg, 'sharks'))
     await flush()
-    expect(canvas.style.opacity).toBe('0.7')
+    expect(canvas.style.opacity).toBe('0.36')
     handle.destroy()
   })
 
@@ -470,13 +472,13 @@ describe('scene backdrop chunk fallback', () => {
         appendChild(node: unknown) { return node },
         getAttribute() { return null },
       }
-      const kind = SCENE_PRESETS[id].kind
       const module: SceneModule = {
         create() {
           expect(calls, id).toHaveLength(0)
-          if (kind === 'ink') realCanvas.getContext('2d', { alpha: false })
-          else if (kind === 'ambient') realCanvas.getContext('webgl', { alpha: true })
-          else realCanvas.getContext('2d')
+          // Every character preset is now a 2D ink rendering; the four
+          // ascii-things scenes and the glyph runtime all request an opaque
+          // canvas so multiply/screen composites cleanly.
+          realCanvas.getContext('2d', { alpha: false })
           return { resize() {}, setOptions() {}, pause() {}, resume() {}, destroy() {} }
         },
       }
@@ -492,8 +494,8 @@ describe('scene backdrop chunk fallback', () => {
       })
       await flush()
       expect(calls.length, id).toBeGreaterThan(0)
-      expect(calls[0]!.type, id).toBe(kind === 'ambient' ? 'webgl' : '2d')
-      if (kind === 'ink') expect((calls[0]!.attrs as { alpha?: boolean }).alpha, id).toBe(false)
+      expect(calls[0]!.type, id).toBe('2d')
+      expect((calls[0]!.attrs as { alpha?: boolean }).alpha, id).toBe(false)
       handle.destroy()
     }
   })

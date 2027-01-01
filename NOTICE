@@ -1,7 +1,9 @@
 dsh-custom-plugin
 =================
 
-The character-tier background scenes are rendered with `ascii-things`
+The four palette-driven ink scenes (`sharks`, `jellyfish`, `robots`, `dog`) and
+the deterministic hash/current helpers (`hash3`, `current`) reused by the
+monochrome glyph simulations are provided by `ascii-things`
 (https://github.com/chuma-beep/ascii-things), bundled unmodified:
 
     MIT License
@@ -42,6 +44,30 @@ verbatim:
 
     Powered by Paper Shaders:
     https://shaders.paper.design
+
+The thirteen monochrome glyph simulations in
+`src/client/scenes/glyph-worlds.ts` are original implementations written for
+this package, sharing the `glyph-runtime.ts` canvas/lifecycle layer. They use
+`ascii-things/rendering` (MIT, above) for deterministic hashing and the
+divergence-free ocean current field, and adapt well-known generative
+techniques with no third-party source vendored and no new dependency:
+
+- `reef`: drifting wave-interference caustics (sum-of-sines interference; the
+  caustic idea is also used by Paper Shaders' `water` shader, Apache-2.0).
+- `manta`: streamlines advected through the `ascii-things` divergence-free
+  `current` field (MIT).
+- `starlings`: boids murmuration rules (separation / alignment / cohesion)
+  after Craig Reynolds, "Flocks, Herds, and Schools: A Distributed Behavioral
+  Model" (SIGGRAPH 1987, public-domain algorithm); the flocking idea is also
+  used by `ascii-things`' MIT `starlings` scene.
+- `turtle`: expanding concentric ripple wavefronts; `dolphin`: travelling
+  sinusoidal swell contours; `seahorse`: layered sine-chain kelp ribbons;
+  `hammerhead`: breathing dot lattice; `tang`: parametric ribbon school;
+  `night`: drifting twinkling starfield; `koi`: orbiting Lissajous trails;
+  `fireflies`: wandering noise-driven pulse field; `city`: procedural skyline
+  with slow window lights; `servers`: rack rails with sequential indicator
+  pulses. These are original implementations of standard procedural-graphics
+  techniques, with no code copied from other projects.
 
 The liquid-glass displacement filter is an original implementation inspired by
 two MIT-licensed community projects, with no source code vendored and no new

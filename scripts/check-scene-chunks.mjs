@@ -29,7 +29,7 @@ export const SCENE_CHUNK_NAMES = [
   'city', 'servers',
 ]
 
-export const SHARED_CHUNK_NAMES = ['scene-core', 'scene-lagoon', 'scene-ambient']
+export const SHARED_CHUNK_NAMES = ['scene-core', 'scene-glyph']
 
 /** Every chunk file the split build must serve from the live host. */
 export function expectedChunkFiles() {
@@ -256,7 +256,7 @@ export async function runBrowserProbe({ base, id, cookieJar, timeoutMs = 20_000 
     originalCfg = null
   }
   const switchPreset = originalCfg?.bgFxPreset === 'reef' ? 'koi' : 'reef'
-  const switchShared = switchPreset === 'reef' ? 'client.scene-lagoon.js' : 'client.scene-ambient.js'
+  const switchShared = 'client.scene-glyph.js'
   let browser = null
   try {
     browser = await puppeteer.launch({

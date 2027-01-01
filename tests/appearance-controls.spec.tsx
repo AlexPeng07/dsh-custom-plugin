@@ -167,23 +167,28 @@ describe('AppearanceControls: background tier, presets and parameters', () => {
     expect(p.onFocus).toHaveBeenLastCalledWith(false)
   })
 
-  it('shows lagoon ink only for lagoon scenes and disables it in dark mode', () => {
+  it('retires the lagoon duotone switch because every character scene is already monochrome ink', () => {
     const light = props({ bgFxPreset: 'reef' })
     const view = mount(React.createElement(AppearanceControls, light))
-    const lagoonSwitch = switchByLabel(view, '单色印刷')
-    expect(lagoonSwitch.disabled).toBe(false)
-    lagoonSwitch.click()
-    expect(light.onLagoonInk).toHaveBeenLastCalledWith(true)
+    expect(view.textContent).not.toContain('单色印刷')
     expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).toBeNull()
+    // Reef is now an ink preset with density/speed/opacity sliders.
+    expect(view.querySelector('input[aria-label="背景密度"]')).not.toBeNull()
+    expect(view.querySelector('input[aria-label="背景浓度"]')).not.toBeNull()
 
     const dark = props({ bgFxPreset: 'reef' }, true)
     rerender(React.createElement(AppearanceControls, dark))
-    const disabled = switchByLabel(view, '单色印刷')
-    expect(disabled.disabled).toBe(true)
-    expect(view.textContent).toContain('深色主题保留插画原色')
+    expect(view.textContent).not.toContain('单色印刷')
     expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).not.toBeNull()
-    disabled.click()
-    expect(dark.onLagoonInk).not.toHaveBeenCalled()
+  })
+
+  it('renders all sliders with their defaults at the range midpoint', () => {
+    const view = mount(React.createElement(AppearanceControls, props()))
+    for (const input of Array.from(view.querySelectorAll<HTMLInputElement>('.vx-param-row input[type="range"]'))) {
+      const min = Number(input.min)
+      const max = Number(input.max)
+      expect(Number(input.value)).toBeCloseTo((min + max) / 2, 6)
+    }
   })
 
   it('notes a dark-only ambient preset that is hidden in light mode', () => {

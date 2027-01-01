@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BG_FX_ASCII_PRESETS, BG_FX_SHADER_STYLES } from '../src/protocol.ts'
 import {
-  DARK_AMBIENT_BOOST,
-  DARK_SCENE_TARGET_LUMA,
+  BG_OPACITY_DEFAULT,
   DEFAULT_SCENE,
   SCENE_FONT_FAMILY,
   SCENE_PRESETS,
@@ -10,7 +9,6 @@ import {
   resolveScenePreset,
   resolveSceneSpec,
   sameSceneResolved,
-  sceneExposure,
   sceneLook,
   sceneMotion,
   scenePalette,
@@ -20,6 +18,13 @@ import {
   sceneVeilLook,
   type SceneHostLike,
 } from '../src/client/bg-scene.ts'
+import { inkFor } from '../src/client/palette.ts'
+
+const GLYPH_SCENES = [
+  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+  'koi', 'starlings', 'fireflies', 'city', 'servers',
+] as const
+const ASCII_INK_SCENES = ['sharks', 'jellyfish', 'robots', 'dog'] as const
 
 describe('scene preset registry', () => {
   it('keeps protocol ids and renderer specs in sync', () => {
@@ -37,23 +42,21 @@ describe('scene preset registry', () => {
     expect(resolveScenePreset(undefined)).toBe('sharks')
   })
 
-  it('ships 17 scenes: 4 ink, 8 lagoon, 5 dark ambient', () => {
+  it('ships 17 monochrome scenes: 12 ink, 5 dark-only ambient', () => {
     const kinds = Object.values(SCENE_PRESETS).map((spec) => spec.kind)
-    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(4)
-    expect(kinds.filter((kind) => kind === 'lagoon')).toHaveLength(8)
+    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(12)
     expect(kinds.filter((kind) => kind === 'ambient')).toHaveLength(5)
+    for (const id of GLYPH_SCENES) expect(SCENE_PRESETS[id].kind, id).toBeDefined()
     for (const id of ['koi', 'starlings', 'fireflies', 'city', 'servers'] as const) {
+      expect(SCENE_PRESETS[id].kind).toBe('ambient')
       expect(SCENE_PRESETS[id].theme).toBe('dark')
     }
+    for (const id of ASCII_INK_SCENES) expect(SCENE_PRESETS[id].theme).toBeUndefined()
   })
 
-  it('keeps the authored DPR caps: 2× ink, 1.5× painted scenes', () => {
-    expect(SCENE_PRESETS.sharks.maxDpr).toBe(2)
-    expect(SCENE_PRESETS.jellyfish.maxDpr).toBe(2)
-    expect(SCENE_PRESETS.robots.maxDpr).toBe(2)
-    expect(SCENE_PRESETS.dog.maxDpr).toBe(2)
-    expect(SCENE_PRESETS.reef.maxDpr).toBe(1.5)
-    expect(SCENE_PRESETS.koi.maxDpr).toBe(1.5)
+  it('keeps the authored DPR caps: 2× ascii ink, 1.5× glyph simulations', () => {
+    for (const id of ASCII_INK_SCENES) expect(SCENE_PRESETS[id].maxDpr, id).toBe(2)
+    for (const id of GLYPH_SCENES) expect(SCENE_PRESETS[id].maxDpr, id).toBe(1.5)
   })
 
   it('falls dark-only scenes back to sharks in light mode, without losing the choice', () => {
@@ -63,20 +66,25 @@ describe('scene preset registry', () => {
     expect(scenePresetForTheme('sharks', false)).toBe('sharks')
   })
 
-  it('ships defaults inside every declared range', () => {
+  it('ships every default exactly on its range midpoint and inside the range', () => {
     for (const [id, spec] of Object.entries(SCENE_PRESETS)) {
-      expect(spec.speed, id).toBeGreaterThanOrEqual(spec.ranges.speed.min)
-      expect(spec.speed, id).toBeLessThanOrEqual(spec.ranges.speed.max)
-      expect(spec.opacity, id).toBeGreaterThanOrEqual(spec.ranges.opacity.min)
-      expect(spec.opacity, id).toBeLessThanOrEqual(spec.ranges.opacity.max)
+      for (const key of ['density', 'speed', 'opacity'] as const) {
+        const range = spec.ranges[key]
+        const value = spec[key]
+        expect(value, `${id}.${key}`).toBeGreaterThanOrEqual(range.min)
+        expect(value, `${id}.${key}`).toBeLessThanOrEqual(range.max)
+        expect(value, `${id}.${key}`).toBeCloseTo((range.min + range.max) / 2, 6)
+      }
+      expect(spec.opacity, id).toBe(BG_OPACITY_DEFAULT)
       expect(spec.columns, id).toBeGreaterThan(0)
     }
   })
 
-  it('ships a sampled veil base for every painted scene, and none for ink', () => {
-    for (const [id, spec] of Object.entries(SCENE_PRESETS)) {
-      if (spec.kind === 'ink') expect(spec.veilBase, id).toBeUndefined()
-      else expect(spec.veilBase, id).toMatch(/^#[0-9a-f]{6}$/)
+  it('uses the unified lower concentration on every preset', () => {
+    expect(BG_OPACITY_DEFAULT).toBe(0.36)
+    for (const spec of Object.values(SCENE_PRESETS)) {
+      expect(spec.ranges.opacity.min).toBe(0.06)
+      expect(spec.ranges.opacity.max).toBe(0.66)
     }
   })
 })
@@ -88,18 +96,31 @@ describe('resolveSceneSpec', () => {
     expect(resolveSceneSpec('sharks', { density: 0.325 }).columns).toBe(75)
     expect(resolveSceneSpec('sharks', { density: 99 }).columns).toBe(231)
     expect(resolveSceneSpec('sharks', { speed: 99 }).speed).toBe(1.6)
-    expect(resolveSceneSpec('sharks', { opacity: 0 }).opacity).toBe(0.1)
+    expect(resolveSceneSpec('sharks', { opacity: 0 }).opacity).toBe(0.06)
   })
 
-  it('keeps the authored defaults for the ink and lagoon families', () => {
-    const jelly = resolveSceneSpec('jellyfish', {})
-    expect(jelly.opacity).toBe(0.82)
+  it('scales the glyph scenes from their own density default', () => {
+    expect(resolveSceneSpec('reef', {}).columns).toBe(100)
+    expect(resolveSceneSpec('reef', { density: 0.25 }).columns).toBe(60)
+    expect(resolveSceneSpec('reef', { density: 0.8 }).columns).toBe(160)
+  })
+
+  it('keeps the authored defaults for the ink and ambient families', () => {
+    expect(resolveSceneSpec('jellyfish', {}).opacity).toBe(0.36)
     const reef = resolveSceneSpec('reef', {})
-    expect(reef.speed).toBe(0.55)
-    expect(reef.opacity).toBe(0.55)
+    expect(reef.speed).toBe(0.5)
+    expect(reef.opacity).toBe(0.36)
     const koi = resolveSceneSpec('koi', {})
-    expect(koi.speed).toBe(0.6)
-    expect(koi.opacity).toBe(0.8)
+    expect(koi.speed).toBe(0.5)
+    expect(koi.opacity).toBe(0.36)
+  })
+
+  it('clamps legacy overrides from the old wider ranges into the new ranges', () => {
+    expect(resolveSceneSpec('sharks', { opacity: 0.7 }).opacity).toBe(0.66)
+    expect(resolveSceneSpec('sharks', { opacity: 1 }).opacity).toBe(0.66)
+    expect(resolveSceneSpec('reef', { speed: 1.2 }).speed).toBe(1.0)
+    expect(resolveSceneSpec('reef', { density: 0.95 }).columns).toBe(160)
+    expect(resolveSceneSpec('koi', { opacity: 0.85 }).opacity).toBe(0.66)
   })
 })
 
@@ -112,7 +133,7 @@ describe('scene option patches', () => {
     expect(sameSceneResolved(base, { ...base, opacity: 0.2 })).toBe(false)
   })
 
-  it('only sends the palette when an ink scene strength changes', () => {
+  it('only sends the palette when the ink strength changes', () => {
     const faster = { ...base, speed: base.speed + 0.1 }
     expect(sceneSetOptionsPatch(base, faster, 'ink', palette)).toEqual({
       speed: faster.speed,
@@ -120,104 +141,47 @@ describe('scene option patches', () => {
     })
     const stronger = { ...base, strength: base.strength + 0.1 }
     expect(sceneSetOptionsPatch(base, stronger, 'ink', palette)).toHaveProperty('palette', palette)
-    expect(sceneSetOptionsPatch(base, stronger, 'lagoon', palette)).not.toHaveProperty('palette')
-    expect(sceneSetOptionsPatch(base, stronger, 'ambient', palette)).not.toHaveProperty('palette')
+    expect(sceneSetOptionsPatch(base, stronger, 'ambient', palette)).toHaveProperty('palette', palette)
     expect(sceneSetOptionsPatch(base, { ...base }, 'ink', palette)).toBeNull()
   })
 })
 
 describe('sceneLook', () => {
   const ink = SCENE_PRESETS.sharks
-  const lagoon = SCENE_PRESETS.reef
   const ambient = SCENE_PRESETS.koi
 
-  it('keeps ink scenes theme-driven', () => {
-    expect(sceneLook(ink, false, false, 0.7)).toEqual({ opacity: 0.7, blend: 'multiply', filter: 'none' })
-    expect(sceneLook(ink, true, false, 0.7)).toEqual({ opacity: 0.7, blend: 'screen', filter: 'none' })
+  it('composites ink scenes multiply on light and screen on dark', () => {
+    expect(sceneLook(ink, false, 0.36)).toEqual({ opacity: 0.36, blend: 'multiply', filter: 'none' })
+    expect(sceneLook(ink, true, 0.36)).toEqual({ opacity: 0.36, blend: 'screen', filter: 'none' })
   })
 
-  it('leaves lagoons in colour by default and duotones them on demand', () => {
-    expect(sceneLook(lagoon, false, false, 0.55)).toEqual({ opacity: 0.55, blend: 'normal', filter: 'none' })
-    expect(sceneLook(lagoon, false, true, 0.55)).toEqual({
-      opacity: 0.55, blend: 'multiply', filter: 'grayscale(1) contrast(1.3)',
-    })
-    // Dark mode keeps the authored colour: inverting a light painting behind a
-    // dark page turns its flat areas into a grey wash.
-    expect(sceneLook(lagoon, true, true, 0.55)).toEqual({ opacity: 0.55, blend: 'normal', filter: 'none' })
+  it('keeps the dark-only ambient scenes on screen with no colour filter', () => {
+    expect(sceneLook(ambient, true, 0.36)).toEqual({ opacity: 0.36, blend: 'screen', filter: 'none' })
+    expect(sceneLook(ambient, false, 0.36).blend).toBe('multiply')
   })
 
-  it('brightens ambient scenes in dark so their lights survive', () => {
-    expect(sceneLook(ambient, true, true, 0.8)).toEqual({
-      opacity: 0.8, blend: 'normal', filter: `brightness(${DARK_AMBIENT_BOOST})`,
-    })
-    expect(sceneLook(ambient, false, true, 0.8).filter).toBe('none')
-  })
-
-  it('applies the dark exposure only to bright lagoons', () => {
-    expect(sceneLook(lagoon, true, true, 0.55, 0.54).filter).toMatch(/^brightness\(0\.5/)
-    expect(sceneLook(SCENE_PRESETS.night, true, true, 0.6, 1).filter).toBe('none')
-    expect(sceneLook(ambient, true, true, 0.8, 0.5).filter).toBe(`brightness(${DARK_AMBIENT_BOOST})`)
-    expect(sceneLook(lagoon, false, false, 0.55, 0.5).filter).toBe('none')
+  it('never applies a brightness/exposure filter to the glyph layer', () => {
+    for (const spec of Object.values(SCENE_PRESETS)) {
+      expect(sceneLook(spec, true, 0.36).filter).toBe('none')
+      expect(sceneLook(spec, false, 0.36).filter).toBe('none')
+    }
   })
 })
 
-describe('dark scene exposure and veil base', () => {
+describe('veil base and recipe', () => {
   const tint = '#1c1e21'
-  const luma = (hex: string): number => {
-    const value = parseInt(hex.slice(1), 16)
-    return 0.2126 * ((value >> 16) & 255) + 0.7152 * ((value >> 8) & 255) + 0.0722 * (value & 255)
-  }
 
-  it('leaves ink, ambient, dark lagoons and light mode unexposed', () => {
-    expect(sceneExposure(SCENE_PRESETS.sharks, tint, true, 0.7)).toBe(1)
-    expect(sceneExposure(SCENE_PRESETS.koi, tint, true, 0.8)).toBe(1)
-    expect(sceneExposure(SCENE_PRESETS.night, tint, true, 0.6)).toBe(1)
-    expect(sceneExposure(SCENE_PRESETS.reef, tint, false, 0.55)).toBe(1)
+  it('fills the veil with the page tint for every scene family', () => {
+    expect(sceneVeilBase(SCENE_PRESETS.sharks, tint)).toBe(tint)
+    expect(sceneVeilBase(SCENE_PRESETS.reef, tint)).toBe(tint)
+    expect(sceneVeilBase(SCENE_PRESETS.koi, tint)).toBe(tint)
   })
 
-  it('dims a bright lagoon to the documented dark target', () => {
-    const spec = SCENE_PRESETS.reef
-    const opacity = 0.55
-    const exposure = sceneExposure(spec, tint, true, opacity)
-    expect(exposure).toBeGreaterThan(0.35)
-    expect(exposure).toBeLessThan(1)
-    const exposedBase = spec.veilBase as string
-    const value = (hex: string): [number, number, number] => {
-      const n = parseInt(hex.slice(1), 16)
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-    }
-    const [r, g, b] = value(exposedBase)
-    const [tr, tg, tb] = value(tint)
-    const mix = (c: number, t: number): number => Math.round(c * exposure * opacity + t * (1 - opacity))
-    const visible = `#${[mix(r, tr), mix(g, tg), mix(b, tb)].map((v) => v.toString(16).padStart(2, '0')).join('')}`
-    expect(Math.abs(luma(visible) - DARK_SCENE_TARGET_LUMA)).toBeLessThan(2)
-  })
-
-  it('fills the veil with the scene base, not the page tint', () => {
-    expect(sceneVeilBase(SCENE_PRESETS.sharks, tint, true, 0.7)).toBe(tint)
-    const reef = sceneVeilBase(SCENE_PRESETS.reef, tint, true, 0.55)
-    expect(reef).not.toBe(tint)
-    expect(luma(reef)).toBeGreaterThan(60)
-    // The exposure has already pulled the painting down to the dark target, so
-    // the veil fill must not spend its 44% on another darkening pass.
-    expect(luma(reef)).toBeLessThan(95)
-    const koi = sceneVeilBase(SCENE_PRESETS.koi, tint, true, 0.8)
-    expect(koi).not.toBe(tint)
-    // The ambient dark boost lifts the near-black base; it must stay in the
-    // dark range, not turn into a light panel.
-    expect(luma(koi)).toBeGreaterThan(30)
-    expect(luma(koi)).toBeLessThan(40)
-  })
-
-  it('keeps a per-family dark veil recipe', () => {
-    // Glyph and light scenes must not be blurred by the veil: a 3px backdrop
-    // pass merges 8–14px glyphs into flat blobs (live Desktop bisect). Only
-    // painted lagoons keep a small softening pass.
+  it('keeps a per-family dark veil recipe and no glyph blur', () => {
     expect(sceneVeilLook('ink', false)).toEqual({ alpha: '28%', blur: '0px', feather: '16px' })
-    expect(sceneVeilLook('lagoon', false)).toEqual({ alpha: '28%', blur: '0px', feather: '16px' })
+    expect(sceneVeilLook('ambient', false)).toEqual({ alpha: '28%', blur: '0px', feather: '16px' })
     expect(sceneVeilLook('ambient', true)).toEqual({ alpha: '18%', blur: '0px', feather: '28px' })
     expect(sceneVeilLook('ink', true)).toEqual({ alpha: '34%', blur: '0px', feather: '24px' })
-    expect(sceneVeilLook('lagoon', true)).toEqual({ alpha: '40%', blur: '3px', feather: '28px' })
   })
 })
 
@@ -253,6 +217,17 @@ describe('scenePalette', () => {
     const ink = palette.fish[4]
     const alpha = Number(ink.slice(ink.lastIndexOf(',') + 1, -1))
     expect(alpha).toBeGreaterThan(0.5)
+  })
+
+  it('derives the ink from the surface at the fixed per-theme ΔL', () => {
+    const light = scenePalette('#e9ebee', false, 0.62)
+    const expected = inkFor('#e9ebee', false, 1)
+    const [r, g, b] = [1, 3, 5].map((index) => Number.parseInt(expected.slice(index, index + 2), 16))
+    expect(light.fish[0]).toBe(`rgba(${r}, ${g}, ${b}, 0.2)`)
+    expect(light.edge).toEqual([r, g, b])
+    // Same fixed ΔL regardless of the preset/strength; strength only scales alpha.
+    const strong = scenePalette('#e9ebee', false, 0.9)
+    expect(strong.edge).toEqual(light.edge)
   })
 
   it('scales the fish alphas with the strength choice', () => {

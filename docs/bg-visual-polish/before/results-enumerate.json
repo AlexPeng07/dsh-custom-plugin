@@ -1,0 +1,800 @@
+{
+  "mode": "enumerate",
+  "sliders": {
+    "ascii:sharks": {
+      "rows": [
+        {
+          "label": "密度",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.7,
+          "displayed": "0.70"
+        }
+      ],
+      "active": [
+        "鲨群",
+        "标准"
+      ]
+    },
+    "ascii:jellyfish": {
+      "rows": [
+        {
+          "label": "密度",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.8,
+          "displayed": "0.82"
+        }
+      ],
+      "active": [
+        "水母",
+        "标准"
+      ]
+    },
+    "ascii:robots": {
+      "rows": [
+        {
+          "label": "密度",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.8,
+          "displayed": "0.80"
+        }
+      ],
+      "active": [
+        "机械",
+        "标准"
+      ]
+    },
+    "ascii:dog": {
+      "rows": [
+        {
+          "label": "密度",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.7,
+          "displayed": "0.70"
+        }
+      ],
+      "active": [
+        "机器狗",
+        "标准"
+      ]
+    },
+    "ascii:reef": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "礁湖",
+        "标准"
+      ]
+    },
+    "ascii:night": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        }
+      ],
+      "active": [
+        "夜礁",
+        "标准"
+      ]
+    },
+    "ascii:turtle": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "海龟",
+        "标准"
+      ]
+    },
+    "ascii:manta": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "蝠鲼",
+        "标准"
+      ]
+    },
+    "ascii:dolphin": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "海豚",
+        "标准"
+      ]
+    },
+    "ascii:seahorse": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "海马",
+        "标准"
+      ]
+    },
+    "ascii:hammerhead": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "双髻鲨",
+        "标准"
+      ]
+    },
+    "ascii:tang": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        }
+      ],
+      "active": [
+        "鱼群",
+        "标准"
+      ]
+    },
+    "ascii:koi": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.8,
+          "displayed": "0.80"
+        }
+      ],
+      "active": [
+        "锦鲤池",
+        "标准"
+      ]
+    },
+    "ascii:starlings": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.85,
+          "displayed": "0.85"
+        }
+      ],
+      "active": [
+        "椋鸟群",
+        "标准"
+      ]
+    },
+    "ascii:fireflies": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.7,
+          "displayed": "0.70"
+        }
+      ],
+      "active": [
+        "萤火虫",
+        "标准"
+      ]
+    },
+    "ascii:city": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.75,
+          "displayed": "0.75"
+        }
+      ],
+      "active": [
+        "城市夜景",
+        "标准"
+      ]
+    },
+    "ascii:servers": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.2,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.75,
+          "displayed": "0.75"
+        }
+      ],
+      "active": [
+        "机房",
+        "标准"
+      ]
+    },
+    "shader:mesh": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.6,
+          "displayed": "0.60"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.95,
+          "displayed": "0.95"
+        }
+      ],
+      "active": [
+        "流云",
+        "标准"
+      ]
+    },
+    "shader:smoke": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.75,
+          "displayed": "0.75"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        }
+      ],
+      "active": [
+        "烟岚",
+        "标准"
+      ]
+    },
+    "shader:rays": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        }
+      ],
+      "active": [
+        "光线",
+        "标准"
+      ]
+    },
+    "shader:dither": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.2,
+          "displayed": "0.22"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.7,
+          "displayed": "0.70"
+        }
+      ],
+      "active": [
+        "网点",
+        "标准"
+      ]
+    },
+    "shader:grain": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.4,
+          "displayed": "0.40"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.65,
+          "displayed": "0.65"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        }
+      ],
+      "active": [
+        "颗粒",
+        "标准"
+      ]
+    },
+    "shader:warp": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.55,
+          "displayed": "0.55"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.9,
+          "displayed": "0.90"
+        }
+      ],
+      "active": [
+        "流纹",
+        "标准"
+      ]
+    },
+    "shader:swirl": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.85,
+          "displayed": "0.85"
+        }
+      ],
+      "active": [
+        "漩涡",
+        "标准"
+      ]
+    },
+    "shader:metaballs": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.85,
+          "displayed": "0.85"
+        }
+      ],
+      "active": [
+        "熔滴",
+        "标准"
+      ]
+    },
+    "shader:voronoi": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.35,
+          "displayed": "0.35"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.8,
+          "displayed": "0.80"
+        }
+      ],
+      "active": [
+        "晶格",
+        "标准"
+      ]
+    },
+    "shader:spiral": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.4,
+          "displayed": "0.40"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.5,
+          "displayed": "0.50"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.8,
+          "displayed": "0.80"
+        }
+      ],
+      "active": [
+        "螺旋",
+        "标准"
+      ]
+    },
+    "shader:neuro": {
+      "rows": [
+        {
+          "label": "速度",
+          "min": 0,
+          "max": 1.6,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "强度",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.45,
+          "displayed": "0.45"
+        },
+        {
+          "label": "浓度",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.85,
+          "displayed": "0.85"
+        }
+      ],
+      "active": [
+        "游丝",
+        "标准"
+      ]
+    }
+  },
+  "shots": {},
+  "perf": {},
+  "contrast": {}
+}

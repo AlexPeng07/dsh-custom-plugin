@@ -80,12 +80,8 @@ const SCENE_CHUNK_GROUPS = [
     test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-(?:5XGN7UAV|GCSJO7AD|H5HCARNL|4F2MKE5K)\.js$/,
   },
   {
-    name: 'scene-ambient',
-    test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-OPZHXEO7\.js$/,
-  },
-  {
-    name: 'scene-lagoon',
-    test: /[\\/]node_modules[\\/]ascii-things[\\/]dist[\\/]chunk-BENX7EUO\.js$/,
+    name: 'scene-glyph',
+    test: /[\\/]src[\\/]client[\\/]scenes[\\/]glyph-(?:runtime|worlds)\.ts$/,
   },
 ] as const
 

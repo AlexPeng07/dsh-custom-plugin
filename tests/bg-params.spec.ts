@@ -38,8 +38,8 @@ describe('panelParamKeys', () => {
     expect(panelParamKeys('none')).toEqual([])
   })
 
-  it('hides density for fixed-stage paintings and dark ambient scenes', () => {
-    expect(panelParamKeys('ascii', 'reef')).toEqual(['speed', 'opacity'])
+  it('shows density for ink glyph scenes and hides it for dark ambient scenes', () => {
+    expect(panelParamKeys('ascii', 'reef')).toEqual(['density', 'speed', 'opacity'])
     expect(panelParamKeys('ascii', 'koi')).toEqual(['speed', 'opacity'])
     expect(panelParamKeys('ascii', 'sharks')).toEqual(['density', 'speed', 'opacity'])
     expect(panelParamKeys('shader', 'mesh')).toEqual(['speed', 'intensity', 'opacity'])
@@ -47,13 +47,15 @@ describe('panelParamKeys', () => {
 })
 
 describe('preset groups', () => {
-  it('groups the character tier into ink / lagoon / dark ambient', () => {
+  it('groups the character tier into ink (12) and dark ambient (5)', () => {
     const light = presetGroups('ascii', false)
-    expect(light.map((group) => group.id)).toEqual(['ink', 'lagoon'])
-    expect(light.find((group) => group.id === 'ink')?.presets).toEqual(['sharks', 'jellyfish', 'robots', 'dog'])
-    expect(light.find((group) => group.id === 'lagoon')?.presets).toHaveLength(8)
+    expect(light.map((group) => group.id)).toEqual(['ink'])
+    expect(light.find((group) => group.id === 'ink')?.presets).toEqual([
+      'sharks', 'jellyfish', 'robots', 'dog',
+      'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+    ])
     const dark = presetGroups('ascii', true)
-    expect(dark.map((group) => group.id)).toEqual(['ink', 'lagoon', 'ambient'])
+    expect(dark.map((group) => group.id)).toEqual(['ink', 'ambient'])
     expect(dark.find((group) => group.id === 'ambient')?.presets).toEqual(['koi', 'starlings', 'fireflies', 'city', 'servers'])
   })
 
@@ -63,8 +65,8 @@ describe('preset groups', () => {
     expect(presetGroups('none', true)).toEqual([])
   })
 
-  it('only shows the lagoon duotone switch on lagoon presets', () => {
-    expect(showsLagoonInk('ascii', 'reef')).toBe(true)
+  it('retires the old lagoon duotone switch for every preset', () => {
+    expect(showsLagoonInk('ascii', 'reef')).toBe(false)
     expect(showsLagoonInk('ascii', 'sharks')).toBe(false)
     expect(showsLagoonInk('ascii', 'koi')).toBe(false)
     expect(showsLagoonInk('shader', 'mesh')).toBe(false)
@@ -109,36 +111,59 @@ describe('strength', () => {
 describe('param ranges and defaults', () => {
   it('reads the scene ranges for the character tier', () => {
     expect(paramRange('ascii', 'sharks', 'density')).toEqual({ min: 0.3, max: 1.0 })
-    expect(paramRange('ascii', 'sharks', 'speed')).toEqual({ min: 0, max: 1.6 })
-    expect(paramRange('ascii', 'sharks', 'opacity')).toEqual({ min: 0.1, max: 1.0 })
+    expect(paramRange('ascii', 'sharks', 'speed')).toEqual({ min: 0.2, max: 1.6 })
+    expect(paramRange('ascii', 'sharks', 'opacity')).toEqual({ min: 0.06, max: 0.66 })
     expect(paramRange('ascii', 'sharks', 'fontPx')).toBeNull()
     expect(paramRange('ascii', 'sharks', 'intensity')).toBeNull()
   })
 
   it('reads the shader ranges for the shader tier', () => {
-    expect(paramRange('shader', 'mesh', 'speed')).toEqual({ min: 0, max: 1.6 })
-    expect(paramRange('shader', 'mesh', 'intensity')).toEqual({ min: 0.1, max: 1 })
-    expect(paramRange('shader', 'mesh', 'opacity')).toEqual({ min: 0.15, max: 1 })
+    expect(paramRange('shader', 'mesh', 'speed')).toEqual({ min: 0, max: 1.0 })
+    expect(paramRange('shader', 'mesh', 'intensity')).toEqual({ min: 0.1, max: 0.9 })
+    expect(paramRange('shader', 'mesh', 'opacity')).toEqual({ min: 0.06, max: 0.66 })
     expect(paramRange('shader', 'mesh', 'density')).toBeNull()
   })
 
   it('returns the authored defaults', () => {
     expect(paramDefault('ascii', 'jellyfish', 'density')).toBe(0.65)
-    expect(paramDefault('ascii', 'jellyfish', 'opacity')).toBe(0.82)
-    expect(paramDefault('shader', 'smoke', 'intensity')).toBe(0.75)
+    expect(paramDefault('ascii', 'jellyfish', 'opacity')).toBe(0.36)
+    expect(paramDefault('shader', 'smoke', 'intensity')).toBe(0.5)
     expect(paramDefault('none', 'sharks', 'density')).toBe(0)
   })
 
+  it('puts every exposed slider default exactly on its range midpoint', () => {
+    for (const tier of ['ascii', 'shader'] as const) {
+      for (const preset of tierPresets(tier)) {
+        for (const key of panelParamKeys(tier, preset)) {
+          const range = paramRange(tier, preset, key)
+          expect(range, `${tier}:${preset}:${key}`).not.toBeNull()
+          expect(paramDefault(tier, preset, key), `${tier}:${preset}:${key}`)
+            .toBeCloseTo((range!.min + range!.max) / 2, 6)
+        }
+      }
+    }
+  })
+
   it('clamps stored overrides and falls back to the default when unset', () => {
-    expect(effectiveParam(cfg({ bgOpacity: BG_PARAM_UNSET }), 'ascii', 'reef', 'opacity')).toBe(0.55)
-    expect(effectiveParam(cfg({ bgOpacity: 0.9 }), 'ascii', 'reef', 'opacity')).toBe(0.9)
-    expect(effectiveParam(cfg({ bgOpacity: 9 }), 'ascii', 'reef', 'opacity')).toBe(1)
-    expect(effectiveParam(cfg({ bgSpeed: -3 }), 'shader', 'mesh', 'speed')).toBe(0.6)
+    expect(effectiveParam(cfg({ bgOpacity: BG_PARAM_UNSET }), 'ascii', 'reef', 'opacity')).toBe(0.36)
+    expect(effectiveParam(cfg({ bgOpacity: 0.5 }), 'ascii', 'reef', 'opacity')).toBe(0.5)
+    expect(effectiveParam(cfg({ bgOpacity: 0.9 }), 'ascii', 'reef', 'opacity')).toBe(0.66)
+    expect(effectiveParam(cfg({ bgOpacity: 9 }), 'ascii', 'reef', 'opacity')).toBe(0.66)
+    expect(effectiveParam(cfg({ bgSpeed: -3 }), 'shader', 'mesh', 'speed')).toBe(0.5)
+  })
+
+  it('clamps legacy config values from the old ranges into the new ones', () => {
+    expect(effectiveParam(cfg({ bgOpacity: 0.7 }), 'ascii', 'sharks', 'opacity')).toBe(0.66)
+    expect(effectiveParam(cfg({ bgOpacity: 0.95 }), 'shader', 'mesh', 'opacity')).toBe(0.66)
+    expect(effectiveParam(cfg({ bgSpeed: 1.6 }), 'shader', 'mesh', 'speed')).toBe(1.0)
+    expect(effectiveParam(cfg({ bgIntensity: 0.75 }), 'shader', 'smoke', 'intensity')).toBe(0.75)
+    expect(effectiveParam(cfg({ bgDensity: 0.95 }), 'ascii', 'reef', 'density')).toBe(0.8)
+    expect(effectiveParam(cfg({ bgDensity: 0.3 }), 'ascii', 'sharks', 'density')).toBe(0.3)
   })
 
   it('writes a clamped value into the flat config field', () => {
     const next = setParamInCfg(cfg(), 'ascii', 'sharks', 'opacity', 5)
-    expect(next.bgOpacity).toBe(1)
+    expect(next.bgOpacity).toBe(0.66)
     expect(setParamInCfg(cfg(), 'shader', 'mesh', 'intensity', -1).bgIntensity).toBe(0.1)
   })
 
@@ -158,13 +183,13 @@ describe('renderer params', () => {
   })
 
   it('ignores flat overrides for a fallback scene but keeps them for the configured preset', () => {
-    const reefCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgOpacity: 0.55, bgSpeed: 0.2, bgStrength: 'strong' })
+    const reefCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgOpacity: 0.5, bgSpeed: 0.2, bgStrength: 'strong' })
     const resolve = sceneParamsResolver(() => reefCfg)
-    expect(resolve('reef')).toMatchObject({ opacity: 0.55, speed: 0.2, strength: BG_STRENGTH_SCALE.strong })
-    expect(resolve('sharks')).toMatchObject({ opacity: 0.7, speed: 0.9, strength: BG_STRENGTH_SCALE.strong })
+    expect(resolve('reef')).toMatchObject({ opacity: 0.5, speed: 0.2, strength: BG_STRENGTH_SCALE.strong })
+    expect(resolve('sharks')).toMatchObject({ opacity: 0.36, speed: 0.9, strength: BG_STRENGTH_SCALE.strong })
 
-    const sharksCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'sharks', bgOpacity: 0.55 })
-    expect(sceneParamsResolver(() => sharksCfg)('sharks')).toMatchObject({ opacity: 0.55 })
+    const sharksCfg = cfg({ bgFx: 'ascii', bgFxPreset: 'sharks', bgOpacity: 0.5 })
+    expect(sceneParamsResolver(() => sharksCfg)('sharks')).toMatchObject({ opacity: 0.5 })
   })
 
   it('maps cfg overrides into the shader params', () => {

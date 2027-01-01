@@ -134,7 +134,6 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
       resolveParams: sceneParamsResolver(() => deps.readCfg()),
       tint: bgLayerTint(cfg.bg, dark),
       dark,
-      lagoonInk: cfg.bgLagoonInk === true,
       onDiag: deps.reportDiag,
       onFailure: (message) => {
         deps.reportDiag(message)
@@ -252,8 +251,8 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     return mounted
   }
 
-  const SHADER_VEIL_LOOK_LIGHT: BgVeilLook = { alpha: '44%', blur: '15px', feather: '16px' }
-  const SHADER_VEIL_LOOK_DARK: BgVeilLook = { alpha: '44%', blur: '20px', feather: '28px' }
+  const SHADER_VEIL_LOOK_LIGHT: BgVeilLook = { alpha: '38%', blur: '12px', feather: '16px' }
+  const SHADER_VEIL_LOOK_DARK: BgVeilLook = { alpha: '54%', blur: '16px', feather: '28px' }
 
   /** Publish the veil fill base and the per-family recipe for the renderer
    * that is live now. The shader tier paints the tint as its own background,
@@ -364,7 +363,6 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     const preset = activePresetForTier(cfg, 'ascii')
     if (bgRenderer !== null && bgRenderer.kind === 'scene') {
       bgRenderer.handle.setPreset(preset)
-      bgRenderer.handle.setLagoonInk(cfg.bgLagoonInk === true)
       bgRenderer.handle.setParams(asciiParamsFromCfg(cfg, preset))
       bgRenderer.handle.sync()
       syncVeilBase(d as unknown as BgLayerDocLike)

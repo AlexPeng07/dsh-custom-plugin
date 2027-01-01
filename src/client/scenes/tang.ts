@@ -1,5 +1,6 @@
-import { createLagoon } from 'ascii-things/lagoon'
+import { createGlyphEngine } from './glyph-runtime.ts'
+import { createWorld } from './glyph-worlds.ts'
 
 export function create(canvas: HTMLCanvasElement, options: Record<string, unknown>): unknown {
-  return createLagoon(canvas, options as Parameters<typeof createLagoon>[1])
+  return createGlyphEngine(canvas, options, createWorld('tang'))
 }

@@ -36,9 +36,11 @@ import {
 
 export type { ScenePreset }
 
-/** Scene family: palette-driven ink, a full-colour lagoon painting, or a dark
- * ambient scene (koi pond, starlings, city…). */
-export type SceneKind = 'ink' | 'lagoon' | 'ambient'
+/** Scene family: palette-driven ink, or a dark-only ink scene (the 夜色 group).
+ * Both paint a monochrome ink derived from the surface at a fixed ΔL; the
+ * dark-only group keeps its theme gate so light mode still falls back to
+ * `sharks` without losing the stored choice. */
+export type SceneKind = 'ink' | 'ambient'
 
 /** Inclusive slider bounds a scene preset exposes. */
 export interface SceneRange {
@@ -53,125 +55,110 @@ export interface SceneRanges {
   readonly opacity: SceneRange
 }
 
-/** One scene's authored defaults. `columns` is the art-direction target at
- * density 0.65; the density slider scales it. */
+/** One scene's authored defaults. `columns` is the art-direction target at the
+ * preset's own `density` default; the density slider scales it. Every default
+ * sits exactly on the midpoint of its declared range (pinned by tests). */
 export interface SceneSpec {
   readonly kind: SceneKind
-  readonly variant?: 'reef' | 'night' | 'turtle' | 'manta' | 'seahorse' | 'dolphin' | 'hammerhead' | 'tang'
   readonly columns: number
+  readonly density: number
   readonly speed: number
   readonly opacity: number
-  /** Ink multiplier for the palette-driven scenes; lagoons carry their own. */
-  readonly inkScale: number
-  /** Backing-store pixel-ratio cap: full 2× for the crisp ink scenes, 1.5× for
-   * the painted/ambient scenes where the extra pixels buy little. */
+  /** Backing-store pixel-ratio cap: full 2× for the four ascii-things ink
+   * scenes, 1.5× for the per-glyph simulations where the extra pixels buy
+   * little. */
   readonly maxDpr: number
-  /** Ambient paintings are authored on a dark backdrop and only make sense on
-   * a dark page; the wrapper falls back to `sharks` in light mode. */
+  /** Dark-only scenes fall back to `sharks` in light mode. */
   readonly theme?: 'dark'
-  /** Average colour of the authored canvas, sampled before the page tint and
-   * the wrapper opacity are applied (headless Edge, ascii-things 1.1.1,
-   * 2026-12-06). Dark mode fills the calm veil with this colour instead of the
-   * page tint, so the rectangle only lowers local contrast and never shifts
-   * the scene's luminance. Ink scenes omit it: their `screen` composite leaves
-   * the tint itself as the visible base. */
-  readonly veilBase?: string
   readonly ranges: SceneRanges
 }
 
-/** The shipped scene list. Every entry is a distinct scene from ascii-things —
- * not one field with different knobs. */
+/** Unified concentration cut: every preset's opacity default drops to the same
+ * midpoint (0.36, range 0.06–0.66, slider step 0.05) so the page texture stays
+ * below the copy in both themes. Old stored overrides still clamp into the new
+ * range. */
+export const BG_OPACITY_DEFAULT = 0.36
+
+/** The shipped scene list. `sharks` keeps its ascii-things simulation and
+ * style, only scaled by the unified concentration; `jellyfish`, `robots` and
+ * `dog` remain ascii-things ink scenes; the eight former lagoon ids and five
+ * dark ambient ids are monochrome glyph simulations with distinct algorithms
+ * (`scenes/glyph-worlds.ts`). */
 export const SCENE_PRESETS: Record<ScenePreset, SceneSpec> = {
-  // Palette-driven ink scenes. Sharks read best as a page background in the
-  // browser harness (1280×822, multiply blend, calm zone on); jellyfish are
-  // translucent by design, so they ship a step stronger.
+  // Palette-driven ink scenes (ascii-things, MIT). Sharks read best as a page
+  // background in the browser harness (1280×822, multiply blend, calm zone on).
   sharks: {
-    kind: 'ink', columns: 150, speed: 0.9, opacity: 0.7, inkScale: 1.2, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.6 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 150, density: 0.65, speed: 0.9, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
+    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.2, max: 1.6 }, opacity: { min: 0.06, max: 0.66 } },
   },
   jellyfish: {
-    kind: 'ink', columns: 140, speed: 0.9, opacity: 0.82, inkScale: 1.3, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.6 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 140, density: 0.65, speed: 0.9, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
+    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.1, max: 1.7 }, opacity: { min: 0.06, max: 0.66 } },
   },
   // Mechanical ink scenes share the CellGrid renderer: the palette paints the
   // floor and the glyphs, so they follow the page tint like the shark tank.
   robots: {
-    kind: 'ink', columns: 150, speed: 0.55, opacity: 0.8, inkScale: 1.1, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.6 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 150, density: 0.65, speed: 0.55, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
+    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.05, max: 1.05 }, opacity: { min: 0.06, max: 0.66 } },
   },
   dog: {
-    kind: 'ink', columns: 150, speed: 0.6, opacity: 0.7, inkScale: 1.1, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.6 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 150, density: 0.65, speed: 0.6, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
+    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.1, max: 1.1 }, opacity: { min: 0.06, max: 0.66 } },
   },
-  // Full-colour lagoon paintings. The authored art is the preset; opacity is
-  // the one honest knob (the page tint stays visible underneath).
+  // Monochrome glyph simulations (each a distinct algorithm in glyph-worlds).
   reef: {
-    kind: 'lagoon', variant: 'reef', columns: 150, speed: 0.55, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#c9c2cc',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   night: {
-    kind: 'lagoon', variant: 'night', columns: 150, speed: 0.55, opacity: 0.6, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#29304c',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   turtle: {
-    kind: 'lagoon', variant: 'turtle', columns: 150, speed: 0.5, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#b0c4a3',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   manta: {
-    kind: 'lagoon', variant: 'manta', columns: 150, speed: 0.55, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#4eb5d0',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   dolphin: {
-    kind: 'lagoon', variant: 'dolphin', columns: 150, speed: 0.55, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#78c1d7',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   seahorse: {
-    kind: 'lagoon', variant: 'seahorse', columns: 150, speed: 0.5, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#b2c9ac',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   hammerhead: {
-    kind: 'lagoon', variant: 'hammerhead', columns: 150, speed: 0.55, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#d0bec8',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   tang: {
-    kind: 'lagoon', variant: 'tang', columns: 150, speed: 0.6, opacity: 0.55, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#98d4d6',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
-  // Dark ambient scenes. They paint their own night backdrop and ignore the
-  // palette, so the wrapper only exposes speed/opacity and falls back to
-  // `sharks` while the page is in light mode.
+  // Dark-only ink scenes (夜色): same fixed-ΔL ink on the dark surface, hidden
+  // in light mode where the wrapper falls back to `sharks`.
   koi: {
-    kind: 'ambient', theme: 'dark', columns: 150, speed: 0.6, opacity: 0.8, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#161e1f',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   starlings: {
-    kind: 'ambient', theme: 'dark', columns: 150, speed: 0.6, opacity: 0.85, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#090f14',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   fireflies: {
-    kind: 'ambient', theme: 'dark', columns: 150, speed: 0.6, opacity: 0.7, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#09150e',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   city: {
-    kind: 'ambient', theme: 'dark', columns: 150, speed: 0.5, opacity: 0.75, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#080e18',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   servers: {
-    kind: 'ambient', theme: 'dark', columns: 150, speed: 0.5, opacity: 0.75, inkScale: 1, maxDpr: 1.5,
-    veilBase: '#070b12',
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0, max: 1.2 }, opacity: { min: 0.1, max: 1.0 } },
+    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
 }
 
@@ -227,8 +214,8 @@ export function resolveSceneSpec(preset: ScenePreset, params: SceneParams): Scen
   const spec = SCENE_PRESETS[preset]
   const pick = (value: number | undefined, fallback: number): number =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback
-  const density = clamp(pick(params.density, 0.65), spec.ranges.density.min, spec.ranges.density.max)
-  const columns = Math.max(60, Math.min(240, Math.round(spec.columns * (density / 0.65))))
+  const density = clamp(pick(params.density, spec.density), spec.ranges.density.min, spec.ranges.density.max)
+  const columns = Math.max(60, Math.min(240, Math.round(spec.columns * (density / spec.density))))
   return {
     columns,
     speed: clamp(pick(params.speed, spec.speed), spec.ranges.speed.min, spec.ranges.speed.max),
@@ -245,17 +232,17 @@ export function sameSceneResolved(a: SceneResolved, b: SceneResolved): boolean {
 }
 
 /** Build the `setOptions` payload for a resolved-state change. Returning null
- * means "nothing to send". The palette is attached only when an ink scene's
- * strength actually changed, so dragging density/speed never rebuilds it. */
+ * means "nothing to send". The palette is attached only when the ink strength
+ * actually changed, so dragging density/speed never rebuilds it. */
 export function sceneSetOptionsPatch(
   prev: SceneResolved,
   next: SceneResolved,
-  kind: SceneKind,
+  _kind: SceneKind,
   palette: Palette,
 ): Record<string, unknown> | null {
   if (sameSceneResolved(prev, next)) return null
   const patch: Record<string, unknown> = { speed: next.speed, columns: next.columns }
-  if (kind === 'ink' && next.strength !== prev.strength) patch.palette = palette
+  if (next.strength !== prev.strength) patch.palette = palette
   return patch
 }
 
@@ -266,105 +253,40 @@ export interface SceneLook {
   readonly filter: string
 }
 
-/**
- * Target luma of the *visible* scene base in dark mode, after the wrapper
- * opacity and the exposure are applied. 88 keeps the bright lagoon paintings
- * readable as colour on a dark page instead of nearly black, while the
- * content column still lands below the old bright lagoon sides and the veil
- * base matches the scene so no rectangle appears. Tune this one number, not
- * the veil alpha, when the dark aquarium needs to be brighter or dimmer.
- */
-export const DARK_SCENE_TARGET_LUMA = 88
-
-/** Dark-mode brightness lift for the near-black ambient scenes. Fireflies and
- * the other night paintings are mostly black with tiny lights; at the shell's
- * 40% transmission they read as an empty page. The lift makes the lights
- * survive without turning the background into a lit panel. */
-export const DARK_AMBIENT_BOOST = 1.35
-
-/** Visual treatment for one scene. Ink scenes always follow the theme;
- * lagoons keep their authored colour unless the user turns on 单色印刷, which
- * grayscales them and lets the page tint supply the duotone. Ambient scenes
- * are dark-only and composite normally.
- *
- * `exposure` is the dark-mode global dim computed by {@link sceneExposure}. It
- * is applied to the canvas itself, never to the calm veil: a rectangular veil
- * that dims a bright painting is exactly what made the content column read as
- * a pasted dark slab. */
-export function sceneLook(spec: SceneSpec, dark: boolean, lagoonInk: boolean, opacity: number, exposure = 1): SceneLook {
-  if (spec.kind === 'ink') {
+/** Visual treatment for one scene. Both families are monochrome ink on an
+ * opaque white/black canvas, so they composite `multiply` on light and `screen`
+ * on dark; the dark-only ambient set only ever mounts on a dark page. There is
+ * no per-scene exposure or colour filter: the ink step is fixed by the palette
+ * and the wrapper opacity is the single concentration control. */
+export function sceneLook(spec: SceneSpec, dark: boolean, opacity: number): SceneLook {
+  if (spec.kind === 'ambient') {
     return { opacity, blend: dark ? 'screen' : 'multiply', filter: 'none' }
   }
-  if (spec.kind === 'lagoon') {
-    // The paintings are light-background art: inverting them on a dark page
-    // turns whole water/sky areas into a grey wash, so duotone is light-only.
-    // Dark keeps the authored colour, dimmed globally to a dark-page exposure.
-    if (!lagoonInk || dark) {
-      return {
-        opacity,
-        blend: 'normal',
-        filter: dark && exposure < 0.999 ? `brightness(${exposure.toFixed(3)})` : 'none',
-      }
-    }
-    return { opacity, blend: 'multiply', filter: 'grayscale(1) contrast(1.3)' }
-  }
-  if (spec.kind === 'ambient') {
-    return { opacity, blend: 'normal', filter: dark ? `brightness(${DARK_AMBIENT_BOOST})` : 'none' }
-  }
-  return { opacity, blend: 'normal', filter: 'none' }
+  return { opacity, blend: dark ? 'screen' : 'multiply', filter: 'none' }
 }
 
 /** Per-family calm-veil recipe. The veil lowers local contrast behind the
  * transcript; it must not erase the scene. Glyph scenes draw at 8–14px, so a
  * backdrop blur of even a few pixels merges neighbouring characters into flat
- * blobs (the reported "背景动效全部糊没了") — ink and ambient scenes keep 0px
- * and the tint does the calming. Only the painted lagoons, whose texture is
- * much larger than a glyph, keep a small softening pass. The dark ambient
- * scenes get the lightest tint so fireflies and other small lights survive. */
+ * blobs — both families keep 0px and the tint does the calming. The dark
+ * ambient scenes get the lightest tint so their small lights survive. */
 export type SceneVeilLook = BgVeilLook
 
 export function sceneVeilLook(kind: SceneKind, dark: boolean): SceneVeilLook {
   if (!dark) return { alpha: '28%', blur: '0px', feather: '16px' }
   if (kind === 'ambient') return { alpha: '18%', blur: '0px', feather: '28px' }
-  if (kind === 'ink') return { alpha: '34%', blur: '0px', feather: '24px' }
-  return { alpha: '40%', blur: '3px', feather: '28px' }
+  return { alpha: '34%', blur: '0px', feather: '24px' }
 }
 
 /**
- * Dark-mode exposure for a scene, derived from its sampled canvas base and the
- * resolved opacity. Ink scenes leave the tint as their base, ambient scenes
- * already sit below the target, and the dark lagoon variant is dark enough, so
- * all three return 1. Bright lagoon paintings are dimmed *globally* here; the
- * calm veil must never be the thing that darkens the content column.
+ * Visible scene base for the dark calm veil. Every scene is ink on a white or
+ * black canvas composited with `multiply`/`screen`, so the tint itself is the
+ * visible base (the black canvas contributes nothing under `screen`, and the
+ * white canvas is the page tint under `multiply`); the veil fills with the tint
+ * and only lowers local contrast. Kept as a pure function for the runtime.
  */
-export function sceneExposure(spec: SceneSpec, tint: string, dark: boolean, opacity: number): number {
-  if (!dark || spec.kind !== 'lagoon' || spec.veilBase === undefined) return 1
-  const baseL = lumaOf(spec.veilBase)
-  const tintL = lumaOf(tint)
-  const visible = opacity * baseL + (1 - opacity) * tintL
-  if (visible <= DARK_SCENE_TARGET_LUMA) return 1
-  const artL = opacity * baseL
-  if (artL <= 0) return 1
-  return clamp((DARK_SCENE_TARGET_LUMA - (1 - opacity) * tintL) / artL, 0.35, 1)
-}
-
-/**
- * The colour the dark calm veil fills with: the scene's own visible base
- * (authored average → exposure → opacity × tint), not the page tint. Matching
- * the base is what makes the veil only reduce local contrast; using the page
- * tint instead turns it into a dark slab over bright lagoons and a light grey
- * panel over near-black ambient scenes.
- */
-export function sceneVeilBase(
-  spec: SceneSpec,
-  tint: string,
-  dark: boolean,
-  opacity: number,
-  exposure = sceneExposure(spec, tint, dark, opacity),
-): string {
-  if (spec.kind === 'ink' || spec.veilBase === undefined) return tint
-  const factor = dark && spec.kind === 'ambient' ? DARK_AMBIENT_BOOST : exposure
-  return mixHex(scaleHex(spec.veilBase, factor), tint, 1 - opacity)
+export function sceneVeilBase(_spec: SceneSpec, tint: string): string {
+  return tint
 }
 
 /**
@@ -375,9 +297,7 @@ export function sceneVeilBase(
 export function scenePalette(tint: string, dark: boolean, strength: number): Palette {
   const [r, g, b] = hexToRgb(inkFor(tint, dark, 1))
   const scale = clamp(strength / 0.62, 0.6, 1.45)
-  // `screen` on a dark page lifts even small alphas; trim the dark palette so
-  // the block glyphs read as ink rather than bright tiles.
-  const darkScale = dark ? 0.8 : 1
+  const darkScale = 1
   const alpha = (base: number): string =>
     `rgba(${r}, ${g}, ${b}, ${Math.round(clamp(base * scale * darkScale, 0.06, 1) * 100) / 100})`
   return {
@@ -451,8 +371,6 @@ export interface SceneBackdropOptions {
   readonly params: SceneParams
   readonly tint: string
   readonly dark: boolean
-  /** 单色印刷 for lagoon paintings; ignored by ink/ambient scenes. */
-  readonly lagoonInk?: boolean
   /** Re-resolve panel params for a scene other than the configured one (used
    * when a failed scene falls back to the default, so sharks keeps its own
    * defaults instead of inheriting the failed scene's opacity/speed). */
@@ -471,7 +389,6 @@ export interface SceneBackdrop {
   sync(): void
   setPreset(preset: ScenePreset): void
   setParams(params: SceneParams): void
-  setLagoonInk(on: boolean): void
   setTint(tint: string, dark: boolean): void
   /** Visible scene base for the dark calm veil (see {@link sceneVeilBase}). */
   veilBase(): string
@@ -489,7 +406,6 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   let params: SceneParams = { ...options.params }
   let tint = options.tint
   let dark = options.dark
-  let lagoonInk = options.lagoonInk === true
   let active = scenePresetForTheme(preset, dark)
   let resolved = resolveSceneSpec(active, params)
   let rendered = active
@@ -533,12 +449,8 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     return options.resolveParams?.(rendered) ?? next
   }
 
-  function currentExposure(): number {
-    return sceneExposure(SCENE_PRESETS[rendered], tint, dark, renderedResolved.opacity)
-  }
-
   function applyLook(): void {
-    const look = sceneLook(SCENE_PRESETS[rendered], dark, lagoonInk, renderedResolved.opacity, currentExposure())
+    const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
     canvas.style.opacity = String(look.opacity)
     canvas.style.mixBlendMode = look.blend
     canvas.style.filter = look.filter
@@ -560,15 +472,15 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       seed: 11,
       fontFamily: SCENE_FONT_FAMILY,
     }
-    if (spec.kind === 'ink') {
-      const palette = scenePalette(tint, dark, state.strength)
-      if (scene === 'jellyfish') return { ...common, palette }
-      if (scene === 'robots') return { ...common, count: 12, scale: 1.25, palette }
-      if (scene === 'dog') return { ...common, count: 2, palette }
-      return { ...common, density: 1.2, palette }
-    }
-    if (spec.kind === 'lagoon') return { ...common, variant: spec.variant ?? 'reef' }
-    return { ...common }
+    const palette = scenePalette(tint, dark, state.strength)
+    // The four ascii-things ink scenes keep their own option sets; every other
+    // preset (the monochrome glyph simulations) takes the shared palette and
+    // grid directly.
+    if (scene === 'sharks') return { ...common, density: 1.2, palette }
+    if (scene === 'jellyfish') return { ...common, palette }
+    if (scene === 'robots') return { ...common, count: 12, scale: 1.25, palette }
+    if (scene === 'dog') return { ...common, count: 2, palette }
+    return { ...common, palette }
   }
 
   function createEngineFor(scene: ScenePreset, module: SceneModule, state: SceneResolved): SceneEngine {
@@ -707,9 +619,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         }
         applyHostTint()
         applyLook()
-        if (SCENE_PRESETS[rendered].kind === 'ink') {
-          engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
-        }
+        engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
       }
       engine?.resize()
       applyHostTint()
@@ -745,11 +655,6 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       applyLook()
       if (patch !== null) engine?.setOptions(patch)
     },
-    setLagoonInk(on: boolean): void {
-      if (disposed || lagoonInk === on) return
-      lagoonInk = on
-      applyLook()
-    },
     setTint(nextTint: string, nextDark: boolean): void {
       if (disposed) return
       tint = nextTint
@@ -761,13 +666,10 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         return
       }
       applyLook()
-      if (SCENE_PRESETS[rendered].kind === 'ink') {
-        engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
-      }
+      engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
     },
     veilBase(): string {
-      const spec = SCENE_PRESETS[rendered]
-      return sceneVeilBase(spec, tint, dark, renderedResolved.opacity, currentExposure())
+      return sceneVeilBase(SCENE_PRESETS[rendered], tint)
     },
     veilLook(): SceneVeilLook {
       return sceneVeilLook(SCENE_PRESETS[rendered].kind, dark)

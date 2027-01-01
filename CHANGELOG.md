@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased — 2027-01-02
+
+#### 背景动效视觉与浓度统一
+
+- **单色墨色语言**：字符档与光影档统一为从 surface 亮度按固定 ΔL 派生的单色墨（浅色 −0.70、深色 +0.48，`palette.ts`）；墨色强度只缩放 alpha，不再改 ΔL。移除旧的全彩 lagoon 插画、采样 `veilBase`、暗色曝光与 `DARK_AMBIENT_BOOST`，不再有霓虹、高饱和撞色、装饰性色条或按预设另配色相。
+- **13 套独立字符场景重做**：`reef`、`night`、`turtle`、`manta`、`dolphin`、`seahorse`、`hammerhead`、`tang` 与夜色组 `koi`、`starlings`、`fireflies`、`city`、`servers` 改为 13 种不同的单色字符模拟（水波干涉焦散、上浮星场、同心涟漪、无散水流流线、涌浪等高线、摇曳水草、呼吸点阵、带状鱼群、轨道水痕、椋鸟群飞、游走微光、城市天际线、机柜指示灯），共用新的 `glyph-runtime.ts` 生命周期与 `ascii-things/rendering` 的 `hash3` / `current`（MIT）。`sharks` 保留现有 `ascii-things` 风格，仅随统一浓度下调；`jellyfish`、`robots`、`dog` 仍为 `ascii-things` 墨色场景。夜色组仍仅在深色渲染并在浅色回退 `sharks`，不改变已保存选择。
+- **统一调低浓度并让滑块默认值居中**：所有预设浓度默认值统一为 **0.36**（量程 0.06–0.66、步进 0.05），相对旧默认值 0.55–0.95 下调约 27%–62%；所有滑块默认值均改为量程中点：字符模拟密度 0.5（0.2–0.8）、速度 0.5（0–1.0），四个 `ascii-things` 墨色场景保持密度 0.65（0.3–1.0）并调整速度为对称量程（`sharks` 0.9 / 0.2–1.6 等），光影档速度 0.5（0–1.0）、强度 0.5（0.1–0.9）、浓度 0.36（0.06–0.66）。旧配置覆盖值按新量程正确 clamp；配置保持扁平（`bgDensity` / `bgSpeed` / `bgOpacity` / `bgIntensity` 等字段不变）。
+- **光影档重调**：11 个 Paper Shaders 独立着色器保留，色板改为同一固定 ΔL 墨色的 tint→ink 混合（浅色 0.22 / 0.40 / 0.62，深色再乘 0.25 以免大面积渐变降低正文对比度；`strongInk` 不再单独提亮 2.2×），强度 0.5 映射到克制的形变/厚度/光线/网点/墨滴/晶格/线宽参数；光影遮罩收敛为浅色 38% / 12px、深色 54% / 16px。
+- **退役「单色印刷」**：字符场景已全部单色，面板移除该开关；`bgLagoonInk` 字段保留在扁平状态文档中兼容读取但不再生效，`showsLagoonInk` 恒为 false；预设分组改为墨色（12）+ 夜色（5）。
+- **构建与归属**：共享 chunk 由 3 个（core / lagoon / ambient）收敛为 2 个（`scene-core` / `scene-glyph`），共 17 场景 + 2 共享 = 19 个 chunk；NOTICE 补充 13 个字符模拟的原创实现与参考算法说明（`ascii-things` MIT、Paper Shaders Apache-2.0、boids / 水波焦散等标准算法）。
+- **验证**：新增/更新单测覆盖每套预设、滑块中点不变式、旧配置 clamp、固定 ΔL 色板、chunk 布局与降级生命周期；活体宿主（dsh 0.3.0-rc.4 + headless Chrome）完成预设与滑块枚举、浅/深 × 液态/磨砂截图、帧率/longtask/掉帧采样与正文对比度检查。沙箱无 GPU，WebGL 走 SwiftShader：字符档约 47 fps、p95 33 ms、0 long task；光影档软件光栅约 1.5–4 fps 并伴随长任务（旧版同环境同样受限），`smoke` 深色+磨砂在 headless SwiftShader 下会使渲染器崩溃（旧版同样），详见交付汇报与 `docs/bg-visual-polish/`。
+
 ## 0.14.5 — 2026-12-31
 
 #### 顶部按钮平面化

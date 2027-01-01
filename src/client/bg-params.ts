@@ -73,14 +73,17 @@ export function panelParamKeys(tier: BgTier, preset?: BgFxPreset): readonly BgPa
   return []
 }
 
-/** `单色印刷` only makes sense on a full-colour lagoon painting. */
-export function showsLagoonInk(tier: BgTier, preset: BgFxPreset): boolean {
-  return tier === 'ascii' && SCENE_PRESETS[resolveScenePreset(preset)].kind === 'lagoon'
+/** The former 单色印刷 switch is retired: every character scene is already a
+ * monochrome ink rendering derived from the surface at a fixed ΔL. Kept as a
+ * false-returning predicate so old callers/tests fail closed instead of
+ * rendering a switch that no longer has any effect. */
+export function showsLagoonInk(_tier: BgTier, _preset: BgFxPreset): boolean {
+  return false
 }
 
 /** One caption + its preset buttons in the panel. */
 export interface PresetGroup {
-  readonly id: 'ink' | 'lagoon' | 'ambient' | 'shader'
+  readonly id: 'ink' | 'ambient' | 'shader'
   readonly label: string
   readonly presets: readonly BgFxPreset[]
 }
@@ -92,14 +95,11 @@ export function presetGroups(tier: BgTier, dark: boolean): readonly PresetGroup[
   if (tier === 'shader') {
     return [{ id: 'shader', label: '光影', presets: BG_FX_SHADER_STYLES }]
   }
-  const bucket: Record<'ink' | 'lagoon' | 'ambient', BgFxPreset[]> = { ink: [], lagoon: [], ambient: [] }
+  const bucket: Record<'ink' | 'ambient', BgFxPreset[]> = { ink: [], ambient: [] }
   for (const id of BG_FX_ASCII_PRESETS) {
     bucket[SCENE_PRESETS[resolveScenePreset(id)].kind].push(id)
   }
-  const groups: PresetGroup[] = [
-    { id: 'ink', label: '墨色', presets: bucket.ink },
-    { id: 'lagoon', label: '插画', presets: bucket.lagoon },
-  ]
+  const groups: PresetGroup[] = [{ id: 'ink', label: '墨色', presets: bucket.ink }]
   if (dark && bucket.ambient.length > 0) groups.push({ id: 'ambient', label: '夜色', presets: bucket.ambient })
   return groups
 }
@@ -208,11 +208,12 @@ export function paramRange(tier: BgTier, preset: BgFxPreset, key: BgParamKey): {
   return null
 }
 
-/** The preset's own value for a knob. */
+/** The preset's own value for a knob. Every default is the exact midpoint of
+ * its declared range; the slider layout and range edits keep that invariant. */
 export function paramDefault(tier: BgTier, preset: BgFxPreset, key: BgParamKey): number {
   if (tier === 'ascii') {
     const spec = SCENE_PRESETS[resolveScenePreset(preset)]
-    if (key === 'density') return 0.65
+    if (key === 'density') return spec.density
     if (key === 'speed') return spec.speed
     if (key === 'opacity') return spec.opacity
     return 0

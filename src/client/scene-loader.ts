@@ -47,11 +47,13 @@ export interface SceneModuleLoaderOptions {
   readonly defaultPreset?: ScenePreset
 }
 
-/** Shared chunks emitted beside `lib/client.js`. */
+/** Shared chunks emitted beside `lib/client.js`. `scene-core` carries the
+ * ascii-things runtime used by the four ink scenes and the deterministic
+ * hash/current helpers; `scene-glyph` carries the monochrome glyph runtime and
+ * the thirteen distinct simulations. */
 export const SCENE_SHARED_CHUNKS = {
   core: './client.scene-core.js',
-  lagoon: './client.scene-lagoon.js',
-  ambient: './client.scene-ambient.js',
+  glyph: './client.scene-glyph.js',
 } as const
 
 /** Package-local chunk filename for one scene. */
@@ -60,8 +62,7 @@ export function sceneChunkFile(preset: ScenePreset): string {
 }
 
 const CORE = SCENE_SHARED_CHUNKS.core
-const LAGOON = SCENE_SHARED_CHUNKS.lagoon
-const AMBIENT = SCENE_SHARED_CHUNKS.ambient
+const GLYPH = SCENE_SHARED_CHUNKS.glyph
 
 /** Shared chunks a scene needs, in load order. The scene's own chunk is
  * requested by the dynamic import; these are the chunks its factory requires
@@ -71,19 +72,19 @@ export const SCENE_CHUNK_DEPS: Readonly<Record<ScenePreset, readonly string[]>> 
   jellyfish: [CORE],
   robots: [CORE],
   dog: [CORE],
-  reef: [CORE, LAGOON],
-  night: [CORE, LAGOON],
-  turtle: [CORE, LAGOON],
-  manta: [CORE, LAGOON],
-  dolphin: [CORE, LAGOON],
-  seahorse: [CORE, LAGOON],
-  hammerhead: [CORE, LAGOON],
-  tang: [CORE, LAGOON],
-  koi: [CORE, AMBIENT],
-  starlings: [CORE, AMBIENT],
-  fireflies: [CORE, AMBIENT],
-  city: [CORE, AMBIENT],
-  servers: [CORE, AMBIENT],
+  reef: [CORE, GLYPH],
+  night: [CORE, GLYPH],
+  turtle: [CORE, GLYPH],
+  manta: [CORE, GLYPH],
+  dolphin: [CORE, GLYPH],
+  seahorse: [CORE, GLYPH],
+  hammerhead: [CORE, GLYPH],
+  tang: [CORE, GLYPH],
+  koi: [CORE, GLYPH],
+  starlings: [CORE, GLYPH],
+  fireflies: [CORE, GLYPH],
+  city: [CORE, GLYPH],
+  servers: [CORE, GLYPH],
 }
 
 /** Default scene chunk, requested at runtime after its shared preload. The

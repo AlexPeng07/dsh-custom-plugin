@@ -138,11 +138,11 @@ if (declared.length === 0) {
     } else if (sceneIds.length === 17) {
       ok(`all 17 scene chunks emitted beside lib/client.js`)
     }
-    for (const shared of ['client.scene-core.js', 'client.scene-lagoon.js', 'client.scene-ambient.js']) {
+    for (const shared of ['client.scene-core.js', 'client.scene-glyph.js']) {
       if (!chunkBodies.has(shared)) bad(`shared scene chunk missing: ${shared}`)
     }
-    if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-lagoon.js') && chunkBodies.has('client.scene-ambient.js')) {
-      ok('shared scene chunks emitted (core / lagoon / ambient)')
+    if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-glyph.js')) {
+      ok('shared scene chunks emitted (core / glyph)')
     }
     if (entryHeader.deps.length > 0) {
       bad(`lib/client.js entry deps must not include scene chunks (got ${JSON.stringify(entryHeader.deps)})`)
