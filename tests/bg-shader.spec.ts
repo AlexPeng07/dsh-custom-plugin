@@ -10,7 +10,9 @@ import {
   resolveShaderSpec,
   resolveShaderStyle,
   SHADER_NOISE_STYLES,
+  SHADER_QUALITY_LEVELS,
   shaderPalette,
+  shaderQualityMinPixelRatio,
   shaderUniformsFor,
   type ShaderDocLike,
   type ShaderHostLike,
@@ -68,6 +70,20 @@ describe('resolveShaderSpec', () => {
         const range = spec.ranges[key]
         expect(spec[key], `${id}.${key}`).toBeCloseTo((range.min + range.max) / 2, 6)
       }
+    }
+  })
+})
+
+describe('shader adaptive DPR and pixel budgets', () => {
+  it('keeps pixel budgets in physical pixels and scales the minimum pixel ratio with DPR', () => {
+    expect(SHADER_QUALITY_LEVELS.map((level) => level.maxPixels)).toEqual([4_000_000, 2_000_000, 1_000_000, 500_000])
+    for (const dpr of [1, 1.5, 2]) {
+      const win = { devicePixelRatio: dpr }
+      const capped = Math.min(2, Math.max(1, dpr))
+      expect(shaderQualityMinPixelRatio(0, win)).toBe(capped)
+      expect(shaderQualityMinPixelRatio(1, win)).toBe(Math.min(capped, 0.75))
+      expect(shaderQualityMinPixelRatio(2, win)).toBe(Math.min(capped, 0.5))
+      expect(shaderQualityMinPixelRatio(3, win)).toBe(Math.min(capped, 0.35))
     }
   })
 })

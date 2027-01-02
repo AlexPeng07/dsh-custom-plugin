@@ -197,7 +197,9 @@ export function resolveSceneSpec(preset: ScenePreset, params: SceneParams): Scen
   const pick = (value: number | undefined, fallback: number): number =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback
   const density = clamp(pick(params.density, spec.density), spec.ranges.density.min, spec.ranges.density.max)
-  const columns = Math.max(60, Math.min(240, Math.round(spec.columns * (density / spec.density))))
+  // Lower bound matches the glyph runtime's 40-column floor; clamping at 60
+  // collapsed the 0.20–0.30 density steps into one identical grid (dead zone).
+  const columns = Math.max(40, Math.min(240, Math.round(spec.columns * (density / spec.density))))
   return {
     columns,
     speed: clamp(pick(params.speed, spec.speed), spec.ranges.speed.min, spec.ranges.speed.max),
@@ -329,10 +331,15 @@ export interface SceneHostLike {
   getAttribute?: (name: string) => string | null
 }
 
-/** The slice of `window` the backdrop uses for focus pausing. */
+/** The slice of `window` the backdrop uses for focus/motion pausing. */
 export interface SceneWinLike {
   addEventListener?(type: string, listener: () => void): void
   removeEventListener?(type: string, listener: () => void): void
+  matchMedia?(query: string): {
+    readonly matches: boolean
+    addEventListener?(type: string, listener: () => void): void
+    removeEventListener?(type: string, listener: () => void): void
+  }
 }
 
 /** Runtime surface returned by `ascii-things` that the wrapper drives. */
@@ -467,13 +474,15 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
 
   function applyLook(target: SceneCanvasLike = currentCanvas): void {
     const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
-    if (!(enterFade !== null && target === currentCanvas)) target.style.opacity = String(look.opacity)
+    const ownsOpacity = (enterFade !== null && target === currentCanvas)
+      || (fading !== null && target === fading.canvas)
+    if (!ownsOpacity) target.style.opacity = String(look.opacity)
     target.style.mixBlendMode = look.blend
     target.style.filter = look.filter
   }
 
   function applyMotion(): void {
-    if (blurred) {
+    if (blurred || reducedMotion) {
       engine?.pause()
       return
     }
@@ -481,6 +490,21 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     else engine?.pause()
   }
 
+  const motionQuery = options.win?.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+  let reducedMotion = motionQuery?.matches === true
+  const onMotionPreference = (): void => {
+    if (disposed) return
+    reducedMotion = motionQuery?.matches === true
+    if (reducedMotion) {
+      // A preference flip mid-fade settles immediately: the outgoing canvas is
+      // released and the current one shows its static frame.
+      finishFade()
+      cancelEnterFade(true)
+      applyLook()
+    }
+    applyMotion()
+  }
+  motionQuery?.addEventListener?.('change', onMotionPreference)
   const onWindowBlur = (): void => {
     if (disposed) return
     blurred = true
@@ -547,7 +571,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
       target.style.mixBlendMode = look.blend
       target.style.filter = look.filter
-      const animate = sceneMotion(host) === 'animated' && typeof requestAnimationFrame === 'function'
+      const animate = !reducedMotion && sceneMotion(host) === 'animated' && typeof requestAnimationFrame === 'function'
       if (animate) {
         const startOpacity = Number.isFinite(oldOpacity) ? oldOpacity : look.opacity
         target.style.opacity = '0'
@@ -699,6 +723,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     engine = null
     options.win?.removeEventListener?.('blur', onWindowBlur)
     options.win?.removeEventListener?.('focus', onWindowFocus)
+    motionQuery?.removeEventListener?.('change', onMotionPreference)
     finishFade()
     try { currentCanvas.remove() } catch { /* canvas never attached */ }
     try { host.style.background = '' } catch { /* host vanished */ }
@@ -721,10 +746,13 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         }
         applyHostTint()
         applyLook()
-        engine?.setOptions({
-          palette: scenePalette(tint, dark, renderedResolved.strength),
-          lightAlphaScale: lightAlphaScaleFor(rendered, dark),
-        })
+        const nextPalette = scenePalette(tint, dark, renderedResolved.strength)
+        const nextScale = lightAlphaScaleFor(rendered, dark)
+        engine?.setOptions({ palette: nextPalette, lightAlphaScale: nextScale })
+        if (fading !== null) {
+          try { fading.engine.setOptions({ palette: nextPalette, lightAlphaScale: nextScale }) } catch { /* old engine gone */ }
+          applyLook(fading.canvas)
+        }
       }
       engine?.resize()
       applyHostTint()
@@ -771,13 +799,16 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         return
       }
       applyLook()
-      engine?.setOptions({
-        palette: scenePalette(tint, dark, renderedResolved.strength),
-        lightAlphaScale: lightAlphaScaleFor(rendered, dark),
-      })
+      const nextPalette = scenePalette(tint, dark, renderedResolved.strength)
+      const nextScale = lightAlphaScaleFor(rendered, dark)
+      engine?.setOptions({ palette: nextPalette, lightAlphaScale: nextScale })
+      if (fading !== null) {
+        try { fading.engine.setOptions({ palette: nextPalette, lightAlphaScale: nextScale }) } catch { /* old engine gone */ }
+        applyLook(fading.canvas)
+      }
     },
     crossfadeIn(onDone: () => void): void {
-      if (disposed || typeof requestAnimationFrame !== 'function') {
+      if (disposed || reducedMotion || typeof requestAnimationFrame !== 'function') {
         onDone()
         return
       }
@@ -817,6 +848,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       buildToken++
       options.win?.removeEventListener?.('blur', onWindowBlur)
       options.win?.removeEventListener?.('focus', onWindowFocus)
+      motionQuery?.removeEventListener?.('change', onMotionPreference)
       cancelEnterFade(true)
       finishFade()
       try { engine?.destroy() } catch { /* already destroyed */ }

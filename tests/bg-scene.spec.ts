@@ -104,7 +104,7 @@ describe('resolveSceneSpec', () => {
 
   it('scales the glyph scenes from their own density default', () => {
     expect(resolveSceneSpec('reef', {}).columns).toBe(100)
-    expect(resolveSceneSpec('reef', { density: 0.25 }).columns).toBe(60)
+    expect(resolveSceneSpec('reef', { density: 0.25 }).columns).toBe(50)
     expect(resolveSceneSpec('reef', { density: 0.8 }).columns).toBe(160)
   })
 

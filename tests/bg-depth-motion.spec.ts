@@ -13,6 +13,7 @@ import { createBgRuntime } from '../src/client/bg-runtime.ts'
 import {
   GLYPH_DEPTH_LAYERS,
   createGlyphEngine,
+  glyphDepthAt,
   glyphDepthForRow,
   type GlyphFrame,
   type GlyphWorld,
@@ -61,14 +62,16 @@ function worstLightContrast(alphaScale: number, strength: number, opacity: numbe
 }
 
 function fakeCanvas(calls?: Array<{ alpha: number; font: string }>) {
+  const transforms: number[][] = []
+  let rectCount = 0
   const ctx = {
     globalAlpha: 1,
     font: '',
     fillStyle: '',
     textAlign: '',
     textBaseline: '',
-    setTransform() {},
-    fillRect() {},
+    setTransform(...args: number[]) { transforms.push(args) },
+    fillRect() { rectCount++ },
     fillText() {
       calls?.push({ alpha: this.globalAlpha, font: this.font })
     },
@@ -79,6 +82,9 @@ function fakeCanvas(calls?: Array<{ alpha: number; font: string }>) {
     clientWidth: 1280,
     clientHeight: 822,
     style: {} as Record<string, string>,
+    ctx,
+    transforms,
+    get rectCount() { return rectCount },
     getContext() { return ctx },
     addEventListener() {},
     removeEventListener() {},
@@ -143,6 +149,44 @@ describe('light glyph three-layer depth', () => {
       expect(band).toBeGreaterThanOrEqual(last)
       last = band
     }
+  })
+
+  it('interpolates depth smoothly between the three anchors without hard seams', () => {
+    expect(glyphDepthAt(0, 41)).toEqual({ alpha: GLYPH_DEPTH_LAYERS[0].alpha, fontScale: GLYPH_DEPTH_LAYERS[0].fontScale })
+    expect(glyphDepthAt(20, 41)).toEqual({ alpha: GLYPH_DEPTH_LAYERS[1].alpha, fontScale: GLYPH_DEPTH_LAYERS[1].fontScale })
+    expect(glyphDepthAt(40, 41)).toEqual({ alpha: GLYPH_DEPTH_LAYERS[2].alpha, fontScale: GLYPH_DEPTH_LAYERS[2].fontScale })
+    let maxAlphaStep = 0
+    let maxFontStep = 0
+    let prev = glyphDepthAt(0, 101)
+    for (let row = 1; row <= 100; row++) {
+      const next = glyphDepthAt(row, 101)
+      maxAlphaStep = Math.max(maxAlphaStep, Math.abs(next.alpha - prev.alpha))
+      maxFontStep = Math.max(maxFontStep, Math.abs(next.fontScale - prev.fontScale))
+      prev = next
+    }
+    // The old hard band switch jumped alpha by 0.26 and font scale by 0.16
+    // between two adjacent rows; the smooth gradient stays an order smaller.
+    expect(maxAlphaStep).toBeLessThan(0.02)
+    expect(maxFontStep).toBeLessThan(0.02)
+  })
+
+  it('paints a still frame when paused before the first animation frame', () => {
+    const calls: Array<{ alpha: number; font: string }> = []
+    const canvas = fakeCanvas(calls)
+    const world: GlyphWorld = {
+      rate: 1,
+      draw(f: GlyphFrame) { f.put(0, 0, '#', 4) },
+    }
+    const engine = createGlyphEngine(
+      canvas as never,
+      { speed: 0.5, palette: scenePalette('#f8f9fb', false, 0.62) },
+      world,
+    )
+    expect(canvas.rectCount).toBe(0)
+    engine.pause()
+    expect(canvas.rectCount).toBe(1)
+    expect(calls.length).toBeGreaterThan(0)
+    engine.destroy()
   })
 
   it('applies three ink tones and scales only on light surfaces, not dark', () => {
@@ -411,6 +455,123 @@ describe('scene backdrop cross-fade and focus pause', () => {
     backdrop.destroy()
     expect(listeners.size).toBe(0)
   })
+
+  it('settles a mid-fade switch and pauses when reduced motion turns on, then resumes', async () => {
+    const queue = new Map<number, FrameRequestCallback>()
+    let nextId = 1
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+      const id = nextId++
+      queue.set(id, cb)
+      return id
+    }) as typeof requestAnimationFrame
+    globalThis.cancelAnimationFrame = ((id: number) => { queue.delete(id) }) as typeof cancelAnimationFrame
+    const { host, doc, engines, loader } = makeSceneHarness()
+    const mediaListeners = new Set<() => void>()
+    const mq = {
+      matches: false,
+      addEventListener(type: string, listener: () => void) { if (type === 'change') mediaListeners.add(listener) },
+      removeEventListener(type: string, listener: () => void) { if (type === 'change') mediaListeners.delete(listener) },
+    }
+    const win = {
+      addEventListener() {},
+      removeEventListener() {},
+      matchMedia: () => mq,
+    }
+    const backdrop = createSceneBackdrop({
+      doc: doc as never,
+      win,
+      host: host as never,
+      preset: 'reef',
+      params: {},
+      tint: '#f8f9fb',
+      dark: false,
+      loader: loader as never,
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    backdrop.setPreset('turtle')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const pump = (ts: number): void => {
+      const pending = [...queue.entries()]
+      queue.clear()
+      for (const [, cb] of pending) cb(ts)
+    }
+    pump(1000)
+    pump(1100)
+    expect(host.children).toHaveLength(2)
+    expect(engines[0].destroyed).toBe(0)
+
+    mq.matches = true
+    for (const listener of mediaListeners) listener()
+    expect(host.children).toHaveLength(1)
+    expect(engines[0].destroyed).toBe(1)
+    expect(Number((host.children[0] as unknown as { style: Record<string, string> }).style.opacity)).toBeCloseTo(0.36, 5)
+    expect(engines[1].paused).toBeGreaterThan(0)
+
+    const paused = engines[1].paused
+    mq.matches = false
+    for (const listener of mediaListeners) listener()
+    expect(engines[1].resumed).toBeGreaterThan(0)
+    expect(engines[1].paused).toBe(paused)
+    backdrop.destroy()
+    expect(mediaListeners.size).toBe(0)
+  })
+})
+
+describe('glyph DPR scaling', () => {
+  const previousWindow = (globalThis as { window?: unknown }).window
+  afterEach(() => {
+    ;(globalThis as { window?: unknown }).window = previousWindow
+  })
+
+  it('keeps CSS font sizes and alpha identical while scaling the backing store by capped DPR', () => {
+    let reference: Array<{ alpha: number; font: string }> | null = null
+    for (const dpr of [1, 1.5, 2]) {
+      ;(globalThis as unknown as { window: unknown }).window = {
+        devicePixelRatio: dpr,
+        addEventListener() {},
+        removeEventListener() {},
+      }
+      const calls: Array<{ alpha: number; font: string }> = []
+      const canvas = fakeCanvas(calls)
+      const engine = createGlyphEngine(
+        canvas as never,
+        { paused: true, palette: scenePalette('#f8f9fb', false, 0.62) },
+        { rate: 1, draw(f) { for (const row of [0, Math.floor(f.rows / 2), f.rows - 1]) f.put(0, row, '#', 4) } },
+      )
+      const capped = Math.min(1.5, dpr)
+      expect(canvas.width, `dpr ${dpr}`).toBe(Math.round(1280 * capped))
+      expect(canvas.height, `dpr ${dpr}`).toBe(Math.round(822 * capped))
+      expect(canvas.transforms.at(-1), `dpr ${dpr}`).toEqual([capped, 0, 0, capped, 0, 0])
+      if (reference === null) reference = calls
+      else expect(calls).toEqual(reference)
+      engine.destroy()
+    }
+  })
+
+  it('scales the 4K backing store and glyph sizes without changing depth alpha bounds', () => {
+    ;(globalThis as unknown as { window: unknown }).window = {
+      devicePixelRatio: 1,
+      addEventListener() {},
+      removeEventListener() {},
+    }
+    const calls: Array<{ alpha: number; font: string }> = []
+    const canvas = fakeCanvas(calls)
+    canvas.clientWidth = 3840
+    canvas.clientHeight = 2160
+    const engine = createGlyphEngine(
+      canvas as never,
+      { paused: true, palette: scenePalette('#f8f9fb', false, 0.62) },
+      { rate: 1, draw(f) { for (const row of [0, Math.floor(f.rows / 2), f.rows - 1]) f.put(0, row, '#', 4) } },
+    )
+    expect(canvas.width).toBe(3840)
+    expect(canvas.height).toBe(2160)
+    const fontPx = (font: string): number => Number(/600 (\d+)px/.exec(font)?.[1] ?? 0)
+    expect(fontPx(calls[2].font)).toBeGreaterThan(fontPx(calls[0].font))
+    expect(fontPx(calls[2].font)).toBeLessThanOrEqual(Math.ceil(59.52 * 0.72 * 1.08))
+    expect(calls[0].alpha).toBeLessThan(calls[2].alpha)
+    expect(calls[2].alpha).toBeLessThanOrEqual(0.74)
+    engine.destroy()
+  })
 })
 
 describe('background runtime idle warmup', () => {
@@ -475,5 +636,69 @@ describe('background runtime idle warmup', () => {
     expect(cancel).toHaveBeenCalledTimes(2)
     pending?.()
     expect(warm).not.toHaveBeenCalled()
+  })
+
+  it('prewarms shader styles only for the shader tier, one per idle slot, skipping the active style', () => {
+    const live = cfg({ bgFx: 'shader', bgFxPreset: 'mesh', bgShaderPreset: 'mesh' })
+    let initial: (() => void) | null = null
+    const slots: Array<() => void> = []
+    const cancelSlot = vi.fn()
+    const warmShader = vi.fn()
+    const runtime = createBgRuntime({
+      readCfg: () => live,
+      isDark: () => false,
+      reportDiag: () => {},
+      announce: () => {},
+      requestRepaint: () => {},
+      scheduleIdle: (task) => { initial = task; return vi.fn() },
+      scheduleIdleSlot: (task) => { slots.push(task); return cancelSlot },
+      warmShader,
+    })
+    expect(initial).toBeNull()
+    runtime.prefetch({ bgFx: 'shader', bgFxPreset: 'mesh', bgAsciiPreset: 'reef', bgShaderPreset: 'mesh' })
+    expect(initial).not.toBeNull()
+    expect(warmShader).not.toHaveBeenCalled()
+    initial!()
+    expect(warmShader.mock.calls.map((call) => call[0])).toEqual(['smoke'])
+    expect(slots).toHaveLength(1)
+    for (let i = 0; i < 4; i++) slots.shift()!()
+    expect(warmShader.mock.calls.map((call) => call[0])).toEqual(['smoke', 'dither', 'grain', 'warp', 'neuro'])
+    expect(slots).toHaveLength(0)
+    // Once all styles are warmed, another repaint does not reschedule.
+    initial = null
+    runtime.prefetch({ bgFx: 'shader', bgFxPreset: 'mesh', bgAsciiPreset: 'reef', bgShaderPreset: 'mesh' })
+    expect(initial).toBeNull()
+    runtime.dispose()
+  })
+
+  it('stops shader prewarm when the tier turns off and cancels a pending slot on dispose', () => {
+    let live = cfg({ bgFx: 'shader', bgFxPreset: 'mesh', bgShaderPreset: 'mesh' })
+    let initial: (() => void) | null = null
+    const slots: Array<() => void> = []
+    const cancelSlot = vi.fn()
+    const warmShader = vi.fn()
+    const runtime = createBgRuntime({
+      readCfg: () => live,
+      isDark: () => false,
+      reportDiag: () => {},
+      announce: () => {},
+      requestRepaint: () => {},
+      scheduleIdle: (task) => { initial = task; return vi.fn() },
+      scheduleIdleSlot: (task) => { slots.push(task); return cancelSlot },
+      warmShader,
+    })
+    runtime.prefetch({ bgFx: 'shader', bgFxPreset: 'mesh', bgAsciiPreset: 'reef', bgShaderPreset: 'mesh' })
+    live = cfg({ bgFx: 'none' })
+    initial!()
+    expect(warmShader).not.toHaveBeenCalled()
+    expect(slots).toHaveLength(0)
+
+    live = cfg({ bgFx: 'shader', bgFxPreset: 'mesh', bgShaderPreset: 'mesh' })
+    runtime.prefetch({ bgFx: 'shader', bgFxPreset: 'mesh', bgAsciiPreset: 'reef', bgShaderPreset: 'mesh' })
+    initial!()
+    expect(warmShader).toHaveBeenCalledTimes(1)
+    expect(slots).toHaveLength(1)
+    runtime.dispose()
+    expect(cancelSlot).toHaveBeenCalledTimes(1)
   })
 })

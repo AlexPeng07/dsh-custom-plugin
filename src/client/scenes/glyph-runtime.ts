@@ -94,10 +94,37 @@ export const GLYPH_DEPTH_LAYERS = [
   { alpha: 1, fontScale: 1.08 },
 ] as const
 
-/** Map a grid row to a depth band: top rows are far, bottom rows near. */
+/** Map a grid row to its nearest depth band index: top rows are far, bottom
+ * rows near. Kept for callers that need the discrete band. */
 export function glyphDepthForRow(row: number, rows: number): number {
   const t = rows <= 1 ? 0.5 : clamp(row / (rows - 1), 0, 1)
   return t < 0.36 ? 0 : t < 0.70 ? 1 : 2
+}
+
+function smoothDepth(t: number): number {
+  const x = clamp(t, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+
+/** Continuous depth tone/size for a row. The three authored bands stay as
+ * anchors at the top (far), middle (mid) and bottom (near) of the grid; rows
+ * in between interpolate smoothly so there is no hard horizontal seam where
+ * glyph alpha or size would jump. */
+export function glyphDepthAt(row: number, rows: number): { alpha: number; fontScale: number } {
+  const t = rows <= 1 ? 0.5 : clamp(row / (rows - 1), 0, 1)
+  const [far, mid, near] = GLYPH_DEPTH_LAYERS
+  if (t <= 0.5) {
+    const k = smoothDepth(t / 0.5)
+    return {
+      alpha: far.alpha + (mid.alpha - far.alpha) * k,
+      fontScale: far.fontScale + (mid.fontScale - far.fontScale) * k,
+    }
+  }
+  const k = smoothDepth((t - 0.5) / 0.5)
+  return {
+    alpha: mid.alpha + (near.alpha - mid.alpha) * k,
+    fontScale: mid.fontScale + (near.fontScale - mid.fontScale) * k,
+  }
 }
 
 function parseAlpha(color: string, fallback: number): number {
@@ -134,7 +161,7 @@ export function createGlyphEngine(
   const ctx: CanvasRenderingContext2D = rawCtx as CanvasRenderingContext2D
 
   let speed = clamp(typeof options.speed === 'number' && Number.isFinite(options.speed) ? options.speed : 0.5, 0, 2)
-  let columns = Math.max(60, Math.min(240, Math.round(options.columns ?? 120)))
+  let columns = Math.max(40, Math.min(240, Math.round(options.columns ?? 120)))
   let maxDpr = Math.max(1, Math.min(2, options.maxDpr ?? 1.5))
   let palette: Palette = options.palette ?? ({
     name: 'dsh', dark: false, background: '#ffffff', grid: 'rgba(0,0,0,0)',
@@ -158,9 +185,12 @@ export function createGlyphEngine(
   let lastTs = 0
   let raf: number | null = null
   let lastFont = ''
+  let rowAlpha: number[] = []
+  let rowFont: string[] = []
   let paused = options.paused === true
   let destroyed = false
   let initialized = false
+  let drawn = false
   let observer: ResizeObserver | null = null
 
   const frame: {
@@ -198,14 +228,18 @@ export function createGlyphEngine(
       if (palette.dark) {
         ctx.globalAlpha = levels[index]
       } else {
-        const depth = clamp(
-          typeof layer === 'number' && Number.isFinite(layer) ? Math.round(layer) : glyphDepthForRow(row, rows),
-          0,
-          2,
-        )
-        const band = GLYPH_DEPTH_LAYERS[depth]
-        ctx.globalAlpha = clamp(levels[index] * band.alpha, 0.01, 1)
-        const font = `600 ${Math.max(7, Math.round(cellH * 0.72 * band.fontScale))}px ${fontFamily}`
+        let alpha: number
+        let font: string
+        if (typeof layer === 'number' && Number.isFinite(layer)) {
+          const band = GLYPH_DEPTH_LAYERS[clamp(Math.round(layer), 0, 2)]
+          alpha = band.alpha
+          font = `600 ${Math.max(7, Math.round(cellH * 0.72 * band.fontScale))}px ${fontFamily}`
+        } else {
+          const depth = glyphDepthAt(row, rows)
+          alpha = rowAlpha[row] ?? depth.alpha
+          font = rowFont[row] ?? `600 ${Math.max(7, Math.round(cellH * 0.72 * depth.fontScale))}px ${fontFamily}`
+        }
+        ctx.globalAlpha = clamp(levels[index] * alpha, 0.01, 1)
         if (font !== lastFont) {
           ctx.font = font
           lastFont = font
@@ -230,6 +264,13 @@ export function createGlyphEngine(
     rows = nextRows
     cellW = nextCellW
     cellH = nextCellH
+    rowAlpha = new Array(rows)
+    rowFont = new Array(rows)
+    for (let row = 0; row < rows; row++) {
+      const depth = glyphDepthAt(row, rows)
+      rowAlpha[row] = depth.alpha
+      rowFont[row] = `600 ${Math.max(7, Math.round(cellH * 0.72 * depth.fontScale))}px ${fontFamily}`
+    }
     if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
@@ -255,6 +296,7 @@ export function createGlyphEngine(
   }
 
   function drawFrame(dt: number): void {
+    drawn = true
     const step = Math.min(0.05, Math.max(0, dt))
     const scaled = step * speed * world.rate
     time += scaled
@@ -331,7 +373,7 @@ export function createGlyphEngine(
     setOptions(next: Record<string, unknown>): void {
       if (destroyed) return
       if (typeof next.speed === 'number' && Number.isFinite(next.speed)) speed = clamp(next.speed, 0, 2)
-      if (typeof next.columns === 'number' && Number.isFinite(next.columns)) columns = Math.max(60, Math.min(240, Math.round(next.columns)))
+      if (typeof next.columns === 'number' && Number.isFinite(next.columns)) columns = Math.max(40, Math.min(240, Math.round(next.columns)))
       if (typeof next.maxDpr === 'number' && Number.isFinite(next.maxDpr)) maxDpr = Math.max(1, Math.min(2, next.maxDpr))
       if (typeof next.fontFamily === 'string' && next.fontFamily.trim() !== '') { /* fixed at mount; keeps font load stable */ }
       if (typeof next.lightAlphaScale === 'number' && Number.isFinite(next.lightAlphaScale)) {
@@ -355,6 +397,9 @@ export function createGlyphEngine(
       if (destroyed || paused) return
       paused = true
       cancel()
+      // Pausing before the first rAF (reduced motion / hidden tab / blur) must
+      // still leave a painted still frame instead of an empty canvas.
+      if (!drawn) drawFrame(0)
     },
     resume(): void {
       if (destroyed || !paused) return

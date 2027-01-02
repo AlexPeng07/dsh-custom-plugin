@@ -474,17 +474,23 @@ daily token usage.
   `booted` is still false (the install call is in flight/done), and
   `state-controller.loadCfg` dedupes in-flight reads. The background layer and
   ambient layer get an 180ms opacity fade (`vx-layer-in`, disabled under
-  reduced motion). Background chunk warmup stays on-demand-safe: nothing is
+  reduced motion). Background warmup stays on-demand-safe: nothing is
   requested at runtime construction or while `bgFx === 'none'`; `onCfgLoaded`
   calls `bgRuntime.prefetch(cfg)`, which schedules an idle task (1600 ms boot
   settle, then `requestIdleCallback` with a 1500 ms timeout / late task
-  fallback) only for `bgFx === 'ascii'`, re-checks the live config before
-  fetching the active preset's chunk, and is cancelled by a newer prefetch or
-  dispose. A reef/koi/bg-off boot never requests `sharks`, and a background-off
-  boot loads no scene chunk at all (the old unconditional
-  `prefetchSceneCore()` was removed). Both prefetchers swallow failures, mount
-  nothing and never report diag. The `importSceneModule` promise is cached at
-  module scope so the prefetch is reused by the backdrop build. Verified 5x per mode/theme: 0 visible unstyled
+  fallback): `bgFx === 'ascii'` fetches the active preset's chunk, while
+  `bgFx === 'shader'` chains one idle slot per remaining shader style to
+  precompile on the live WebGL2 context (via `ShaderBackdrop.prewarmStyle`,
+  using the pinned `PAPER_VERTEX_SHADER` copy and the live mount's `gl`; no
+  extra context/DOM) and predecodes the shared noise image. Each step re-checks
+  the live config, and a newer prefetch, tier turn-off or dispose cancels the
+  pending task/slot. A reef/koi/bg-off boot never requests `sharks`, a
+  background-off boot loads no scene chunk and creates no WebGL context, and
+  the shader prewarm does not add long-task entries (verified: prewarm compiles
+  are 0–5 ms on the live context; the old throwaway-context variant added
+  50–57 ms idle tasks and was replaced). Both prefetchers swallow failures,
+  mount nothing and never report diag. The `importSceneModule` promise is
+  cached at module scope so the prefetch is reused by the backdrop build. Verified 5x per mode/theme: 0 visible unstyled
   frames, appearance→canvas 63–70ms (was 121–187ms, sd 64–76ms → 2.6–5.1ms),
   CLS unchanged, longtasks unchanged in max; evidence in
   `docs/liquid-glass/polish-round3/`.
@@ -687,16 +693,21 @@ daily token usage.
     light-mode fallback to `sharks`); on light surfaces `sceneCreateOptions`
     passes `lightAlphaScale = LIGHT_AMBIENT_ALPHA_SCALE (0.86)` so the same
     fixed-ΔL ink stays slightly lighter than the ink presets, and
-    `glyph-runtime.ts` draws light surfaces with three depth bands
+    `glyph-runtime.ts` draws light surfaces with three depth anchors
     (`GLYPH_DEPTH_LAYERS`: far/mid/near alpha 0.48/0.74/1.00, glyph size
-    0.74×/0.90×/1.08× by row) while dark mode keeps the single-layer look. The
-    light variant never raises default concentration; a contrast gate
+    0.74×/0.90×/1.08×) interpolated smoothly by row (`glyphDepthAt`, smoothstep
+    through the anchors) so there is no hard band seam; the row tables are
+    rebuilt on resize, dark mode keeps the single-layer look. The light variant
+    never raises default concentration; a contrast gate
     (`tests/bg-depth-motion.spec.ts`) pins fixed-ΔL ink, default worst-case
     body contrast ≥7:1 and no drop against the 1.0× baseline for every palette
     and strength/opacity combination. All glyph presets expose
     density/speed/opacity; `sharks` keeps density 0.65 (range 0.3–1.0), the
     glyph presets use density 0.5 (0.2–0.8) and columns 100; the five ambient
-    presets expose speed/opacity only in the panel. Preset groups are 墨色 (8)
+    presets expose speed/opacity only in the panel. The column floor is 40 in
+    both `resolveSceneSpec` and `glyph-runtime.ts` (was 60, which collapsed the
+    0.20–0.30 density steps into one grid — a dead zone); a test pins every
+    0.05 density step to a distinct column count on every ink preset. Preset groups are 墨色 (8)
     and 夜色 (5) in both themes; the 插画 group and the 单色印刷 switch are
     retired (`bgLagoonInk` stays in the flat state document for compatibility
     but is ignored; `showsLagoonInk` returns false).
@@ -716,20 +727,39 @@ daily token usage.
     `neuro` — one distinct shader each — retuned to the same restrained
     monochrome language: `shaderPalette` mixes tint→ink at 0.22 / 0.40 / 0.62 ×
     strength on light and ×0.25 of that on dark; intensity 0.5 maps to moderate
-    distortion/thickness/dot/grain values; opacity 0.36. `smoke` still remounts
-    once for the async noise texture; WebGL2 loss still falls back to the
-    character tier. The tier also adapts render density with hysteresis
-    (`SHADER_QUALITY_LEVELS`: 4M/2M/1M/0.5M pixels and min pixel ratio
-    1/0.75/0.5/0.35; `SHADER_ADAPT`: 1 s windows, degrade below 28 fps for 2
-    windows, recover above 52 fps for 4 windows) by calling Paper's
-    `setMaxPixelCount`/`setMinPixelRatio` (no remount); the wrapper carries
-    `data-vx-bg-quality` for verification.
+    distortion/thickness/dot/grain values; opacity 0.36. Noise textures are
+    cached per document (`sharedNoiseImages` WeakMap) so idle prewarm decodes
+    the data URL once and noise styles mount with their sampler on the first
+    try (no second mount/context; the old per-backdrop remount is gone);
+    WebGL2 loss still falls back to the character tier. The tier also adapts
+    render density with hysteresis (`SHADER_QUALITY_LEVELS`: 4M/2M/1M/0.5M
+    physical pixels and min pixel ratio 1/0.75/0.5/0.35; `SHADER_ADAPT`: 1 s
+    windows, degrade below 28 fps for 2 windows, recover above 52 fps for 4
+    windows) by calling Paper's `setMaxPixelCount`/`setMinPixelRatio` (no
+    remount); the wrapper carries `data-vx-bg-quality` for verification.
+    Budgets are physical pixels independent of DPR; Paper's `devicePixelsSupported`
+    branch uses `devicePixelContentBoxSize` (headless emulation reports CSS
+    pixels there, so DPR2 live canvas stays at the level budget; 4K DPR1
+    measures 2667×1500 → 1886×1061 → 1333×750 → 943×530).
   - **Motion and switching.** Same-tier preset/style switches and cross-tier
     swaps cross-fade over `BG_CROSSFADE_MS = 200` (old renderer stays alive
     underneath until the incoming one has painted, then fades out and is
-    destroyed). Both tiers pause on `window` blur/focus in addition to hidden
-    tab / reduced-motion handling; glyph speed is dt-normalized so 60 Hz and
-    120 Hz screens advance the same scene time.
+    destroyed). A reduced-motion flip mid-fade settles immediately (outgoing
+    canvas/mount released, current opacity restored), and a scene paused
+    before its first rAF paints a still frame (`drawn` guard in
+    `glyph-runtime.ts`). A theme flip mid-fade updates both the live and
+    fading engine palette/blend. Both tiers pause on `window` blur/focus in
+    addition to hidden tab / reduced-motion handling; glyph speed is
+    dt-normalized so 60 Hz and 120 Hz screens advance the same scene time.
+  - **Glass scan skip on background repaints.** `appearance/painter.ts` keys
+    the glass document work with `glassDocumentKey(plan)` (mode, tokens,
+    ambient, engine fills/flags) and only calls `applyGlassDocument` when the
+    key changes or on dispose. Background-only repaints (preset/slider/strength)
+    therefore skip `syncGlassDocument`'s 14×9 host colour grid — the old
+    50–57 ms switch long task (161 `elementsFromPoint` calls, 53.9 ms) is gone
+    in profile (`longtasks: []`); DOM/geometry changes remain covered by the
+    glass engine's own observers, and theme/material/background toggles still
+    change the key.
   - **Chunks and attribution.** `SCENE_SHARED_CHUNKS` is `scene-core` +
     `scene-glyph` (13 scene chunks + 2 shared = 15); glyph presets load
     `[scene-core, scene-glyph]`, `sharks` loads `[scene-core]`. NOTICE credits
@@ -738,17 +768,21 @@ daily token usage.
     algorithms and standard references (boids, wave caustics, etc.).
   - **Performance note (this verification environment).** Headless Chrome in
     the sandbox has no GPU and runs WebGL through SwiftShader: the 2D character
-    tier holds ~26–27 fps (p95 50 ms in the 1280×822 harness) with 0–2 short
-    long tasks per switch, while the full-screen WebGL shader tier is
-    software-rasterised at ~4 fps with 230–270 ms long tasks at level 0; the
-    adaptive quality ladder degrades to level 3 (882×567, 0.5M pixels) and
-    holds ~9 fps with ~110 ms long tasks (baseline 0.14.5/0.14.6 measured the
-    same way is equally limited, and `smoke` dark+frost crashes the headless
-    renderer in both builds). These figures are environment-bound; real-GPU
-    behaviour is not verified here. The adaptive ladder is the runtime
-    downscaling mechanism for slow GPUs; if a preset still drops below 30 fps
-    at 1280×822 or 24 fps at 1920×1080 on a GPU host, lower `maxDpr` (1.5 →
-    1.25 → 1) or the top `SHADER_MAX_PIXELS` level.
+    tier holds ~26–27 fps (p95 50 ms in the 1280×822 harness) with 0 long
+    tasks on preset switches (was 1–2 × 50–57 ms before the glass-scan skip),
+    while the full-screen WebGL shader tier is software-rasterised at ~4 fps
+    with 230–270 ms long tasks at level 0; the adaptive quality ladder degrades
+    to level 3 (882×567, 0.5M pixels) and holds ~9 fps with ~110 ms long tasks
+    (baseline 0.14.5/0.14.6 measured the same way is equally limited, and
+    `smoke` dark+frost crashes the headless renderer in both builds). These
+    figures are environment-bound; real-GPU behaviour is not verified here.
+    The adaptive ladder is the runtime downscaling mechanism for slow GPUs; if
+    a preset still drops below 30 fps at 1280×822 or 24 fps at 1920×1080 on a
+    GPU host, lower `maxDpr` (1.5 → 1.25 → 1) or the top `SHADER_MAX_PIXELS`
+    level. Rapid-click stress (10/20 same-tier, 10 cross-tier, 10/20 shader
+    styles) leaves 1 canvas/wrapper, all old WebGL contexts lost (43 created /
+    42 lost while live, 43/43 after returning to character), 0 DOM drift, 0
+    blank frames, no errors, and stable GC'd heap.
 - The background-motion panel lives inside `AppearanceControls`
   (`src/client/ui/appearance-controls.tsx`, rendered by
   `features/quick-appearance-panel.tsx` and `features/appearance-section.tsx`).

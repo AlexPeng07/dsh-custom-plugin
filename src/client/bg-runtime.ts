@@ -10,7 +10,7 @@ import type { CustomPluginConfig } from '../protocol.ts'
 import { applyBgVeil, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './bg-veil.ts'
 import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike, type SceneWinLike } from './bg-scene.ts'
-import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
+import { createShaderBackdrop, prewarmShaderStyle, SHADER_STYLE_IDS, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderStyle, type ShaderWinLike } from './bg-shader.ts'
 import { activePresetForTier, asciiParamsFromCfg, sceneParamsResolver, shaderParamsFromCfg } from './bg-params.ts'
 import type { ScenePreset } from '../protocol.ts'
 import { prefetchSceneChunk } from './scene-loader.ts'
@@ -24,8 +24,13 @@ export interface BgRuntimeDeps {
   requestRepaint(): void
   /** Schedule non-blocking warmup work; returns its cancel function. */
   scheduleIdle?(task: () => void): () => void
+  /** Schedule one immediate idle slot (no initial boot delay) for chained
+   * shader-style prewarm; returns its cancel function. */
+  scheduleIdleSlot?(task: () => void): () => void
   /** Test seam: warm one scene chunk. Defaults to the package prefetcher. */
   warmScene?(preset: ScenePreset): void
+  /** Test seam: precompile one shader style. Defaults to Paper prewarm. */
+  warmShader?(style: ShaderStyle): void
 }
 
 export interface BgRuntime {
@@ -64,14 +69,81 @@ function scheduleIdleTask(task: () => void): () => void {
   }
 }
 
+/** One immediate idle slot without the boot settle delay, used to chain the
+ * six shader-style precompiles one per idle callback. */
+function scheduleIdleSlotTask(task: () => void): () => void {
+  if (typeof requestIdleCallback === 'function') {
+    const id = requestIdleCallback(() => task(), { timeout: 1000 })
+    return () => cancelIdleCallback(id)
+  }
+  if (typeof setTimeout === 'function') {
+    const id = setTimeout(task, 16)
+    return () => clearTimeout(id)
+  }
+  return () => {}
+}
+
 export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
   let disposed = false
   let cancelWarmup: (() => void) | null = null
+  let cancelShaderWarm: (() => void) | null = null
+  let shaderWarmDone = false
   function clearWarmup(): void {
     if (cancelWarmup === null) return
     const cancel = cancelWarmup
     cancelWarmup = null
     cancel()
+  }
+  function clearShaderWarm(): void {
+    if (cancelShaderWarm === null) return
+    const cancel = cancelShaderWarm
+    cancelShaderWarm = null
+    cancel()
+  }
+  // Shader precompile is idle-only, shader-tier-only and cancellable: it never
+  // starts at construction or while the background is off, re-checks the live
+  // config before each style, and chains one style per idle slot so a slow GPU
+  // compiler cannot turn six programs into one long task.
+  function scheduleShaderWarm(): void {
+    if (disposed || shaderWarmDone || cancelShaderWarm !== null) return
+    const schedule = deps.scheduleIdle ?? scheduleIdleTask
+    cancelShaderWarm = schedule(() => {
+      cancelShaderWarm = null
+      if (disposed) return
+      const live = deps.readCfg()
+      if (live.bgFx !== 'shader') return
+      const active = activePresetForTier(live, 'shader')
+      // The active style is already mounted (compiled) by the time idle runs;
+      // prewarming the other styles makes the first switch to any of them pay
+      // no compile/remount cost.
+      const queue: ShaderStyle[] = SHADER_STYLE_IDS.filter((style) => style !== active)
+      const warm = deps.warmShader ?? ((style: ShaderStyle) => {
+        if (bgRenderer?.kind === 'shader' && bgRenderer.handle.prewarmStyle(style)) return
+        prewarmShaderStyle(
+          style,
+          typeof document !== 'undefined' ? document : undefined,
+          typeof window !== 'undefined' ? window as unknown as ShaderWinLike : undefined,
+        )
+      })
+      const step = (): void => {
+        cancelShaderWarm = null
+        if (disposed) return
+        if (deps.readCfg().bgFx !== 'shader') return
+        const style = queue.shift()
+        if (style === undefined) {
+          shaderWarmDone = true
+          return
+        }
+        warm(style)
+        if (queue.length === 0) {
+          shaderWarmDone = true
+          return
+        }
+        const slot = deps.scheduleIdleSlot ?? scheduleIdleSlotTask
+        cancelShaderWarm = slot(step)
+      }
+      step()
+    })
   }
   // Warmup is idle-only and on-demand-safe: nothing is requested at runtime
   // construction or while the background is off, and the task re-checks the
@@ -79,7 +151,13 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
   // tier) cancels the request instead of loading a chunk nobody needs.
   function prefetch(cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>): void {
     clearWarmup()
-    if (disposed || cfg.bgFx !== 'ascii') return
+    clearShaderWarm()
+    if (disposed) return
+    if (cfg.bgFx === 'shader') {
+      scheduleShaderWarm()
+      return
+    }
+    if (cfg.bgFx !== 'ascii') return
     const schedule = deps.scheduleIdle ?? scheduleIdleTask
     cancelWarmup = schedule(() => {
       cancelWarmup = null
@@ -295,6 +373,8 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     // A live renderer keeps a calm zone; without one there is nothing to mask.
     if (verdict.mount && mounted) ensureBgFocusTracking()
     else stopBgFocusTracking()
+    if (verdict.mount && mounted && verdict.tier === 'shader') scheduleShaderWarm()
+    else clearShaderWarm()
     return mounted
   }
 
@@ -464,6 +544,7 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
   function dispose(): void {
     disposed = true
     clearWarmup()
+    clearShaderWarm()
     stopBgFocusTracking()
     destroyBgRenderer()
     const d = typeof document !== 'undefined' ? document : null

@@ -91,6 +91,8 @@ vi.mock('@paper-design/shaders', async (importOriginal) => {
 
 const {
   createShaderBackdrop,
+  prewarmShaderNoise,
+  prewarmShaderStyle,
   SHADER_ADAPT,
   SHADER_QUALITY_LEVELS,
   SHADER_MAX_PIXELS,
@@ -220,7 +222,7 @@ describe('shader mount lifecycle', () => {
     backdrop.destroy()
   })
 
-  it('creates the noise image on the injected document and releases it on destroy', () => {
+  it('creates the noise image on the injected document and reuses it across backdrops', () => {
     const { host, doc, matchMedia, images } = setup()
     const globalMatch = vi.fn(() => { throw new Error('must not read global window') })
     ;(globalThis as unknown as { window: unknown }).window = { matchMedia: globalMatch, devicePixelRatio: 1 }
@@ -237,7 +239,38 @@ describe('shader mount lifecycle', () => {
     expect(mounts[0].uniforms).toHaveLength(0)
     expect(mounts[0].parent).toBe(host.children[0])
     backdrop.destroy()
-    expect(images[0].src).toBe('')
+    // The shared decoded image stays cached so the next noise style mounts
+    // with its sampler immediately instead of decoding/remounting.
+    expect(images[0].src.startsWith('data:image/png;base64,')).toBe(true)
+
+    const second = createShaderBackdrop({
+      doc: doc as never,
+      win: { devicePixelRatio: 1, matchMedia } as never,
+      host: host as never,
+      style: 'smoke',
+    })!
+    expect(images).toHaveLength(1)
+    expect(mounts).toHaveLength(2)
+    second.destroy()
+  })
+})
+
+describe('shader idle prewarm', () => {
+  it('compiles one style on a throwaway mount and releases it immediately', () => {
+    const { doc, matchMedia } = setup()
+    const before = mounts.length
+    expect(prewarmShaderStyle('mesh', doc as never, { devicePixelRatio: 1, matchMedia } as never)).toBe(true)
+    expect(mounts).toHaveLength(before + 1)
+    expect(mounts[before].disposed).toBe(true)
+    expect(mounts[before].parent.removed).toBe(true)
+  })
+
+  it('prepares the shared noise image once per document without creating a mount', () => {
+    const { doc, images } = setup()
+    prewarmShaderNoise(doc as never)
+    prewarmShaderNoise(doc as never)
+    expect(images).toHaveLength(1)
+    expect(images[0].src.startsWith('data:image/png;base64,')).toBe(true)
   })
 })
 

@@ -250,6 +250,7 @@ function classify(file: string): FileInfo | null {
     || file === 'client/scene-loader.ts'
     || file.startsWith('client/scenes/')
     || file === 'client/noise-texture.ts'
+    || file === 'client/shader-vertex.ts'
   ) {
     return { layer: 'client-subsystem', subsystem: 'background' }
   }
