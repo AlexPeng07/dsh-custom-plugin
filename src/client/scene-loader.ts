@@ -47,11 +47,13 @@ export interface SceneModuleLoaderOptions {
   readonly defaultPreset?: ScenePreset
 }
 
-/** Shared chunks emitted beside `lib/client.js`. */
+/** Shared chunks emitted beside `lib/client.js`. `scene-core` carries the
+ * ascii-things runtime used by the ink scene and the deterministic
+ * hash/current helpers; `scene-glyph` carries the monochrome glyph runtime and
+ * the twelve distinct simulations. */
 export const SCENE_SHARED_CHUNKS = {
   core: './client.scene-core.js',
-  lagoon: './client.scene-lagoon.js',
-  ambient: './client.scene-ambient.js',
+  glyph: './client.scene-glyph.js',
 } as const
 
 /** Package-local chunk filename for one scene. */
@@ -60,30 +62,25 @@ export function sceneChunkFile(preset: ScenePreset): string {
 }
 
 const CORE = SCENE_SHARED_CHUNKS.core
-const LAGOON = SCENE_SHARED_CHUNKS.lagoon
-const AMBIENT = SCENE_SHARED_CHUNKS.ambient
+const GLYPH = SCENE_SHARED_CHUNKS.glyph
 
 /** Shared chunks a scene needs, in load order. The scene's own chunk is
  * requested by the dynamic import; these are the chunks its factory requires
  * synchronously, so they must be registered first on hosts without `deps`. */
 export const SCENE_CHUNK_DEPS: Readonly<Record<ScenePreset, readonly string[]>> = {
   sharks: [CORE],
-  jellyfish: [CORE],
-  robots: [CORE],
-  dog: [CORE],
-  reef: [CORE, LAGOON],
-  night: [CORE, LAGOON],
-  turtle: [CORE, LAGOON],
-  manta: [CORE, LAGOON],
-  dolphin: [CORE, LAGOON],
-  seahorse: [CORE, LAGOON],
-  hammerhead: [CORE, LAGOON],
-  tang: [CORE, LAGOON],
-  koi: [CORE, AMBIENT],
-  starlings: [CORE, AMBIENT],
-  fireflies: [CORE, AMBIENT],
-  city: [CORE, AMBIENT],
-  servers: [CORE, AMBIENT],
+  reef: [CORE, GLYPH],
+  night: [CORE, GLYPH],
+  turtle: [CORE, GLYPH],
+  manta: [CORE, GLYPH],
+  dolphin: [CORE, GLYPH],
+  seahorse: [CORE, GLYPH],
+  hammerhead: [CORE, GLYPH],
+  koi: [CORE, GLYPH],
+  starlings: [CORE, GLYPH],
+  fireflies: [CORE, GLYPH],
+  city: [CORE, GLYPH],
+  servers: [CORE, GLYPH],
 }
 
 /** Default scene chunk, requested at runtime after its shared preload. The
@@ -119,7 +116,7 @@ export async function preloadSceneChunks(preset: ScenePreset): Promise<void> {
 
 const importedSceneModules = new Map<ScenePreset, Promise<SceneModule>>()
 
-/** Dynamic imports of the 17 scene chunks. Rolldown turns each branch into a
+/** Dynamic imports of the 13 scene chunks. Rolldown turns each branch into a
  * `client.<name>.js` chunk in the split build; the single-file build inlines
  * them into `client.js`. The promise is cached at module scope so a prefetch
  * performed during boot is reused by the later backdrop build (host
@@ -138,9 +135,6 @@ export function importSceneModule(preset: ScenePreset): Promise<SceneModule> {
 function importSceneModuleUncached(preset: ScenePreset): Promise<SceneModule> {
   switch (preset) {
     case 'sharks': return import('./scenes/sharks.ts')
-    case 'jellyfish': return import('./scenes/jellyfish.ts')
-    case 'robots': return import('./scenes/robots.ts')
-    case 'dog': return import('./scenes/dog.ts')
     case 'reef': return import('./scenes/reef.ts')
     case 'night': return import('./scenes/night.ts')
     case 'turtle': return import('./scenes/turtle.ts')
@@ -148,7 +142,6 @@ function importSceneModuleUncached(preset: ScenePreset): Promise<SceneModule> {
     case 'dolphin': return import('./scenes/dolphin.ts')
     case 'seahorse': return import('./scenes/seahorse.ts')
     case 'hammerhead': return import('./scenes/hammerhead.ts')
-    case 'tang': return import('./scenes/tang.ts')
     case 'koi': return import('./scenes/koi.ts')
     case 'starlings': return import('./scenes/starlings.ts')
     case 'fireflies': return import('./scenes/fireflies.ts')

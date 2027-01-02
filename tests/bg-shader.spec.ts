@@ -24,22 +24,21 @@ describe('shader preset registry', () => {
   })
 
   it('pins the styles that carry the shared noise sampler', () => {
-    expect([...SHADER_NOISE_STYLES].sort()).toEqual(
-      ['grain', 'metaballs', 'rays', 'smoke', 'swirl', 'voronoi', 'warp'],
-    )
+    expect([...SHADER_NOISE_STYLES].sort()).toEqual(['grain', 'smoke', 'warp'])
   })
 
   it('resolves known ids and falls back to mesh for stale values', () => {
     expect(resolveShaderStyle('smoke')).toBe('smoke')
     expect(resolveShaderStyle('warp')).toBe('warp')
-    expect(resolveShaderStyle('swirl')).toBe('swirl')
-    expect(resolveShaderStyle('metaballs')).toBe('metaballs')
-    expect(resolveShaderStyle('voronoi')).toBe('voronoi')
-    expect(resolveShaderStyle('spiral')).toBe('spiral')
+    expect(resolveShaderStyle('dither')).toBe('dither')
+    expect(resolveShaderStyle('grain')).toBe('grain')
     expect(resolveShaderStyle('neuro')).toBe('neuro')
     expect(resolveShaderStyle('liquid')).toBe('mesh')
     expect(resolveShaderStyle('sharks')).toBe('mesh')
     expect(resolveShaderStyle(undefined)).toBe('mesh')
+    for (const removed of ['rays', 'swirl', 'metaballs', 'voronoi', 'spiral']) {
+      expect(resolveShaderStyle(removed), removed).toBe('mesh')
+    }
   })
 
   it('ships defaults inside every declared range', () => {
@@ -56,11 +55,20 @@ describe('shader preset registry', () => {
 
 describe('resolveShaderSpec', () => {
   it('clamps overrides into the style ranges and keeps the defaults', () => {
-    expect(resolveShaderSpec('mesh', {})).toEqual({ speed: 0.6, intensity: 0.55, opacity: 0.95, strength: 0.62 })
-    expect(resolveShaderSpec('mesh', { speed: 99 }).speed).toBe(1.6)
+    expect(resolveShaderSpec('mesh', {})).toEqual({ speed: 0.5, intensity: 0.5, opacity: 0.36, strength: 0.62 })
+    expect(resolveShaderSpec('mesh', { speed: 99 }).speed).toBe(1.0)
     expect(resolveShaderSpec('mesh', { intensity: -4 }).intensity).toBe(0.1)
-    expect(resolveShaderSpec('mesh', { opacity: 0 }).opacity).toBe(0.15)
-    expect(resolveShaderSpec('mesh', { speed: Number.NaN }).speed).toBe(0.6)
+    expect(resolveShaderSpec('mesh', { opacity: 0 }).opacity).toBe(0.06)
+    expect(resolveShaderSpec('mesh', { speed: Number.NaN }).speed).toBe(0.5)
+  })
+
+  it('ships every style default on its range midpoint', () => {
+    for (const [id, spec] of Object.entries(SHADER_STYLES)) {
+      for (const key of ['speed', 'intensity', 'opacity'] as const) {
+        const range = spec.ranges[key]
+        expect(spec[key], `${id}.${key}`).toBeCloseTo((range.min + range.max) / 2, 6)
+      }
+    }
   })
 })
 
@@ -89,8 +97,18 @@ describe('mixHex / shaderPalette', () => {
   it('moves the field colours further from the tint as strength grows', () => {
     const soft = shaderPalette('#e9ebee', false, 0.45)
     const strong = shaderPalette('#e9ebee', false, 0.9)
+    const luma = (hex: string): number => {
+      const value = Number.parseInt(hex.slice(1), 16)
+      return 0.2126 * ((value >> 16) & 255) + 0.7152 * ((value >> 8) & 255) + 0.0722 * (value & 255)
+    }
     expect(strong.deep).not.toBe(soft.deep)
-    expect(isDarkSurface(strong.deep)).toBe(isDarkSurface(soft.deep))
+    expect(luma(strong.deep)).toBeLessThan(luma(soft.deep))
+    expect(luma(strong.deep)).toBeGreaterThan(luma(strong.ink))
+  })
+
+  it('keeps the same fixed-ΔL ink across strengths', () => {
+    expect(shaderPalette('#e9ebee', false, 0.45).ink).toBe(shaderPalette('#e9ebee', false, 0.9).ink)
+    expect(shaderPalette('#14161b', true, 0.45).ink).toBe(shaderPalette('#14161b', true, 0.9).ink)
   })
 })
 
@@ -100,12 +118,8 @@ describe('shaderUniformsFor', () => {
   it('uses the right colour count per shader', () => {
     expect((shaderUniformsFor('mesh', palette, 0.5).u_colors as unknown[]).length).toBe(4)
     expect((shaderUniformsFor('smoke', palette, 0.5).u_colors as unknown[]).length).toBe(3)
-    expect((shaderUniformsFor('rays', palette, 0.5).u_colors as unknown[]).length).toBe(2)
     expect((shaderUniformsFor('grain', palette, 0.5).u_colors as unknown[]).length).toBe(4)
     expect((shaderUniformsFor('warp', palette, 0.5).u_colors as unknown[]).length).toBe(4)
-    expect((shaderUniformsFor('swirl', palette, 0.5).u_colors as unknown[]).length).toBe(3)
-    expect((shaderUniformsFor('metaballs', palette, 0.5).u_colors as unknown[]).length).toBe(3)
-    expect((shaderUniformsFor('voronoi', palette, 0.5).u_colors as unknown[]).length).toBe(3)
   })
 
   it('maps the intensity knob onto each shader parameter', () => {
@@ -114,26 +128,15 @@ describe('shaderUniformsFor', () => {
     expect(Number(strong.u_pxSize)).toBeGreaterThan(Number(mid.u_pxSize))
     expect(Number(shaderUniformsFor('mesh', palette, 1).u_distortion))
       .toBeGreaterThan(Number(shaderUniformsFor('mesh', palette, 0.2).u_distortion))
-    expect(Number(shaderUniformsFor('rays', palette, 1).u_intensity))
-      .toBeGreaterThan(Number(shaderUniformsFor('rays', palette, 0.2).u_intensity))
+    expect(Number(shaderUniformsFor('smoke', palette, 1).u_thickness))
+      .toBeGreaterThan(Number(shaderUniformsFor('smoke', palette, 0.2).u_thickness))
   })
 
-  it('maps the intensity knob onto the new shader families', () => {
-    expect(Number(shaderUniformsFor('metaballs', palette, 1).u_count))
-      .toBeGreaterThan(Number(shaderUniformsFor('metaballs', palette, 0.2).u_count))
-    expect(Number(shaderUniformsFor('voronoi', palette, 1).u_gap))
-      .toBeGreaterThan(Number(shaderUniformsFor('voronoi', palette, 0.2).u_gap))
-    expect(Number(shaderUniformsFor('spiral', palette, 1).u_strokeWidth))
-      .toBeGreaterThan(Number(shaderUniformsFor('spiral', palette, 0.2).u_strokeWidth))
-    expect(Number(shaderUniformsFor('neuro', palette, 1).u_contrast))
-      .toBeGreaterThan(Number(shaderUniformsFor('neuro', palette, 0.2).u_contrast))
-  })
-
-  it('maps the intensity knob onto warp and swirl', () => {
+  it('maps the intensity knob onto warp and neuro', () => {
     expect(Number(shaderUniformsFor('warp', palette, 1).u_distortion))
       .toBeGreaterThan(Number(shaderUniformsFor('warp', palette, 0.2).u_distortion))
-    expect(Number(shaderUniformsFor('swirl', palette, 1).u_twist))
-      .toBeGreaterThan(Number(shaderUniformsFor('swirl', palette, 0.2).u_twist))
+    expect(Number(shaderUniformsFor('neuro', palette, 1).u_contrast))
+      .toBeGreaterThan(Number(shaderUniformsFor('neuro', palette, 0.2).u_contrast))
   })
 
   it('sets the tint as the dither background and the ink as the foreground', () => {

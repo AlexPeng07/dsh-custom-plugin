@@ -159,13 +159,13 @@ export function inkScaleFor(value: number | undefined): number {
  * the backdrop token alphas and `FLOW_LEVEL_FLOOR`. See {@link inkFor}. */
 export const LIGHT_INK_DELTA = -0.7
 
-/** Ink lightness lift from a dark surface. Smaller in magnitude than the
- * light drop on purpose: the DeVries-Rose threshold contrast at 29.8 luma is
- * ~2.8× the light one, so dark needs a bigger *relative* step but a smaller
- * absolute one. +0.15 measures 0.34% mean ink mass / 8.17% peak, i.e. 2.1–2.7×
- * the light figure across pieces; the old +0.38 measured 6.7× and glared.
+/** Ink lightness lift from a dark surface. The light and dark deltas are fixed
+ * per theme (never per preset). The unified concentration cut lowered every
+ * wrapper opacity, so the dark step was raised from +0.15 to +0.48 to keep the
+ * glyph field readable on the near-black canvas at 0.36 opacity; the lighter
+ * step compensates for the low dark luminance without changing the page hue.
  * See {@link inkFor}. */
-export const DARK_INK_DELTA = 0.15
+export const DARK_INK_DELTA = 0.48
 
 /** Body-canvas lightness for the dark variant of a palette family. */
 export const DARK_CANVAS_LIGHTNESS = 0.12

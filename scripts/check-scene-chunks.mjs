@@ -1,5 +1,5 @@
 /**
- * Live canary probes for the seventeen scene chunks and three shared chunks
+ * Live canary probes for the thirteen scene chunks and two shared chunks
  * emitted beside `lib/client.js`.
  *
  * The route probe derives the entry rev from the boot graph URL and fetches
@@ -24,12 +24,11 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 export const SCENE_CHUNK_NAMES = [
-  'sharks', 'jellyfish', 'robots', 'dog', 'reef', 'night', 'turtle', 'manta',
-  'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies',
-  'city', 'servers',
+  'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
+  'koi', 'starlings', 'fireflies', 'city', 'servers',
 ]
 
-export const SHARED_CHUNK_NAMES = ['scene-core', 'scene-lagoon', 'scene-ambient']
+export const SHARED_CHUNK_NAMES = ['scene-core', 'scene-glyph']
 
 /** Every chunk file the split build must serve from the live host. */
 export function expectedChunkFiles() {
@@ -256,7 +255,7 @@ export async function runBrowserProbe({ base, id, cookieJar, timeoutMs = 20_000 
     originalCfg = null
   }
   const switchPreset = originalCfg?.bgFxPreset === 'reef' ? 'koi' : 'reef'
-  const switchShared = switchPreset === 'reef' ? 'client.scene-lagoon.js' : 'client.scene-ambient.js'
+  const switchShared = 'client.scene-glyph.js'
   let browser = null
   try {
     browser = await puppeteer.launch({

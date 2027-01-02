@@ -607,142 +607,121 @@ daily token usage.
   - The **calm zone** is a DOM veil, not a canvas alpha mask: `#vx-bg-veil`
     inside the page layer is one rectangle over the shell's centre column. Light
     mode fills it with **28% page tint** and **no backdrop blur**; dark mode
-    fills it with the scene's own visible base (`--vx-veil-base`, published by
-    `SceneBackdrop.veilBase()` via `setBgVeilBase`) using a **per-family
-    recipe** (`sceneVeilLook` / `setBgVeilLook`, inline `--vx-veil-alpha`,
-    `--vx-veil-blur`, `--vx-veil-feather`): lagoon 40% / 3px / 28px, ink
-    34% / 0px / 24px, ambient 18% / 0px / 28px. The veil lowers local contrast
-    with its tint; it must never blur glyph scenes — ink glyphs draw at 8–14px
-    and even a 3px backdrop pass merges neighbouring characters into grey
-    blobs (live Desktop bisect 2026-12-06: 28% + 3px read as "背景动效全部糊
-    没了", 28% + 0px kept every character while the copy stayed calm). Only the
-    painted lagoons, whose texture is far larger than a glyph, keep a 3px
-    softening pass. The dark end is much more
-    sensitive to a hard edge, so the feather is always wider than the light
-    16px; the ambient recipe uses the lightest tint so firefly lights survive. The page tint is only a valid fill in light
-    mode because it happens to equal the scene base there; dark scenes paint
-    their own backdrop (screen-composited ink, bright lagoon paintings,
-    near-black ambient), so a page-tint fill darkens bright lagoons into a slab
-    and lifts ambient scenes into a grey panel. Bright lagoon paintings are
-    therefore dimmed **globally** to `DARK_SCENE_TARGET_LUMA` (88) through the
-    canvas `brightness()` exposure (`sceneExposure`); the ambient scenes get a
-    `DARK_AMBIENT_BOOST` (1.35) lift instead. The rectangle itself only lowers
-    local contrast, never the scene's luminance. The fill base, exposure and
-    recipe are pure functions in `bg-scene.ts` (`sceneVeilBase`,
-    `sceneExposure`, `sceneVeilLook`) and are covered by
-    `tests/bg-scene.spec.ts`. The sidebars stay sharp. Outside the rectangle the
-    background stays at full strength, so the left sidebar (including the logo
-    band), the Windows titlebar, the bottom row and the right panel keep their
-    texture. The veil covers the whole column — header, hero and blank top
-    included — so there is no partial patch above the transcript. Its edges
-    carry a linear feather from the family recipe, but the geometry is a plain
-    rectangle: no diagonal distance field and no rounded/irregular fade shape.
-    `bg-runtime.ts` measures the centre column through `measureContentZone`
-    (`bg-veil.ts`), whose geometry walk-up lives in `bg-columns.ts`: walk up
-    from the composer to the nearest ancestor that spans ≥75% of the viewport,
-    is ≥60% of its height, and has at least one tall narrow sibling (sidebar/
-    rail or right panel); the direct child containing the composer is the
-    centre column. No hashed shell class names are involved. In `bg-runtime.ts`,
-    a `ResizeObserver` observes that centre element; every layout frame during
-    a sidebar/right-panel transition (or a drag) calls `pushBgFocus`, which sets
-    the veil's `left/top/width/height` directly — the veil moves in lockstep
-    with the column instead of chasing a tween. There, a 300 ms poll only
-    re-anchors the observer when the column element is replaced; the only CSS
-    transition left on the veil is the 180 ms opacity fade for the 避让正文 switch. The
-    renderer wrappers no longer own a mask (`setFocus`/`buildFocusMask` are
-    gone); `bg-focus.ts` no longer exists.
-- **2026-12-04 open-source background redo (current source of truth).** Both
-  tiers are now wrappers over audited open-source renderers; no hand-drawn
-  glyph art remains.
-  - Character tier — `src/client/bg-scene.ts` wraps `ascii-things` (MIT,
-    https://github.com/chuma-beep/ascii-things). 17 presets in three groups
-    (default `sharks`): `sharks`, `jellyfish`, `robots` and `dog` are
-    palette-driven **ink** scenes; `reef`, `night`, `turtle`, `manta`,
-    `dolphin`, `seahorse`, `hammerhead` and `tang` are full-colour **lagoon**
-    paintings (`createLagoon` variants); `koi`, `starlings`, `fireflies`,
-    `city` and `servers` are dark **ambient** scenes (`createKoi` etc.).
-    `robots` and `dog` use the same CellGrid renderer as the shark tank: the
-    palette paints the floor/grid and the glyphs, so they follow the page tint
-    and work in both themes. `ants` was evaluated and dropped — at full-page
-    size its trail is effectively invisible on the page surface.
-    Ink scenes build a monochrome palette from the page tint (`scenePalette` →
-    `inkFor`, five fish alphas scaled by `bgStrength`; dark alpha ×0.8) and
-    composite `multiply` on light / `screen` on dark over a white/black canvas,
-    so the page hue never moves. Lagoons keep their authored colours, normal
-    blending and their own preset opacity; in dark mode they are globally dimmed
-    (`sceneExposure` → canvas `brightness()`) to `DARK_SCENE_TARGET_LUMA` so the
-    page does not become a lit painting, and the calm veil matches the resulting
-    visible base instead of the page tint. Ambient scenes are lifted in dark by
-    `DARK_AMBIENT_BOOST` (1.35, canvas `brightness()`) so firefly and city
-    lights survive the shell transmission; the lagoon exposure and ambient boost
-    are mutually exclusive by scene kind. Every lagoon and ambient spec carries
-    a sampled `veilBase` (authored canvas average, headless Edge, ascii-things
-    1.1.1, 2026-12-06); ink specs omit it and use the tint. Re-sample the table
-    when the pinned renderer moves. The optional 单色印刷
-    (`bgLagoonInk`) is **light-only** (`grayscale(1) contrast(1.3)` +
-    `multiply`) — inverting a light painting behind a dark page turns its flat
-    areas into a grey wash, so dark keeps the original colour. Ambient scenes
-    are dark-only (`theme: 'dark'`): `scenePresetForTheme` falls back to
-    `sharks` in light mode without touching the stored preset, and the panel
-    disables the lagoon switch in dark mode with a hint.
-  - Resolution/tuning: `SceneSpec.maxDpr` is 2 for ink and 1.5 for
-    lagoon/ambient; the shader tier uses `resolveShaderDpr` (device DPR clamped
-    to 1..2) and `SHADER_MAX_PIXELS = 4_000_000`. `setParams` diffs the resolved
-    spec (`sameSceneResolved`) and sends one `sceneSetOptionsPatch`; the palette
-    only rides along when an ink scene's strength actually changed. `sync()` and
-    `setTint()` still resend the palette because the tint really moved.
-  - Lifecycle: `SceneEngine` exposes `pause`/`resume`; every build/sync consumes
-    the layer's `data-vx-bg-motion` (`sceneMotion`), so the plugin's hidden /
-    reduced-motion state pauses the engine even though ascii-things has its own
-    visibility handling. The wrapper owns the canvas, host tint, opacity,
-    exposure and filter, and `setPreset`/`setParams`/`setLagoonInk`; the scene
-    runtime owns DPR, resize, visibility pausing, reduced motion and teardown.
-  - Performance sampling (headless Edge, DPR 1, RTX 5070 Laptop): on
-    2026-12-04 at 1280×822 and 1920×1080 the then-shipped 15 scenes and 7
-    shaders held the 240 Hz vsync with p95 4.3–4.4 ms and zero frames over
-    33 ms. Uncapped rAF measured lagoon paintings at 60–72 fps in both sizes
-    and ambient night scenes above 1.6k fps; shader fills are GPU-async, so
-    uncapped rAF only reports the CPU submit rate (7k+) — use the vsync
-    numbers for those. On 2026-12-06 the six added presets
-    (`robots`, `dog`, `metaballs`, `voronoi`, `spiral`, `neuro`) were sampled
-    the same way: 123.5–176.5 fps with p95 6.2–12.5 ms and zero frames over
-    33 ms at both sizes. Keep the decision
-    rule: lower `maxDpr` (1.5 → 1.25 → 1) or `SHADER_MAX_PIXELS`
-    (4M → 3M → 2M) only when a preset drops below 30 fps at 1280×822 or 24 fps
-    at 1920×1080; do not add runtime downscaling beyond ascii-things' own
-    quality handling and the shader pixel cap.
-  - Shader tier — `src/client/bg-shader.ts` wraps Paper Shaders (Apache-2.0,
-    https://github.com/paper-design/shaders) through `ShaderMount`. Presets
-    (default `mesh`): `mesh`, `smoke`, `rays`, `dither`, `grain`, `warp`,
-    `swirl`, `metaballs`, `voronoi`, `spiral`, `neuro` — each a distinct
-    fragment shader. Colors come from
-    `shaderPalette` (tint → ink mixes), the page tint is `u_colorBack`, and the
-    panel's 强度 maps to the meaningful parameter per shader (distortion /
-    thickness / ray intensity / dot size / grain / warp distortion / swirl
-    twist / metaball count / voronoi gap / spiral stroke / neuro contrast).
-    `metaballs` uses `strongInk` (the ink lifted to a larger delta on dark
-    surfaces) for its ball colors, because small localized shapes disappear
-    into the dark tint with the normal ink step. `voronoi` overrides the
-    pattern `u_scale` to 5.5–7.5 so the shader draws a field of cells instead
-    of one giant square. The wrapper applies opacity and the same mask to its
-    wrapper div; `ShaderMount` owns WebGL2, DPR/size, visibility pausing and
-    `dispose()`.
-    `ShaderMount` caches uniform locations at construction, so a sampler added
-    later through `setUniforms` is silently ignored. The shared noise texture is
-    a data URL that may still be decoding when the mount is built; `build()`
-    therefore remounts once when `u_noiseTexture` was absent and the image is
-    complete (with a `complete` re-check after the `load` listener is attached).
-    Without that, noise-driven shaders (`smoke`, `metaballs`, `voronoi`, …)
-    fall back to a degenerate pattern (one ball in the corner, a square grid).
-    A missing WebGL2 context returns `null`; a late `webglcontextlost` is
-    caught by `attachContextLoss` on `mount.canvasElement` (preventDefault,
-    one callback, sets `stats.contextLost/alive`), and both paths drive the
-    caller's `onFallback`: `bgFxShaderBlocked`, one toast, character tier.
-  - Tiers never coexist: `swapBgRenderer` builds the replacement first and only
-    then destroys the old handle. Leaving the shader tier disposes the mount
-    (which drops its program/buffers) and removes the wrapper; leaving the
-    character tier destroys the engine and canvas. The page layer, tint and
-    focus contract are shared.
+    fills it with the page tint too (`--vx-veil-base`, published by
+    `SceneBackdrop.veilBase()` via `setBgVeilBase`; every scene now composites
+    ink over a white/black canvas, so the tint is the visible base) using a
+    **per-family recipe** (`sceneVeilLook` / `setBgVeilLook`, inline
+    `--vx-veil-alpha`, `--vx-veil-blur`, `--vx-veil-feather`): ink
+    34% / 0px / 24px, dark-only ambient 18% / 0px / 28px. The shader tier keeps
+    its own veil in `bg-runtime.ts`: light 38% / 12px / 16px, dark
+    54% / 16px / 28px. The veil lowers local contrast with its tint; it must
+    never blur glyph scenes — ink glyphs draw at 8–14px and even a 3px backdrop
+    pass merges neighbouring characters into grey blobs (live Desktop bisect
+    2026-12-06: 28% + 3px read as "背景动效全部糊没了", 28% + 0px kept every
+    character while the copy stayed calm). The dark end is much more sensitive
+    to a hard edge, so the feather is always wider than the light 16px; the
+    ambient recipe uses the lightest tint so small lights survive. There is no
+    per-scene exposure or brightness boost any more: the old lagoon exposure and
+    ambient lift were removed with the full-colour paintings, and the fixed-ΔL
+    dark ink (+0.48) keeps dark glyphs readable at the lower concentration. The
+    fill base and recipe are pure functions in `bg-scene.ts` (`sceneVeilBase`,
+    `sceneVeilLook`) and are covered by `tests/bg-scene.spec.ts`. The sidebars
+    stay sharp. Outside the rectangle the background stays at full strength, so
+    the left sidebar (including the logo band), the Windows titlebar, the bottom
+    row and the right panel keep their texture. The veil covers the whole column
+    — header, hero and blank top included — so there is no partial patch above
+    the transcript. Its edges carry a linear feather from the family recipe, but
+    the geometry is a plain rectangle: no diagonal distance field and no
+    rounded/irregular fade shape. `bg-runtime.ts` measures the centre column
+    through `measureContentZone` (`bg-veil.ts`), whose geometry walk-up lives in
+    `bg-columns.ts`: walk up from the composer to the nearest ancestor that
+    spans ≥75% of the viewport, is ≥60% of its height, and has at least one tall
+    narrow sibling (sidebar/rail or right panel); the direct child containing
+    the composer is the centre column. No hashed shell class names are involved.
+    In `bg-runtime.ts`, a `ResizeObserver` observes that centre element; every
+    layout frame during a sidebar/right-panel transition (or a drag) calls
+    `pushBgFocus`, which sets the veil's `left/top/width/height` directly — the
+    veil moves in lockstep with the column instead of chasing a tween. There, a
+    300 ms poll only re-anchors the observer when the column element is
+    replaced; the only CSS transition left on the veil is the 180 ms opacity
+    fade for the 避让正文 switch. The renderer wrappers no longer own a mask
+    (`setFocus`/`buildFocusMask` are gone); `bg-focus.ts` no longer exists.
+- **2027-01-02 background visual polish + 0.14.6 preset trim (current source
+  of truth).** 0.14.6 removes nine presets (`jellyfish`, `robots`, `dog`,
+  `tang`, `rays`, `swirl`, `metaballs`, `voronoi`, `spiral`) and renames the
+  kept character presets by display name only (ids unchanged):
+  `reef` 潮纹, `night` 浮星, `turtle` 涟漪, `manta` 暗流, `dolphin` 涌浪,
+  `seahorse` 水草, `hammerhead` 点阵, `koi` 游痕, `starlings` 群飞,
+  `fireflies` 流萤, `city` 夜城, `servers` 机柜; `sharks` stays 鲨群.
+  Deleted character ids fall back to `sharks`; deleted shader styles fall back
+  to `mesh`; both are pinned in `tests/state.spec.ts`. The result of the
+  preceding visual polish:
+  - **Unified monochrome ink.** Both tiers now share one ink rule: ink is
+    derived from the surface lightness at a fixed per-theme ΔL
+    (`LIGHT_INK_DELTA = -0.70`, `DARK_INK_DELTA = +0.48` in `palette.ts`;
+    strength scales alpha only, never ΔL). There are no neon or high-saturation
+    accents, no decorative colour bars, and no per-preset hues. The old
+    full-colour lagoon paintings and their sampled `veilBase` / exposure /
+    `DARK_AMBIENT_BOOST` machinery are gone; `scenePalette` uses dark alpha
+    scale 1 and the shader palette uses only tint→ink mixes.
+  - **Character tier (13 presets, 8 ink + 5 dark-only ambient).** `sharks`
+    keeps its `ascii-things` (MIT) ink simulation, columns/speed/density style
+    and only drops with the unified concentration. The seven former lagoon ids
+    (`reef`, `night`, `turtle`, `manta`, `dolphin`, `seahorse`, `hammerhead`)
+    and five night ids (`koi`, `starlings`, `fireflies`, `city`, `servers`)
+    are twelve distinct monochrome glyph simulations in
+    `src/client/scenes/glyph-worlds.ts`, each with its own algorithm (caustic
+    wave interference, starfield, concentric ripples, divergence-free current
+    streamlines, swell contours, kelp ribbons, breathing dot lattice, orbiting
+    Lissajous trails, boids murmuration, wandering pulse field, skyline lights,
+    rack indicators) — not one renderer with different parameters. They share
+    `glyph-runtime.ts` (opaque 2D canvas, `alpha:false`, columns→cell grid,
+    capped DPR 1.5, `ResizeObserver`, visibility pause,
+    `setOptions`/`resize`/`pause`/`resume`/`destroy`) and reuse
+    `ascii-things/rendering` `hash3` / `current` (MIT). Night scenes stay
+    `theme: 'dark'`: `scenePresetForTheme` still falls back to `sharks` in light
+    mode without touching the stored preset. All glyph presets expose
+    density/speed/opacity; `sharks` keeps density 0.65 (range 0.3–1.0), the
+    glyph presets use density 0.5 (0.2–0.8) and columns 100; the five ambient
+    presets expose speed/opacity only. Preset groups are 墨色 (8) and 夜色
+    (5, dark only); the 插画 group and the 单色印刷 switch are retired
+    (`bgLagoonInk` stays in the flat state document for compatibility but is
+    ignored; `showsLagoonInk` returns false).
+  - **Concentration and sliders.** Every preset's opacity default is the
+    unified **0.36** (range 0.06–0.66, step 0.05), down from the old
+    0.55–0.95; old stored overrides clamp into the new range. Every exposed
+    slider default is exactly the midpoint of its declared range, pinned by
+    tests: sharks density 0.65 (0.3–1.0) / speed 0.9 (0.2–1.6); all glyph
+    presets speed 0.5 (0–1.0) and density 0.5 (0.2–0.8); all shader styles
+    speed 0.5 (0–1.0), intensity 0.5 (0.1–0.9), opacity 0.36 (0.06–0.66).
+    The config stays flat (`bgDensity`, `bgSpeed`, `bgFps`, `bgFontPx`,
+    `bgOpacity`, `bgIntensity`, `-1` = preset default); `resolveSceneSpec`
+    scales columns from each spec's own `density` default, and
+    `effectiveParam`/`setParamInCfg` clamp old values.
+  - **Shader tier (6 distinct Paper Shaders fragment shaders).**
+    `src/client/bg-shader.ts` keeps `mesh`, `smoke`, `dither`, `grain`, `warp`,
+    `neuro` — one distinct shader each — retuned to the same restrained
+    monochrome language: `shaderPalette` mixes tint→ink at 0.22 / 0.40 / 0.62 ×
+    strength on light and ×0.25 of that on dark; intensity 0.5 maps to moderate
+    distortion/thickness/dot/grain values; opacity 0.36. `smoke` still remounts
+    once for the async noise texture; WebGL2 loss still falls back to the
+    character tier.
+  - **Chunks and attribution.** `SCENE_SHARED_CHUNKS` is `scene-core` +
+    `scene-glyph` (13 scene chunks + 2 shared = 15); glyph presets load
+    `[scene-core, scene-glyph]`, `sharks` loads `[scene-core]`. NOTICE credits
+    `ascii-things` (MIT) for the ink scene and `hash3`/`current`, Paper Shaders
+    (Apache-2.0) for the shader tier, and documents the original glyph
+    algorithms and standard references (boids, wave caustics, etc.).
+  - **Performance note (this verification environment).** Headless Chrome in
+    the sandbox has no GPU and runs WebGL through SwiftShader: the 2D character
+    tier holds ~47 fps with p95 ≈33 ms and 0 long tasks, while the full-screen
+    WebGL shader tier is software-rasterised at ~1.5–4 fps with 230–680 ms
+    long tasks (baseline 0.14.5 measured the same way is equally limited, and
+    `smoke` dark+frost crashes the headless renderer in both builds). These
+    figures are environment-bound, not a GPU regression; do not add runtime
+    downscaling for them. The real-GPU rule stays: lower `maxDpr` (1.5 → 1.25
+    → 1) or `SHADER_MAX_PIXELS` (4M → 3M → 2M) only when a preset drops below
+    30 fps at 1280×822 or 24 fps at 1920×1080 on a GPU host.
 - The background-motion panel lives inside `AppearanceControls`
   (`src/client/ui/appearance-controls.tsx`, rendered by
   `features/quick-appearance-panel.tsx` and `features/appearance-section.tsx`).
@@ -752,17 +731,16 @@ daily token usage.
   rewrites any negative/non-finite value to `-1`, and the panel clamps every
   write to the active preset's declared `ranges` through `bg-params.ts`
   (`paramRange` / `effectiveParam` / `setParamInCfg` / `resetBgParams`).
-  Knobs are per tier **and preset**: character ink scenes expose
-  density/speed/opacity, character lagoons and ambient night scenes expose
-  speed/opacity (fixed-stage art has no column count), shader styles expose
-  speed/intensity/opacity; `fps`/`fontPx` are no longer shown. Presets render
-  through `presetGroups(tier, dark)` — 墨色 / 插画 / 夜色 (the last only in dark)
-  for the character tier, one 光影 group for shaders — with a
-  `.vx-preset-group-label` caption per group. The lagoon 单色印刷 switch
-  (`bgLagoonInk`) only appears for lagoons and is disabled in dark mode with a
-  hint. Slider input updates the store
+  Knobs are per tier **and preset**: character ink scenes (including the
+  seven redesigned glyph presets) expose density/speed/opacity, dark ambient
+  night scenes expose speed/opacity, shader styles expose speed/intensity/
+  opacity; `fps`/`fontPx` are no longer shown. Presets render through
+  `presetGroups(tier, dark)` — 墨色 / 夜色 (the last only in dark) for the
+  character tier, one 光影 group for shaders — with a `.vx-preset-group-label`
+  caption per group. The old 单色印刷 switch is retired (`bgLagoonInk` is
+  ignored). Slider input updates the store
   immediately but the host POST goes through one `createDebouncedSaver` (320 ms,
-  `BG_PARAM_SAVE_MS`); tier/preset/strength/focus/lagoonInk are discrete and call
+  `BG_PARAM_SAVE_MS`); tier/preset/strength/focus are discrete and call
   `saveCfg` directly after cancelling the pending debounce. "恢复默认参数"
   clears only the flat overrides — tier and preset stay put. The **avoid-the-copy**
   switch (`bgFocus`, 避让正文, default on) is rendered even while the tier is

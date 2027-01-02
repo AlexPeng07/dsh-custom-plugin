@@ -127,22 +127,22 @@ if (declared.length === 0) {
       ok('single-file fallback: entry registers alone, all scenes inlined')
     }
   } else {
-    if (sceneIds.length !== 17) {
-      bad(`scene-loader declares ${sceneIds.length} scene imports — expected 17`)
+    if (sceneIds.length !== 13) {
+      bad(`scene-loader declares ${sceneIds.length} scene imports — expected 13`)
     } else {
-      ok(`scene-loader declares 17 scene chunk imports`)
+      ok(`scene-loader declares 13 scene chunk imports`)
     }
     const missingScenes = sceneIds.filter((id) => !chunkBodies.has(`client.${id}.js`))
     if (missingScenes.length > 0) {
       bad(`missing scene chunk files: ${missingScenes.map((id) => `client.${id}.js`).join(', ')}`)
-    } else if (sceneIds.length === 17) {
-      ok(`all 17 scene chunks emitted beside lib/client.js`)
+    } else if (sceneIds.length === 13) {
+      ok(`all 13 scene chunks emitted beside lib/client.js`)
     }
-    for (const shared of ['client.scene-core.js', 'client.scene-lagoon.js', 'client.scene-ambient.js']) {
+    for (const shared of ['client.scene-core.js', 'client.scene-glyph.js']) {
       if (!chunkBodies.has(shared)) bad(`shared scene chunk missing: ${shared}`)
     }
-    if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-lagoon.js') && chunkBodies.has('client.scene-ambient.js')) {
-      ok('shared scene chunks emitted (core / lagoon / ambient)')
+    if (chunkBodies.has('client.scene-core.js') && chunkBodies.has('client.scene-glyph.js')) {
+      ok('shared scene chunks emitted (core / glyph)')
     }
     if (entryHeader.deps.length > 0) {
       bad(`lib/client.js entry deps must not include scene chunks (got ${JSON.stringify(entryHeader.deps)})`)
@@ -152,9 +152,9 @@ if (declared.length === 0) {
     const asyncTargets = [...clientBody.matchAll(/require\.async\((["'])\.\/(client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js)\1\)/g)].map((m) => m[2])
     const expectedAsync = sceneIds.map((id) => `client.${id}.js`).sort()
     if (JSON.stringify([...new Set(asyncTargets)].sort()) !== JSON.stringify(expectedAsync)) {
-      bad(`lib/client.js require.async targets do not match the 17 scene chunks (got ${[...new Set(asyncTargets)].join(', ')})`)
+      bad(`lib/client.js require.async targets do not match the 13 scene chunks (got ${[...new Set(asyncTargets)].join(', ')})`)
     } else {
-      ok('lib/client.js dynamically requests all 17 scene chunks via require.async')
+      ok('lib/client.js dynamically requests all 13 scene chunks via require.async')
     }
     for (const target of asyncTargets) {
       if (!chunkBodies.has(target)) bad(`lib/client.js require.async references missing chunk ${target}`)

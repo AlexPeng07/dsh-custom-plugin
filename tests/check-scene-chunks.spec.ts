@@ -21,18 +21,17 @@ function payload(file: string, body = 'var module = { exports: {} }; return modu
 }
 
 describe('scene chunk probe manifest', () => {
-  it('covers every scene preset chunk plus the three shared chunks', () => {
-    expect(SCENE_CHUNK_NAMES).toHaveLength(17)
-    expect(SHARED_CHUNK_NAMES).toEqual(['scene-core', 'scene-lagoon', 'scene-ambient'])
-    expect(expectedChunkFiles()).toHaveLength(20)
-    expect(new Set(expectedChunkFiles()).size).toBe(20)
+  it('covers every scene preset chunk plus the two shared chunks', () => {
+    expect(SCENE_CHUNK_NAMES).toHaveLength(13)
+    expect(SHARED_CHUNK_NAMES).toEqual(['scene-core', 'scene-glyph'])
+    expect(expectedChunkFiles()).toHaveLength(15)
+    expect(new Set(expectedChunkFiles()).size).toBe(15)
     const source = readFileSync(new URL('../src/client/scene-loader.ts', import.meta.url), 'utf8')
     const ids = [...source.matchAll(/case '([a-z]+)': return import\('\.\/scenes\/[a-z]+\.ts'\)/g)].map((match) => match[1]).sort()
     expect(ids).toEqual([...SCENE_CHUNK_NAMES].sort())
     expect(SCENE_SHARED_CHUNKS).toEqual({
       core: './client.scene-core.js',
-      lagoon: './client.scene-lagoon.js',
-      ambient: './client.scene-ambient.js',
+      glyph: './client.scene-glyph.js',
     })
   })
 })
@@ -66,7 +65,7 @@ describe('validateChunkPayload', () => {
 })
 
 describe('runChunkProbe', () => {
-  it('fetches all 20 chunks at the entry rev and reports a clean pass', async () => {
+  it('fetches all 15 chunks at the entry rev and reports a clean pass', async () => {
     const urls: string[] = []
     const lines = await runChunkProbe({
       base: 'http://127.0.0.1:1234/',
@@ -78,11 +77,11 @@ describe('runChunkProbe', () => {
         return new Response(payload(file), { status: 200 })
       },
     })
-    expect(urls).toHaveLength(20)
+    expect(urls).toHaveLength(15)
     expect(urls.every((url) => url.startsWith('http://127.0.0.1:1234/plugins/@alexpeng/dsh-custom-plugin/client.') && url.endsWith('?rev=abc123'))).toBe(true)
     expect(lines).toHaveLength(1)
-    expect(lines[0]).toContain('OK all 20 scene/shared chunks')
-    expect(lines[0]).toContain('17 scene + 3 shared')
+    expect(lines[0]).toContain('OK all 15 scene/shared chunks')
+    expect(lines[0]).toContain('13 scene + 2 shared')
   })
 
   it('names each failing chunk when it is missing, HTML or not executable', async () => {
@@ -94,18 +93,18 @@ describe('runChunkProbe', () => {
         const file = /\/client\.[A-Za-z0-9_-]+\.js/.exec(url)![0].slice(1)
         if (file === 'client.reef.js') return new Response('missing', { status: 404 })
         if (file === 'client.koi.js') return new Response('<html>login wall</html>', { status: 200 })
-        if (file === 'client.tang.js') return new Response(payload(file, 'var = ; return module.exports;'), { status: 200 })
-        if (file === 'client.scene-lagoon.js') return new Response('', { status: 200 })
+        if (file === 'client.dolphin.js') return new Response(payload(file, 'var = ; return module.exports;'), { status: 200 })
+        if (file === 'client.scene-glyph.js') return new Response('', { status: 200 })
         return new Response(payload(file), { status: 200 })
       },
     })
     expect(lines.some((line: string) => line.includes('BAD scene chunk client.reef.js') && line.includes('HTTP 404'))).toBe(true)
     expect(lines.some((line: string) => line.includes('BAD scene chunk client.koi.js') && line.includes('HTML'))).toBe(true)
-    expect(lines.some((line: string) => line.includes('BAD scene chunk client.tang.js') && line.includes('invalid JavaScript'))).toBe(true)
-    expect(lines.some((line: string) => line.includes('BAD scene chunk client.scene-lagoon.js') && line.includes('empty body'))).toBe(true)
+    expect(lines.some((line: string) => line.includes('BAD scene chunk client.dolphin.js') && line.includes('invalid JavaScript'))).toBe(true)
+    expect(lines.some((line: string) => line.includes('BAD scene chunk client.scene-glyph.js') && line.includes('empty body'))).toBe(true)
     const summary = lines[lines.length - 1]
-    expect(summary).toContain('BAD scene chunk probe failed for 4/20')
-    for (const file of ['client.reef.js', 'client.koi.js', 'client.tang.js', 'client.scene-lagoon.js']) {
+    expect(summary).toContain('BAD scene chunk probe failed for 4/15')
+    for (const file of ['client.reef.js', 'client.koi.js', 'client.dolphin.js', 'client.scene-glyph.js']) {
       expect(summary).toContain(file)
     }
   })

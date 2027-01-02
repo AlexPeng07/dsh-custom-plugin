@@ -18,14 +18,14 @@ export const MERMAID_SCRIPT_PATH = '/custom-plugin/mermaid.js'
 /** Character-tier scene ids; every one is an open-source `ascii-things`
  * preset. Keep in sync with `SCENE_PRESETS` in `client/bg-scene.ts`. */
 export const BG_FX_ASCII_PRESETS = [
-  'sharks', 'jellyfish', 'robots', 'dog',
-  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+  'sharks',
+  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
   'koi', 'starlings', 'fireflies', 'city', 'servers',
 ] as const
 
 /** Shader-tier style ids; every one is a Paper Shaders fragment shader.
  * Keep in sync with `SHADER_STYLES` in `client/bg-shader.ts`. */
-export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi', 'spiral', 'neuro'] as const
+export const BG_FX_SHADER_STYLES = ['mesh', 'smoke', 'dither', 'grain', 'warp', 'neuro'] as const
 
 /** Character-tier scene id; the client scene registry keys match this union. */
 export type ScenePreset = (typeof BG_FX_ASCII_PRESETS)[number]
@@ -67,9 +67,8 @@ export interface CustomPluginConfig {
    * (true → 'ascii', false → 'none'). */
   bgFx?: 'none' | 'ascii' | 'shader'
   /** Which piece runs in the active tier: the character-tier scene ids
-   * ('sharks', 'jellyfish', 'robots', 'dog', 'reef', …) or the shader-tier
-   * style ids ('mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl',
-   * 'metaballs', 'voronoi', 'spiral', 'neuro'). One flat field for
+   * ('sharks', 'reef', …) or the shader-tier
+   * style ids ('mesh', 'smoke', 'dither', 'grain', 'warp', 'neuro'). One flat field for
    * both because the two tiers never coexist; `normalizeCfg` resets it into
    * the set that matches `bgFx`. Unknown values fall back to that tier's
    * remembered preset (`bgAsciiPreset` / `bgShaderPreset`). */
