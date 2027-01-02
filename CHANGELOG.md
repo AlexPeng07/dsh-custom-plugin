@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased — 2027-01-02
+
+#### 背景动效：浅色夜色、三层景深、切换淡入与光影自适应
+
+- **夜色 5 套支持浅色**：`koi`、`starlings`、`fireflies`、`city`、`servers` 在浅色下不再回退 `sharks`，而是渲染同一算法的浅色变体：墨色仍按 surface 亮度固定 ΔL 派生（不加装饰色），仅把字符 alpha 乘以 `LIGHT_AMBIENT_ALPHA_SCALE = 0.86`；面板浅深两色都展示夜色分组，旧配置浅色行为确定且不报错。
+- **浅色三层景深**：浅色字符场景按行分远景/中景/近景三层墨色与字号差（alpha 0.48 / 0.74 / 1.00，字号 0.74× / 0.90× / 1.08×），不提高默认浓度，正文对比度不下降；新增对比度门禁单测（固定 ΔL、默认最坏正文对比度 ≥7:1、各色板/强度/浓度组合下不低于 1.0× 基线）。深色保持单层。
+- **200ms 交叉淡入 + 空闲预热**：同档预设/样式切换与跨档切换使用 200ms 交叉淡入（旧渲染器保留到新渲染器出首帧后淡出并销毁）；场景 chunk 预热改为启动后 1600ms 再进入空闲队列，且仅字符档开启时加载、执行前复查实时配置、可被新的预热或 dispose 取消；背景关闭时不请求任何场景 chunk（移除构造时的无条件 `prefetchSceneCore()`）。
+- **光影帧率自适应降级**：`bg-shader.ts` 增加四档密度（400 万 / 200 万 / 100 万 / 50 万像素，最低像素比 1 / 0.75 / 0.5 / 0.35），按 1 秒窗口统计帧率并带滞回：连续 2 个窗口低于 28 fps 降档，连续 4 个窗口高于 52 fps 才升档；通过 Paper `setMaxPixelCount` / `setMinPixelRatio` 原位调整，不重挂载。无 GPU 的 SwiftShader 实测约 4 fps → 降档后约 9 fps、长任务约 230ms → 110ms；真实 GPU 未验证。
+- **细节修复**：字符场景与光影场景在窗口失焦时暂停、聚焦恢复；验证字符速度按 dt 归一化（60Hz 与 120Hz 每秒推进相同场景时间）、隐藏时暂停；刷新 README 背景面板配图并同步中英文 README/AGENTS。
+
 ## 0.14.6 — 2027-01-02
 
 #### 预设删减与重命名

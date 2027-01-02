@@ -35,6 +35,7 @@ import type { ShaderMountUniforms } from '@paper-design/shaders'
 import { inkFor, isDarkSurface } from './palette.ts'
 import { clamp, hexToRgb, mixHex } from './shared/color.ts'
 import { SHADER_NOISE_SRC } from './noise-texture.ts'
+import { BG_CROSSFADE_MS } from './bg-layer.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
  * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'dither' | 'grain' | 'warp' | 'neuro'
@@ -333,6 +334,7 @@ export interface ShaderElementLike {
   readonly clientWidth: number
   readonly clientHeight: number
   style: Record<string, string>
+  setAttribute?(name: string, value: string): void
   remove(): void
 }
 
@@ -347,12 +349,47 @@ export interface ShaderWinLike {
   readonly devicePixelRatio?: number
   readonly Image?: new () => HTMLImageElement
   readonly matchMedia?: (query: string) => MediaQueryList
+  addEventListener?(type: string, listener: () => void): void
+  removeEventListener?(type: string, listener: () => void): void
 }
 
 /** Backing-store pixel cap for the shader tier. A page background does not
  * need the full 8.3M default; 4M keeps 1920×1080 crisp while roughly halving
  * the fill cost on high-DPR screens. */
 export const SHADER_MAX_PIXELS = 4_000_000
+
+/** Adaptive quality steps, richest first. The frame-rate monitor steps down
+ * when the shader cannot hold ~28 fps and only steps back up after several
+ * windows above ~52 fps, so a borderline machine cannot oscillate between two
+ * resolutions. Level 0 keeps the device DPR; lower levels reduce both the
+ * pixel budget and the minimum pixel ratio. */
+export interface ShaderQualityLevel {
+  readonly maxPixels: number
+  readonly minPixelRatio: number
+}
+
+export const SHADER_QUALITY_LEVELS: readonly ShaderQualityLevel[] = [
+  { maxPixels: SHADER_MAX_PIXELS, minPixelRatio: 1 },
+  { maxPixels: 2_000_000, minPixelRatio: 0.75 },
+  { maxPixels: 1_000_000, minPixelRatio: 0.5 },
+  { maxPixels: 500_000, minPixelRatio: 0.35 },
+]
+
+/** Hysteresis thresholds for the shader quality monitor. */
+export const SHADER_ADAPT = {
+  windowMs: 1000,
+  degradeFps: 28,
+  recoverFps: 52,
+  degradeWindows: 2,
+  recoverWindows: 4,
+} as const
+
+/** Minimum pixel ratio for a quality level: level 0 uses the device ratio. */
+export function shaderQualityMinPixelRatio(level: number, win: ShaderWinLike): number {
+  const index = Math.max(0, Math.min(SHADER_QUALITY_LEVELS.length - 1, Math.round(level)))
+  if (index === 0) return resolveShaderDpr(win)
+  return Math.min(resolveShaderDpr(win), SHADER_QUALITY_LEVELS[index].minPixelRatio)
+}
 
 /** Clamp the renderer's DPR to the device's own ratio (max 2×). Forcing 2× on
  * a 1×/1.25× display only wastes fill rate for a soft background. */
@@ -415,6 +452,10 @@ export interface ShaderBackdrop {
    * and the caller should fall back to the character tier. */
   setStyle(style: ShaderStyle): boolean
   setParams(params: ShaderParams): void
+  /** Fade this mount in from transparent over {@link BG_CROSSFADE_MS} while a
+   * previous renderer stays visible underneath; `onDone` runs once the fade
+   * completes (or immediately when animation is unavailable). */
+  crossfadeIn(onDone: () => void): void
   destroy(): void
   readonly stats: ShaderBackdropStats
 }
@@ -432,8 +473,92 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   let tint = readTint(host) ?? '#f8f9fb'
   let dark = isDarkSurface(tint)
   let lastLookKey = ''
+  let blurred = false
+  let quality = 0
+  let fading: { mount: ShaderMount; detach: (() => void) | null; wrapper: ShaderElementLike; raf: number | null } | null = null
+  let enterFade: { raf: number; startTs: number; onDone: () => void } | null = null
+  function cancelEnterFade(runDone = false): void {
+    if (enterFade === null) return
+    const current = enterFade
+    enterFade = null
+    if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(current.raf)
+    if (runDone) current.onDone()
+  }
+  let adaptRaf: number | null = null
+  let adaptWindowStart = 0
+  let adaptFrames = 0
+  let lowStreak = 0
+  let highStreak = 0
   const stats: ShaderBackdropStats = {
     level: 0, width: 0, height: 0, frames: 0, alive: true, contextLost: false, style, renderer: null,
+  }
+  function finishFade(): void {
+    if (fading === null) return
+    const old = fading
+    fading = null
+    if (old.raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(old.raf)
+    try { old.detach?.() } catch { /* already detached */ }
+    try { old.mount.dispose() } catch { /* already disposed */ }
+    try { old.wrapper.remove() } catch { /* already removed */ }
+  }
+  function stopAdapt(): void {
+    if (adaptRaf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(adaptRaf)
+    adaptRaf = null
+    adaptWindowStart = 0
+    adaptFrames = 0
+    lowStreak = 0
+    highStreak = 0
+  }
+  function applyQuality(): void {
+    stats.level = quality
+    const level = SHADER_QUALITY_LEVELS[quality]
+    try {
+      mount?.setMaxPixelCount?.(level.maxPixels)
+      mount?.setMinPixelRatio?.(shaderQualityMinPixelRatio(quality, options.win))
+    } catch { /* mock mount without adaptive setters */ }
+    wrapper?.setAttribute?.('data-vx-bg-quality', String(quality))
+  }
+  function adaptTick(ts: number): void {
+    adaptRaf = null
+    if (disposed || mount === null || motion() !== 'animated' || resolved.speed <= 0) return
+    if (adaptWindowStart === 0) adaptWindowStart = ts
+    adaptFrames++
+    stats.frames++
+    const elapsed = ts - adaptWindowStart
+    if (elapsed >= SHADER_ADAPT.windowMs) {
+      const fps = adaptFrames * 1000 / elapsed
+      if (fps < SHADER_ADAPT.degradeFps && quality < SHADER_QUALITY_LEVELS.length - 1) {
+        lowStreak++
+        highStreak = 0
+        if (lowStreak >= SHADER_ADAPT.degradeWindows) {
+          quality++
+          lowStreak = 0
+          applyQuality()
+        }
+      } else if (fps > SHADER_ADAPT.recoverFps && quality > 0) {
+        highStreak++
+        lowStreak = 0
+        if (highStreak >= SHADER_ADAPT.recoverWindows) {
+          quality--
+          highStreak = 0
+          applyQuality()
+        }
+      } else {
+        lowStreak = 0
+        highStreak = 0
+      }
+      adaptWindowStart = ts
+      adaptFrames = 0
+    }
+    if (typeof requestAnimationFrame === 'function') adaptRaf = requestAnimationFrame(adaptTick)
+  }
+  function syncAdapt(): void {
+    if (adaptRaf !== null) return
+    if (disposed || mount === null || typeof requestAnimationFrame !== 'function') return
+    if (motion() !== 'animated' || resolved.speed <= 0) return
+    adaptWindowStart = 0
+    adaptFrames = 0
+    adaptRaf = requestAnimationFrame(adaptTick)
   }
   // A reduced-motion flip while the page is open has to stop the loop now, not
   // on the next appearance repaint. Use the injected window/owner document,
@@ -443,6 +568,10 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     ? motionWindow.matchMedia('(prefers-reduced-motion: reduce)')
     : null
   const onMotionChange = (): void => { applyLook() }
+  const onWindowBlur = (): void => { blurred = true; applyLook() }
+  const onWindowFocus = (): void => { blurred = false; applyLook() }
+  motionWindow?.addEventListener?.('blur', onWindowBlur)
+  motionWindow?.addEventListener?.('focus', onWindowFocus)
   let noiseRequested = false
   let noiseImage: HTMLImageElement | undefined
   let noiseLoadHandler: (() => void) | null = null
@@ -476,6 +605,7 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   }
 
   function motion(): 'animated' | 'static' | 'paused' {
+    if (blurred) return 'paused'
     if (motionQuery !== null && motionQuery.matches) return 'static'
     const value = host.getAttribute('data-vx-bg-motion')
     return value === 'paused' ? 'paused' : value === 'static' ? 'static' : 'animated'
@@ -483,12 +613,16 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
 
   function applyLook(): void {
     if (wrapper === null || mount === null) return
-    const speed = motion() === 'animated' ? resolved.speed : 0
+    const animated = motion() === 'animated'
+    const speed = animated ? resolved.speed : 0
     const key = `${resolved.opacity}|${speed}`
     if (key === lastLookKey) return
     lastLookKey = key
-    wrapper.style.opacity = String(resolved.opacity)
+    // A cross-tier fade owns the wrapper opacity until it finishes.
+    if (enterFade === null) wrapper.style.opacity = String(resolved.opacity)
     mount.setSpeed(speed)
+    if (animated && resolved.speed > 0) syncAdapt()
+    else stopAdapt()
   }
 
   function uniforms(): ShaderMountUniforms {
@@ -510,6 +644,7 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     let builtUniforms: ShaderMountUniforms
     try {
       builtUniforms = uniforms()
+      const q = SHADER_QUALITY_LEVELS[quality]
       created = new ShaderMount(
         nextWrapper as unknown as HTMLElement,
         FRAGMENT[style],
@@ -517,8 +652,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
         { alpha: true, premultipliedAlpha: false },
         resolved.speed,
         undefined,
-        resolveShaderDpr(options.win),
-        SHADER_MAX_PIXELS,
+        shaderQualityMinPixelRatio(quality, options.win),
+        q.maxPixels,
       )
       nextDetach = attachContextLoss(created.canvasElement as unknown as ContextLossTarget, () => {
         if (disposed || stats.contextLost) return
@@ -531,6 +666,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       if (mount === null) stats.alive = false
       return false
     }
+    finishFade()
+    cancelEnterFade(true)
     const previousMount = mount
     const previousDetach = detachLoss
     const previousWrapper = wrapper
@@ -538,12 +675,40 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     detachLoss = nextDetach
     wrapper = nextWrapper
     lastLookKey = ''
-    previousDetach?.()
-    previousMount?.dispose()
-    previousWrapper?.remove()
     stats.style = style
     stats.alive = true
-    applyLook()
+    wrapper.setAttribute?.('data-vx-bg-quality', String(quality))
+    const animate = previousMount !== null && previousWrapper !== null
+      && motion() === 'animated' && typeof requestAnimationFrame === 'function'
+    if (animate) {
+      const look = { opacity: resolved.opacity }
+      const oldOpacity = Number(previousWrapper.style.opacity)
+      const startOpacity = Number.isFinite(oldOpacity) && oldOpacity > 0 ? oldOpacity : look.opacity
+      nextWrapper.style.opacity = '0'
+      const record = { mount: previousMount, detach: previousDetach, wrapper: previousWrapper, raf: null as number | null }
+      fading = record
+      lastLookKey = `${resolved.opacity}|${resolved.speed}`
+      created.setSpeed(resolved.speed)
+      let startTs = 0
+      const step = (ts: number): void => {
+        if (fading !== record) return
+        if (startTs === 0) startTs = ts
+        const t = Math.max(0, Math.min(1, (ts - startTs) / BG_CROSSFADE_MS))
+        const ease = t * t * (3 - 2 * t)
+        nextWrapper.style.opacity = String(look.opacity * ease)
+        previousWrapper.style.opacity = String(startOpacity * (1 - ease))
+        if (t < 1) record.raf = requestAnimationFrame(step)
+        else finishFade()
+      }
+      record.raf = requestAnimationFrame(step)
+      if (motion() === 'animated' && resolved.speed > 0) syncAdapt()
+      else stopAdapt()
+    } else {
+      previousDetach?.()
+      previousMount?.dispose()
+      previousWrapper?.remove()
+      applyLook()
+    }
     // `ShaderMount` caches uniform locations at construction, so a sampler
     // added later through `setUniforms` is ignored. The noise texture is a
     // data URL that may still be decoding here; remount once it is ready so
@@ -612,11 +777,44 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
         refreshUniforms()
       }
     },
+    crossfadeIn(onDone: () => void): void {
+      if (disposed || wrapper === null || mount === null || typeof requestAnimationFrame !== 'function') {
+        onDone()
+        return
+      }
+      cancelEnterFade(true)
+      wrapper.style.opacity = '0'
+      lastLookKey = `${resolved.opacity}|${motion() === 'animated' ? resolved.speed : 0}`
+      const record = { raf: 0, startTs: 0, onDone }
+      enterFade = record
+      const step = (ts: number): void => {
+        if (enterFade !== record) return
+        if (disposed) {
+          cancelEnterFade(true)
+          return
+        }
+        if (record.startTs === 0) record.startTs = ts
+        const t = Math.max(0, Math.min(1, (ts - record.startTs) / BG_CROSSFADE_MS))
+        const ease = t * t * (3 - 2 * t)
+        if (wrapper !== null) wrapper.style.opacity = String(resolved.opacity * ease)
+        if (t < 1) record.raf = requestAnimationFrame(step)
+        else {
+          enterFade = null
+          onDone()
+        }
+      }
+      record.raf = requestAnimationFrame(step)
+    },
     destroy(): void {
       if (disposed) return
       disposed = true
       stats.alive = false
       motionQuery?.removeEventListener('change', onMotionChange)
+      motionWindow?.removeEventListener?.('blur', onWindowBlur)
+      motionWindow?.removeEventListener?.('focus', onWindowFocus)
+      stopAdapt()
+      cancelEnterFade(true)
+      finishFade()
       detachLoss?.()
       detachLoss = null
       if (noiseImage !== undefined) {

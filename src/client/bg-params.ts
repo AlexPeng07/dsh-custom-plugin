@@ -90,7 +90,7 @@ export interface PresetGroup {
 
 /** Presets grouped by family. The dark-only ambient group disappears in light
  * mode; the panel shows a note if the stored preset is hidden by the theme. */
-export function presetGroups(tier: BgTier, dark: boolean): readonly PresetGroup[] {
+export function presetGroups(tier: BgTier, _dark: boolean): readonly PresetGroup[] {
   if (tier === 'none') return []
   if (tier === 'shader') {
     return [{ id: 'shader', label: '光影', presets: BG_FX_SHADER_STYLES }]
@@ -99,8 +99,10 @@ export function presetGroups(tier: BgTier, dark: boolean): readonly PresetGroup[
   for (const id of BG_FX_ASCII_PRESETS) {
     bucket[SCENE_PRESETS[resolveScenePreset(id)].kind].push(id)
   }
+  // The 夜色 group renders in both themes now (light mode uses its lighter ink
+  // variant), so both groups are always offered.
   const groups: PresetGroup[] = [{ id: 'ink', label: '墨色', presets: bucket.ink }]
-  if (dark && bucket.ambient.length > 0) groups.push({ id: 'ambient', label: '夜色', presets: bucket.ambient })
+  if (bucket.ambient.length > 0) groups.push({ id: 'ambient', label: '夜色', presets: bucket.ambient })
   return groups
 }
 

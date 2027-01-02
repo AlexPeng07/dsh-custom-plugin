@@ -44,16 +44,15 @@ describe('scene preset registry', () => {
     expect(resolveScenePreset(undefined)).toBe('sharks')
   })
 
-  it('ships 13 monochrome scenes: 8 ink, 5 dark-only ambient', () => {
+  it('ships 13 monochrome scenes: 8 ink, 5 ambient, all rendering in both themes', () => {
     const kinds = Object.values(SCENE_PRESETS).map((spec) => spec.kind)
     expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(8)
     expect(kinds.filter((kind) => kind === 'ambient')).toHaveLength(5)
     for (const id of GLYPH_SCENES) expect(SCENE_PRESETS[id].kind, id).toBeDefined()
     for (const id of ['koi', 'starlings', 'fireflies', 'city', 'servers'] as const) {
       expect(SCENE_PRESETS[id].kind).toBe('ambient')
-      expect(SCENE_PRESETS[id].theme).toBe('dark')
+      expect('theme' in SCENE_PRESETS[id]).toBe(false)
     }
-    for (const id of ASCII_INK_SCENES) expect(SCENE_PRESETS[id].theme).toBeUndefined()
   })
 
   it('keeps the authored DPR caps: 2× ascii ink, 1.5× glyph simulations', () => {
@@ -61,11 +60,13 @@ describe('scene preset registry', () => {
     for (const id of GLYPH_SCENES) expect(SCENE_PRESETS[id].maxDpr, id).toBe(1.5)
   })
 
-  it('falls dark-only scenes back to sharks in light mode, without losing the choice', () => {
-    expect(scenePresetForTheme('koi', false)).toBe('sharks')
-    expect(scenePresetForTheme('koi', true)).toBe('koi')
-    expect(scenePresetForTheme('reef', false)).toBe('reef')
+  it('keeps every preset (including the 夜色 group) in light mode without falling back', () => {
+    for (const id of GLYPH_SCENES) {
+      expect(scenePresetForTheme(id, false)).toBe(id)
+      expect(scenePresetForTheme(id, true)).toBe(id)
+    }
     expect(scenePresetForTheme('sharks', false)).toBe('sharks')
+    expect(scenePresetForTheme('sharks', true)).toBe('sharks')
   })
 
   it('ships every default exactly on its range midpoint and inside the range', () => {
@@ -157,9 +158,9 @@ describe('sceneLook', () => {
     expect(sceneLook(ink, true, 0.36)).toEqual({ opacity: 0.36, blend: 'screen', filter: 'none' })
   })
 
-  it('keeps the dark-only ambient scenes on screen with no colour filter', () => {
+  it('renders the ambient scenes in both themes with no colour filter', () => {
     expect(sceneLook(ambient, true, 0.36)).toEqual({ opacity: 0.36, blend: 'screen', filter: 'none' })
-    expect(sceneLook(ambient, false, 0.36).blend).toBe('multiply')
+    expect(sceneLook(ambient, false, 0.36)).toEqual({ opacity: 0.36, blend: 'multiply', filter: 'none' })
   })
 
   it('never applies a brightness/exposure filter to the glyph layer', () => {

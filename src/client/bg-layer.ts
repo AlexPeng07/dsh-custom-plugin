@@ -23,6 +23,9 @@ import { paletteTint } from './palette.ts'
 /** DOM id of the owned background layer. */
 export const BG_LAYER_ID = 'vx-bg'
 
+/** Duration of the preset/style cross-fade, ms. */
+export const BG_CROSSFADE_MS = 200
+
 /** Motion state the renderer step will honour. */
 export type BgLayerMotion = 'animated' | 'static' | 'paused'
 

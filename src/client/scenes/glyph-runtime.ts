@@ -41,10 +41,13 @@ export interface GlyphFrame {
   readonly time: number
   readonly dt: number
   readonly palette: Palette
+  /** True when the page surface is dark (ink is light on a black canvas). */
+  readonly dark: boolean
   readonly inkRgb: readonly [number, number, number]
   /** Per-level glyph alpha, dimmest to strongest, already scaled by strength. */
   readonly levels: readonly number[]
-  put(col: number, row: number, glyph: string, level: number): void
+  /** Place one glyph. `layer` overrides the automatic light-mode depth band. */
+  put(col: number, row: number, glyph: string, level: number, layer?: number): void
 }
 
 /** One distinct scene algorithm. `rate` scales time relative to the slider. */
@@ -65,6 +68,9 @@ export interface GlyphRuntimeOptions {
   readonly seed?: number
   readonly fontFamily?: string
   readonly paused?: boolean
+  /** Light-mode ambient variant: scales all glyph alphas (≤1) without
+   * changing the fixed-ΔL ink colour. Defaults to 1. */
+  readonly lightAlphaScale?: number
 }
 
 /** Handle shape consumed by `bg-scene.ts` (same as ascii-things engines). */
@@ -78,6 +84,22 @@ export interface GlyphEngineHandle {
 
 const RAMP = ['.', ':', '+', '*', '#'] as const
 
+/** Three depth bands used on light surfaces. Far glyphs are smaller and
+ * lighter, near glyphs larger and darker; every tone is the same fixed-ΔL ink
+ * with a different alpha, so no decorative colour is introduced. Dark mode
+ * keeps the original single-layer look. */
+export const GLYPH_DEPTH_LAYERS = [
+  { alpha: 0.48, fontScale: 0.74 },
+  { alpha: 0.74, fontScale: 0.90 },
+  { alpha: 1, fontScale: 1.08 },
+] as const
+
+/** Map a grid row to a depth band: top rows are far, bottom rows near. */
+export function glyphDepthForRow(row: number, rows: number): number {
+  const t = rows <= 1 ? 0.5 : clamp(row / (rows - 1), 0, 1)
+  return t < 0.36 ? 0 : t < 0.70 ? 1 : 2
+}
+
 function parseAlpha(color: string, fallback: number): number {
   const match = /rgba?\([^)]*,\s*([0-9.]+)\s*\)$/.exec(color.trim())
   if (match !== null) {
@@ -87,11 +109,13 @@ function parseAlpha(color: string, fallback: number): number {
   return fallback
 }
 
-function buildLevels(palette: Palette): number[] {
+function buildLevels(palette: Palette, lightAlphaScale = 1): number[] {
   const fallback = [0.2, 0.3, 0.42, 0.56, 0.74]
+  const scale = palette.dark ? 1 : clamp(lightAlphaScale, 0.2, 1)
   return fallback.map((alpha, index) => {
     const raw = Array.isArray(palette.fish) ? palette.fish[index] : undefined
-    return clamp(typeof raw === 'string' ? parseAlpha(raw, alpha) : alpha, 0.02, 0.95)
+    const base = clamp(typeof raw === 'string' ? parseAlpha(raw, alpha) : alpha, 0.02, 0.95)
+    return clamp(base * scale, 0.02, 0.95)
   })
 }
 
@@ -119,7 +143,10 @@ export function createGlyphEngine(
     mark: [0, 0, 0], textOnBody: '#fff', textOnBodyAlt: '#fff', edge: [0, 0, 0],
   } as Palette)
   const fontFamily = options.fontFamily ?? 'ui-monospace, Menlo, monospace'
-  let levels = buildLevels(palette)
+  let lightAlphaScale = typeof options.lightAlphaScale === 'number' && Number.isFinite(options.lightAlphaScale)
+    ? clamp(options.lightAlphaScale, 0.2, 1)
+    : 1
+  let levels = buildLevels(palette, lightAlphaScale)
   let inkRgb: [number, number, number] = Array.isArray(palette.edge) ? [palette.edge[0], palette.edge[1], palette.edge[2]] : [0, 0, 0]
   let width = 0
   let height = 0
@@ -130,6 +157,7 @@ export function createGlyphEngine(
   let time = 0
   let lastTs = 0
   let raf: number | null = null
+  let lastFont = ''
   let paused = options.paused === true
   let destroyed = false
   let initialized = false
@@ -146,9 +174,10 @@ export function createGlyphEngine(
     time: number
     dt: number
     palette: Palette
+    dark: boolean
     inkRgb: readonly [number, number, number]
     levels: readonly number[]
-    put(col: number, row: number, glyph: string, level: number): void
+    put(col: number, row: number, glyph: string, level: number, layer?: number): void
   } = {
     ctx,
     cols: 0,
@@ -160,12 +189,28 @@ export function createGlyphEngine(
     time: 0,
     dt: 0,
     palette,
+    dark: palette.dark,
     inkRgb,
     levels,
-    put(col: number, row: number, glyph: string, level: number): void {
+    put(col: number, row: number, glyph: string, level: number, layer?: number): void {
       if (col < 0 || row < 0 || col >= cols || row >= rows) return
       const index = Math.max(0, Math.min(levels.length - 1, Math.round(level)))
-      ctx.globalAlpha = levels[index]
+      if (palette.dark) {
+        ctx.globalAlpha = levels[index]
+      } else {
+        const depth = clamp(
+          typeof layer === 'number' && Number.isFinite(layer) ? Math.round(layer) : glyphDepthForRow(row, rows),
+          0,
+          2,
+        )
+        const band = GLYPH_DEPTH_LAYERS[depth]
+        ctx.globalAlpha = clamp(levels[index] * band.alpha, 0.01, 1)
+        const font = `600 ${Math.max(7, Math.round(cellH * 0.72 * band.fontScale))}px ${fontFamily}`
+        if (font !== lastFont) {
+          ctx.font = font
+          lastFont = font
+        }
+      }
       ctx.fillText(glyph, col * cellW + cellW * 0.5, row * cellH + cellH * 0.5)
     },
   }
@@ -191,6 +236,7 @@ export function createGlyphEngine(
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.font = `600 ${Math.max(7, Math.round(cellH * 0.72))}px ${fontFamily}`
+    lastFont = ''
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = `rgb(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]})`
@@ -218,6 +264,7 @@ export function createGlyphEngine(
     ctx.fillStyle = palette.background
     ctx.fillRect(0, 0, width, height)
     ctx.fillStyle = `rgb(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]})`
+    lastFont = ''
     world.step?.(frame, scaled)
     world.draw(frame)
     ctx.globalAlpha = 1
@@ -287,10 +334,14 @@ export function createGlyphEngine(
       if (typeof next.columns === 'number' && Number.isFinite(next.columns)) columns = Math.max(60, Math.min(240, Math.round(next.columns)))
       if (typeof next.maxDpr === 'number' && Number.isFinite(next.maxDpr)) maxDpr = Math.max(1, Math.min(2, next.maxDpr))
       if (typeof next.fontFamily === 'string' && next.fontFamily.trim() !== '') { /* fixed at mount; keeps font load stable */ }
+      if (typeof next.lightAlphaScale === 'number' && Number.isFinite(next.lightAlphaScale)) {
+        lightAlphaScale = clamp(next.lightAlphaScale, 0.2, 1)
+      }
       if (next.palette !== undefined && next.palette !== null) {
         palette = next.palette as Palette
-        levels = buildLevels(palette)
+        levels = buildLevels(palette, lightAlphaScale)
         frame.palette = palette
+        frame.dark = palette.dark
         frame.levels = levels
         const edge = palette.edge
         if (Array.isArray(edge)) inkRgb = [edge[0], edge[1], edge[2]]

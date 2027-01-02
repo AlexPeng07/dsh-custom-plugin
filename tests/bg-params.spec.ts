@@ -47,15 +47,15 @@ describe('panelParamKeys', () => {
 })
 
 describe('preset groups', () => {
-  it('groups the character tier into ink (8) and dark ambient (5)', () => {
-    const light = presetGroups('ascii', false)
-    expect(light.map((group) => group.id)).toEqual(['ink'])
-    expect(light.find((group) => group.id === 'ink')?.presets).toEqual([
-      'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
-    ])
-    const dark = presetGroups('ascii', true)
-    expect(dark.map((group) => group.id)).toEqual(['ink', 'ambient'])
-    expect(dark.find((group) => group.id === 'ambient')?.presets).toEqual(['koi', 'starlings', 'fireflies', 'city', 'servers'])
+  it('groups the character tier into ink (8) and ambient (5) in both themes', () => {
+    for (const dark of [false, true]) {
+      const groups = presetGroups('ascii', dark)
+      expect(groups.map((group) => group.id)).toEqual(['ink', 'ambient'])
+      expect(groups.find((group) => group.id === 'ink')?.presets).toEqual([
+        'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
+      ])
+      expect(groups.find((group) => group.id === 'ambient')?.presets).toEqual(['koi', 'starlings', 'fireflies', 'city', 'servers'])
+    }
   })
 
   it('returns one shader group and nothing when the tier is off', () => {

@@ -169,11 +169,11 @@ describe('AppearanceControls: background tier, presets and parameters', () => {
     expect(p.onFocus).toHaveBeenLastCalledWith(false)
   })
 
-  it('retires the lagoon duotone switch because every character scene is already monochrome ink', () => {
+  it('retires the lagoon duotone switch and offers the 夜色 group in both themes', () => {
     const light = props({ bgFxPreset: 'reef' })
     const view = mount(React.createElement(AppearanceControls, light))
     expect(view.textContent).not.toContain('单色印刷')
-    expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).toBeNull()
+    expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).not.toBeNull()
     // Reef is now an ink preset with density/speed/opacity sliders.
     expect(view.querySelector('input[aria-label="背景密度"]')).not.toBeNull()
     expect(view.querySelector('input[aria-label="背景浓度"]')).not.toBeNull()
@@ -193,10 +193,11 @@ describe('AppearanceControls: background tier, presets and parameters', () => {
     }
   })
 
-  it('notes a dark-only ambient preset that is hidden in light mode', () => {
+  it('keeps an ambient preset active in light mode and explains its lighter ink variant', () => {
     const p = props({ bgFxPreset: 'koi' }, false)
     const view = mount(React.createElement(AppearanceControls, p))
-    expect(view.textContent).toContain('只在深色主题显示')
-    expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).toBeNull()
+    expect(view.textContent).toContain('浅色下为较淡的墨色变体')
+    expect(view.textContent).not.toContain('只在深色主题显示')
+    expect(view.querySelector('[role="group"][aria-label="背景动效预设 · 夜色"]')).not.toBeNull()
   })
 })
