@@ -23,7 +23,6 @@ import {
   type BgParamKey,
   type BgTier,
 } from '../bg-params.ts'
-import { scenePresetForTheme, type ScenePreset } from '../bg-scene.ts'
 
 import { Button, Segmented, Switch, cx } from './primitives.tsx'
 
@@ -55,11 +54,11 @@ const INTERACTION_HINTS: Record<string, string> = {
   dolphin: '单色字符场景：数条起伏的涌浪等高线横向缓缓推进。',
   seahorse: '单色字符场景：几束竖直水草从底部向上轻轻摇摆。',
   hammerhead: '单色字符场景：规则点阵随呼吸般的行波缓慢明暗变化。',
-  koi: '单色字符场景：深色池塘里几尾锦鲤沿轨道缓缓游弋，留下渐淡的水痕，适合深色主题。',
-  starlings: '单色字符场景：暮色里的小群飞鸟随队形缓缓聚散，适合深色主题。',
-  fireflies: '单色字符场景：夜色草地上的微光缓缓游走、明灭，适合深色主题。',
-  city: '单色字符场景：安静的城市天际线与缓慢明暗的窗光，适合深色主题。',
-  servers: '单色字符场景：机柜轮廓与依次呼吸的指示灯，适合深色主题。',
+  koi: '单色字符场景：几尾锦鲤沿轨道缓缓游弋，留下渐淡的水痕；浅色下为较淡的墨色变体。',
+  starlings: '单色字符场景：小群飞鸟随队形缓缓聚散；浅色下为较淡的墨色变体。',
+  fireflies: '单色字符场景：微光缓缓游走、明灭；浅色下为较淡的墨色变体。',
+  city: '单色字符场景：安静的城市天际线与缓慢明暗的窗光；浅色下为较淡的墨色变体。',
+  servers: '单色字符场景：机柜轮廓与依次呼吸的指示灯；浅色下为较淡的墨色变体。',
   mesh: '单色墨晕在底色上缓慢流动，颜色跟随当前色板与墨色强度。',
   smoke: '一团烟雾在整页缓慢旋绕，边缘被正文区域压淡。',
   dither: '网点抖动纹理，像印刷品一样铺满整页；强度控制网点大小。',
@@ -92,8 +91,6 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
   const groups = presetGroups(tier, dark)
   const stillNote = presetStillNote(tier, preset)
   const hint = tier === 'ascii' ? INTERACTION_HINTS[preset] : (tier === 'shader' ? INTERACTION_HINTS[preset] : undefined)
-  const effectivePreset = tier === 'ascii' ? scenePresetForTheme(preset as ScenePreset, dark) : preset
-  const hiddenByTheme = tier === 'ascii' && effectivePreset !== preset
   return React.createElement(React.Fragment, null,
     React.createElement('div', { className: 'vx-section-title' }, '背景颜色'),
     React.createElement('div', { className: 'vx-muted' }, compact
@@ -179,10 +176,6 @@ export function AppearanceControls(props: AppearanceControlsProps): React.ReactE
             }, PRESET_LABELS[id] ?? id)),
           ),
         )),
-        hiddenByTheme
-          ? React.createElement('div', { className: 'vx-note' },
-            '「' + (PRESET_LABELS[preset] ?? preset) + '」只在深色主题显示；浅色下临时使用「' + (PRESET_LABELS[effectivePreset] ?? effectivePreset) + '」。')
-          : null,
         hint === undefined ? null : React.createElement('div', { className: 'vx-muted' }, hint),
         React.createElement('div', { className: 'vx-row wrap', role: 'group', 'aria-label': '背景墨色强度' },
           React.createElement('span', { className: 'vx-param-label' }, '墨色强度'),

@@ -35,6 +35,8 @@ import type { ShaderMountUniforms } from '@paper-design/shaders'
 import { inkFor, isDarkSurface } from './palette.ts'
 import { clamp, hexToRgb, mixHex } from './shared/color.ts'
 import { SHADER_NOISE_SRC } from './noise-texture.ts'
+import { PAPER_VERTEX_SHADER } from './shader-vertex.ts'
+import { BG_CROSSFADE_MS } from './bg-layer.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
  * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'dither' | 'grain' | 'warp' | 'neuro'
@@ -95,6 +97,9 @@ export const SHADER_STYLES: Record<ShaderStyle, ShaderStyleSpec> = {
 
 /** Default style for the shader tier. */
 export const DEFAULT_SHADER: ShaderStyle = 'mesh'
+
+/** Every shipped shader style id, in declaration order (used by idle prewarm). */
+export const SHADER_STYLE_IDS = Object.keys(SHADER_STYLES) as ShaderStyle[]
 
 /** Resolve a stored id to a style; ASCII ids and unknown strings fall back. */
 export function resolveShaderStyle(preset: string | undefined): ShaderStyle {
@@ -217,7 +222,7 @@ function readyNoise(texture: HTMLImageElement | undefined): HTMLImageElement | u
 }
 
 /** Create the noise image in the surface's own document/window instead of a
- * module-global singleton. The caller owns it and releases it in destroy(). */
+ * module-global singleton. */
 function createNoiseTexture(doc: ShaderDocLike | undefined, win: ShaderWinLike | undefined): HTMLImageElement | undefined {
   try {
     const view = win ?? (doc as { defaultView?: ShaderWinLike } | undefined)?.defaultView
@@ -235,6 +240,72 @@ function createNoiseTexture(doc: ShaderDocLike | undefined, win: ShaderWinLike |
     }
   } catch { /* image unavailable in this host */ }
   return undefined
+}
+
+/** Decoded noise texture shared per document. Sharing it lets the idle
+ * prewarm decode the data URL once so the first noise-driven style mounts with
+ * its sampler immediately (no second ShaderMount/context remount), and keeps
+ * style switches from re-decoding the image. */
+const sharedNoiseImages = new WeakMap<object, HTMLImageElement>()
+
+function noiseImageFor(doc: ShaderDocLike | undefined, win: ShaderWinLike | undefined): HTMLImageElement | undefined {
+  const key = (doc ?? win) as object | undefined
+  if (key === undefined) return undefined
+  const cached = sharedNoiseImages.get(key)
+  if (cached !== undefined) return cached
+  const created = createNoiseTexture(doc, win)
+  if (created !== undefined) sharedNoiseImages.set(key, created)
+  return created
+}
+
+/** Start decoding the shared noise texture without creating a mount. */
+export function prewarmShaderNoise(doc?: Document, win?: ShaderWinLike): void {
+  const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined)
+  if (targetDoc === undefined) return
+  noiseImageFor(targetDoc as unknown as ShaderDocLike, win)
+}
+
+/** Compile and link one shader style's program on a throwaway 1×1 WebGL2
+ * context and release it immediately. Runs only from the background runtime's
+ * idle warmup when the configured tier is shader; failures are swallowed so a
+ * warmup can never surface an error or toast. */
+export function prewarmShaderStyle(
+  style: ShaderStyle,
+  doc?: Document,
+  win?: ShaderWinLike,
+): boolean {
+  const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined)
+  if (targetDoc === undefined) return false
+  const resolvedStyle = resolveShaderStyle(style)
+  const target = targetDoc as unknown as ShaderDocLike & { querySelector?: (selector: string) => { remove(): void } | null }
+  let wrapper: ShaderElementLike | null = null
+  let mount: ShaderMount | null = null
+  const hadStyle = typeof target.querySelector === 'function'
+    && target.querySelector('style[data-paper-shader]') !== null
+  try {
+    if (SHADER_NOISE_STYLES.has(resolvedStyle)) prewarmShaderNoise(targetDoc, win)
+    wrapper = target.createElement('div')
+    const uniforms = shaderUniformsFor(resolvedStyle, shaderPalette('#f8f9fb', false, 0.62), 0.5)
+    mount = new ShaderMount(
+      wrapper as unknown as HTMLElement,
+      FRAGMENT[resolvedStyle],
+      uniforms,
+      { alpha: true, premultipliedAlpha: false },
+      0,
+      undefined,
+      1,
+      1,
+    )
+    return true
+  } catch {
+    return false
+  } finally {
+    try { mount?.dispose() } catch { /* already disposed */ }
+    try { wrapper?.remove() } catch { /* detached wrapper */ }
+    if (!hadStyle && typeof target.querySelector === 'function') {
+      try { target.querySelector('style[data-paper-shader]')?.remove() } catch { /* host removed it */ }
+    }
+  }
 }
 
 /** Build one style's uniform set. Exported so a test can pin the mapping
@@ -333,6 +404,7 @@ export interface ShaderElementLike {
   readonly clientWidth: number
   readonly clientHeight: number
   style: Record<string, string>
+  setAttribute?(name: string, value: string): void
   remove(): void
 }
 
@@ -347,12 +419,47 @@ export interface ShaderWinLike {
   readonly devicePixelRatio?: number
   readonly Image?: new () => HTMLImageElement
   readonly matchMedia?: (query: string) => MediaQueryList
+  addEventListener?(type: string, listener: () => void): void
+  removeEventListener?(type: string, listener: () => void): void
 }
 
 /** Backing-store pixel cap for the shader tier. A page background does not
  * need the full 8.3M default; 4M keeps 1920×1080 crisp while roughly halving
  * the fill cost on high-DPR screens. */
 export const SHADER_MAX_PIXELS = 4_000_000
+
+/** Adaptive quality steps, richest first. The frame-rate monitor steps down
+ * when the shader cannot hold ~28 fps and only steps back up after several
+ * windows above ~52 fps, so a borderline machine cannot oscillate between two
+ * resolutions. Level 0 keeps the device DPR; lower levels reduce both the
+ * pixel budget and the minimum pixel ratio. */
+export interface ShaderQualityLevel {
+  readonly maxPixels: number
+  readonly minPixelRatio: number
+}
+
+export const SHADER_QUALITY_LEVELS: readonly ShaderQualityLevel[] = [
+  { maxPixels: SHADER_MAX_PIXELS, minPixelRatio: 1 },
+  { maxPixels: 2_000_000, minPixelRatio: 0.75 },
+  { maxPixels: 1_000_000, minPixelRatio: 0.5 },
+  { maxPixels: 500_000, minPixelRatio: 0.35 },
+]
+
+/** Hysteresis thresholds for the shader quality monitor. */
+export const SHADER_ADAPT = {
+  windowMs: 1000,
+  degradeFps: 28,
+  recoverFps: 52,
+  degradeWindows: 2,
+  recoverWindows: 4,
+} as const
+
+/** Minimum pixel ratio for a quality level: level 0 uses the device ratio. */
+export function shaderQualityMinPixelRatio(level: number, win: ShaderWinLike): number {
+  const index = Math.max(0, Math.min(SHADER_QUALITY_LEVELS.length - 1, Math.round(level)))
+  if (index === 0) return resolveShaderDpr(win)
+  return Math.min(resolveShaderDpr(win), SHADER_QUALITY_LEVELS[index].minPixelRatio)
+}
 
 /** Clamp the renderer's DPR to the device's own ratio (max 2×). Forcing 2× on
  * a 1×/1.25× display only wastes fill rate for a soft background. */
@@ -415,6 +522,13 @@ export interface ShaderBackdrop {
    * and the caller should fall back to the character tier. */
   setStyle(style: ShaderStyle): boolean
   setParams(params: ShaderParams): void
+  /** Compile/link one style's program on the live context without mounting it
+   * (idle prewarm); returns false when the context is unavailable. */
+  prewarmStyle(style: ShaderStyle): boolean
+  /** Fade this mount in from transparent over {@link BG_CROSSFADE_MS} while a
+   * previous renderer stays visible underneath; `onDone` runs once the fade
+   * completes (or immediately when animation is unavailable). */
+  crossfadeIn(onDone: () => void): void
   destroy(): void
   readonly stats: ShaderBackdropStats
 }
@@ -432,8 +546,92 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   let tint = readTint(host) ?? '#f8f9fb'
   let dark = isDarkSurface(tint)
   let lastLookKey = ''
+  let blurred = false
+  let quality = 0
+  let fading: { mount: ShaderMount; detach: (() => void) | null; wrapper: ShaderElementLike; raf: number | null } | null = null
+  let enterFade: { raf: number; startTs: number; onDone: () => void } | null = null
+  function cancelEnterFade(runDone = false): void {
+    if (enterFade === null) return
+    const current = enterFade
+    enterFade = null
+    if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(current.raf)
+    if (runDone) current.onDone()
+  }
+  let adaptRaf: number | null = null
+  let adaptWindowStart = 0
+  let adaptFrames = 0
+  let lowStreak = 0
+  let highStreak = 0
   const stats: ShaderBackdropStats = {
     level: 0, width: 0, height: 0, frames: 0, alive: true, contextLost: false, style, renderer: null,
+  }
+  function finishFade(): void {
+    if (fading === null) return
+    const old = fading
+    fading = null
+    if (old.raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(old.raf)
+    try { old.detach?.() } catch { /* already detached */ }
+    try { old.mount.dispose() } catch { /* already disposed */ }
+    try { old.wrapper.remove() } catch { /* already removed */ }
+  }
+  function stopAdapt(): void {
+    if (adaptRaf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(adaptRaf)
+    adaptRaf = null
+    adaptWindowStart = 0
+    adaptFrames = 0
+    lowStreak = 0
+    highStreak = 0
+  }
+  function applyQuality(): void {
+    stats.level = quality
+    const level = SHADER_QUALITY_LEVELS[quality]
+    try {
+      mount?.setMaxPixelCount?.(level.maxPixels)
+      mount?.setMinPixelRatio?.(shaderQualityMinPixelRatio(quality, options.win))
+    } catch { /* mock mount without adaptive setters */ }
+    wrapper?.setAttribute?.('data-vx-bg-quality', String(quality))
+  }
+  function adaptTick(ts: number): void {
+    adaptRaf = null
+    if (disposed || mount === null || motion() !== 'animated' || resolved.speed <= 0) return
+    if (adaptWindowStart === 0) adaptWindowStart = ts
+    adaptFrames++
+    stats.frames++
+    const elapsed = ts - adaptWindowStart
+    if (elapsed >= SHADER_ADAPT.windowMs) {
+      const fps = adaptFrames * 1000 / elapsed
+      if (fps < SHADER_ADAPT.degradeFps && quality < SHADER_QUALITY_LEVELS.length - 1) {
+        lowStreak++
+        highStreak = 0
+        if (lowStreak >= SHADER_ADAPT.degradeWindows) {
+          quality++
+          lowStreak = 0
+          applyQuality()
+        }
+      } else if (fps > SHADER_ADAPT.recoverFps && quality > 0) {
+        highStreak++
+        lowStreak = 0
+        if (highStreak >= SHADER_ADAPT.recoverWindows) {
+          quality--
+          highStreak = 0
+          applyQuality()
+        }
+      } else {
+        lowStreak = 0
+        highStreak = 0
+      }
+      adaptWindowStart = ts
+      adaptFrames = 0
+    }
+    if (typeof requestAnimationFrame === 'function') adaptRaf = requestAnimationFrame(adaptTick)
+  }
+  function syncAdapt(): void {
+    if (adaptRaf !== null) return
+    if (disposed || mount === null || typeof requestAnimationFrame !== 'function') return
+    if (motion() !== 'animated' || resolved.speed <= 0) return
+    adaptWindowStart = 0
+    adaptFrames = 0
+    adaptRaf = requestAnimationFrame(adaptTick)
   }
   // A reduced-motion flip while the page is open has to stop the loop now, not
   // on the next appearance repaint. Use the injected window/owner document,
@@ -442,16 +640,20 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   const motionQuery = motionWindow !== undefined && typeof motionWindow.matchMedia === 'function'
     ? motionWindow.matchMedia('(prefers-reduced-motion: reduce)')
     : null
-  const onMotionChange = (): void => { applyLook() }
-  let noiseRequested = false
-  let noiseImage: HTMLImageElement | undefined
+  const onMotionChange = (): void => {
+    if (motionQuery?.matches) {
+      finishFade()
+      cancelEnterFade(true)
+    }
+    applyLook()
+  }
+  const onWindowBlur = (): void => { blurred = true; applyLook() }
+  const onWindowFocus = (): void => { blurred = false; applyLook() }
+  motionWindow?.addEventListener?.('blur', onWindowBlur)
+  motionWindow?.addEventListener?.('focus', onWindowFocus)
   let noiseLoadHandler: (() => void) | null = null
   function noise(): HTMLImageElement | undefined {
-    if (!noiseRequested) {
-      noiseRequested = true
-      noiseImage = createNoiseTexture(doc, options.win ?? motionWindow)
-    }
-    return readyNoise(noiseImage)
+    return readyNoise(noiseImageFor(doc, options.win ?? motionWindow))
   }
 
   function createWrapper(): ShaderElementLike {
@@ -476,6 +678,7 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
   }
 
   function motion(): 'animated' | 'static' | 'paused' {
+    if (blurred) return 'paused'
     if (motionQuery !== null && motionQuery.matches) return 'static'
     const value = host.getAttribute('data-vx-bg-motion')
     return value === 'paused' ? 'paused' : value === 'static' ? 'static' : 'animated'
@@ -483,12 +686,16 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
 
   function applyLook(): void {
     if (wrapper === null || mount === null) return
-    const speed = motion() === 'animated' ? resolved.speed : 0
+    const animated = motion() === 'animated'
+    const speed = animated ? resolved.speed : 0
     const key = `${resolved.opacity}|${speed}`
     if (key === lastLookKey) return
     lastLookKey = key
-    wrapper.style.opacity = String(resolved.opacity)
+    // A cross-tier fade owns the wrapper opacity until it finishes.
+    if (enterFade === null) wrapper.style.opacity = String(resolved.opacity)
     mount.setSpeed(speed)
+    if (animated && resolved.speed > 0) syncAdapt()
+    else stopAdapt()
   }
 
   function uniforms(): ShaderMountUniforms {
@@ -510,6 +717,7 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     let builtUniforms: ShaderMountUniforms
     try {
       builtUniforms = uniforms()
+      const q = SHADER_QUALITY_LEVELS[quality]
       created = new ShaderMount(
         nextWrapper as unknown as HTMLElement,
         FRAGMENT[style],
@@ -517,8 +725,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
         { alpha: true, premultipliedAlpha: false },
         resolved.speed,
         undefined,
-        resolveShaderDpr(options.win),
-        SHADER_MAX_PIXELS,
+        shaderQualityMinPixelRatio(quality, options.win),
+        q.maxPixels,
       )
       nextDetach = attachContextLoss(created.canvasElement as unknown as ContextLossTarget, () => {
         if (disposed || stats.contextLost) return
@@ -531,6 +739,8 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
       if (mount === null) stats.alive = false
       return false
     }
+    finishFade()
+    cancelEnterFade(true)
     const previousMount = mount
     const previousDetach = detachLoss
     const previousWrapper = wrapper
@@ -538,12 +748,40 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     detachLoss = nextDetach
     wrapper = nextWrapper
     lastLookKey = ''
-    previousDetach?.()
-    previousMount?.dispose()
-    previousWrapper?.remove()
     stats.style = style
     stats.alive = true
-    applyLook()
+    wrapper.setAttribute?.('data-vx-bg-quality', String(quality))
+    const animate = previousMount !== null && previousWrapper !== null
+      && motion() === 'animated' && typeof requestAnimationFrame === 'function'
+    if (animate) {
+      const look = { opacity: resolved.opacity }
+      const oldOpacity = Number(previousWrapper.style.opacity)
+      const startOpacity = Number.isFinite(oldOpacity) && oldOpacity > 0 ? oldOpacity : look.opacity
+      nextWrapper.style.opacity = '0'
+      const record = { mount: previousMount, detach: previousDetach, wrapper: previousWrapper, raf: null as number | null }
+      fading = record
+      lastLookKey = `${resolved.opacity}|${resolved.speed}`
+      created.setSpeed(resolved.speed)
+      let startTs = 0
+      const step = (ts: number): void => {
+        if (fading !== record) return
+        if (startTs === 0) startTs = ts
+        const t = Math.max(0, Math.min(1, (ts - startTs) / BG_CROSSFADE_MS))
+        const ease = t * t * (3 - 2 * t)
+        nextWrapper.style.opacity = String(look.opacity * ease)
+        previousWrapper.style.opacity = String(startOpacity * (1 - ease))
+        if (t < 1) record.raf = requestAnimationFrame(step)
+        else finishFade()
+      }
+      record.raf = requestAnimationFrame(step)
+      if (motion() === 'animated' && resolved.speed > 0) syncAdapt()
+      else stopAdapt()
+    } else {
+      previousDetach?.()
+      previousMount?.dispose()
+      previousWrapper?.remove()
+      applyLook()
+    }
     // `ShaderMount` caches uniform locations at construction, so a sampler
     // added later through `setUniforms` is ignored. The noise texture is a
     // data URL that may still be decoding here; remount once it is ready so
@@ -552,7 +790,7 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
     // the listener registration.
     if (SHADER_NOISE_STYLES.has(style)
       && !Object.prototype.hasOwnProperty.call(builtUniforms, 'u_noiseTexture')) {
-      const texture = noiseImage
+      const texture = noiseImageFor(doc, options.win ?? motionWindow)
       if (texture !== undefined) {
         const retry = (): void => {
           noiseLoadHandler = null
@@ -612,20 +850,109 @@ export function createShaderBackdrop(options: ShaderBackdropOptions): ShaderBack
         refreshUniforms()
       }
     },
+    prewarmStyle(nextStyle: ShaderStyle): boolean {
+      if (disposed || mount === null) return false
+      const targetStyle = resolveShaderStyle(nextStyle)
+      if (SHADER_NOISE_STYLES.has(targetStyle)) prewarmShaderNoise(doc as unknown as Document, options.win ?? motionWindow)
+      const live = mount as unknown as { gl?: WebGL2RenderingContext }
+      const gl = live.gl
+      if (gl === undefined || gl === null) return false
+      try {
+        // Reuse the live mount's context and the pinned vertex shader source
+        // so the driver's program cache is warmed without creating another
+        // WebGL context (new contexts while the shader is rendering caused
+        // ~50ms idle long tasks under software rasterisation).
+        let vsSource = PAPER_VERTEX_SHADER
+        let fsSource = FRAGMENT[targetStyle]
+        const format = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT)
+        const precision = format ? format.precision : null
+        if (precision !== null && precision < 23) {
+          vsSource = vsSource.replace(/precision\s+(lowp|mediump)\s+float;/g, 'precision highp float;')
+          fsSource = fsSource
+            .replace(/precision\s+(lowp|mediump)\s+float/g, 'precision highp float')
+            .replace(/\b(uniform|varying|attribute)\s+(lowp|mediump)\s+(\w+)/g, '$1 highp $3')
+        }
+        const compile = (type: number, source: string): WebGLShader | null => {
+          const shader = gl.createShader(type)
+          if (shader === null) return null
+          gl.shaderSource(shader, source)
+          gl.compileShader(shader)
+          if (gl.getShaderParameter(shader, gl.COMPILE_STATUS) !== true) {
+            gl.deleteShader(shader)
+            return null
+          }
+          return shader
+        }
+        const vertex = compile(gl.VERTEX_SHADER, vsSource)
+        const fragment = compile(gl.FRAGMENT_SHADER, fsSource)
+        if (vertex === null || fragment === null) {
+          if (vertex !== null) gl.deleteShader(vertex)
+          if (fragment !== null) gl.deleteShader(fragment)
+          return false
+        }
+        const prewarmProgram = gl.createProgram()
+        if (prewarmProgram === null) {
+          gl.deleteShader(vertex)
+          gl.deleteShader(fragment)
+          return false
+        }
+        gl.attachShader(prewarmProgram, vertex)
+        gl.attachShader(prewarmProgram, fragment)
+        gl.linkProgram(prewarmProgram)
+        const linked = gl.getProgramParameter(prewarmProgram, gl.LINK_STATUS) === true
+        gl.deleteProgram(prewarmProgram)
+        gl.deleteShader(vertex)
+        gl.deleteShader(fragment)
+        return linked
+      } catch {
+        return false
+      }
+    },
+    crossfadeIn(onDone: () => void): void {
+      if (disposed || wrapper === null || mount === null || typeof requestAnimationFrame !== 'function'
+        || (motionQuery !== null && motionQuery.matches)) {
+        onDone()
+        return
+      }
+      cancelEnterFade(true)
+      wrapper.style.opacity = '0'
+      lastLookKey = `${resolved.opacity}|${motion() === 'animated' ? resolved.speed : 0}`
+      const record = { raf: 0, startTs: 0, onDone }
+      enterFade = record
+      const step = (ts: number): void => {
+        if (enterFade !== record) return
+        if (disposed) {
+          cancelEnterFade(true)
+          return
+        }
+        if (record.startTs === 0) record.startTs = ts
+        const t = Math.max(0, Math.min(1, (ts - record.startTs) / BG_CROSSFADE_MS))
+        const ease = t * t * (3 - 2 * t)
+        if (wrapper !== null) wrapper.style.opacity = String(resolved.opacity * ease)
+        if (t < 1) record.raf = requestAnimationFrame(step)
+        else {
+          enterFade = null
+          onDone()
+        }
+      }
+      record.raf = requestAnimationFrame(step)
+    },
     destroy(): void {
       if (disposed) return
       disposed = true
       stats.alive = false
       motionQuery?.removeEventListener('change', onMotionChange)
+      motionWindow?.removeEventListener?.('blur', onWindowBlur)
+      motionWindow?.removeEventListener?.('focus', onWindowFocus)
+      stopAdapt()
+      cancelEnterFade(true)
+      finishFade()
       detachLoss?.()
       detachLoss = null
-      if (noiseImage !== undefined) {
-        if (noiseLoadHandler !== null) {
-          try { noiseImage.removeEventListener?.('load', noiseLoadHandler) } catch { /* image gone */ }
-          noiseLoadHandler = null
-        }
-        try { noiseImage.src = '' } catch { /* image gone */ }
-        noiseImage = undefined
+      if (noiseLoadHandler !== null) {
+        const shared = noiseImageFor(doc, options.win ?? motionWindow)
+        try { shared?.removeEventListener?.('load', noiseLoadHandler) } catch { /* image gone */ }
+        noiseLoadHandler = null
       }
       mount?.dispose()
       mount = null

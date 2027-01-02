@@ -474,13 +474,23 @@ daily token usage.
   `booted` is still false (the install call is in flight/done), and
   `state-controller.loadCfg` dedupes in-flight reads. The background layer and
   ambient layer get an 180ms opacity fade (`vx-layer-in`, disabled under
-  reduced motion). Background chunk warmup stays on-demand-safe:
-  `prefetchSceneCore()` starts with the install-time state read (shared core
-  only), and `onCfgLoaded` triggers `prefetchSceneChunk(activePreset)` only
-  when `bgFx === 'ascii'`, so a reef/koi/bg-off boot never requests `sharks`;
-  both prefetchers swallow failures, mount nothing and never report diag. The
-  `importSceneModule` promise is cached at module scope so the prefetch is
-  reused by the backdrop build. Verified 5x per mode/theme: 0 visible unstyled
+  reduced motion). Background warmup stays on-demand-safe: nothing is
+  requested at runtime construction or while `bgFx === 'none'`; `onCfgLoaded`
+  calls `bgRuntime.prefetch(cfg)`, which schedules an idle task (1600 ms boot
+  settle, then `requestIdleCallback` with a 1500 ms timeout / late task
+  fallback): `bgFx === 'ascii'` fetches the active preset's chunk, while
+  `bgFx === 'shader'` chains one idle slot per remaining shader style to
+  precompile on the live WebGL2 context (via `ShaderBackdrop.prewarmStyle`,
+  using the pinned `PAPER_VERTEX_SHADER` copy and the live mount's `gl`; no
+  extra context/DOM) and predecodes the shared noise image. Each step re-checks
+  the live config, and a newer prefetch, tier turn-off or dispose cancels the
+  pending task/slot. A reef/koi/bg-off boot never requests `sharks`, a
+  background-off boot loads no scene chunk and creates no WebGL context, and
+  the shader prewarm does not add long-task entries (verified: prewarm compiles
+  are 0–5 ms on the live context; the old throwaway-context variant added
+  50–57 ms idle tasks and was replaced). Both prefetchers swallow failures,
+  mount nothing and never report diag. The `importSceneModule` promise is
+  cached at module scope so the prefetch is reused by the backdrop build. Verified 5x per mode/theme: 0 visible unstyled
   frames, appearance→canvas 63–70ms (was 121–187ms, sd 64–76ms → 2.6–5.1ms),
   CLS unchanged, longtasks unchanged in max; evidence in
   `docs/liquid-glass/polish-round3/`.
@@ -646,8 +656,12 @@ daily token usage.
     replaced; the only CSS transition left on the veil is the 180 ms opacity
     fade for the 避让正文 switch. The renderer wrappers no longer own a mask
     (`setFocus`/`buildFocusMask` are gone); `bg-focus.ts` no longer exists.
-- **2027-01-02 background visual polish + 0.14.6 preset trim (current source
-  of truth).** 0.14.6 removes nine presets (`jellyfish`, `robots`, `dog`,
+- **2027-01-02 background depth/motion detail polish (0.14.7) + 0.14.6 preset
+  trim (current source of truth).** 0.14.7 ships the light 夜色 variants,
+  three-layer light depth, 200 ms cross-fades with idle prewarm, shader
+  adaptive quality, the glass-scan skip and the rapid-click/edge-case fixes
+  described below; package version is 0.14.7. 0.14.6 removes nine presets
+  (`jellyfish`, `robots`, `dog`,
   `tang`, `rays`, `swirl`, `metaballs`, `voronoi`, `spiral`) and renames the
   kept character presets by display name only (ids unchanged):
   `reef` 潮纹, `night` 浮星, `turtle` 涟漪, `manta` 暗流, `dolphin` 涌浪,
@@ -664,7 +678,7 @@ daily token usage.
     full-colour lagoon paintings and their sampled `veilBase` / exposure /
     `DARK_AMBIENT_BOOST` machinery are gone; `scenePalette` uses dark alpha
     scale 1 and the shader palette uses only tint→ink mixes.
-  - **Character tier (13 presets, 8 ink + 5 dark-only ambient).** `sharks`
+  - **Character tier (13 presets, 8 ink + 5 ambient).** `sharks`
     keeps its `ascii-things` (MIT) ink simulation, columns/speed/density style
     and only drops with the unified concentration. The seven former lagoon ids
     (`reef`, `night`, `turtle`, `manta`, `dolphin`, `seahorse`, `hammerhead`)
@@ -676,17 +690,31 @@ daily token usage.
     Lissajous trails, boids murmuration, wandering pulse field, skyline lights,
     rack indicators) — not one renderer with different parameters. They share
     `glyph-runtime.ts` (opaque 2D canvas, `alpha:false`, columns→cell grid,
-    capped DPR 1.5, `ResizeObserver`, visibility pause,
+    capped DPR 1.5, `ResizeObserver`, visibility pause, dt-normalized speed,
     `setOptions`/`resize`/`pause`/`resume`/`destroy`) and reuse
-    `ascii-things/rendering` `hash3` / `current` (MIT). Night scenes stay
-    `theme: 'dark'`: `scenePresetForTheme` still falls back to `sharks` in light
-    mode without touching the stored preset. All glyph presets expose
+    `ascii-things/rendering` `hash3` / `current` (MIT). The 夜色 group renders
+    in both themes: `scenePresetForTheme` always returns the stored preset (no
+    light-mode fallback to `sharks`); on light surfaces `sceneCreateOptions`
+    passes `lightAlphaScale = LIGHT_AMBIENT_ALPHA_SCALE (0.86)` so the same
+    fixed-ΔL ink stays slightly lighter than the ink presets, and
+    `glyph-runtime.ts` draws light surfaces with three depth anchors
+    (`GLYPH_DEPTH_LAYERS`: far/mid/near alpha 0.48/0.74/1.00, glyph size
+    0.74×/0.90×/1.08×) interpolated smoothly by row (`glyphDepthAt`, smoothstep
+    through the anchors) so there is no hard band seam; the row tables are
+    rebuilt on resize, dark mode keeps the single-layer look. The light variant
+    never raises default concentration; a contrast gate
+    (`tests/bg-depth-motion.spec.ts`) pins fixed-ΔL ink, default worst-case
+    body contrast ≥7:1 and no drop against the 1.0× baseline for every palette
+    and strength/opacity combination. All glyph presets expose
     density/speed/opacity; `sharks` keeps density 0.65 (range 0.3–1.0), the
     glyph presets use density 0.5 (0.2–0.8) and columns 100; the five ambient
-    presets expose speed/opacity only. Preset groups are 墨色 (8) and 夜色
-    (5, dark only); the 插画 group and the 单色印刷 switch are retired
-    (`bgLagoonInk` stays in the flat state document for compatibility but is
-    ignored; `showsLagoonInk` returns false).
+    presets expose speed/opacity only in the panel. The column floor is 40 in
+    both `resolveSceneSpec` and `glyph-runtime.ts` (was 60, which collapsed the
+    0.20–0.30 density steps into one grid — a dead zone); a test pins every
+    0.05 density step to a distinct column count on every ink preset. Preset groups are 墨色 (8)
+    and 夜色 (5) in both themes; the 插画 group and the 单色印刷 switch are
+    retired (`bgLagoonInk` stays in the flat state document for compatibility
+    but is ignored; `showsLagoonInk` returns false).
   - **Concentration and sliders.** Every preset's opacity default is the
     unified **0.36** (range 0.06–0.66, step 0.05), down from the old
     0.55–0.95; old stored overrides clamp into the new range. Every exposed
@@ -703,9 +731,39 @@ daily token usage.
     `neuro` — one distinct shader each — retuned to the same restrained
     monochrome language: `shaderPalette` mixes tint→ink at 0.22 / 0.40 / 0.62 ×
     strength on light and ×0.25 of that on dark; intensity 0.5 maps to moderate
-    distortion/thickness/dot/grain values; opacity 0.36. `smoke` still remounts
-    once for the async noise texture; WebGL2 loss still falls back to the
-    character tier.
+    distortion/thickness/dot/grain values; opacity 0.36. Noise textures are
+    cached per document (`sharedNoiseImages` WeakMap) so idle prewarm decodes
+    the data URL once and noise styles mount with their sampler on the first
+    try (no second mount/context; the old per-backdrop remount is gone);
+    WebGL2 loss still falls back to the character tier. The tier also adapts
+    render density with hysteresis (`SHADER_QUALITY_LEVELS`: 4M/2M/1M/0.5M
+    physical pixels and min pixel ratio 1/0.75/0.5/0.35; `SHADER_ADAPT`: 1 s
+    windows, degrade below 28 fps for 2 windows, recover above 52 fps for 4
+    windows) by calling Paper's `setMaxPixelCount`/`setMinPixelRatio` (no
+    remount); the wrapper carries `data-vx-bg-quality` for verification.
+    Budgets are physical pixels independent of DPR; Paper's `devicePixelsSupported`
+    branch uses `devicePixelContentBoxSize` (headless emulation reports CSS
+    pixels there, so DPR2 live canvas stays at the level budget; 4K DPR1
+    measures 2667×1500 → 1886×1061 → 1333×750 → 943×530).
+  - **Motion and switching.** Same-tier preset/style switches and cross-tier
+    swaps cross-fade over `BG_CROSSFADE_MS = 200` (old renderer stays alive
+    underneath until the incoming one has painted, then fades out and is
+    destroyed). A reduced-motion flip mid-fade settles immediately (outgoing
+    canvas/mount released, current opacity restored), and a scene paused
+    before its first rAF paints a still frame (`drawn` guard in
+    `glyph-runtime.ts`). A theme flip mid-fade updates both the live and
+    fading engine palette/blend. Both tiers pause on `window` blur/focus in
+    addition to hidden tab / reduced-motion handling; glyph speed is
+    dt-normalized so 60 Hz and 120 Hz screens advance the same scene time.
+  - **Glass scan skip on background repaints.** `appearance/painter.ts` keys
+    the glass document work with `glassDocumentKey(plan)` (mode, tokens,
+    ambient, engine fills/flags) and only calls `applyGlassDocument` when the
+    key changes or on dispose. Background-only repaints (preset/slider/strength)
+    therefore skip `syncGlassDocument`'s 14×9 host colour grid — the old
+    50–57 ms switch long task (161 `elementsFromPoint` calls, 53.9 ms) is gone
+    in profile (`longtasks: []`); DOM/geometry changes remain covered by the
+    glass engine's own observers, and theme/material/background toggles still
+    change the key.
   - **Chunks and attribution.** `SCENE_SHARED_CHUNKS` is `scene-core` +
     `scene-glyph` (13 scene chunks + 2 shared = 15); glyph presets load
     `[scene-core, scene-glyph]`, `sharks` loads `[scene-core]`. NOTICE credits
@@ -714,14 +772,21 @@ daily token usage.
     algorithms and standard references (boids, wave caustics, etc.).
   - **Performance note (this verification environment).** Headless Chrome in
     the sandbox has no GPU and runs WebGL through SwiftShader: the 2D character
-    tier holds ~47 fps with p95 ≈33 ms and 0 long tasks, while the full-screen
-    WebGL shader tier is software-rasterised at ~1.5–4 fps with 230–680 ms
-    long tasks (baseline 0.14.5 measured the same way is equally limited, and
+    tier holds ~26–27 fps (p95 50 ms in the 1280×822 harness) with 0 long
+    tasks on preset switches (was 1–2 × 50–57 ms before the glass-scan skip),
+    while the full-screen WebGL shader tier is software-rasterised at ~4 fps
+    with 230–270 ms long tasks at level 0; the adaptive quality ladder degrades
+    to level 3 (882×567, 0.5M pixels) and holds ~9 fps with ~110 ms long tasks
+    (baseline 0.14.5/0.14.6 measured the same way is equally limited, and
     `smoke` dark+frost crashes the headless renderer in both builds). These
-    figures are environment-bound, not a GPU regression; do not add runtime
-    downscaling for them. The real-GPU rule stays: lower `maxDpr` (1.5 → 1.25
-    → 1) or `SHADER_MAX_PIXELS` (4M → 3M → 2M) only when a preset drops below
-    30 fps at 1280×822 or 24 fps at 1920×1080 on a GPU host.
+    figures are environment-bound; real-GPU behaviour is not verified here.
+    The adaptive ladder is the runtime downscaling mechanism for slow GPUs; if
+    a preset still drops below 30 fps at 1280×822 or 24 fps at 1920×1080 on a
+    GPU host, lower `maxDpr` (1.5 → 1.25 → 1) or the top `SHADER_MAX_PIXELS`
+    level. Rapid-click stress (10/20 same-tier, 10 cross-tier, 10/20 shader
+    styles) leaves 1 canvas/wrapper, all old WebGL contexts lost (43 created /
+    42 lost while live, 43/43 after returning to character), 0 DOM drift, 0
+    blank frames, no errors, and stable GC'd heap.
 - The background-motion panel lives inside `AppearanceControls`
   (`src/client/ui/appearance-controls.tsx`, rendered by
   `features/quick-appearance-panel.tsx` and `features/appearance-section.tsx`).
@@ -732,10 +797,10 @@ daily token usage.
   write to the active preset's declared `ranges` through `bg-params.ts`
   (`paramRange` / `effectiveParam` / `setParamInCfg` / `resetBgParams`).
   Knobs are per tier **and preset**: character ink scenes (including the
-  seven redesigned glyph presets) expose density/speed/opacity, dark ambient
-  night scenes expose speed/opacity, shader styles expose speed/intensity/
+  seven redesigned glyph presets) expose density/speed/opacity, ambient night
+  scenes expose speed/opacity, shader styles expose speed/intensity/
   opacity; `fps`/`fontPx` are no longer shown. Presets render through
-  `presetGroups(tier, dark)` — 墨色 / 夜色 (the last only in dark) for the
+  `presetGroups(tier, dark)` — 墨色 / 夜色 (both shown in both themes) for the
   character tier, one 光影 group for shaders — with a `.vx-preset-group-label`
   caption per group. The old 单色印刷 switch is retired (`bgLagoonInk` is
   ignored). Slider input updates the store

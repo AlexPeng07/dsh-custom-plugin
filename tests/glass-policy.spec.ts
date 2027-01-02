@@ -17,6 +17,7 @@ import {
   watchesGeometry,
 } from '../src/client/glass/glass-policy.ts'
 import { planGlassAppearance } from '../src/client/glass/glass-apply.ts'
+import { glassDocumentKey } from '../src/client/appearance/painter.ts'
 
 describe('glass policy', () => {
   it('chooses the rim pseudo-element only for positioned surfaces with a free pseudo', () => {
@@ -122,6 +123,17 @@ describe('planGlassAppearance', () => {
     expect(plan.engine.fills.length).toBeGreaterThan(0)
     expect(plan.engine.displacement).toBe(false)
     expect(plan.tokenKey.endsWith('|host:1')).toBe(true)
+  })
+
+  it('keeps the glass document key stable for background-only repaints and moves with material inputs', () => {
+    const baseInput = { mode: 'liquid' as const, glassOn: true, bg: 'default', dark: false, backdrop: true, displacement: true }
+    const base = planGlassAppearance(baseInput)
+    expect(glassDocumentKey(base)).toBe(glassDocumentKey(planGlassAppearance({ ...baseInput })))
+    expect(glassDocumentKey(base)).not.toBe(glassDocumentKey(planGlassAppearance({ ...baseInput, mode: 'frost' })))
+    expect(glassDocumentKey(base)).not.toBe(glassDocumentKey(planGlassAppearance({ ...baseInput, dark: true })))
+    expect(glassDocumentKey(base)).not.toBe(glassDocumentKey(planGlassAppearance({ ...baseInput, backdrop: false })))
+    expect(glassDocumentKey(base)).not.toBe(glassDocumentKey(planGlassAppearance({ ...baseInput, bg: '雾蓝' })))
+    expect(glassDocumentKey(base)).not.toBe(glassDocumentKey(planGlassAppearance({ ...baseInput, glassOn: false })))
   })
 })
 

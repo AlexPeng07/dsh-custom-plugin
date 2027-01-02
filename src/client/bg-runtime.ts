@@ -7,12 +7,13 @@
  */
 
 import type { CustomPluginConfig } from '../protocol.ts'
-import { applyBgVeil, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, swapBgRenderer, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
+import { applyBgVeil, bgLayerTint, decideBgFxLayer, mountBgLayer, setBgVeilBase, setBgVeilLook, unmountBgLayer, type BgFxCaps, type BgFxVerdict, type BgLayerDocLike, type BgVeilLook, type BgVeilRect } from './bg-layer.ts'
 import { bgFocusRectFor, measureContentZone, sameBgVeilRect } from './bg-veil.ts'
-import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike } from './bg-scene.ts'
-import { createShaderBackdrop, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderWinLike } from './bg-shader.ts'
+import { createSceneBackdrop, type SceneBackdrop, type SceneDocLike, type SceneHostLike, type SceneWinLike } from './bg-scene.ts'
+import { createShaderBackdrop, prewarmShaderStyle, SHADER_STYLE_IDS, type ShaderBackdrop, type ShaderDocLike, type ShaderHostLike, type ShaderStyle, type ShaderWinLike } from './bg-shader.ts'
 import { activePresetForTier, asciiParamsFromCfg, sceneParamsResolver, shaderParamsFromCfg } from './bg-params.ts'
-import { prefetchSceneChunk, prefetchSceneCore } from './scene-loader.ts'
+import type { ScenePreset } from '../protocol.ts'
+import { prefetchSceneChunk } from './scene-loader.ts'
 
 export interface BgRuntimeDeps {
   readCfg(): CustomPluginConfig
@@ -21,6 +22,15 @@ export interface BgRuntimeDeps {
   announce(message: string): void
   /** Schedule an appearance repaint on the next task. */
   requestRepaint(): void
+  /** Schedule non-blocking warmup work; returns its cancel function. */
+  scheduleIdle?(task: () => void): () => void
+  /** Schedule one immediate idle slot (no initial boot delay) for chained
+   * shader-style prewarm; returns its cancel function. */
+  scheduleIdleSlot?(task: () => void): () => void
+  /** Test seam: warm one scene chunk. Defaults to the package prefetcher. */
+  warmScene?(preset: ScenePreset): void
+  /** Test seam: precompile one shader style. Defaults to Paper prewarm. */
+  warmShader?(style: ShaderStyle): void
 }
 
 export interface BgRuntime {
@@ -33,17 +43,131 @@ export interface BgRuntime {
   dispose(): void
 }
 
+/** Idle scheduler used for chunk warmup: let the boot shell settle first, then
+ * run in an idle slot (requestIdleCallback) or a late task. Never runs
+ * synchronously and stays cancellable until it starts. */
+function scheduleIdleTask(task: () => void): () => void {
+  let cancelled = false
+  let cancelInner: (() => void) | null = null
+  const start = (): void => {
+    if (cancelled) return
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(() => { if (!cancelled) task() }, { timeout: 1500 })
+      cancelInner = () => cancelIdleCallback(id)
+    } else if (typeof setTimeout === 'function') {
+      const id = setTimeout(() => { if (!cancelled) task() }, 120)
+      cancelInner = () => clearTimeout(id)
+    } else {
+      task()
+    }
+  }
+  const delay = setTimeout(start, 1600)
+  return () => {
+    cancelled = true
+    clearTimeout(delay)
+    cancelInner?.()
+  }
+}
+
+/** One immediate idle slot without the boot settle delay, used to chain the
+ * six shader-style precompiles one per idle callback. */
+function scheduleIdleSlotTask(task: () => void): () => void {
+  if (typeof requestIdleCallback === 'function') {
+    const id = requestIdleCallback(() => task(), { timeout: 1000 })
+    return () => cancelIdleCallback(id)
+  }
+  if (typeof setTimeout === 'function') {
+    const id = setTimeout(task, 16)
+    return () => clearTimeout(id)
+  }
+  return () => {}
+}
+
 export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
   let disposed = false
-  // Warm the shared scene core while the config read is in flight; every
-  // character scene needs it, so no per-preset chunk is requested before the
-  // config is known (a reef/koi/bg-off boot never fetches sharks). The
-  // prefetchers swallow failures and mount nothing, so a background-off boot
-  // keeps no visible side effect or error.
-  void prefetchSceneCore()
+  let cancelWarmup: (() => void) | null = null
+  let cancelShaderWarm: (() => void) | null = null
+  let shaderWarmDone = false
+  function clearWarmup(): void {
+    if (cancelWarmup === null) return
+    const cancel = cancelWarmup
+    cancelWarmup = null
+    cancel()
+  }
+  function clearShaderWarm(): void {
+    if (cancelShaderWarm === null) return
+    const cancel = cancelShaderWarm
+    cancelShaderWarm = null
+    cancel()
+  }
+  // Shader precompile is idle-only, shader-tier-only and cancellable: it never
+  // starts at construction or while the background is off, re-checks the live
+  // config before each style, and chains one style per idle slot so a slow GPU
+  // compiler cannot turn six programs into one long task.
+  function scheduleShaderWarm(): void {
+    if (disposed || shaderWarmDone || cancelShaderWarm !== null) return
+    const schedule = deps.scheduleIdle ?? scheduleIdleTask
+    cancelShaderWarm = schedule(() => {
+      cancelShaderWarm = null
+      if (disposed) return
+      const live = deps.readCfg()
+      if (live.bgFx !== 'shader') return
+      const active = activePresetForTier(live, 'shader')
+      // The active style is already mounted (compiled) by the time idle runs;
+      // prewarming the other styles makes the first switch to any of them pay
+      // no compile/remount cost.
+      const queue: ShaderStyle[] = SHADER_STYLE_IDS.filter((style) => style !== active)
+      const warm = deps.warmShader ?? ((style: ShaderStyle) => {
+        if (bgRenderer?.kind === 'shader' && bgRenderer.handle.prewarmStyle(style)) return
+        prewarmShaderStyle(
+          style,
+          typeof document !== 'undefined' ? document : undefined,
+          typeof window !== 'undefined' ? window as unknown as ShaderWinLike : undefined,
+        )
+      })
+      const step = (): void => {
+        cancelShaderWarm = null
+        if (disposed) return
+        if (deps.readCfg().bgFx !== 'shader') return
+        const style = queue.shift()
+        if (style === undefined) {
+          shaderWarmDone = true
+          return
+        }
+        warm(style)
+        if (queue.length === 0) {
+          shaderWarmDone = true
+          return
+        }
+        const slot = deps.scheduleIdleSlot ?? scheduleIdleSlotTask
+        cancelShaderWarm = slot(step)
+      }
+      step()
+    })
+  }
+  // Warmup is idle-only and on-demand-safe: nothing is requested at runtime
+  // construction or while the background is off, and the task re-checks the
+  // live config before fetching so turning the background off (or switching
+  // tier) cancels the request instead of loading a chunk nobody needs.
   function prefetch(cfg: Pick<CustomPluginConfig, 'bgFx' | 'bgFxPreset' | 'bgAsciiPreset' | 'bgShaderPreset'>): void {
-    if (disposed || cfg.bgFx !== 'ascii') return
-    void prefetchSceneChunk(activePresetForTier(cfg, 'ascii'))
+    clearWarmup()
+    clearShaderWarm()
+    if (disposed) return
+    if (cfg.bgFx === 'shader') {
+      scheduleShaderWarm()
+      return
+    }
+    if (cfg.bgFx !== 'ascii') return
+    const schedule = deps.scheduleIdle ?? scheduleIdleTask
+    cancelWarmup = schedule(() => {
+      cancelWarmup = null
+      if (disposed) return
+      const live = deps.readCfg()
+      if (live.bgFx !== 'ascii') return
+      const preset = activePresetForTier(live, 'ascii')
+      const warm = deps.warmScene ?? ((target: ScenePreset) => { void prefetchSceneChunk(target) })
+      warm(preset)
+    })
   }
 
   // The 2D-canvas and WebGL probes create throwaway contexts; cache the
@@ -128,6 +252,7 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     const preset = activePresetForTier(cfg, 'ascii')
     return createSceneBackdrop({
       doc: (typeof document !== 'undefined' ? document : null) as unknown as SceneDocLike,
+      win: (typeof window !== 'undefined' ? window : null) as unknown as SceneWinLike,
       host,
       preset,
       params: asciiParamsFromCfg(cfg, preset),
@@ -248,6 +373,8 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
     // A live renderer keeps a calm zone; without one there is nothing to mask.
     if (verdict.mount && mounted) ensureBgFocusTracking()
     else stopBgFocusTracking()
+    if (verdict.mount && mounted && verdict.tier === 'shader') scheduleShaderWarm()
+    else clearShaderWarm()
     return mounted
   }
 
@@ -312,36 +439,44 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
         return true
       } else {
         const previous = bgRenderer?.handle ?? null
-        let handle: SceneBackdrop | ShaderBackdrop | null
+        let created: ShaderBackdrop | null = null
+        let threw = false
         try {
-          handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () =>
-            createShaderBackdrop({
-              doc: d as unknown as ShaderDocLike,
-              win: w as unknown as ShaderWinLike,
-              host: host as unknown as ShaderHostLike,
-              style,
-              params: shaderParamsFromCfg(cfg, style),
-              onFallback: onShaderFallback,
-            }))
+          created = createShaderBackdrop({
+            doc: d as unknown as ShaderDocLike,
+            win: w as unknown as ShaderWinLike,
+            host: host as unknown as ShaderHostLike,
+            style,
+            params: shaderParamsFromCfg(cfg, style),
+            onFallback: onShaderFallback,
+          })
         } catch {
-          handle = previous
+          threw = true
           bgFxShaderBlocked = true
           announceBgFallback(false)
         }
-        if (handle !== null && handle !== previous) {
+        if (created !== null) {
           bgFxShaderFailedStyle = null
-          bgRenderer = { kind: 'shader', handle: handle as ShaderBackdrop }
-          ;(handle as ShaderBackdrop).sync()
+          bgRenderer = { kind: 'shader', handle: created }
+          created.sync()
           syncVeilBase(d as unknown as BgLayerDocLike)
+          if (previous !== null) {
+            // Cross-tier switch: keep the character canvas visible underneath
+            // until the shader has painted, then fade the shader in over it.
+            const old = previous
+            created.crossfadeIn(() => {
+              try { old.destroy() } catch { /* already gone */ }
+            })
+          }
           return true
         }
-        if (handle === null && previous === null) {
+        if (previous === null) {
           // Probe said WebGL was available but context creation still failed.
           // Recompute the verdict with the tier blocked: this either mounts the
           // character fallback or restores the body fill, so the transparent body
           // never survives without a renderer.
           bgFxShaderBlocked = true
-          announceBgFallback(false)
+          if (!threw) announceBgFallback(false)
           destroyBgRenderer()
           if (!disposed) {
             setTimeout(() => {
@@ -351,8 +486,10 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
           return false
         }
         // Build failed but a renderer is still live (the character tier): keep it.
-        bgFxShaderBlocked = true
-        announceBgFallback(false)
+        if (!threw) {
+          bgFxShaderBlocked = true
+          announceBgFallback(false)
+        }
       }
     } else if (cfg.bgFx === 'shader') {
       // The WebGL2 probe failed before any context was created; the verdict
@@ -368,10 +505,11 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
       syncVeilBase(d as unknown as BgLayerDocLike)
       return true
     }
-    const previous = bgRenderer?.handle ?? null
-    let handle: SceneBackdrop | ShaderBackdrop | null
+    const previousRenderer = bgRenderer
+    const previous = previousRenderer?.handle ?? null
+    let created: SceneBackdrop | null = null
     try {
-      handle = swapBgRenderer<SceneBackdrop | ShaderBackdrop>(previous, () => createScene(host as unknown as SceneHostLike))
+      created = createScene(host as unknown as SceneHostLike)
     } catch {
       // The 2D-context probe lied and engine construction threw. Stop trying
       // this tier for the page lifetime, tear down the host node/canvas and
@@ -381,18 +519,32 @@ export function createBgRuntime(deps: BgRuntimeDeps): BgRuntime {
       unmountBgLayer(d as unknown as BgLayerDocLike)
       return false
     }
-    if (handle === null) {
+    if (created === null) {
       destroyBgRenderer()
       unmountBgLayer(d as unknown as BgLayerDocLike)
       return false
     }
-    bgRenderer = { kind: 'scene', handle: handle as SceneBackdrop }
-    ;(handle as SceneBackdrop).sync()
+    bgRenderer = { kind: 'scene', handle: created }
+    created.sync()
     syncVeilBase(d as unknown as BgLayerDocLike)
+    if (previous !== null) {
+      if (previousRenderer?.kind === 'shader') {
+        // Cross-tier switch back: fade the character canvas in over the live
+        // shader, then release the shader once the fade completes.
+        const old = previous
+        created.crossfadeIn(() => {
+          try { old.destroy() } catch { /* already gone */ }
+        })
+      } else {
+        try { previous.destroy() } catch { /* already gone */ }
+      }
+    }
     return true
   }
   function dispose(): void {
     disposed = true
+    clearWarmup()
+    clearShaderWarm()
     stopBgFocusTracking()
     destroyBgRenderer()
     const d = typeof document !== 'undefined' ? document : null

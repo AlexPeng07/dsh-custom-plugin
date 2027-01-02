@@ -21,7 +21,7 @@ import type { Palette } from 'ascii-things'
 import type { ScenePreset } from '../protocol.ts'
 import { inkFor, isDarkSurface } from './palette.ts'
 import { clamp, hexToRgb, lumaOf, mixHex, scaleHex } from './shared/color.ts'
-import type { BgVeilLook } from './bg-layer.ts'
+import { BG_CROSSFADE_MS, type BgVeilLook } from './bg-layer.ts'
 import {
   createSceneModuleLoader,
   errorText,
@@ -33,11 +33,17 @@ import {
 
 export type { ScenePreset }
 
-/** Scene family: palette-driven ink, or a dark-only ink scene (the 夜色 group).
- * Both paint a monochrome ink derived from the surface at a fixed ΔL; the
- * dark-only group keeps its theme gate so light mode still falls back to
- * `sharks` without losing the stored choice. */
+/** Scene family: palette-driven ink, or an ambient ink scene (the 夜色 group).
+ * Both paint a monochrome ink derived from the surface at a fixed ΔL and render
+ * in light and dark; the ambient group uses a slightly lighter light-mode
+ * alpha variant and the same three-layer depth bands as the other glyphs. */
 export type SceneKind = 'ink' | 'ambient'
+
+/** Glyph-alpha multiplier for the 夜色 group on light surfaces. The ink colour
+ * keeps the same fixed ΔL as every other scene; only the glyph alpha is scaled
+ * down (≤1) so the five night algorithms stay below the ink presets in
+ * contrast instead of falling back to sharks. */
+export const LIGHT_AMBIENT_ALPHA_SCALE = 0.86
 
 /** Inclusive slider bounds a scene preset exposes. */
 export interface SceneRange {
@@ -64,8 +70,6 @@ export interface SceneSpec {
   /** Backing-store pixel-ratio cap: full 2× for the ascii-things ink scene,
    * 1.5× for the per-glyph simulations where the extra pixels buy little. */
   readonly maxDpr: number
-  /** Dark-only scenes fall back to `sharks` in light mode. */
-  readonly theme?: 'dark'
   readonly ranges: SceneRanges
 }
 
@@ -115,26 +119,26 @@ export const SCENE_PRESETS: Record<ScenePreset, SceneSpec> = {
     kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
-  // Dark-only ink scenes (夜色): same fixed-ΔL ink on the dark surface, hidden
-  // in light mode where the wrapper falls back to `sharks`.
+  // Ambient ink scenes (夜色): fixed-ΔL ink on both surfaces; light mode uses
+  // the 0.86 alpha variant in glyph-runtime instead of falling back to sharks.
   koi: {
-    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    kind: 'ambient', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   starlings: {
-    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    kind: 'ambient', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   fireflies: {
-    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    kind: 'ambient', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   city: {
-    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    kind: 'ambient', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   servers: {
-    kind: 'ambient', theme: 'dark', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
+    kind: 'ambient', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
 }
@@ -162,11 +166,12 @@ export function resolveScenePreset(preset: string | undefined): ScenePreset {
   return DEFAULT_SCENE
 }
 
-/** Theme gate for the dark-only ambient paintings. The stored preset is kept
- * (so returning to dark restores it); only the renderer substitutes `sharks`
- * while the page is light. */
-export function scenePresetForTheme(preset: ScenePreset, dark: boolean): ScenePreset {
-  return SCENE_PRESETS[preset].theme === 'dark' && !dark ? DEFAULT_SCENE : preset
+/** Theme resolution for a stored preset. Every preset (including the 夜色
+ * group) now renders in both themes, so the stored choice is always honoured.
+ * Kept as a pure function because the runtime and tests resolve the active
+ * scene through it. */
+export function scenePresetForTheme(preset: ScenePreset, _dark: boolean): ScenePreset {
+  return preset
 }
 
 /** Scene params written by the panel; every field is already clamped. */
@@ -192,7 +197,9 @@ export function resolveSceneSpec(preset: ScenePreset, params: SceneParams): Scen
   const pick = (value: number | undefined, fallback: number): number =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback
   const density = clamp(pick(params.density, spec.density), spec.ranges.density.min, spec.ranges.density.max)
-  const columns = Math.max(60, Math.min(240, Math.round(spec.columns * (density / spec.density))))
+  // Lower bound matches the glyph runtime's 40-column floor; clamping at 60
+  // collapsed the 0.20–0.30 density steps into one identical grid (dead zone).
+  const columns = Math.max(40, Math.min(240, Math.round(spec.columns * (density / spec.density))))
   return {
     columns,
     speed: clamp(pick(params.speed, spec.speed), spec.ranges.speed.min, spec.ranges.speed.max),
@@ -324,6 +331,17 @@ export interface SceneHostLike {
   getAttribute?: (name: string) => string | null
 }
 
+/** The slice of `window` the backdrop uses for focus/motion pausing. */
+export interface SceneWinLike {
+  addEventListener?(type: string, listener: () => void): void
+  removeEventListener?(type: string, listener: () => void): void
+  matchMedia?(query: string): {
+    readonly matches: boolean
+    addEventListener?(type: string, listener: () => void): void
+    removeEventListener?(type: string, listener: () => void): void
+  }
+}
+
 /** Runtime surface returned by `ascii-things` that the wrapper drives. */
 interface SceneEngine {
   setOptions(options: Record<string, unknown>): void
@@ -343,6 +361,7 @@ export function sceneMotion(host: SceneHostLike): 'animated' | 'paused' | 'stati
 /** Options for {@link createSceneBackdrop}. */
 export interface SceneBackdropOptions {
   readonly doc: SceneDocLike
+  readonly win?: SceneWinLike | null
   readonly host: SceneHostLike
   readonly preset: ScenePreset
   readonly params: SceneParams
@@ -367,6 +386,10 @@ export interface SceneBackdrop {
   setPreset(preset: ScenePreset): void
   setParams(params: SceneParams): void
   setTint(tint: string, dark: boolean): void
+  /** Fade this canvas in from transparent over {@link BG_CROSSFADE_MS} while a
+   * previous renderer stays visible underneath; `onDone` runs once the fade
+   * completes (or immediately when animation is unavailable). */
+  crossfadeIn(onDone: () => void): void
   /** Visible scene base for the dark calm veil (see {@link sceneVeilBase}). */
   veilBase(): string
   /** Per-family veil recipe for the current theme (see {@link sceneVeilLook}). */
@@ -392,6 +415,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
   let buildToken = 0
   let disposed = false
   let mounted = false
+  let blurred = false
 
   const loader = options.loader ?? createSceneModuleLoader({
     importScene: importSceneModule,
@@ -399,13 +423,35 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     diag: (message) => { options.onDiag?.(message) },
   })
 
-  const canvas = doc.createElement('canvas')
-  canvas.style.position = 'absolute'
-  canvas.style.inset = '0'
-  canvas.style.width = '100%'
-  canvas.style.height = '100%'
-  canvas.style.display = 'block'
-  canvas.style.pointerEvents = 'none'
+  function makeCanvas(): SceneCanvasLike {
+    const next = doc.createElement('canvas')
+    next.style.position = 'absolute'
+    next.style.inset = '0'
+    next.style.width = '100%'
+    next.style.height = '100%'
+    next.style.display = 'block'
+    next.style.pointerEvents = 'none'
+    return next
+  }
+  let currentCanvas = makeCanvas()
+  let fading: { engine: SceneEngine; canvas: SceneCanvasLike; raf: number | null } | null = null
+  let enterFade: { raf: number; startTs: number; onDone: () => void } | null = null
+  function cancelEnterFade(runDone = false): void {
+    if (enterFade === null) return
+    const current = enterFade
+    enterFade = null
+    if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(current.raf)
+    if (runDone) current.onDone()
+  }
+
+  function finishFade(): void {
+    if (fading === null) return
+    const old = fading
+    fading = null
+    if (old.raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(old.raf)
+    try { old.engine.destroy() } catch { /* already destroyed */ }
+    old.canvas.remove()
+  }
 
   function applyHostTint(): void {
     host.style.background = tint
@@ -426,16 +472,54 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     return options.resolveParams?.(rendered) ?? next
   }
 
-  function applyLook(): void {
+  function applyLook(target: SceneCanvasLike = currentCanvas): void {
     const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
-    canvas.style.opacity = String(look.opacity)
-    canvas.style.mixBlendMode = look.blend
-    canvas.style.filter = look.filter
+    const ownsOpacity = (enterFade !== null && target === currentCanvas)
+      || (fading !== null && target === fading.canvas)
+    if (!ownsOpacity) target.style.opacity = String(look.opacity)
+    target.style.mixBlendMode = look.blend
+    target.style.filter = look.filter
   }
 
   function applyMotion(): void {
+    if (blurred || reducedMotion) {
+      engine?.pause()
+      return
+    }
     if (sceneMotion(host) === 'animated') engine?.resume()
     else engine?.pause()
+  }
+
+  const motionQuery = options.win?.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+  let reducedMotion = motionQuery?.matches === true
+  const onMotionPreference = (): void => {
+    if (disposed) return
+    reducedMotion = motionQuery?.matches === true
+    if (reducedMotion) {
+      // A preference flip mid-fade settles immediately: the outgoing canvas is
+      // released and the current one shows its static frame.
+      finishFade()
+      cancelEnterFade(true)
+      applyLook()
+    }
+    applyMotion()
+  }
+  motionQuery?.addEventListener?.('change', onMotionPreference)
+  const onWindowBlur = (): void => {
+    if (disposed) return
+    blurred = true
+    applyMotion()
+  }
+  const onWindowFocus = (): void => {
+    if (disposed) return
+    blurred = false
+    applyMotion()
+  }
+  options.win?.addEventListener?.('blur', onWindowBlur)
+  options.win?.addEventListener?.('focus', onWindowFocus)
+
+  function lightAlphaScaleFor(scene: ScenePreset, isDark: boolean): number {
+    return SCENE_PRESETS[scene].kind === 'ambient' && !isDark ? LIGHT_AMBIENT_ALPHA_SCALE : 1
   }
 
   function sceneCreateOptions(scene: ScenePreset, state: SceneResolved): Record<string, unknown> {
@@ -452,19 +536,66 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     const palette = scenePalette(tint, dark, state.strength)
     // The ascii-things ink scene keeps its own density option; every other
     // preset (the monochrome glyph simulations) takes the shared palette and
-    // grid directly.
+    // grid directly. The ambient light variant uses 86% glyph alpha so the
+    // five 夜色 scenes stay below the ink presets in contrast.
     if (scene === 'sharks') return { ...common, density: 1.2, palette }
-    return { ...common, palette }
+    return { ...common, palette, lightAlphaScale: lightAlphaScaleFor(scene, dark) }
   }
 
-  function createEngineFor(scene: ScenePreset, module: SceneModule, state: SceneResolved): SceneEngine {
-    const raw = module.create(canvas as unknown as HTMLCanvasElement, sceneCreateOptions(scene, state))
+  function createEngineFor(scene: ScenePreset, module: SceneModule, state: SceneResolved, target: SceneCanvasLike): SceneEngine {
+    const raw = module.create(target as unknown as HTMLCanvasElement, sceneCreateOptions(scene, state))
     if (raw === null || typeof raw !== 'object') throw new Error(`scene ${scene} returned no engine`)
     return raw as SceneEngine
   }
 
-  function installEngine(next: SceneEngine, scene: ScenePreset, state: SceneResolved, fallback = false): void {
+  function installEngine(next: SceneEngine, scene: ScenePreset, state: SceneResolved, fallback = false, target: SceneCanvasLike = currentCanvas): void {
+    cancelEnterFade(true)
     const old = engine
+    const oldCanvas = currentCanvas
+    const oldOpacity = Number(oldCanvas.style.opacity)
+    const switching = old !== null && old !== next && oldCanvas !== target
+    if (switching) {
+      finishFade()
+      fading = { engine: old, canvas: oldCanvas, raf: null }
+      currentCanvas = target
+      engine = next
+      rendered = scene
+      renderedResolved = state
+      renderedFallback = fallback
+      active = scene
+      resolved = state
+      host.appendChild(target)
+      mounted = true
+      applyHostTint()
+      next.resize()
+      const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
+      target.style.mixBlendMode = look.blend
+      target.style.filter = look.filter
+      const animate = !reducedMotion && sceneMotion(host) === 'animated' && typeof requestAnimationFrame === 'function'
+      if (animate) {
+        const startOpacity = Number.isFinite(oldOpacity) ? oldOpacity : look.opacity
+        target.style.opacity = '0'
+        oldCanvas.style.opacity = String(startOpacity)
+        let startTs = 0
+        const fadeRecord = fading
+        const step = (ts: number): void => {
+          if (fading !== fadeRecord) return
+          if (startTs === 0) startTs = ts
+          const t = Math.max(0, Math.min(1, (ts - startTs) / BG_CROSSFADE_MS))
+          const ease = t * t * (3 - 2 * t)
+          target.style.opacity = String(look.opacity * ease)
+          oldCanvas.style.opacity = String(startOpacity * (1 - ease))
+          if (t < 1) fadeRecord.raf = requestAnimationFrame(step)
+          else finishFade()
+        }
+        fadeRecord.raf = requestAnimationFrame(step)
+      } else {
+        target.style.opacity = String(look.opacity)
+        finishFade()
+      }
+      applyMotion()
+      return
+    }
     engine = next
     rendered = scene
     renderedResolved = state
@@ -480,7 +611,7 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     // pixels against the single-file build); host tint covers the page while
     // the scene chunk loads, so nothing is blank or transparent in between.
     if (!mounted) {
-      host.appendChild(canvas)
+      host.appendChild(currentCanvas)
       mounted = true
       applyHostTint()
     }
@@ -504,12 +635,21 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       : params
     const state = resolveSceneSpec(result.preset, stateParams)
     try {
-      const next = createEngineFor(result.preset, result.module, state)
+      const target = engine === null ? currentCanvas : (doc.createElement('canvas') as SceneCanvasLike)
+      if (target !== currentCanvas) {
+        target.style.position = 'absolute'
+        target.style.inset = '0'
+        target.style.width = '100%'
+        target.style.height = '100%'
+        target.style.display = 'block'
+        target.style.pointerEvents = 'none'
+      }
+      const next = createEngineFor(result.preset, result.module, state, target)
       if (disposed || token !== buildToken) {
         try { next.destroy() } catch { /* disposed mid-build */ }
         return
       }
-      installEngine(next, result.preset, state, result.fallback)
+      installEngine(next, result.preset, state, result.fallback, target)
       return
     } catch (error) {
       if (disposed || token !== buildToken) return
@@ -532,12 +672,21 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     const fallbackParams = options.resolveParams?.(fallback.preset) ?? params
     const fallbackState = resolveSceneSpec(fallback.preset, fallbackParams)
     try {
-      const next = createEngineFor(fallback.preset, fallback.module, fallbackState)
+      const target = engine === null ? currentCanvas : (doc.createElement('canvas') as SceneCanvasLike)
+      if (target !== currentCanvas) {
+        target.style.position = 'absolute'
+        target.style.inset = '0'
+        target.style.width = '100%'
+        target.style.height = '100%'
+        target.style.display = 'block'
+        target.style.pointerEvents = 'none'
+      }
+      const next = createEngineFor(fallback.preset, fallback.module, fallbackState, target)
       if (disposed || token !== buildToken) {
         try { next.destroy() } catch { /* disposed mid-build */ }
         return
       }
-      installEngine(next, fallback.preset, fallbackState, true)
+      installEngine(next, fallback.preset, fallbackState, true, target)
     } catch (error) {
       if (disposed || token !== buildToken) return
       options.onDiag?.(`scene create failed: ${fallback.preset} (${errorText(error)})`)
@@ -572,7 +721,11 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
     const mountedEngine = engine as SceneEngine | null
     try { mountedEngine?.destroy() } catch { /* already destroyed */ }
     engine = null
-    try { canvas.remove() } catch { /* canvas never attached */ }
+    options.win?.removeEventListener?.('blur', onWindowBlur)
+    options.win?.removeEventListener?.('focus', onWindowFocus)
+    motionQuery?.removeEventListener?.('change', onMotionPreference)
+    finishFade()
+    try { currentCanvas.remove() } catch { /* canvas never attached */ }
     try { host.style.background = '' } catch { /* host vanished */ }
     throw error
   }
@@ -593,7 +746,13 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         }
         applyHostTint()
         applyLook()
-        engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
+        const nextPalette = scenePalette(tint, dark, renderedResolved.strength)
+        const nextScale = lightAlphaScaleFor(rendered, dark)
+        engine?.setOptions({ palette: nextPalette, lightAlphaScale: nextScale })
+        if (fading !== null) {
+          try { fading.engine.setOptions({ palette: nextPalette, lightAlphaScale: nextScale }) } catch { /* old engine gone */ }
+          applyLook(fading.canvas)
+        }
       }
       engine?.resize()
       applyHostTint()
@@ -640,7 +799,42 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
         return
       }
       applyLook()
-      engine?.setOptions({ palette: scenePalette(tint, dark, renderedResolved.strength) })
+      const nextPalette = scenePalette(tint, dark, renderedResolved.strength)
+      const nextScale = lightAlphaScaleFor(rendered, dark)
+      engine?.setOptions({ palette: nextPalette, lightAlphaScale: nextScale })
+      if (fading !== null) {
+        try { fading.engine.setOptions({ palette: nextPalette, lightAlphaScale: nextScale }) } catch { /* old engine gone */ }
+        applyLook(fading.canvas)
+      }
+    },
+    crossfadeIn(onDone: () => void): void {
+      if (disposed || reducedMotion || typeof requestAnimationFrame !== 'function') {
+        onDone()
+        return
+      }
+      cancelEnterFade(true)
+      const target = currentCanvas
+      target.style.opacity = '0'
+      const record = { raf: 0, startTs: 0, onDone }
+      enterFade = record
+      const step = (ts: number): void => {
+        if (enterFade !== record) return
+        if (disposed) {
+          cancelEnterFade(true)
+          return
+        }
+        if (record.startTs === 0) record.startTs = ts
+        const t = Math.max(0, Math.min(1, (ts - record.startTs) / BG_CROSSFADE_MS))
+        const ease = t * t * (3 - 2 * t)
+        const look = sceneLook(SCENE_PRESETS[rendered], dark, renderedResolved.opacity)
+        target.style.opacity = String(look.opacity * ease)
+        if (t < 1) record.raf = requestAnimationFrame(step)
+        else {
+          enterFade = null
+          onDone()
+        }
+      }
+      record.raf = requestAnimationFrame(step)
     },
     veilBase(): string {
       return sceneVeilBase(SCENE_PRESETS[rendered], tint)
@@ -652,10 +846,15 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       if (disposed) return
       disposed = true
       buildToken++
+      options.win?.removeEventListener?.('blur', onWindowBlur)
+      options.win?.removeEventListener?.('focus', onWindowFocus)
+      motionQuery?.removeEventListener?.('change', onMotionPreference)
+      cancelEnterFade(true)
+      finishFade()
       try { engine?.destroy() } catch { /* already destroyed */ }
       engine = null
       host.style.background = ''
-      canvas.remove()
+      currentCanvas.remove()
     },
   }
 }

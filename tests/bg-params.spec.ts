@@ -26,8 +26,24 @@ import {
   tierPresets,
 } from '../src/client/bg-params.ts'
 import { DEFAULT_CONFIG, type CustomPluginConfig } from '../src/protocol.ts'
+import { SCENE_PRESETS, resolveSceneSpec } from '../src/client/bg-scene.ts'
 
 const cfg = (patch: Partial<CustomPluginConfig> = {}): CustomPluginConfig => ({ ...DEFAULT_CONFIG, ...patch })
+
+describe('density slider coverage', () => {
+  it('maps every 0.05 density step to a distinct column count on every ink preset', () => {
+    for (const preset of ['sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead'] as const) {
+      const spec = SCENE_PRESETS[preset]
+      let previous = -1
+      for (let value = spec.ranges.density.min; value <= spec.ranges.density.max + 1e-9; value += 0.05) {
+        const density = Math.round(value * 100) / 100
+        const columns = resolveSceneSpec(preset, { density }).columns
+        expect(columns, `${preset} density ${density}`).toBeGreaterThan(previous)
+        previous = columns
+      }
+    }
+  })
+})
 
 describe('panelParamKeys', () => {
   it('shows only the knobs each open-source renderer can honour', () => {
@@ -47,15 +63,15 @@ describe('panelParamKeys', () => {
 })
 
 describe('preset groups', () => {
-  it('groups the character tier into ink (8) and dark ambient (5)', () => {
-    const light = presetGroups('ascii', false)
-    expect(light.map((group) => group.id)).toEqual(['ink'])
-    expect(light.find((group) => group.id === 'ink')?.presets).toEqual([
-      'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
-    ])
-    const dark = presetGroups('ascii', true)
-    expect(dark.map((group) => group.id)).toEqual(['ink', 'ambient'])
-    expect(dark.find((group) => group.id === 'ambient')?.presets).toEqual(['koi', 'starlings', 'fireflies', 'city', 'servers'])
+  it('groups the character tier into ink (8) and ambient (5) in both themes', () => {
+    for (const dark of [false, true]) {
+      const groups = presetGroups('ascii', dark)
+      expect(groups.map((group) => group.id)).toEqual(['ink', 'ambient'])
+      expect(groups.find((group) => group.id === 'ink')?.presets).toEqual([
+        'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
+      ])
+      expect(groups.find((group) => group.id === 'ambient')?.presets).toEqual(['koi', 'starlings', 'fireflies', 'city', 'servers'])
+    }
   })
 
   it('returns one shader group and nothing when the tier is off', () => {

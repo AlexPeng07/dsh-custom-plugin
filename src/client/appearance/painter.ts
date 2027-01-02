@@ -14,7 +14,7 @@ import { ROOT_CLASS } from '../shared/root-classes.ts'
 import { BG_LAYER_ID, type BgFxVerdict } from '../bg-layer.ts'
 import { createBgRuntime } from '../bg-runtime.ts'
 import { disposeGlassDocument } from '../glass/glass-engine.ts'
-import { applyGlassDocument, applyGlassRootClasses, liquidUrlSupportedNow, planGlassAppearance } from '../glass/glass-apply.ts'
+import { applyGlassDocument, applyGlassRootClasses, liquidUrlSupportedNow, planGlassAppearance, type GlassAppearancePlan } from '../glass/glass-apply.ts'
 import { resolveGlassMode } from '../glass/glass-tokens.ts'
 import { unmountAmbient } from '../glass/ambient.ts'
 
@@ -59,12 +59,33 @@ export interface AppearancePainter {
   dispose(): void
 }
 
+/** Identity of the glass document work a repaint would install. The glass
+ * engine's host scan walks the 14×9 colour grid, so a background-only repaint
+ * (preset, slider, strength) must not re-run it when the material inputs are
+ * identical; DOM/geometry changes are still caught by its observers. */
+export function glassDocumentKey(plan: GlassAppearancePlan): string {
+  const fills = plan.engine.fills.map((fill) => `${fill.r},${fill.g},${fill.b},${fill.a}`).join(';')
+  return [
+    plan.glassOn ? 1 : 0,
+    plan.tokenKey,
+    plan.ambient.mount ? 1 : 0,
+    plan.ambient.base,
+    plan.ambient.dark ? 1 : 0,
+    plan.engine.liquid ? 1 : 0,
+    plan.engine.displacement ? 1 : 0,
+    plan.engine.dark ? 1 : 0,
+    plan.engine.hostSurfaces ? 1 : 0,
+    fills,
+  ].join('|')
+}
+
 export function createAppearancePainter(deps: AppearancePainterDeps): AppearancePainter {
   let tokenDisposer: (() => void) | null = null
   // Last token override identity actually installed (see appearanceTokenKey).
   // Left null after a dispose so the next repaint registers again.
   let lastTokenKey: string | null = null
   let lastTokenTheme: ThemeRuntime | undefined
+  let lastGlassDocKey: string | null = null
   // A page renderer that failed to append on the first paint (the shell can
   // still be settling) is retried a few times instead of staying absent until
   // the next slider tick — that gap is what read as "the effect sometimes
@@ -190,7 +211,11 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     // The ambient layer is what gives glass something to blur and refract while
     // no page renderer supplies texture of its own; it exists only while glass
     // is on, so turning glass off reverts the page completely.
-    if (d !== null) applyGlassDocument(d, glassPlan, [BG_LAYER_ID])
+    const glassDocKey = glassDocumentKey(glassPlan)
+    if (d !== null && glassDocKey !== lastGlassDocKey) {
+      applyGlassDocument(d, glassPlan, [BG_LAYER_ID])
+      lastGlassDocKey = glassDocKey
+    }
     const bgMounted = bgRuntime.sync(pageVerdict)
     let dyn = ''
     if (pageVerdict.mount && bgMounted) {
@@ -213,6 +238,7 @@ export function createAppearancePainter(deps: AppearancePainterDeps): Appearance
     }
     lastTokenKey = null
     lastTokenTheme = undefined
+    lastGlassDocKey = null
     const d = typeof document !== 'undefined' ? document : null
     if (d !== null) {
       try { disposeGlassDocument(d) } catch { /* best effort */ }
