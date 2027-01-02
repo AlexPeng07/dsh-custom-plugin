@@ -656,8 +656,12 @@ daily token usage.
     replaced; the only CSS transition left on the veil is the 180 ms opacity
     fade for the 避让正文 switch. The renderer wrappers no longer own a mask
     (`setFocus`/`buildFocusMask` are gone); `bg-focus.ts` no longer exists.
-- **2027-01-02 background visual polish + 0.14.6 preset trim (current source
-  of truth).** 0.14.6 removes nine presets (`jellyfish`, `robots`, `dog`,
+- **2027-01-02 background depth/motion detail polish (0.14.7) + 0.14.6 preset
+  trim (current source of truth).** 0.14.7 ships the light 夜色 variants,
+  three-layer light depth, 200 ms cross-fades with idle prewarm, shader
+  adaptive quality, the glass-scan skip and the rapid-click/edge-case fixes
+  described below; package version is 0.14.7. 0.14.6 removes nine presets
+  (`jellyfish`, `robots`, `dog`,
   `tang`, `rays`, `swirl`, `metaballs`, `voronoi`, `spiral`) and renames the
   kept character presets by display name only (ids unchanged):
   `reef` 潮纹, `night` 浮星, `turtle` 涟漪, `manta` 暗流, `dolphin` 涌浪,

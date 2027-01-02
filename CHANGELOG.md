@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased — 2027-01-02
+## 0.14.7 — 2027-01-02
 
 #### 背景动效：浅色夜色、三层景深、切换淡入与光影自适应
 
