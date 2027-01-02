@@ -1,5 +1,5 @@
 /**
- * Thirteen distinct monochrome glyph simulations for the character tier.
+ * Twelve distinct monochrome glyph simulations for the character tier.
  *
  * Each preset owns a different algorithm and visual language; none is another
  * preset with different parameters:
@@ -11,7 +11,6 @@
  *  - dolphin     travelling swell contour lines
  *  - seahorse    swaying vertical kelp ribbons
  *  - hammerhead  breathing dot lattice
- *  - tang        flowing ribbon school
  *  - koi         orbiting Lissajous trails (dark only)
  *  - starlings   boids murmuration (dark only)
  *  - fireflies   wandering pulse field (dark only)
@@ -333,33 +332,7 @@ function hammerheadWorld(): GlyphWorld {
   }
 }
 
-// ── 8. tang: flowing ribbon school ───────────────────────────────────────────
-function tangWorld(): GlyphWorld {
-  return {
-    rate: 0.7,
-    draw(f: GlyphFrame): void {
-      const { cols, rows, time } = f
-      const center = 0.5 + 0.12 * Math.sin(time * 0.17) + 0.05 * Math.sin(time * 0.29 + 1)
-      const count = Math.min(220, Math.max(120, Math.round(cols * 1.2)))
-      for (let i = 0; i < count; i++) {
-        const u = (i / count + time * 0.016) % 1
-        const fade = edgeFade(u, 0.08)
-        if (fade <= 0.02) continue
-        const xNorm = 0.02 + u * 0.96
-        const yNorm = center
-          + 0.1 * Math.sin(u * TAU * 2 + time * 0.45)
-          + 0.032 * Math.sin(u * TAU * 5 - time * 0.28)
-          + 0.018 * Math.sin(i * 1.3)
-        const slope = 0.1 * TAU * 2 * Math.cos(u * TAU * 2 + time * 0.45) / 0.96
-          + 0.032 * TAU * 5 * Math.cos(u * TAU * 5 - time * 0.28) / 0.96
-        const glyph = slope > 0.5 ? '\\' : slope < -0.5 ? '/' : '>'
-        f.put(Math.floor(xNorm * cols), Math.floor(yNorm * rows), glyph, Math.round(2.4 + fade * 1.6))
-      }
-    },
-  }
-}
-
-// ── 9. koi: orbiting Lissajous trails (dark only) ────────────────────────────
+// ── 8. koi: orbiting Lissajous trails (dark only) ────────────────────────────
 interface Koi { cx: number; cy: number; rx: number; ry: number; speed: number; phase: number; wobble: number }
 
 function koiWorld(): GlyphWorld {
@@ -401,7 +374,7 @@ function koiWorld(): GlyphWorld {
   }
 }
 
-// ── 10. starlings: boids murmuration (dark only) ─────────────────────────────
+// ── 9. starlings: boids murmuration (dark only) ─────────────────────────────
 interface Bird { x: number; y: number; vx: number; vy: number }
 
 function starlingsWorld(): GlyphWorld {
@@ -472,7 +445,7 @@ function starlingsWorld(): GlyphWorld {
   }
 }
 
-// ── 11. fireflies: wandering pulse field (dark only) ─────────────────────────
+// ── 10. fireflies: wandering pulse field (dark only) ─────────────────────────
 interface Fly { x: number; y: number; phase: number; rate: number; radius: number }
 
 function firefliesWorld(): GlyphWorld {
@@ -510,7 +483,7 @@ function firefliesWorld(): GlyphWorld {
   }
 }
 
-// ── 12. city: skyline outline with slow window lights (dark only) ────────────
+// ── 11. city: skyline outline with slow window lights (dark only) ────────────
 interface Building { x: number; width: number; height: number; windows: Array<{ dx: number; dy: number; phase: number; speed: number }> }
 
 function cityWorld(): GlyphWorld {
@@ -559,7 +532,7 @@ function cityWorld(): GlyphWorld {
   }
 }
 
-// ── 13. servers: rack rails with sequential indicator pulses (dark only) ─────
+// ── 12. servers: rack rails with sequential indicator pulses (dark only) ─────
 function serversWorld(): GlyphWorld {
   return {
     rate: 0.45,
@@ -595,7 +568,6 @@ const WORLDS: Record<GlyphPresetId, () => GlyphWorld> = {
   dolphin: dolphinWorld,
   seahorse: seahorseWorld,
   hammerhead: hammerheadWorld,
-  tang: tangWorld,
   koi: koiWorld,
   starlings: starlingsWorld,
   fireflies: firefliesWorld,

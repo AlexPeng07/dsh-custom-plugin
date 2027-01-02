@@ -1,7 +1,7 @@
 /**
  * Shared canvas runtime for the monochrome glyph scenes.
  *
- * The eight former lagoon paintings and the five dark ambient scenes used to
+ * The seven former lagoon ids and the five dark ambient scenes used to
  * delegate to `ascii-things`' shared `createLagoon` / ambient renderers, which
  * are full-colour and (for the ambient set) paint a hard-coded dark backdrop.
  * This runtime draws them instead as palette-driven ink scenes: an opaque
@@ -25,7 +25,7 @@ function clamp(value: number, min: number, max: number): number {
 
 /** The monochrome glyph simulations owned by this runtime. */
 export type GlyphPresetId =
-  | 'reef' | 'night' | 'turtle' | 'manta' | 'dolphin' | 'seahorse' | 'hammerhead' | 'tang'
+  | 'reef' | 'night' | 'turtle' | 'manta' | 'dolphin' | 'seahorse' | 'hammerhead'
   | 'koi' | 'starlings' | 'fireflies' | 'city' | 'servers'
 
 /** Frame state handed to a world. Positions are grid cells, `time` is seconds

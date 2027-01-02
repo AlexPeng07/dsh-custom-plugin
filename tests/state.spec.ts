@@ -119,7 +119,7 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({}).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 'sharks' }).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 'reef' }).bgFxPreset).toBe('reef')
-    for (const preset of ['jellyfish', 'robots', 'dog', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies', 'city', 'servers']) {
+    for (const preset of ['night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'koi', 'starlings', 'fireflies', 'city', 'servers']) {
       expect(normalizeCfg({ bgFxPreset: preset }).bgFxPreset).toBe(preset)
     }
     // Retired or foreign ids degrade to the default instead of mounting an
@@ -127,6 +127,11 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ bgFxPreset: 'clouds' }).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 'whale' }).bgFxPreset).toBe('sharks')
     expect(normalizeCfg({ bgFxPreset: 3 }).bgFxPreset).toBe('sharks')
+    // Presets removed in 0.14.6 safely fall back to the default sharks.
+    for (const removed of ['jellyfish', 'robots', 'dog', 'tang']) {
+      expect(normalizeCfg({ bgFx: 'ascii', bgFxPreset: removed }).bgFxPreset, removed).toBe('sharks')
+      expect(normalizeCfg({ bgAsciiPreset: removed }).bgAsciiPreset, removed).toBe('sharks')
+    }
   })
 
   it('resets the flat preset into the active tier namespace', () => {
@@ -134,10 +139,12 @@ describe('normalizeCfg', () => {
     expect(normalizeCfg({ bgFx: 'shader' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'grain' }).bgFxPreset).toBe('grain')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'warp' }).bgFxPreset).toBe('warp')
-    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'metaballs' }).bgFxPreset).toBe('metaballs')
-    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'voronoi' }).bgFxPreset).toBe('voronoi')
-    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'spiral' }).bgFxPreset).toBe('spiral')
+    expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'dither' }).bgFxPreset).toBe('dither')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'neuro' }).bgFxPreset).toBe('neuro')
+    for (const removed of ['rays', 'swirl', 'metaballs', 'voronoi', 'spiral']) {
+      expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: removed }).bgFxPreset, removed).toBe('mesh')
+      expect(normalizeCfg({ bgShaderPreset: removed }).bgShaderPreset, removed).toBe('mesh')
+    }
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'flow' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'liquid' }).bgFxPreset).toBe('mesh')
     expect(normalizeCfg({ bgFx: 'shader', bgFxPreset: 'clouds' }).bgFxPreset).toBe('mesh')

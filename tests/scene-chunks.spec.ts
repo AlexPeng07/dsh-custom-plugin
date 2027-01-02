@@ -50,7 +50,7 @@ describe('scene chunk manifest and registration', () => {
     for (const id of Object.keys(SCENE_PRESETS) as (keyof typeof SCENE_PRESETS)[]) {
       expect(sceneChunkFile(id)).toBe(`./client.${id}.js`)
       expect(SCENE_CHUNK_DEPS[id][0]).toBe(SCENE_SHARED_CHUNKS.core)
-      if (['sharks', 'jellyfish', 'robots', 'dog'].includes(id)) {
+      if (id === 'sharks') {
         expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core])
       } else {
         expect(SCENE_CHUNK_DEPS[id]).toEqual([SCENE_SHARED_CHUNKS.core, SCENE_SHARED_CHUNKS.glyph])
@@ -280,6 +280,7 @@ describe('scene module loader', () => {
     const split = verifyPackShape([
       'package/lib/client.js',
       'package/lib/client.scene-core.js',
+      'package/lib/client.scene-glyph.js',
       ...sceneChunks,
     ], false)
     expect(split.ok).toBe(true)
@@ -448,7 +449,7 @@ describe('scene backdrop chunk fallback', () => {
     handle.destroy()
   })
 
-  it('never acquires a context on the scene canvas before the engine does (all 17 scenes)', async () => {
+  it('never acquires a context on the scene canvas before the engine does (all 13 scenes)', async () => {
     for (const id of Object.keys(SCENE_PRESETS) as ScenePreset[]) {
       const calls: Array<{ type: string; attrs?: unknown }> = []
       let created = 0
@@ -475,9 +476,9 @@ describe('scene backdrop chunk fallback', () => {
       const module: SceneModule = {
         create() {
           expect(calls, id).toHaveLength(0)
-          // Every character preset is now a 2D ink rendering; the four
-          // ascii-things scenes and the glyph runtime all request an opaque
-          // canvas so multiply/screen composites cleanly.
+          // Every character preset is a 2D ink rendering; the ascii-things
+          // scene and the glyph runtime both request an opaque canvas so
+          // multiply/screen composites cleanly.
           realCanvas.getContext('2d', { alpha: false })
           return { resize() {}, setOptions() {}, pause() {}, resume() {}, destroy() {} }
         },

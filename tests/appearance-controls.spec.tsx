@@ -133,10 +133,12 @@ describe('AppearanceControls: background tier, presets and parameters', () => {
     const inkGroup = view.querySelector('[role="group"][aria-label="背景动效预设 · 墨色"]')!
     const current = buttonByText(inkGroup, '鲨群')
     expect(current.getAttribute('aria-pressed')).toBe('true')
-    const jellyfish = buttonByText(inkGroup, '水母')
-    expect(jellyfish.getAttribute('aria-pressed')).toBe('false')
-    jellyfish.click()
-    expect(p.onPreset).toHaveBeenLastCalledWith('jellyfish')
+    const tide = buttonByText(inkGroup, '潮纹')
+    expect(tide.getAttribute('aria-pressed')).toBe('false')
+    tide.click()
+    expect(p.onPreset).toHaveBeenLastCalledWith('reef')
+    expect(inkGroup.textContent).not.toContain('水母')
+    expect(inkGroup.textContent).not.toContain('鱼群')
 
     const strengthGroup = view.querySelector('[role="group"][aria-label="背景墨色强度"]')!
     expect(buttonByText(strengthGroup, '标准').getAttribute('aria-pressed')).toBe('true')

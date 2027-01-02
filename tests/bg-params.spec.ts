@@ -47,12 +47,11 @@ describe('panelParamKeys', () => {
 })
 
 describe('preset groups', () => {
-  it('groups the character tier into ink (12) and dark ambient (5)', () => {
+  it('groups the character tier into ink (8) and dark ambient (5)', () => {
     const light = presetGroups('ascii', false)
     expect(light.map((group) => group.id)).toEqual(['ink'])
     expect(light.find((group) => group.id === 'ink')?.presets).toEqual([
-      'sharks', 'jellyfish', 'robots', 'dog',
-      'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+      'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
     ])
     const dark = presetGroups('ascii', true)
     expect(dark.map((group) => group.id)).toEqual(['ink', 'ambient'])
@@ -61,7 +60,7 @@ describe('preset groups', () => {
 
   it('returns one shader group and nothing when the tier is off', () => {
     expect(presetGroups('shader', false)).toEqual([{ id: 'shader', label: '光影', presets: [...tierPresets('shader')] }])
-    expect(presetGroups('shader', false)[0].presets).toHaveLength(11)
+    expect(presetGroups('shader', false)[0].presets).toHaveLength(6)
     expect(presetGroups('none', true)).toEqual([])
   })
 
@@ -90,9 +89,20 @@ describe('tier / preset resolution', () => {
     expect(presetForTier('none', 'reef')).toBe('reef')
   })
 
+  it('falls back to sharks for removed character presets and to mesh for removed shader styles', () => {
+    for (const id of ['jellyfish', 'robots', 'dog', 'tang']) {
+      expect(presetForTier('ascii', id), id).toBe('sharks')
+    }
+    for (const id of ['rays', 'swirl', 'metaballs', 'voronoi', 'spiral']) {
+      expect(presetForTier('shader', id), id).toBe('mesh')
+    }
+    expect(paramDefault('ascii', 'jellyfish' as never, 'opacity')).toBe(0.36)
+    expect(paramRange('ascii', 'jellyfish' as never, 'density')).toEqual({ min: 0.3, max: 1.0 })
+  })
+
   it('lists the presets the panel renders', () => {
-    expect(tierPresets('ascii')).toHaveLength(17)
-    expect(tierPresets('shader')).toEqual(['mesh', 'smoke', 'rays', 'dither', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi', 'spiral', 'neuro'])
+    expect(tierPresets('ascii')).toHaveLength(13)
+    expect(tierPresets('shader')).toEqual(['mesh', 'smoke', 'dither', 'grain', 'warp', 'neuro'])
     expect(tierPresets('none')).toEqual([])
   })
 })
@@ -125,8 +135,8 @@ describe('param ranges and defaults', () => {
   })
 
   it('returns the authored defaults', () => {
-    expect(paramDefault('ascii', 'jellyfish', 'density')).toBe(0.65)
-    expect(paramDefault('ascii', 'jellyfish', 'opacity')).toBe(0.36)
+    expect(paramDefault('ascii', 'sharks', 'density')).toBe(0.65)
+    expect(paramDefault('ascii', 'sharks', 'opacity')).toBe(0.36)
     expect(paramDefault('shader', 'smoke', 'intensity')).toBe(0.5)
     expect(paramDefault('none', 'sharks', 'density')).toBe(0)
   })
@@ -241,6 +251,6 @@ describe('activePresetForTier', () => {
 
   it('keeps a valid active preset for the mounted tier and falls back to its memory', () => {
     expect(activePresetForTier(cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgAsciiPreset: 'sharks' }), 'ascii')).toBe('reef')
-    expect(activePresetForTier(cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgAsciiPreset: 'jellyfish', bgShaderPreset: 'smoke' }), 'shader')).toBe('smoke')
+    expect(activePresetForTier(cfg({ bgFx: 'ascii', bgFxPreset: 'reef', bgAsciiPreset: 'night', bgShaderPreset: 'smoke' }), 'shader')).toBe('smoke')
   })
 })

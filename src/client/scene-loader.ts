@@ -48,9 +48,9 @@ export interface SceneModuleLoaderOptions {
 }
 
 /** Shared chunks emitted beside `lib/client.js`. `scene-core` carries the
- * ascii-things runtime used by the four ink scenes and the deterministic
+ * ascii-things runtime used by the ink scene and the deterministic
  * hash/current helpers; `scene-glyph` carries the monochrome glyph runtime and
- * the thirteen distinct simulations. */
+ * the twelve distinct simulations. */
 export const SCENE_SHARED_CHUNKS = {
   core: './client.scene-core.js',
   glyph: './client.scene-glyph.js',
@@ -69,9 +69,6 @@ const GLYPH = SCENE_SHARED_CHUNKS.glyph
  * synchronously, so they must be registered first on hosts without `deps`. */
 export const SCENE_CHUNK_DEPS: Readonly<Record<ScenePreset, readonly string[]>> = {
   sharks: [CORE],
-  jellyfish: [CORE],
-  robots: [CORE],
-  dog: [CORE],
   reef: [CORE, GLYPH],
   night: [CORE, GLYPH],
   turtle: [CORE, GLYPH],
@@ -79,7 +76,6 @@ export const SCENE_CHUNK_DEPS: Readonly<Record<ScenePreset, readonly string[]>> 
   dolphin: [CORE, GLYPH],
   seahorse: [CORE, GLYPH],
   hammerhead: [CORE, GLYPH],
-  tang: [CORE, GLYPH],
   koi: [CORE, GLYPH],
   starlings: [CORE, GLYPH],
   fireflies: [CORE, GLYPH],
@@ -120,7 +116,7 @@ export async function preloadSceneChunks(preset: ScenePreset): Promise<void> {
 
 const importedSceneModules = new Map<ScenePreset, Promise<SceneModule>>()
 
-/** Dynamic imports of the 17 scene chunks. Rolldown turns each branch into a
+/** Dynamic imports of the 13 scene chunks. Rolldown turns each branch into a
  * `client.<name>.js` chunk in the split build; the single-file build inlines
  * them into `client.js`. The promise is cached at module scope so a prefetch
  * performed during boot is reused by the later backdrop build (host
@@ -139,9 +135,6 @@ export function importSceneModule(preset: ScenePreset): Promise<SceneModule> {
 function importSceneModuleUncached(preset: ScenePreset): Promise<SceneModule> {
   switch (preset) {
     case 'sharks': return import('./scenes/sharks.ts')
-    case 'jellyfish': return import('./scenes/jellyfish.ts')
-    case 'robots': return import('./scenes/robots.ts')
-    case 'dog': return import('./scenes/dog.ts')
     case 'reef': return import('./scenes/reef.ts')
     case 'night': return import('./scenes/night.ts')
     case 'turtle': return import('./scenes/turtle.ts')
@@ -149,7 +142,6 @@ function importSceneModuleUncached(preset: ScenePreset): Promise<SceneModule> {
     case 'dolphin': return import('./scenes/dolphin.ts')
     case 'seahorse': return import('./scenes/seahorse.ts')
     case 'hammerhead': return import('./scenes/hammerhead.ts')
-    case 'tang': return import('./scenes/tang.ts')
     case 'koi': return import('./scenes/koi.ts')
     case 'starlings': return import('./scenes/starlings.ts')
     case 'fireflies': return import('./scenes/fireflies.ts')

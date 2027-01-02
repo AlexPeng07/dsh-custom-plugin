@@ -21,10 +21,10 @@ import {
 import { inkFor } from '../src/client/palette.ts'
 
 const GLYPH_SCENES = [
-  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead', 'tang',
+  'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
   'koi', 'starlings', 'fireflies', 'city', 'servers',
 ] as const
-const ASCII_INK_SCENES = ['sharks', 'jellyfish', 'robots', 'dog'] as const
+const ASCII_INK_SCENES = ['sharks'] as const
 
 describe('scene preset registry', () => {
   it('keeps protocol ids and renderer specs in sync', () => {
@@ -36,15 +36,17 @@ describe('scene preset registry', () => {
     expect(resolveScenePreset('reef')).toBe('reef')
     expect(resolveScenePreset('turtle')).toBe('turtle')
     expect(resolveScenePreset('koi')).toBe('koi')
-    expect(resolveScenePreset('robots')).toBe('robots')
-    expect(resolveScenePreset('dog')).toBe('dog')
+    expect(resolveScenePreset('jellyfish')).toBe('sharks')
+    expect(resolveScenePreset('robots')).toBe('sharks')
+    expect(resolveScenePreset('dog')).toBe('sharks')
+    expect(resolveScenePreset('tang')).toBe('sharks')
     expect(resolveScenePreset('ocean')).toBe('sharks')
     expect(resolveScenePreset(undefined)).toBe('sharks')
   })
 
-  it('ships 17 monochrome scenes: 12 ink, 5 dark-only ambient', () => {
+  it('ships 13 monochrome scenes: 8 ink, 5 dark-only ambient', () => {
     const kinds = Object.values(SCENE_PRESETS).map((spec) => spec.kind)
-    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(12)
+    expect(kinds.filter((kind) => kind === 'ink')).toHaveLength(8)
     expect(kinds.filter((kind) => kind === 'ambient')).toHaveLength(5)
     for (const id of GLYPH_SCENES) expect(SCENE_PRESETS[id].kind, id).toBeDefined()
     for (const id of ['koi', 'starlings', 'fireflies', 'city', 'servers'] as const) {
@@ -106,7 +108,7 @@ describe('resolveSceneSpec', () => {
   })
 
   it('keeps the authored defaults for the ink and ambient families', () => {
-    expect(resolveSceneSpec('jellyfish', {}).opacity).toBe(0.36)
+    expect(resolveSceneSpec('sharks', {}).opacity).toBe(0.36)
     const reef = resolveSceneSpec('reef', {})
     expect(reef.speed).toBe(0.5)
     expect(reef.opacity).toBe(0.36)

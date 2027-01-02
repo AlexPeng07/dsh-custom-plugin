@@ -1,5 +1,5 @@
 /**
- * Live canary probes for the seventeen scene chunks and three shared chunks
+ * Live canary probes for the thirteen scene chunks and two shared chunks
  * emitted beside `lib/client.js`.
  *
  * The route probe derives the entry rev from the boot graph URL and fetches
@@ -24,9 +24,8 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 export const SCENE_CHUNK_NAMES = [
-  'sharks', 'jellyfish', 'robots', 'dog', 'reef', 'night', 'turtle', 'manta',
-  'dolphin', 'seahorse', 'hammerhead', 'tang', 'koi', 'starlings', 'fireflies',
-  'city', 'servers',
+  'sharks', 'reef', 'night', 'turtle', 'manta', 'dolphin', 'seahorse', 'hammerhead',
+  'koi', 'starlings', 'fireflies', 'city', 'servers',
 ]
 
 export const SHARED_CHUNK_NAMES = ['scene-core', 'scene-glyph']

@@ -28,9 +28,9 @@ import { scenePresetForTheme, type ScenePreset } from '../bg-scene.ts'
 import { Button, Segmented, Switch, cx } from './primitives.tsx'
 
 const PRESET_LABELS: Record<string, string> = {
-  sharks: '鲨群', jellyfish: '水母', robots: '机械', dog: '机器狗', reef: '礁湖', night: '夜礁', turtle: '海龟', manta: '蝠鲼', dolphin: '海豚', seahorse: '海马', hammerhead: '双髻鲨', tang: '鱼群',
-  koi: '锦鲤池', starlings: '椋鸟群', fireflies: '萤火虫', city: '城市夜景', servers: '机房',
-  mesh: '流云', smoke: '烟岚', rays: '光线', dither: '网点', grain: '颗粒', warp: '流纹', swirl: '漩涡', metaballs: '熔滴', voronoi: '晶格', spiral: '螺旋', neuro: '游丝',
+  sharks: '鲨群', reef: '潮纹', night: '浮星', turtle: '涟漪', manta: '暗流', dolphin: '涌浪', seahorse: '水草', hammerhead: '点阵',
+  koi: '游痕', starlings: '群飞', fireflies: '流萤', city: '夜城', servers: '机柜',
+  mesh: '流云', smoke: '烟岚', dither: '网点', grain: '颗粒', warp: '流纹', neuro: '游丝',
 }
 
 const WEATHER_OPTIONS = [
@@ -48,9 +48,6 @@ const TIER_OPTIONS = [
 
 const INTERACTION_HINTS: Record<string, string> = {
   sharks: '开源场景：一缸鲨鱼与鱼群在页面边缘巡游。正文所在的阅读列会自动变淡，四周保持完整画面。',
-  jellyfish: '开源场景：水母成群上浮，伞盖一开一合，触手随水飘动。',
-  robots: '开源场景：工厂地面上的机器人巡游、扫描、搬运货物，电量低时回充电桩。',
-  dog: '开源场景：机器狗在测试场里小跑、嗅探、坐下，偶尔追着球跑动。',
   reef: '单色字符场景：四组缓慢漂移的水波干涉，形成若隐若现的浅滩光纹。',
   night: '单色字符场景：稀疏星点缓慢上浮，明暗柔和变化，像夜里的微光。',
   turtle: '单色字符场景：几圈同心涟漪从水面缓缓扩散、淡出。',
@@ -58,7 +55,6 @@ const INTERACTION_HINTS: Record<string, string> = {
   dolphin: '单色字符场景：数条起伏的涌浪等高线横向缓缓推进。',
   seahorse: '单色字符场景：几束竖直水草从底部向上轻轻摇摆。',
   hammerhead: '单色字符场景：规则点阵随呼吸般的行波缓慢明暗变化。',
-  tang: '单色字符场景：一条由小鱼组成的带状鱼群横向流动。',
   koi: '单色字符场景：深色池塘里几尾锦鲤沿轨道缓缓游弋，留下渐淡的水痕，适合深色主题。',
   starlings: '单色字符场景：暮色里的小群飞鸟随队形缓缓聚散，适合深色主题。',
   fireflies: '单色字符场景：夜色草地上的微光缓缓游走、明灭，适合深色主题。',
@@ -66,14 +62,9 @@ const INTERACTION_HINTS: Record<string, string> = {
   servers: '单色字符场景：机柜轮廓与依次呼吸的指示灯，适合深色主题。',
   mesh: '单色墨晕在底色上缓慢流动，颜色跟随当前色板与墨色强度。',
   smoke: '一团烟雾在整页缓慢旋绕，边缘被正文区域压淡。',
-  rays: '光线从页面中心缓缓放射，像清晨的窗光。',
   dither: '网点抖动纹理，像印刷品一样铺满整页；强度控制网点大小。',
   grain: '带颗粒的渐变，缓慢流动，强度控制颗粒与形变。',
   warp: '噪声扭曲的大理石纹，颜色随色板流动。',
-  swirl: '颜色带状旋转，形成缓慢的漩涡。',
-  metaballs: '几团柔软的墨滴缓慢靠近、融合又分开，强度控制数量与体积。',
-  voronoi: '细胞状的晶格缓慢变形，边界保持柔和，强度控制缝隙与内阴影。',
-  spiral: '一条细线从中心缓缓旋开，形成克制的螺旋；强度控制线宽与扭曲。',
   neuro: '发光的游丝在暗处交织成网状，交叉点最亮。',
 }
 

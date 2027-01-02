@@ -5,13 +5,10 @@
  * scene from `ascii-things` (MIT, https://github.com/chuma-beep/ascii-things).
  * Two families share this wrapper:
  *
- *  - `ink` scenes (sharks, jellyfish) accept a palette, so they are rendered in
+ *  - `ink` scenes (sharks) accept a palette, so they are rendered in
  *    the theme's own ink: a white canvas composited with `multiply` on light,
  *    a black one with `screen` on dark. The page tint never moves — only the
  *    glyphs darken/lighten it.
- *  - `lagoon` scenes are full-canvas paintings with their own authored colours
- *    (reef/night/turtle/manta/…). They cannot be re-paletted, so the wrapper
- *    keeps them at the preset's own opacity over the page tint.
  *
  * The calm zone is a separate tinted veil over the shell's centre column
  * (`bg-layer.ts`), not a canvas mask: the renderer does not know where the
@@ -64,9 +61,8 @@ export interface SceneSpec {
   readonly density: number
   readonly speed: number
   readonly opacity: number
-  /** Backing-store pixel-ratio cap: full 2× for the four ascii-things ink
-   * scenes, 1.5× for the per-glyph simulations where the extra pixels buy
-   * little. */
+  /** Backing-store pixel-ratio cap: full 2× for the ascii-things ink scene,
+   * 1.5× for the per-glyph simulations where the extra pixels buy little. */
   readonly maxDpr: number
   /** Dark-only scenes fall back to `sharks` in light mode. */
   readonly theme?: 'dark'
@@ -80,30 +76,15 @@ export interface SceneSpec {
 export const BG_OPACITY_DEFAULT = 0.36
 
 /** The shipped scene list. `sharks` keeps its ascii-things simulation and
- * style, only scaled by the unified concentration; `jellyfish`, `robots` and
- * `dog` remain ascii-things ink scenes; the eight former lagoon ids and five
- * dark ambient ids are monochrome glyph simulations with distinct algorithms
- * (`scenes/glyph-worlds.ts`). */
+ * style, only scaled by the unified concentration; the seven former lagoon ids
+ * and five dark ambient ids are monochrome glyph simulations with distinct
+ * algorithms (`scenes/glyph-worlds.ts`). */
 export const SCENE_PRESETS: Record<ScenePreset, SceneSpec> = {
   // Palette-driven ink scenes (ascii-things, MIT). Sharks read best as a page
   // background in the browser harness (1280×822, multiply blend, calm zone on).
   sharks: {
     kind: 'ink', columns: 150, density: 0.65, speed: 0.9, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
     ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.2, max: 1.6 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  jellyfish: {
-    kind: 'ink', columns: 140, density: 0.65, speed: 0.9, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.1, max: 1.7 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  // Mechanical ink scenes share the CellGrid renderer: the palette paints the
-  // floor and the glyphs, so they follow the page tint like the shark tank.
-  robots: {
-    kind: 'ink', columns: 150, density: 0.65, speed: 0.55, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.05, max: 1.05 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  dog: {
-    kind: 'ink', columns: 150, density: 0.65, speed: 0.6, opacity: BG_OPACITY_DEFAULT, maxDpr: 2,
-    ranges: { density: { min: 0.3, max: 1.0 }, speed: { min: 0.1, max: 1.1 }, opacity: { min: 0.06, max: 0.66 } },
   },
   // Monochrome glyph simulations (each a distinct algorithm in glyph-worlds).
   reef: {
@@ -131,10 +112,6 @@ export const SCENE_PRESETS: Record<ScenePreset, SceneSpec> = {
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
   hammerhead: {
-    kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
-    ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  tang: {
     kind: 'ink', columns: 100, density: 0.5, speed: 0.5, opacity: BG_OPACITY_DEFAULT, maxDpr: 1.5,
     ranges: { density: { min: 0.2, max: 0.8 }, speed: { min: 0, max: 1.0 }, opacity: { min: 0.06, max: 0.66 } },
   },
@@ -473,13 +450,10 @@ export function createSceneBackdrop(options: SceneBackdropOptions): SceneBackdro
       fontFamily: SCENE_FONT_FAMILY,
     }
     const palette = scenePalette(tint, dark, state.strength)
-    // The four ascii-things ink scenes keep their own option sets; every other
+    // The ascii-things ink scene keeps its own density option; every other
     // preset (the monochrome glyph simulations) takes the shared palette and
     // grid directly.
     if (scene === 'sharks') return { ...common, density: 1.2, palette }
-    if (scene === 'jellyfish') return { ...common, palette }
-    if (scene === 'robots') return { ...common, count: 12, scale: 1.25, palette }
-    if (scene === 'dog') return { ...common, count: 2, palette }
     return { ...common, palette }
   }
 

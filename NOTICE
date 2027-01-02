@@ -1,9 +1,9 @@
 dsh-custom-plugin
 =================
 
-The four palette-driven ink scenes (`sharks`, `jellyfish`, `robots`, `dog`) and
-the deterministic hash/current helpers (`hash3`, `current`) reused by the
-monochrome glyph simulations are provided by `ascii-things`
+The palette-driven ink scene (`sharks`) and the deterministic hash/current
+helpers (`hash3`, `current`) reused by the monochrome glyph simulations are
+provided by `ascii-things`
 (https://github.com/chuma-beep/ascii-things), bundled unmodified:
 
     MIT License
@@ -45,7 +45,7 @@ verbatim:
     Powered by Paper Shaders:
     https://shaders.paper.design
 
-The thirteen monochrome glyph simulations in
+The twelve monochrome glyph simulations in
 `src/client/scenes/glyph-worlds.ts` are original implementations written for
 this package, sharing the `glyph-runtime.ts` canvas/lifecycle layer. They use
 `ascii-things/rendering` (MIT, above) for deterministic hashing and the
@@ -62,8 +62,7 @@ techniques with no third-party source vendored and no new dependency:
   used by `ascii-things`' MIT `starlings` scene.
 - `turtle`: expanding concentric ripple wavefronts; `dolphin`: travelling
   sinusoidal swell contours; `seahorse`: layered sine-chain kelp ribbons;
-  `hammerhead`: breathing dot lattice; `tang`: parametric ribbon school;
-  `night`: drifting twinkling starfield; `koi`: orbiting Lissajous trails;
+  `hammerhead`: breathing dot lattice; `night`: drifting twinkling starfield; `koi`: orbiting Lissajous trails;
   `fireflies`: wandering noise-driven pulse field; `city`: procedural skyline
   with slow window lights; `servers`: rack rails with sequential indicator
   pulses. These are original implementations of standard procedural-graphics

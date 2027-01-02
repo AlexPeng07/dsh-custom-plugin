@@ -646,10 +646,16 @@ daily token usage.
     replaced; the only CSS transition left on the veil is the 180 ms opacity
     fade for the 避让正文 switch. The renderer wrappers no longer own a mask
     (`setFocus`/`buildFocusMask` are gone); `bg-focus.ts` no longer exists.
-- **2027-01-02 background visual polish (current source of truth).** User
-  feedback: sharks was acceptable, the other presets were not, concentration
-  was too high, and every background slider default should sit at the range
-  midpoint. The result:
+- **2027-01-02 background visual polish + 0.14.6 preset trim (current source
+  of truth).** 0.14.6 removes nine presets (`jellyfish`, `robots`, `dog`,
+  `tang`, `rays`, `swirl`, `metaballs`, `voronoi`, `spiral`) and renames the
+  kept character presets by display name only (ids unchanged):
+  `reef` 潮纹, `night` 浮星, `turtle` 涟漪, `manta` 暗流, `dolphin` 涌浪,
+  `seahorse` 水草, `hammerhead` 点阵, `koi` 游痕, `starlings` 群飞,
+  `fireflies` 流萤, `city` 夜城, `servers` 机柜; `sharks` stays 鲨群.
+  Deleted character ids fall back to `sharks`; deleted shader styles fall back
+  to `mesh`; both are pinned in `tests/state.spec.ts`. The result of the
+  preceding visual polish:
   - **Unified monochrome ink.** Both tiers now share one ink rule: ink is
     derived from the surface lightness at a fixed per-theme ΔL
     (`LIGHT_INK_DELTA = -0.70`, `DARK_INK_DELTA = +0.48` in `palette.ts`;
@@ -658,58 +664,54 @@ daily token usage.
     full-colour lagoon paintings and their sampled `veilBase` / exposure /
     `DARK_AMBIENT_BOOST` machinery are gone; `scenePalette` uses dark alpha
     scale 1 and the shader palette uses only tint→ink mixes.
-  - **Character tier (17 presets, 12 ink + 5 dark-only ambient).** `sharks`,
-    `jellyfish`, `robots` and `dog` keep their `ascii-things` (MIT) ink
-    simulations; `sharks` keeps its columns/speed/density style and only drops
-    with the unified concentration. The eight former lagoon ids
-    (`reef`, `night`, `turtle`, `manta`, `dolphin`, `seahorse`, `hammerhead`,
-    `tang`) and five night ids (`koi`, `starlings`, `fireflies`, `city`,
-    `servers`) are now thirteen distinct monochrome glyph simulations in
+  - **Character tier (13 presets, 8 ink + 5 dark-only ambient).** `sharks`
+    keeps its `ascii-things` (MIT) ink simulation, columns/speed/density style
+    and only drops with the unified concentration. The seven former lagoon ids
+    (`reef`, `night`, `turtle`, `manta`, `dolphin`, `seahorse`, `hammerhead`)
+    and five night ids (`koi`, `starlings`, `fireflies`, `city`, `servers`)
+    are twelve distinct monochrome glyph simulations in
     `src/client/scenes/glyph-worlds.ts`, each with its own algorithm (caustic
     wave interference, starfield, concentric ripples, divergence-free current
-    streamlines, swell contours, kelp ribbons, breathing dot lattice, ribbon
-    school, orbiting Lissajous trails, boids murmuration, wandering pulse
-    field, skyline lights, rack indicators) — not one renderer with different
-    parameters. They share `glyph-runtime.ts` (opaque 2D canvas, `alpha:false`,
-    columns→cell grid, capped DPR 1.5, `ResizeObserver`, visibility pause,
+    streamlines, swell contours, kelp ribbons, breathing dot lattice, orbiting
+    Lissajous trails, boids murmuration, wandering pulse field, skyline lights,
+    rack indicators) — not one renderer with different parameters. They share
+    `glyph-runtime.ts` (opaque 2D canvas, `alpha:false`, columns→cell grid,
+    capped DPR 1.5, `ResizeObserver`, visibility pause,
     `setOptions`/`resize`/`pause`/`resume`/`destroy`) and reuse
     `ascii-things/rendering` `hash3` / `current` (MIT). Night scenes stay
     `theme: 'dark'`: `scenePresetForTheme` still falls back to `sharks` in light
     mode without touching the stored preset. All glyph presets expose
-    density/speed/opacity; the four ascii-things ink presets keep density
-    0.65 (range 0.3–1.0), the glyph presets use density 0.5 (0.2–0.8) and
-    columns 100; the five ambient presets expose speed/opacity only. Preset
-    groups are now 墨色 (12) and 夜色 (5, dark only); the 插画 group and the
-    单色印刷 switch are retired (`bgLagoonInk` stays in the flat state document
-    for compatibility but is ignored; `showsLagoonInk` returns false).
+    density/speed/opacity; `sharks` keeps density 0.65 (range 0.3–1.0), the
+    glyph presets use density 0.5 (0.2–0.8) and columns 100; the five ambient
+    presets expose speed/opacity only. Preset groups are 墨色 (8) and 夜色
+    (5, dark only); the 插画 group and the 单色印刷 switch are retired
+    (`bgLagoonInk` stays in the flat state document for compatibility but is
+    ignored; `showsLagoonInk` returns false).
   - **Concentration and sliders.** Every preset's opacity default is the
     unified **0.36** (range 0.06–0.66, step 0.05), down from the old
     0.55–0.95; old stored overrides clamp into the new range. Every exposed
     slider default is exactly the midpoint of its declared range, pinned by
-    tests: sharks density 0.65 (0.3–1.0) / speed 0.9 (0.2–1.6), jellyfish speed
-    0.9 (0.1–1.7), robots 0.55 (0.05–1.05), dog 0.6 (0.1–1.1); all glyph
+    tests: sharks density 0.65 (0.3–1.0) / speed 0.9 (0.2–1.6); all glyph
     presets speed 0.5 (0–1.0) and density 0.5 (0.2–0.8); all shader styles
     speed 0.5 (0–1.0), intensity 0.5 (0.1–0.9), opacity 0.36 (0.06–0.66).
     The config stays flat (`bgDensity`, `bgSpeed`, `bgFps`, `bgFontPx`,
     `bgOpacity`, `bgIntensity`, `-1` = preset default); `resolveSceneSpec`
     scales columns from each spec's own `density` default, and
     `effectiveParam`/`setParamInCfg` clamp old values.
-  - **Shader tier (11 distinct Paper Shaders fragment shaders).**
-    `src/client/bg-shader.ts` keeps `mesh`, `smoke`, `rays`, `dither`, `grain`,
-    `warp`, `swirl`, `metaballs`, `voronoi`, `spiral`, `neuro` — one distinct
-    shader each — retuned to the same restrained monochrome language:
-    `shaderPalette` mixes tint→ink at 0.22 / 0.40 / 0.62 × strength on light and ×0.25 of that on dark and
-    `strongInk` is the same fixed-ΔL ink (the old 2.2× dark lift is gone);
-    intensity 0.5 maps to moderate distortion/thickness/ray/dot/ball/cell/stroke
-    values; opacity 0.36. `smoke` still remounts once for the async noise
-    texture; WebGL2 loss still falls back to the character tier.
-  - **Chunks and attribution.** `SCENE_SHARED_CHUNKS` is now `scene-core` +
-    `scene-glyph` (17 scene chunks + 2 shared = 19); glyph presets load
-    `[scene-core, scene-glyph]`, the four ascii-things presets load
-    `[scene-core]`. NOTICE credits `ascii-things` (MIT) for the four ink scenes
-    and `hash3`/`current`, Paper Shaders (Apache-2.0) for the shader tier, and
-    documents the original glyph algorithms and standard references (boids,
-    wave caustics, etc.).
+  - **Shader tier (6 distinct Paper Shaders fragment shaders).**
+    `src/client/bg-shader.ts` keeps `mesh`, `smoke`, `dither`, `grain`, `warp`,
+    `neuro` — one distinct shader each — retuned to the same restrained
+    monochrome language: `shaderPalette` mixes tint→ink at 0.22 / 0.40 / 0.62 ×
+    strength on light and ×0.25 of that on dark; intensity 0.5 maps to moderate
+    distortion/thickness/dot/grain values; opacity 0.36. `smoke` still remounts
+    once for the async noise texture; WebGL2 loss still falls back to the
+    character tier.
+  - **Chunks and attribution.** `SCENE_SHARED_CHUNKS` is `scene-core` +
+    `scene-glyph` (13 scene chunks + 2 shared = 15); glyph presets load
+    `[scene-core, scene-glyph]`, `sharks` loads `[scene-core]`. NOTICE credits
+    `ascii-things` (MIT) for the ink scene and `hash3`/`current`, Paper Shaders
+    (Apache-2.0) for the shader tier, and documents the original glyph
+    algorithms and standard references (boids, wave caustics, etc.).
   - **Performance note (this verification environment).** Headless Chrome in
     the sandbox has no GPU and runs WebGL through SwiftShader: the 2D character
     tier holds ~47 fps with p95 ≈33 ms and 0 long tasks, while the full-screen
@@ -730,7 +732,7 @@ daily token usage.
   write to the active preset's declared `ranges` through `bg-params.ts`
   (`paramRange` / `effectiveParam` / `setParamInCfg` / `resetBgParams`).
   Knobs are per tier **and preset**: character ink scenes (including the
-  eight redesigned glyph presets) expose density/speed/opacity, dark ambient
+  seven redesigned glyph presets) expose density/speed/opacity, dark ambient
   night scenes expose speed/opacity, shader styles expose speed/intensity/
   opacity; `fps`/`fontPx` are no longer shown. Presets render through
   `presetGroups(tier, dark)` — 墨色 / 夜色 (the last only in dark) for the

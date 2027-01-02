@@ -74,11 +74,14 @@ export function verifyPackShape(entries, single) {
     }
     return { ok: true, clientFiles }
   }
-  if (chunks.length < 17) {
-    return { ok: false, clientFiles, error: `split tarball has only ${chunks.length} client chunks (expected >= 17)` }
+  if (chunks.length < 15) {
+    return { ok: false, clientFiles, error: `split tarball has only ${chunks.length} client chunks (expected >= 15)` }
   }
   if (!chunks.includes('lib/client.scene-core.js')) {
     return { ok: false, clientFiles, error: 'split tarball is missing lib/client.scene-core.js' }
+  }
+  if (!chunks.includes('lib/client.scene-glyph.js')) {
+    return { ok: false, clientFiles, error: 'split tarball is missing lib/client.scene-glyph.js' }
   }
   return { ok: true, clientFiles }
 }

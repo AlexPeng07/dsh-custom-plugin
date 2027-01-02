@@ -25,15 +25,10 @@ import {
   defaultPatternSizing,
   ditheringFragmentShader,
   getShaderColorFromString,
-  godRaysFragmentShader,
   grainGradientFragmentShader,
   meshGradientFragmentShader,
-  metaballsFragmentShader,
   neuroNoiseFragmentShader,
   smokeRingFragmentShader,
-  spiralFragmentShader,
-  swirlFragmentShader,
-  voronoiFragmentShader,
   warpFragmentShader,
 } from '@paper-design/shaders'
 import type { ShaderMountUniforms } from '@paper-design/shaders'
@@ -42,8 +37,7 @@ import { clamp, hexToRgb, mixHex } from './shared/color.ts'
 import { SHADER_NOISE_SRC } from './noise-texture.ts'
 
 /** Every shader style id. Each one is a different Paper Shaders fragment
- * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'rays' | 'dither' | 'grain' | 'warp' | 'swirl'
-  | 'metaballs' | 'voronoi' | 'spiral' | 'neuro'
+ * shader, not one field with different knobs. */export type ShaderStyle = 'mesh' | 'smoke' | 'dither' | 'grain' | 'warp' | 'neuro'
 
 /** Inclusive numeric bounds for the settings panel. */
 export interface ShaderRange {
@@ -81,10 +75,6 @@ export const SHADER_STYLES: Record<ShaderStyle, ShaderStyleSpec> = {
     speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
     ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
   },
-  rays: {
-    speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
-    ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
-  },
   dither: {
     speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
     ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
@@ -94,22 +84,6 @@ export const SHADER_STYLES: Record<ShaderStyle, ShaderStyleSpec> = {
     ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
   },
   warp: {
-    speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
-    ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  swirl: {
-    speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
-    ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  metaballs: {
-    speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
-    ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  voronoi: {
-    speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
-    ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
-  },
-  spiral: {
     speed: 0.5, intensity: 0.5, opacity: 0.36, animated: true,
     ranges: { speed: { min: 0, max: 1.0 }, intensity: { min: 0.1, max: 0.9 }, opacity: { min: 0.06, max: 0.66 } },
   },
@@ -171,9 +145,6 @@ export function sameShaderResolved(a: ShaderResolved, b: ShaderResolved): boolea
 export interface ShaderPalette {
   readonly back: string
   readonly ink: string
-  /** The ink lifted further on dark surfaces; used by small, localised
-   * shapes (metaballs) that would otherwise disappear into the dark tint. */
-  readonly strongInk: string
   readonly soft: string
   readonly mid: string
   readonly deep: string
@@ -200,7 +171,6 @@ export function shaderPalette(tint: string, dark: boolean, strength: number): Sh
   return {
     back: tint,
     ink,
-    strongInk: ink,
     soft: mixHex(tint, ink, 0.22 * scale),
     mid: mixHex(tint, ink, 0.4 * scale),
     deep: mixHex(tint, ink, 0.62 * scale),
@@ -212,7 +182,7 @@ export function shaderPalette(tint: string, dark: boolean, strength: number): Sh
  * retry only runs for these, otherwise noise-free styles would remount on
  * every tick because their uniforms never contain the sampler. */
 export const SHADER_NOISE_STYLES: ReadonlySet<ShaderStyle> = new Set([
-  'smoke', 'rays', 'grain', 'warp', 'swirl', 'metaballs', 'voronoi',
+  'smoke', 'grain', 'warp',
 ])
 
 const FIT = { none: 0, contain: 1, cover: 2 } as const
@@ -236,14 +206,9 @@ function sizing(pattern: boolean): Record<string, number> {
 const FRAGMENT: Record<ShaderStyle, string> = {
   mesh: meshGradientFragmentShader,
   smoke: smokeRingFragmentShader,
-  rays: godRaysFragmentShader,
   dither: ditheringFragmentShader,
   grain: grainGradientFragmentShader,
   warp: warpFragmentShader,
-  swirl: swirlFragmentShader,
-  metaballs: metaballsFragmentShader,
-  voronoi: voronoiFragmentShader,
-  spiral: spiralFragmentShader,
   neuro: neuroNoiseFragmentShader,
 }
 
@@ -307,21 +272,6 @@ export function shaderUniformsFor(
         u_noiseIterations: 6,
         ...(texture === undefined ? {} : { u_noiseTexture: texture }),
       }
-    case 'rays':
-      return {
-        ...sizing(false),
-        u_colorBack: color(palette.back),
-        u_colorBloom: color(palette.back),
-        u_colors: [color(palette.soft), color(palette.mid)],
-        u_colorsCount: 2,
-        u_spotty: 0.3 + i * 0.32,
-        u_midSize: 0.32,
-        u_midIntensity: 0.5,
-        u_density: 0.3 + i * 0.4,
-        u_intensity: 0.26 + i * 0.5,
-        u_bloom: 0.1,
-        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
-      }
     case 'dither':
       return {
         ...sizing(true),
@@ -344,65 +294,6 @@ export function shaderUniformsFor(
         u_swirl: 0.2 + i * 0.26,
         u_swirlIterations: 8,
         ...(texture === undefined ? {} : { u_noiseTexture: texture }),
-      }
-    case 'swirl':
-      return {
-        ...sizing(false),
-        u_colorBack: color(palette.back),
-        u_colors: [color(palette.soft), color(palette.mid), color(palette.deep)],
-        u_colorsCount: 3,
-        u_bandCount: 5,
-        u_twist: 0.24 + i * 0.26,
-        u_center: 0.3,
-        u_proportion: 0.5,
-        u_softness: 0.8,
-        u_noiseFrequency: 0.4,
-        u_noise: 0.14 + i * 0.22,
-        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
-      }
-    case 'metaballs':
-      return {
-        ...sizing(false),
-        u_colorBack: color(palette.back),
-        u_colors: [
-          color(inkWithAlpha(palette.strongInk, 0.55)),
-          color(inkWithAlpha(palette.strongInk, 0.72)),
-          color(inkWithAlpha(palette.strongInk, 0.9)),
-        ],
-        u_colorsCount: 3,
-        u_count: Math.round(8 + i * 5),
-        u_size: 0.1 + i * 0.12,
-        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
-      }
-    case 'voronoi':
-      return {
-        ...sizing(false),
-        // The shader draws one cell per pattern unit, so the global scale is
-        // what turns a single giant square into a field of cells.
-        u_scale: 5.5 + i * 1.5,
-        u_colors: [color(palette.soft), color(palette.mid), color(palette.deep)],
-        u_colorsCount: 3,
-        u_stepsPerColor: 2,
-        u_colorGap: color(palette.back),
-        u_colorGlow: color(inkWithAlpha(palette.ink, 0.24)),
-        u_distortion: 0.12 + i * 0.18,
-        u_gap: 0.015 + i * 0.015,
-        u_glow: 0.12 + i * 0.24,
-        ...(texture === undefined ? {} : { u_noiseTexture: texture }),
-      }
-    case 'spiral':
-      return {
-        ...sizing(false),
-        u_colorBack: color(palette.back),
-        u_colorFront: color(inkWithAlpha(palette.ink, 0.72)),
-        u_density: 0.18 + i * 0.25,
-        u_distortion: 0.03 + i * 0.1,
-        u_strokeWidth: 0.22 + i * 0.1,
-        u_strokeTaper: 0.15,
-        u_strokeCap: 0.2,
-        u_noise: 0.03 + i * 0.08,
-        u_noiseFrequency: 0.3,
-        u_softness: 0.04 + i * 0.03,
       }
     case 'neuro':
       return {
